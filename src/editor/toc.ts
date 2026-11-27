@@ -122,6 +122,31 @@ export const Toc = Node.create({
           const title = document.createElement("div");
           title.className = "qtoc-title";
           title.textContent = "Índex";
+          // Quins nivells de títol hi surten (no ocupa lloc: va a la dreta, i només es veu en passar-hi el ratolí).
+          const ctl = document.createElement("span");
+          ctl.className = "qtoc-ctl";
+          ctl.setAttribute("role", "group");
+          ctl.setAttribute("aria-label", "Nivells de títol de l'índex");
+          const lab = document.createElement("span");
+          lab.textContent = "Nivells";
+          ctl.appendChild(lab);
+          for (const n of [1, 2, 3]) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = n === 1 ? "1" : `1–${n}`;
+            btn.title = n === 1 ? "Només els títols de nivell 1" : `Títols de nivell 1 a ${n}`;
+            btn.setAttribute("aria-pressed", String(levels === n));
+            if (levels === n) btn.className = "on";
+            btn.addEventListener("mousedown", (ev) => ev.preventDefault());
+            btn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              const pos = view.getPos();
+              if (pos == null || cur.attrs.levels === n) return;
+              ed.view.dispatch(ed.state.tr.setNodeMarkup(pos, undefined, { ...cur.attrs, levels: n }));
+            });
+            ctl.appendChild(btn);
+          }
+          title.appendChild(ctl);
           const ol = document.createElement("ol");
           ol.className = "qtoc-list";
           for (const e of list) {
@@ -178,7 +203,7 @@ export const Toc = Node.create({
         },
         ignoreMutation: () => true,
         // Els clics als títols de l'índex són seus; un clic a la resta selecciona el bloc.
-        stopEvent: (e) => (e.type === "mousedown" || e.type === "click") && !!(e.target as HTMLElement).closest?.(".qtoc-a"),
+        stopEvent: (e) => (e.type === "mousedown" || e.type === "click") && !!(e.target as HTMLElement).closest?.(".qtoc-a, .qtoc-ctl"),
         destroy: () => {
           unregister();
         },

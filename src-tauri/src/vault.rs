@@ -295,7 +295,13 @@ impl Vault {
         let target = unique(&bin, &format!("{stamp} {fname}"), "");
         self.recent.mark(&from);
         fs::rename(&from, &target)?;
-        Ok(rel_of(&self.root, &target))
+        let new_rel = rel_of(&self.root, &target);
+        // Un document a la paperera s'hi emporta les imatges que només feia servir ell (no queden òrfenes a
+        // `adjunts/`), i en restaurar-lo tornen amb ell.
+        if target.is_file() {
+            let _ = self.relink_after_move(rel, &new_rel);
+        }
+        Ok(new_rel)
     }
 
     pub fn restore(&self, trash_rel: &str, original_rel: &str) -> Res<String> {
@@ -319,7 +325,11 @@ impl Vault {
         };
         self.recent.mark(&target);
         fs::rename(&from, &target)?;
-        Ok(rel_of(&self.root, &target))
+        let new_rel = rel_of(&self.root, &target);
+        if target.is_file() {
+            let _ = self.relink_after_move(trash_rel, &new_rel);
+        }
+        Ok(new_rel)
     }
 
     pub fn list_notes(&self) -> Res<Vec<NoteFile>> {

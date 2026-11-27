@@ -51,7 +51,7 @@ function cleanClone(el: HTMLElement) {
     if (n.getAttribute("style") === "") n.removeAttribute("style");
     if (n.getAttribute("class") === "") n.removeAttribute("class");
   }
-  c.querySelectorAll(".ProseMirror-trailingBreak, .ProseMirror-separator, .pg-split, .pg-spacer, .qimg-handle, .qimg-badge").forEach((b) => b.remove());
+  c.querySelectorAll(".ProseMirror-trailingBreak, .ProseMirror-separator, .pg-split, .pg-spacer, .qimg-handle, .qimg-badge, .qtoc-ctl").forEach((b) => b.remove());
   return c;
 }
 

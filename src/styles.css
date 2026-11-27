@@ -735,3 +735,12 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .freebox.freeimg img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 .freeimg-missing { padding: 14px; border: 1.5px dashed #CDBFA8; border-radius: 6px; color: #8A3B2B; font: 12px/1.4 var(--f-ui); }
 .pg .free-print img { display: block; width: 100%; height: auto; }
+/* Control de nivells de l'índex (només a la pantalla) */
+.qtoc-title { position: relative; }
+.qtoc-ctl { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 7px; background: var(--paper, #F2ECE1); border: 1px solid var(--line, #E2D9CA); font: 500 12px/1 var(--f-ui); color: var(--ink-2, #5E554A); opacity: 0; transition: opacity .15s; }
+.qtoc-ctl > span { padding: 0 6px 0 4px; }
+.qtoc-ctl button { height: 24px; min-width: 32px; padding: 0 6px; border-radius: 5px; color: inherit; font: inherit; }
+.qtoc-ctl button:hover { background: rgba(71,112,95,.10); }
+.qtoc-ctl button.on { background: #47705F; color: #FBF8F2; }
+nav.qtoc:hover .qtoc-ctl, .qtoc-ctl:focus-within { opacity: 1; }
+@media print { .qtoc-ctl { display: none; } }

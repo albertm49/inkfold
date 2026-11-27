@@ -416,6 +416,22 @@ mod tests {
     }
 
     #[test]
+    fn la_paperera_s_emporta_les_imatges_i_les_torna() {
+        let (_d, v) = vault();
+        v.create_folder("", "A").unwrap();
+        let doc = v.create_doc("A", "Informe", "x").unwrap();
+        v.save_asset(&doc, "foto.png", &B64.encode(PNG)).unwrap();
+        v.write(&doc, "![F](adjunts/foto.png)\n").unwrap();
+        let t = v.trash(&doc).unwrap();
+        assert!(!v.root.join("A/adjunts/foto.png").exists(), "no queda òrfena");
+        assert!(v.read_asset(&t, "adjunts/foto.png").is_ok(), "és a la paperera amb el document");
+        let back = v.restore(&t, &doc).unwrap();
+        assert_eq!(back, doc);
+        assert!(v.read_asset(&back, "adjunts/foto.png").is_ok(), "torna amb el document");
+        assert!(v.read(&back).unwrap().contains("![F](adjunts/foto.png)"));
+    }
+
+    #[test]
     fn imatges_d_una_altra_carpeta_es_reescriuen() {
         let (_d, v) = vault();
         for f in ["A", "B", "C"] {
