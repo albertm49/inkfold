@@ -140,6 +140,9 @@ export default function App() {
       } else if (mod && e.shiftKey && k === "f") {
         e.preventDefault();
         useStore.setState({ mode: "search", focus: false });
+      } else if (mod && k === "o" && !e.shiftKey) {
+        e.preventDefault();
+        void st.openFromDisk();
       } else if (mod && k === "n" && !e.shiftKey) {
         e.preventDefault();
         void st.newDoc();

@@ -66,6 +66,20 @@ export const api = {
     const r = await open({ multiple: false, title: "Tria un document de Word", filters: [{ name: "Documents de Word", extensions: ["docx"] }] });
     return typeof r === "string" ? r : null;
   },
+  /** Diàleg «Obre un document»: Markdown, Word o text. */
+  pickDocument: async () => {
+    const r = await open({
+      multiple: false,
+      title: "Obre un document",
+      filters: [
+        { name: "Documents (Markdown, Word, text)", extensions: ["md", "markdown", "docx", "txt"] },
+        { name: "Markdown", extensions: ["md", "markdown"] },
+        { name: "Word", extensions: ["docx"] },
+      ],
+    });
+    return typeof r === "string" ? r : null;
+  },
+  readExternalText: (path: string) => invoke<string>("read_external_text", { path }),
   printPage: () => invoke<void>("print_page"),
   pickScreenColor: () => invoke<string | null>("pick_screen_color"),
   exportFile: (path: string, content: string) => invoke<void>("export_file", { path, content }),

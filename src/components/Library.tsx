@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { api, type TreeNode } from "../lib/api";
+import type { TreeNode } from "../lib/api";
 import { folderOf } from "../lib/doc";
 import { folderColor, useStore } from "../store";
 import { Icon } from "./Icon";
@@ -162,11 +162,8 @@ export function Library() {
         <button className="hbtn" title="Carpeta nova" aria-label="Carpeta nova" onClick={() => void s.newFolder(s.selFolder || "")}>
           <Icon name="fplus" />
         </button>
-        <button className="hbtn" title="Importa un document de Word (.docx)" aria-label="Importa un document de Word" onClick={async () => {
-          const f = await api.pickDocx();
-          if (f) await s.importDocx({ external: f });
-        }}>
-          <Icon name="word" />
+        <button className="hbtn" title="Obre un document… (⌘O) · Markdown o Word, de qualsevol carpeta" aria-label="Obre un document" onClick={() => void s.openFromDisk()}>
+          <Icon name="open" />
         </button>
         <button className="hbtn" title="Document nou (⌘N)" aria-label="Document nou (⌘N)" onClick={() => void s.newDoc()}>
           <Icon name="plus" />

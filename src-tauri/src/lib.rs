@@ -254,6 +254,17 @@ fn read_external_docx(path: String) -> CmdResult<String> {
     fs::read(&p).map(|b| base64::engine::general_purpose::STANDARD.encode(b)).map_err(|e| e.to_string())
 }
 
+/// Un document de text (.md) triat al diàleg d'obrir (fora de la biblioteca), per copiar-lo a dins.
+#[tauri::command]
+fn read_external_text(path: String) -> CmdResult<String> {
+    let p = PathBuf::from(&path);
+    let low = path.to_lowercase();
+    if !p.is_absolute() || !(low.ends_with(".md") || low.ends_with(".markdown") || low.ends_with(".txt")) || !p.is_file() {
+        return Err("Tria un document de text (.md o .txt)".into());
+    }
+    fs::read_to_string(&p).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn link_index(st: State<'_, AppState>) -> CmdResult<Vec<links::DocLinks>> {
     with_vault(&st, |v| v.link_index())
@@ -393,7 +404,8 @@ pub fn run() {
             link_index,
             rewrite_links,
             read_docx,
-            read_external_docx
+            read_external_docx,
+            read_external_text
         ])
         .run(tauri::generate_context!())
         .expect("error en iniciar Inkfold");

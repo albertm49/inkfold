@@ -57,6 +57,8 @@ type S = {
   followLink: (target: string) => Promise<void>;
   /** Converteix un document de Word en un document d'Inkfold (al costat de l'original, que no es toca). */
   importDocx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
+  /** «Obre un document» (⌘O): tria un .md, .docx o .txt de qualsevol lloc i l'obre (o el porta a la biblioteca). */
+  openFromDisk: () => Promise<void>;
   search: SearchState;
   results: SearchResults | null;
   searching: boolean;
@@ -207,6 +209,50 @@ export const useStore = create<S>((set, get) => ({
           get().fail(e);
         }
       });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  openFromDisk: async () => {
+    const vault = get().vault;
+    if (!vault) return;
+    let abs: string | null;
+    try {
+      abs = await api.pickDocument();
+    } catch (e) {
+      get().fail(e);
+      return;
+    }
+    if (!abs) return;
+    const root = vault.path.replace(/[\\/]+$/, "");
+    const norm = abs.replace(/\\/g, "/");
+    const inside = norm.startsWith(root.replace(/\\/g, "/") + "/") ? norm.slice(root.length + 1) : null;
+    const isWord = /\.docx$/i.test(abs);
+    if (inside && !inside.split("/").some((seg) => seg.startsWith("."))) {
+      // Ja és dins de la biblioteca: s'obre (o es converteix, si és de Word).
+      if (isWord) return get().importDocx({ path: inside });
+      if (/\.md$/i.test(inside)) {
+        set({ mode: "docs" });
+        return get().openDoc(inside);
+      }
+    }
+    if (isWord) return get().importDocx({ external: abs });
+    // Un .md o .txt de fora: se'n fa una còpia a la carpeta seleccionada (l'original no es toca).
+    try {
+      const content = await api.readExternalText(abs);
+      const file = abs.split(/[\\/]/).pop() || "Document.md";
+      const stem = file.replace(/\.(md|markdown|txt)$/i, "");
+      const folder = get().selFolder;
+      // Un .txt o un .md sense metadades rep les d'Inkfold (títol, estat, dates); un .md que ja en té, es copia tal qual.
+      const parsed = parseDoc(content);
+      const isTxt = /\.txt$/i.test(file);
+      const path = await api.createDoc(folder, stem, isTxt || !Object.keys(parsed.front).length ? newDocContent(stem, isTxt ? content : parsed.body) : content);
+      const c = new Set(get().collapsed);
+      c.delete(folder);
+      set({ collapsed: c, mode: "docs" });
+      await get().refreshTree();
+      await get().openDoc(path);
+      get().showToast(`«${file}» copiat a ${folder || "l'arrel"} de la biblioteca. L'original no s'ha tocat.`);
     } catch (e) {
       get().fail(e);
     }
