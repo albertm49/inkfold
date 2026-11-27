@@ -829,3 +829,12 @@ nav.qtoc:hover .qtoc-ctl, .qtoc-ctl:focus-within { opacity: 1; }
 .ai-model { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--f-ui); color: var(--ink-2); }
 .ai-model select { flex: 1; min-width: 0; height: 28px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--sheet); color: var(--ink); padding: 0 6px; font: 12.5px var(--f-mono); }
 .ai-prov { align-self: flex-start; }
+/* Corrector mentre escrius */
+.sp-err { text-decoration: underline wavy #C0392B; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-skip-ink: none; cursor: pointer; }
+.sp-gram { text-decoration: underline wavy #C08A2E; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-skip-ink: none; cursor: pointer; }
+.spellmenu { width: 290px; }
+.spellmenu .sp-msg { white-space: normal; text-transform: none; letter-spacing: 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); padding-bottom: 6px; }
+.spellmenu .sp-rep { font-weight: 600; color: var(--accent); }
+.spellmenu .sp-none { padding: 6px 12px; font: 12.5px var(--f-ui); color: var(--ink-3); }
+.spellmenu .sp-ign { font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); }
+@media print { .sp-err, .sp-gram { text-decoration: none; } }

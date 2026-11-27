@@ -14,6 +14,8 @@ import { fold, folderOf, nowIso, parseDoc, serializeDoc, STATUSES, titleFromPath
 import { useStore, type Jump } from "../store";
 import { Icon } from "./Icon";
 import { setLinkResolver, WikiLink } from "../editor/wikilink";
+import { refreshSpellcheck, setSpellcheck, Spellcheck, type SpellHit } from "../editor/spellcheck";
+import { ignoreWord } from "../lib/langtool";
 import { foldName } from "../lib/links";
 import { customProps } from "./PropsTab";
 import { PageBreak } from "../editor/pagebreak";
@@ -159,6 +161,7 @@ export function Editor() {
       WikiLink,
       TextColor,
       FontSize,
+      Spellcheck,
       Highlight,
       Image,
       Signature,
@@ -783,6 +786,42 @@ export function Editor() {
     return scored;
   }, [linkQ, linkIdx]);
   linkOptsRef.current = linkOpts;
+
+  // Corrector mentre escrius: s'activa a la pestanya Format; un clic a una paraula subratllada en mostra les propostes.
+  const spell = useStore((s) => s.spell);
+  const [spellPop, setSpellPop] = useState<{ hit: SpellHit; x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!editor) return;
+    // Amb el corrector propi, el del sistema es desactiva (si no, hi hauria dos subratllats).
+    (editor.view.dom as HTMLElement).spellcheck = !spell.on;
+    let warned = false;
+    setSpellcheck(editor, {
+      on: spell.on,
+      lang: spell.lang,
+      onError: (e) => {
+        if (warned) return;
+        warned = true;
+        showToast(e.message, undefined, undefined, e.kind !== "rate");
+      },
+    });
+  }, [editor, spell, loaded, showToast]);
+  useEffect(() => {
+    const h = (e: Event) => setSpellPop((e as CustomEvent<{ hit: SpellHit; x: number; y: number }>).detail);
+    window.addEventListener("inkfold:spell", h);
+    return () => window.removeEventListener("inkfold:spell", h);
+  }, []);
+  const fixSpell = (value: string | null) => {
+    const p = spellPop;
+    setSpellPop(null);
+    if (!editor || !p) return;
+    const { from, to } = p.hit;
+    if (value == null) {
+      ignoreWord(editor.state.doc.textBetween(from, to));
+      refreshSpellcheck(editor);
+      return;
+    }
+    editor.chain().focus().insertContentAt({ from, to }, value).run();
+  };
 
   // La paleta d'ordres i l'inspector actuen sobre aquest editor.
   useEffect(() => {
@@ -2116,6 +2155,24 @@ export function Editor() {
             onMouseDown={(e) => e.preventDefault()}
           >
             <InsertPanel onInsert={doInsert} />
+          </div>
+        </>
+      )}
+
+      {spellPop && (
+        <>
+          <div className="menu-catch" onMouseDown={() => setSpellPop(null)} />
+          <div className="menu spellmenu" role="menu" aria-label="Propostes del corrector" style={{ left: Math.min(spellPop.x, window.innerWidth - 300), top: Math.min(spellPop.y + 14, window.innerHeight - 260) }} onMouseDown={(e) => e.preventDefault()}>
+            <div className="mh sp-msg">{spellPop.hit.match.message}</div>
+            {spellPop.hit.match.replacements.slice(0, 6).map((r) => (
+              <button key={r.value} role="menuitem" onClick={() => fixSpell(r.value)}>
+                <span className="sp-rep">{r.value || "(treu-ho)"}</span>
+              </button>
+            ))}
+            {!spellPop.hit.match.replacements.length && <div className="sp-none">Cap proposta.</div>}
+            <button role="menuitem" className="sp-ign" onClick={() => fixSpell(null)}>
+              Ignora «{editor?.state.doc.textBetween(spellPop.hit.from, spellPop.hit.to)}» a tots els documents
+            </button>
           </div>
         </>
       )}

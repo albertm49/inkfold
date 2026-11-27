@@ -41,7 +41,8 @@ function cleanClone(el: HTMLElement) {
   for (const n of [c, ...c.querySelectorAll<HTMLElement>("*")]) {
     n.removeAttribute("contenteditable");
     n.removeAttribute("draggable");
-    n.classList.remove("ProseMirror-selectednode", "is-empty", "is-editor-empty", "flash", "pg-rowcut", "selectedCell");
+    n.classList.remove("ProseMirror-selectednode", "is-empty", "is-editor-empty", "flash", "pg-rowcut", "selectedCell", "sp-err", "sp-gram");
+    n.removeAttribute("data-sp");
     n.style?.removeProperty("--cut");
     if (n.classList.contains("pg-off")) {
       // Desplaçament de les columnes de diari: a l'exportació cada tros ja va a la seva columna.

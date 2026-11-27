@@ -12,6 +12,7 @@ import { PageSettings } from "./PagePanel";
 import { VersionsTab, type VersionsCtx } from "./VersionsPanel";
 import { CommentsTab } from "./CommentsTab";
 import { AiTab } from "./AiTab";
+import { LT_LANGS, type LtLang } from "../lib/langtool";
 import { LinksTab } from "./LinksTab";
 import { PropsTab } from "./PropsTab";
 import type { Front } from "../lib/doc";
@@ -178,6 +179,8 @@ function FormatTab({ editor }: { editor: TEditor }) {
 
       <SelectionColors editor={editor} />
 
+      <SpellSettings />
+
       <h3 className="psec">Notes lliures</h3>
       <details className="pgroup howto">
         <summary className="plabel">Com funcionen</summary>
@@ -252,5 +255,34 @@ export function Inspector({
         {tab === "props" && <PropsTab front={front} onChange={onFront} />}
       </div>
     </aside>
+  );
+}
+
+/** Corrector mentre escrius: activar-lo i triar l'idioma. */
+function SpellSettings() {
+  const spell = useStore((s) => s.spell);
+  const setSpell = useStore((s) => s.setSpell);
+  return (
+    <>
+      <h3 className="psec">Corrector</h3>
+      <div className="pgroup">
+        <label className="chk">
+          <input type="checkbox" checked={spell.on} onChange={(e) => setSpell({ on: e.target.checked })} /> Subratlla les errades mentre escric
+        </label>
+        {spell.on && (
+          <select value={spell.lang} aria-label="Idioma del corrector" onChange={(e) => setSpell({ lang: e.target.value as LtLang })}>
+            {(Object.keys(LT_LANGS) as LtLang[]).map((l) => (
+              <option key={l} value={l}>
+                {LT_LANGS[l]}
+              </option>
+            ))}
+          </select>
+        )}
+        <span className="hint">
+          Fa servir LanguageTool (amb les regles de català de Softcatalà): en vermell, l'ortografia; en ocre, la gramàtica i l'estil. Fes clic a una paraula subratllada per veure'n les propostes.
+          {spell.on ? " El text es revisa al servei gratuït de languagetool.org: surt de l'ordinador." : " Si l'actives, el text es revisa al servei gratuït de languagetool.org."}
+        </span>
+      </div>
+    </>
   );
 }

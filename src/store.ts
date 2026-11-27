@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { api, errMsg, type NoteFile, type SearchResults, type TreeNode, type VaultInfo } from "./lib/api";
 import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "./lib/doc";
 import { buildIndex, type LinkIndex } from "./lib/links";
+import { setSpellPrefs, spellPrefs, type LtLang } from "./lib/langtool";
 
 export type Mode = "docs" | "notes" | "search" | "graph";
 export type View = "flow" | "page";
@@ -46,6 +47,9 @@ type S = {
   freeNoteHere: (() => void) | null;
   /** Insereix una imatge o obre el diàleg de signatura (l'editor hi posa la funció). */
   insertMedia: ((kind: "image" | "signature" | "cite") => void) | null;
+  /** Corrector mentre escrius (LanguageTool): activat i idioma. */
+  spell: { on: boolean; lang: LtLang };
+  setSpell: (p: Partial<{ on: boolean; lang: LtLang }>) => void;
   /** Enllaços [[…]] de tota la biblioteca, ja resolts (backlinks, graf). */
   links: LinkIndex | null;
   refreshLinks: (now?: boolean) => void;
@@ -141,6 +145,12 @@ export const useStore = create<S>((set, get) => ({
     } catch {
       /* ignorat */
     }
+  },
+  spell: spellPrefs(),
+  setSpell: (p) => {
+    const v = { ...get().spell, ...p };
+    setSpellPrefs(v);
+    set({ spell: v });
   },
   links: null,
   refreshLinks: (now) => {
