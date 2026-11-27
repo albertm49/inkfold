@@ -6,7 +6,8 @@
 export type ListView = { getPos: () => number | undefined; dom: HTMLElement; render: () => void };
 
 const views = new Set<ListView>();
-let cuts: { pos: number; k: number; height: number }[] = [];
+type Cut = { pos: number; k: number; height: number; dx?: number; dy?: number };
+let cuts: Cut[] = [];
 let sig = "";
 
 export function registerList(v: ListView) {
@@ -24,19 +25,36 @@ export function applyCuts(v: ListView) {
     return;
   }
   if (pos == null) return;
-  const lis = v.dom.querySelectorAll<HTMLElement>("li");
-  for (const c of cuts) {
-    if (c.pos !== pos || !lis[c.k]) continue;
+  const lis = [...v.dom.querySelectorAll<HTMLElement>("li")];
+  for (const li of lis) {
+    li.classList.remove("pg-off");
+    li.style.removeProperty("position");
+    li.style.removeProperty("left");
+    li.style.removeProperty("top");
+  }
+  const mine = cuts.filter((c) => c.pos === pos).sort((a, b) => a.k - b.k);
+  mine.forEach((c, n) => {
+    if (!lis[c.k]) return;
     const sp = document.createElement("div");
     sp.className = "pg-split";
     sp.style.height = `${c.height}px`;
     lis[c.k].prepend(sp);
-  }
+    // Columnes de diari: les entrades que passen de columna s'hi desplacen.
+    if (c.dx || c.dy) {
+      const end = n + 1 < mine.length ? mine[n + 1].k : lis.length;
+      for (let k = c.k; k < end; k++) {
+        lis[k].classList.add("pg-off");
+        lis[k].style.position = "relative";
+        lis[k].style.left = `${c.dx ?? 0}px`;
+        lis[k].style.top = `${c.dy ?? 0}px`;
+      }
+    }
+  });
 }
 
 /** La vista Pàgina hi passa els talls de tots els blocs generats; la vista Flux, una llista buida. */
-export function setListCuts(next: { pos: number; k: number; height: number }[]) {
-  const s = next.map((c) => `${c.pos}:${c.k}:${c.height.toFixed(2)}`).join("|");
+export function setListCuts(next: Cut[]) {
+  const s = next.map((c) => `${c.pos}:${c.k}:${c.height.toFixed(2)}:${c.dx ?? 0}:${c.dy ?? 0}`).join("|");
   if (s === sig) return;
   sig = s;
   cuts = next;

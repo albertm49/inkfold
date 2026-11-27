@@ -5,7 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 import { Bibliography, Citation, setCiteData } from "../../editor/citation";
 import { docMarkdown, Footnote, prepareFootnotes } from "../../editor/footnote";
-import { citeLabel, entryMarkdown, entryText, locatorText, newRefId, parseCite, readRefs, toCsl } from "../cite";
+import { citeLabel, entryMarkdown, entryText, fromCslJson, locatorText, newRefId, parseBibtex, parseCite, readRefs, toCsl, yearSuffixes } from "../cite";
 
 const RAW = [
   { id: "ferrer2020", type: "book", author: [{ family: "Ferrer", given: "Laia Maria" }], issued: { "date-parts": [[2020]] }, title: "L'atenció lenta", publisher: "Edicions 62" },
@@ -83,5 +83,45 @@ describe("Cites i bibliografia al document", () => {
   it("no confon enllaços ni notes amb cites", () => {
     const out = roundtrip("Un [@enllaç](https://x.cat) i una nota[^1].\n\n[^1]: text");
     expect(out).toContain("[@enllaç](https://x.cat)");
+  });
+});
+
+describe("Chicago, lletres i importació", () => {
+  const refs = readRefs([...RAW, { id: "ferrer2020b", type: "book", author: [{ family: "Ferrer", given: "Laia Maria" }], issued: 2020, title: "Altres ritmes" }]);
+  const by = new Map(refs.map((r) => [r.id, r]));
+  const suf = yearSuffixes(refs);
+  it("distingeix fonts del mateix autor i any amb a, b", () => {
+    expect(suf.get("ferrer2020b")).toBe("a");
+    expect(suf.get("ferrer2020")).toBe("b");
+    expect(citeLabel([{ id: "ferrer2020" }], by, "apa", new Map(), suf).text).toBe("(Ferrer, 2020b)");
+    expect(suf.has("puig2019")).toBe(false);
+  });
+  it("cita i entrada en estil Chicago", () => {
+    expect(citeLabel([{ id: "puig2019", locator: "47" }], by, "chicago", new Map()).text).toBe("(Puig i Soler 2019, 47)");
+    expect(entryText(by.get("puig2019")!, "chicago")).toBe("Puig, Marc i Anna Soler. 2019. «Ritmes de lectura». Revista de Psicologia 12 (3): 45-60. https://doi.org/10.1/abc.");
+  });
+  it("llegeix BibTeX de Zotero", () => {
+    const bib = `@article{garcia2018,
+  title = {La {\\'e}poca dels {M}ercats},
+  author = {Garc{\\'i}a, Joan and Vidal, Marta},
+  journal = {Revista d'Hist{\\\`o}ria},
+  year = {2018}, volume = 4, number = {2},
+  pages = {10--20},
+  doi = {10.1234/xyz}
+}
+@book{puig2001, author = "Puig, Pere", title = "Llibre", publisher = {Proa}, year = 2001}`;
+    const out = readRefs(parseBibtex(bib));
+    expect(out.map((r) => r.id)).toEqual(["garcia2018", "puig2001"]);
+    expect(out[0].title).toBe("La época dels Mercats");
+    expect(out[0].author[0]).toEqual({ family: "García", given: "Joan" });
+    expect(out[0].container).toBe("Revista d'Història");
+    expect(out[0].page).toBe("10-20");
+    expect(out[0].type).toBe("article-journal");
+    expect(out[1].publisher).toBe("Proa");
+  });
+  it("converteix la resposta de doi.org", () => {
+    const r = fromCslJson({ type: "journal-article", title: "Un article", author: [{ family: "Roca", given: "Anna" }], issued: { "date-parts": [[2015, 3]] }, "container-title": "Natura", DOI: "10.1/n" }, ["roca2015"]);
+    expect(r.id).toBe("roca2015a");
+    expect(r.type).toBe("article-journal");
   });
 });

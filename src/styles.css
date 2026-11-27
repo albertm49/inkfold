@@ -716,3 +716,16 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .aiconnect input { height: 32px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--sheet); color: var(--ink); padding: 0 9px; font-family: var(--f-mono); font-size: 12.5px; }
 .aiconnect .btn { align-self: flex-start; }
 .aifoot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px !important; }
+/* Columnes de diari: mentre es mesura, els blocs tornen al seu lloc (una sola columna). */
+.pg-content .ProseMirror.pg-measure .pg-off { left: 0 !important; top: 0 !important; }
+/* Importar fonts (DOI i BibTeX) */
+.cite-import { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.cite-import label { display: flex; flex-direction: column; gap: 4px; font: 500 12px/1.3 var(--f-ui); color: var(--ink-2); }
+.cite-import input, .cite-import textarea { font: 13px/1.4 var(--f-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; outline: none; }
+.cite-import textarea { font-family: var(--f-mono); font-size: 12px; resize: vertical; }
+.cite-import input:focus-visible, .cite-import textarea:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.cite-import-row { display: flex; gap: 8px; align-items: center; }
+.cite-import-row input { flex: 1; min-width: 0; }
+.cite-import .filebtn { flex-direction: row; cursor: pointer; color: var(--ink); font-size: 13px; }
+.cite-import-msg { margin: 0; font: 12px/1.4 var(--f-ui); color: var(--ink-2); }
+.cite-import-msg.err { color: #8A3B2B; }

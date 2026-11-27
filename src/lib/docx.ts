@@ -34,9 +34,8 @@ import {
   type ParagraphChild,
 } from "docx";
 import type { Node as PMNode, Mark } from "@tiptap/pm/model";
-import { bibRefs, citeStyleNow, citeTexts } from "../editor/citation";
+import { bibRefs, citeStyleNow, citeTexts, entryOf } from "../editor/citation";
 import { tocEntries } from "../editor/toc";
-import { bibEntry } from "./cite";
 import { pageBox, type PageCfg } from "./page";
 
 export type DocxInput = {
@@ -344,7 +343,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       const numbered = citeStyleNow() === "num";
       children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun("Bibliografia")] }));
       refs.forEach((r, k) => {
-        const segs = bibEntry(r).map((s) => new TextRun({ text: s.t, italics: s.i }));
+        const segs = entryOf(r).map((s) => new TextRun({ text: s.t, italics: s.i }));
         children.push(
           new Paragraph({
             indent: { left: 720, hanging: 720 },
@@ -434,6 +433,8 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       {
         properties: {
           titlePage: cfg.firstNoHeader,
+          // Columnes de diari: Word les fa igual (el text passa sol d'una columna a l'altra).
+          column: cfg.cols > 1 ? { count: cfg.cols, space: Math.round(cfg.cgap * TW_PER_MM), equalWidth: true } : undefined,
           page: {
             // A l'horitzontal, docx vol l'amplada i l'alçada del full en vertical i la gira ell.
             size: cfg.orient === "h" ? { width: sizeTw.h, height: sizeTw.w, orientation: PageOrientation.LANDSCAPE } : { width: sizeTw.w, height: sizeTw.h, orientation: PageOrientation.PORTRAIT },

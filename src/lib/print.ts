@@ -17,6 +17,8 @@ export type PageSource = {
   cuts?: { index: number; page: number; at: { node: Node; offset: number } }[];
   /** Notes al peu: a quin full va cada una, amb el seu número i el seu text. */
   notes?: { page: number; n: number; text: string }[];
+  /** Alçada del títol del document (amb columnes, totes les del primer full comencen a sota). */
+  titleH?: number;
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -41,6 +43,13 @@ function cleanClone(el: HTMLElement) {
     n.removeAttribute("draggable");
     n.classList.remove("ProseMirror-selectednode", "is-empty", "is-editor-empty", "flash", "pg-rowcut", "selectedCell");
     n.style?.removeProperty("--cut");
+    if (n.classList.contains("pg-off")) {
+      // Desplaçament de les columnes de diari: a l'exportació cada tros ja va a la seva columna.
+      n.classList.remove("pg-off");
+      for (const k of ["position", "left", "top"]) n.style.removeProperty(k);
+    }
+    if (n.getAttribute("style") === "") n.removeAttribute("style");
+    if (n.getAttribute("class") === "") n.removeAttribute("class");
   }
   c.querySelectorAll(".ProseMirror-trailingBreak, .ProseMirror-separator, .pg-split, .pg-spacer, .qimg-handle, .qimg-badge").forEach((b) => b.remove());
   return c;
@@ -72,27 +81,34 @@ export function buildPages(src: PageSource): HTMLElement {
   root.className = `print-root pflow-root${cfg.hnum ? " hnum" : ""}${src.draft ? " draft" : ""}`;
   for (const [k, v] of Object.entries(pageVars(cfg))) root.style.setProperty(k, v);
 
+  // Amb columnes de diari, `layout` compta franges: `cols` per full. Cada franja és una columna.
+  const cols = box.cols;
+  const sheets = Math.ceil(layout.pages / cols);
+  const titleH = cols > 1 ? (src.titleH ?? 0) : 0;
   const bodies: HTMLElement[] = [];
-  for (let i = 0; i < layout.pages; i++) {
+  for (let i = 0; i < sheets; i++) {
     const pg = document.createElement("section");
     pg.className = "pg";
     pg.style.width = `${box.W}px`;
     pg.style.height = `${box.H}px`;
     if (src.showHeaders) {
-      const h = headerText(cfg, i, layout.pages, src.title);
-      const f = footerText(cfg, i, layout.pages, src.title);
+      const h = headerText(cfg, i, sheets, src.title);
+      const f = footerText(cfg, i, sheets, src.title);
       if (h) pg.insertAdjacentHTML("beforeend", `<div class="pg-head" style="top:${box.m.t * 0.42}px;left:${box.m.l}px;right:${box.m.r}px"><span>${esc(h)}</span></div>`);
       if (f) pg.insertAdjacentHTML("beforeend", `<div class="pg-foot" style="bottom:${box.m.b * 0.38}px;left:${box.m.l}px;right:${box.m.r}px"><span>${esc(f)}</span></div>`);
     }
-    const body = document.createElement("div");
-    body.className = "pg-body pflow";
-    body.style.cssText = `top:${box.m.t}px;left:${box.m.l}px;right:${box.m.r}px;bottom:${box.m.b}px`;
-    const pm = document.createElement("div");
-    pm.className = "pm";
-    body.appendChild(pm);
-    pg.appendChild(body);
+    for (let c = 0; c < cols; c++) {
+      const body = document.createElement("div");
+      body.className = "pg-body pflow";
+      const top = box.m.t + (i === 0 ? titleH : 0);
+      body.style.cssText = `top:${top}px;left:${box.m.l + c * (box.colW + box.cgap)}px;width:${box.colW}px;bottom:${box.m.b}px`;
+      const pm = document.createElement("div");
+      pm.className = "pm";
+      body.appendChild(pm);
+      pg.appendChild(body);
+      bodies.push(pm);
+    }
     root.appendChild(pg);
-    bodies.push(pm);
   }
 
   for (const b of src.boxes ?? []) {
@@ -111,15 +127,22 @@ export function buildPages(src: PageSource): HTMLElement {
     if (!mine.length) continue;
     const d = document.createElement("div");
     d.className = "pg-notes";
-    d.style.cssText = `left:${box.m.l}px;right:${box.m.r}px;bottom:${box.m.b}px`;
+    d.style.cssText = `left:${box.m.l + (i % cols) * (box.colW + box.cgap)}px;width:${box.colW}px;bottom:${box.m.b}px`;
     d.innerHTML = mine.map((n) => `<div class="pg-note"><b>${n.n}</b><span>${esc(n.text) || "&nbsp;"}</span></div>`).join("");
-    (root.children[i] as HTMLElement).appendChild(d);
+    (root.children[Math.floor(i / cols)] as HTMLElement).appendChild(d);
   }
 
   const t = document.createElement("div");
   t.className = "ptitle-box";
   t.innerHTML = `<h1 class="ptitle">${esc(src.title || "Sense títol")}</h1>`;
-  bodies[0].appendChild(t);
+  if (cols > 1) {
+    // El títol ocupa l'amplada de totes les columnes, a dalt del primer full.
+    const tb = document.createElement("div");
+    tb.className = "pg-body pflow";
+    tb.style.cssText = `top:${box.m.t}px;left:${box.m.l}px;width:${box.contentW}px`;
+    tb.appendChild(t);
+    root.children[0]?.appendChild(tb);
+  } else bodies[0].appendChild(t);
 
   src.blocks.forEach((el, i) => {
     if (!el) return;

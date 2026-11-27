@@ -304,6 +304,25 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
         </div>
 
         <div className="pgroup">
+          <span className="plabel">Columnes del text</span>
+          <div className="seg sm" role="group" aria-label="Columnes del text">
+            {[1, 2, 3].map((n) => (
+              <button key={n} type="button" className={cfg.cols === n ? "on" : ""} aria-pressed={cfg.cols === n} onClick={() => set({ cols: n })}>
+                {n === 1 ? "Una" : n === 2 ? "Dues" : "Tres"}
+              </button>
+            ))}
+          </div>
+          {cfg.cols > 1 && (
+            <label className="chk">
+              Espai entre columnes
+              <NumField value={cfg.cgap} min={2} max={20} step={1} label="Espai entre columnes en mil·límetres" onValid={(v) => set({ cgap: v })} />
+              mm
+            </label>
+          )}
+          <span className="hint">{cfg.cols > 1 ? "Com un diari: quan una columna s'omple, el text continua a la següent i després al full següent." : "Per posar només un tros a dues columnes, insereix el bloc «Columnes» des del +."}</span>
+        </div>
+
+        <div className="pgroup">
           <span className="plabel">Capçalera i peu</span>
           <label className="field-l" htmlFor="pHead">
             Capçalera

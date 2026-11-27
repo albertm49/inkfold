@@ -23,8 +23,8 @@ import { Bibliography, Citation, citedIds, citeItemsOf, setCiteData } from "../e
 import { CiteDialog, type CiteResult } from "./CiteDialog";
 import { localStamp } from "./VersionsPanel";
 import { readRefs, type CiteItem } from "../lib/cite";
-import { measureBlocks, Pagination, resetSpacerCache, setSpacers, type Spacer } from "../editor/pagination";
-import { footerText, GAP, headerText, layoutBlocks, MM, pageBox, readPage, spacersFor, type Layout, type PageCfg } from "../lib/page";
+import { measureBlocks, Pagination, resetSpacerCache, setSpacers, type Shift, type Spacer } from "../editor/pagination";
+import { footerText, GAP, headerText, layoutBlocks, MM, pageBox, readPage, slotShift, spacersFor, type Layout, type PageCfg } from "../lib/page";
 import { buildPages, exportHtml, mountForPrint, pageVars, type PageSource } from "../lib/print";
 import { PAGE_CSS } from "../lib/pageCss";
 import { ExportDialog, type ExportOpts } from "./ExportDialog";
@@ -121,7 +121,9 @@ export function Editor() {
   const [zoom, setZoom] = useState<number | "fit">("fit");
   const [fitZ, setFitZ] = useState(1);
   const titleBoxRef = useRef<HTMLDivElement>(null);
+  /** Repartiment en fulls (amb columnes, ja convertit de franges a fulls). */
   const layoutRef = useRef<Layout | null>(null);
+  const titleHRef = useRef(0);
   /** Talls dels paràgrafs i llistes partits (posició al document i full on continuen), per a l'exportació. */
   const cutsRef = useRef<{ index: number; page: number; pos: number; inner?: number }[]>([]);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
@@ -708,9 +710,12 @@ export function Editor() {
     const oldRows = [...pmDom.querySelectorAll<HTMLElement>(".pg-rowcut")];
     oldCuts.forEach((c) => (c.style.display = "none"));
     oldRows.forEach((c) => c.classList.remove("pg-rowcut"));
+    // Columnes: es mesura sense els desplaçaments (una sola columna, una franja rere l'altra).
+    pmDom.classList.add("pg-measure");
     try {
       return paginateMeasured(origin, box, scale);
     } finally {
+      pmDom.classList.remove("pg-measure");
       oldCuts.forEach((c) => (c.style.display = ""));
       oldRows.forEach((c) => c.classList.add("pg-rowcut"));
     }
@@ -726,7 +731,7 @@ export function Editor() {
     const notes = footnotesOf(editor.state.doc);
     let noteSep = 0;
     if (notes.length) {
-      const m = measureNotes(origin, notes.map((n) => n.text), box.contentW, scale);
+      const m = measureNotes(origin, notes.map((n) => n.text), box.colW, scale);
       noteSep = m.sep;
       const kids = (editor.view.dom as HTMLElement).children;
       r.positions.forEach((pos, i) => {
@@ -746,7 +751,10 @@ export function Editor() {
         });
       });
     }
-    const layout = layoutBlocks(r.blocks, box.contentH, titleH, noteSep);
+    const cols = box.cols;
+    const layout = layoutBlocks(r.blocks, box.contentH, titleH, noteSep, cols);
+    /** On comença l'espai d'escriptura d'una franja (amb columnes, les del primer full tenen el títol a sobre). */
+    const slotTop = (s: number) => s * (box.H + GAP) + box.m.t + (s > 0 && s < cols ? titleH : 0);
     const perPage: PageNote[][] = Array.from({ length: layout.pages }, () => []);
     notes.forEach((n, k) => perPage[layout.notePage[k] ?? 0]?.push({ n: k + 1, text: n.text, pos: n.pos }));
     setPageNotes((old) => (JSON.stringify(old) === JSON.stringify(perPage) ? old : perPage));
@@ -755,14 +763,14 @@ export function Editor() {
     const planned = new Map(spacersFor(layout, box, r.blocks).map((x) => [x.index, x]));
     const sp: Spacer[] = [];
     const cuts: { index: number; page: number; pos: number; inner?: number }[] = [];
-    const listCuts: { pos: number; k: number; height: number }[] = [];
+    const listCuts: { pos: number; k: number; height: number; dx?: number; dy?: number }[] = [];
     const heads: Ghost[] = [];
     let shift = 0;
     r.blocks.forEach((b, i) => {
       const x = planned.get(i);
       let blockTop = r.tops[i] + shift;
       if (x) {
-        const target = layout.pageOf[i] * (box.H + GAP) + box.m.t;
+        const target = slotTop(layout.pageOf[i]);
         const height = Math.max(0, target - blockTop);
         sp.push({ pos: r.positions[i], height, manual: x.manual, breakPos: x.manual ? r.positions[i - 1] : null });
         blockTop += height;
@@ -777,8 +785,10 @@ export function Editor() {
         if ("inner" in a) {
           // Índex o bibliografia: l'espai va dins del bloc, abans de l'element que passa de full.
           const lineTop = blockTop + b.lines[c.line - 1] + added;
-          const height = Math.max(0, c.page * (box.H + GAP) + box.m.t - lineTop);
-          listCuts.push({ pos: r.positions[i], k: a.inner, height });
+          const height = Math.max(0, slotTop(c.page) - lineTop);
+          const d0 = slotShift(box, layout.pageOf[i]);
+          const d1 = slotShift(box, c.page);
+          listCuts.push({ pos: r.positions[i], k: a.inner, height, dx: d1.dx - d0.dx, dy: d1.dy - d0.dy });
           cuts.push({ index: i, page: c.page, pos: r.positions[i], inner: a.inner });
           added += height;
           continue;
@@ -787,7 +797,7 @@ export function Editor() {
         const node = editor.state.doc.nodeAt(r.positions[i]);
         if (pos == null || !node || pos <= r.positions[i] || pos >= r.positions[i] + node.nodeSize) continue;
         const lineTop = blockTop + b.lines[c.line - 1] + added;
-        const target = c.page * (box.H + GAP) + box.m.t;
+        const target = slotTop(c.page);
         const isRow = "row" in a && !!a.row;
         const head = isRow ? (b.repeatHead ?? 0) : 0;
         const height = Math.max(0, target + head - lineTop);
@@ -806,7 +816,8 @@ export function Editor() {
             const tb = document.createElement("tbody");
             tb.appendChild(first.cloneNode(true));
             t.appendChild(tb);
-            heads.push({ top: target, left: (rr.left - o.left) / scale, width: rr.width / scale, html: t.outerHTML });
+            const d = slotShift(box, c.page);
+            heads.push({ top: target + d.dy, left: (rr.left - o.left) / scale - slotShift(box, layout.pageOf[i]).dx + d.dx, width: rr.width / scale, html: t.outerHTML });
           }
         }
         cuts.push({ index: i, page: c.page, pos });
@@ -814,14 +825,52 @@ export function Editor() {
       }
       shift += added - r.oldSplit[i];
     });
+    // Columnes de diari: cada bloc (i cada tros d'un bloc partit) es desplaça fins a la seva columna.
+    const shifts: Shift[] = [];
+    if (cols > 1) {
+      const doc = editor.state.doc;
+      r.blocks.forEach((b, i) => {
+        if (b.brk) return;
+        const pos = r.positions[i];
+        const node = doc.nodeAt(pos);
+        if (!node) return;
+        const s0 = layout.pageOf[i];
+        const d0 = slotShift(box, s0);
+        if (d0.dx || d0.dy) shifts.push({ from: pos, to: pos + node.nodeSize, dx: d0.dx, dy: d0.dy, kind: "node" });
+        const mine = cuts.filter((c) => c.index === i && c.inner == null).sort((a, b2) => a.pos - b2.pos);
+        mine.forEach((c, k) => {
+          const end = k + 1 < mine.length ? mine[k + 1].pos : pos + node.nodeSize - 1;
+          const d = slotShift(box, c.page);
+          const dx = d.dx - d0.dx;
+          const dy = d.dy - d0.dy;
+          if (!dx && !dy) return;
+          if (node.type.name === "paragraph") shifts.push({ from: c.pos, to: end, dx, dy, kind: "inline" });
+          else if (node.type.name === "table") {
+            // Les files que passen de columna: es desplacen les cel·les.
+            node.forEach((row, off) => {
+              const rp = pos + 1 + off;
+              if (rp < c.pos || rp >= end) return;
+              row.forEach((cell, coff) => shifts.push({ from: rp + 1 + coff, to: rp + 1 + coff + cell.nodeSize, dx, dy, kind: "node" }));
+            });
+          } else
+            node.forEach((li, off) => {
+              const lp = pos + 1 + off;
+              if (lp >= c.pos && lp < end) shifts.push({ from: lp, to: lp + li.nodeSize, dx, dy, kind: "node" });
+            });
+        });
+      });
+    }
     cutsRef.current = cuts;
     setGhosts((g) => (JSON.stringify(g) === JSON.stringify(heads) ? g : heads));
     if (import.meta.env.DEV) (window as unknown as { __inkfoldPaging: unknown }).__inkfoldPaging = { layout, r, sp, box };
-    setSpacers(editor, sp, removeBreak);
+    setSpacers(editor, sp, removeBreak, shifts);
     setListCuts(listCuts);
-    setTocPages(layout.pageOf);
-    layoutRef.current = layout;
-    setPages(layout.pages);
+    const toPage = (s: number) => Math.floor(s / cols);
+    const pageLayout = cols > 1 ? { ...layout, pageOf: layout.pageOf.map(toPage), pages: Math.ceil(layout.pages / cols) } : layout;
+    setTocPages(pageLayout.pageOf);
+    layoutRef.current = pageLayout;
+    setPages(pageLayout.pages);
+    titleHRef.current = titleH;
     return layout;
   }, [editor, removeBreak]);
 
@@ -882,7 +931,9 @@ export function Editor() {
     const blocks: (HTMLElement | null)[] = [];
     editor.state.doc.forEach((n, _o, i) => blocks.push(n.type.name === "pageBreak" || n.type.name === "freeBox" ? null : els[i]));
     const boxes = freeBoxes(editor);
-    const sheets = Math.max(layout.pages, ...boxes.map((b) => b.page));
+    const cols = pageBox(cfgRef.current).cols;
+    // Amb columnes, `layout` compta franges (columnes): n'hi ha `cols` per full.
+    const sheets = Math.max(Math.ceil(layout.pages / cols), ...boxes.map((b) => b.page)) * cols;
     const cuts = cutsRef.current.flatMap((c) => {
       if (c.inner == null) return [{ index: c.index, page: c.page, at: editor.view.domAtPos(c.pos) }];
       // Dins d'un bloc generat: just abans de l'element (li) que comença el full.
@@ -891,7 +942,7 @@ export function Editor() {
       return [{ index: c.index, page: c.page, at: { node: li.parentNode, offset: [...li.parentNode.childNodes].indexOf(li) } }];
     });
     const notes = footnotesOf(editor.state.doc).map((n, k) => ({ page: layout.notePage[k] ?? 0, n: k + 1, text: n.text }));
-    const src: PageSource = { cfg: cfgRef.current, title, blocks, layout: { ...layout, pages: sheets }, draft: o.draft, showHeaders: o.headers, boxes, cuts, notes };
+    const src: PageSource = { cfg: cfgRef.current, title, blocks, layout: { ...layout, pages: sheets }, draft: o.draft, showHeaders: o.headers, boxes, cuts, notes, titleH: titleHRef.current };
     // Es construeixen ara, abans que la vista torni a Flux en tancar el diàleg.
     return { src, root: buildPages(src) };
   };
@@ -902,7 +953,7 @@ export function Editor() {
     await document.fonts?.ready;
     await frames(1);
     const r = exportSource({ draft: false, headers: true });
-    return r ? { root: r.root, pages: r.src.layout.pages } : null;
+    return r ? { root: r.root, pages: r.src.layout.pages / pageBox(r.src.cfg).cols } : null;
   };
 
   const doExport = async (o: ExportOpts) => {
@@ -942,7 +993,7 @@ export function Editor() {
       const built = exportSource(o);
       setExporting(false);
       if (!built) throw new Error("No s'ha pogut preparar la vista de pàgina");
-      const n = built.src.layout.pages;
+      const n = built.src.layout.pages / pageBox(built.src.cfg).cols;
       const what = `${n} ${n === 1 ? "pàgina" : "pàgines"} ${built.src.cfg.size}`;
       if (o.format === "pdf") {
         mountForPrint(built.src, built.root);
@@ -1358,7 +1409,7 @@ export function Editor() {
           <div className={paged ? "pages-outer" : "page"} style={paged ? { width: box.W * z, height: totalH * z } : undefined} onDoubleClick={paged ? onSheetDoubleClick : undefined}>
             <div
               className={paged ? `pages pflow-root ${cfg.hnum ? "hnum" : ""}` : "flow-inner"}
-              style={paged ? { width: box.W, height: totalH, transform: `scale(${z})`, ...(pageVars(cfg) as React.CSSProperties) } : undefined}
+              style={paged ? { width: box.W, height: totalH, transform: `scale(${z})`, ...(box.cols > 1 ? { overflow: "clip" } : null), ...(pageVars(cfg) as React.CSSProperties) } : undefined}
             >
               {paged &&
                 Array.from({ length: sheets }, (_, i) => {
@@ -1375,21 +1426,26 @@ export function Editor() {
                         <span>{f || "Afegeix un peu de pàgina"}</span>
                       </div>
                       {cfg.guides && <div className="pg-guide" style={{ top: box.m.t, left: box.m.l, right: box.m.r, bottom: box.m.b }} />}
-                      {pageNotes[i]?.length > 0 && (
-                        <div className="pg-notes" style={{ left: box.m.l, right: box.m.r, bottom: box.m.b }}>
-                          {pageNotes[i].map((n) => (
-                            <div key={n.n} className="pg-note">
-                              <b>{n.n}</b>
-                              <span>{n.text || "\u00a0"}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      {Array.from({ length: box.cols }, (_, c) => {
+                        // Amb columnes, cada columna té les seves notes a sota.
+                        const list = pageNotes[i * box.cols + c];
+                        if (!list?.length) return null;
+                        return (
+                          <div key={c} className="pg-notes" style={{ left: box.m.l + c * (box.colW + box.cgap), width: box.colW, bottom: box.m.b }}>
+                            {list.map((n) => (
+                              <div key={n.n} className="pg-note">
+                                <b>{n.n}</b>
+                                <span>{n.text || "\u00a0"}</span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })}
                     </div>
                   );
                 })}
-              <div className={paged ? "pg-content pflow" : "flow-content"} style={paged ? { paddingTop: box.m.t, paddingLeft: box.m.l, paddingRight: box.m.r, width: box.W } : undefined}>
-                <div ref={titleBoxRef} className={paged ? "ptitle-box" : "title-box"}>
+              <div className={paged ? `pg-content pflow${box.cols > 1 ? " multicol" : ""}` : "flow-content"} style={paged ? { paddingTop: box.m.t, paddingLeft: box.m.l, paddingRight: box.W - box.m.l - box.colW, width: box.W } : undefined}>
+                <div ref={titleBoxRef} className={paged ? "ptitle-box" : "title-box"} style={paged && box.cols > 1 ? { width: box.contentW } : undefined}>
                   {titleField}
                 </div>
                 {!paged && (

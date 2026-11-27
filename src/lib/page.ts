@@ -36,11 +36,15 @@ export type PageCfg = {
   hfont: string;
   hcolor: string;
   hnum: boolean;
-  /** Estil de les cites bibliogràfiques: autor i any (APA) o numèric. */
-  cite: "apa" | "num";
+  /** Estil de les cites bibliogràfiques: autor i any (APA), numèric o Chicago (autor i any, sense coma). */
+  cite: "apa" | "num" | "chicago";
+  /** Columnes de diari: el text passa sol d'una columna a la següent i al full següent. */
+  cols: number;
+  /** Espai entre columnes, en mm. */
+  cgap: number;
 };
 
-const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", guides: false, cite: "apa" as const };
+const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", guides: false, cite: "apa" as const, cols: 1, cgap: 6 };
 
 export const TEMPLATES: Record<string, Omit<PageCfg, "tpl">> = {
   Informe: { ...BASE, font: "Literata", pt: 11, lh: 1.5, hfont: "Instrument Sans", hcolor: "#47705f", header: "{títol}", footer: "Pàgina {pàgina} de {total}", m: { t: 25, b: 22, l: 25, r: 25 }, hnum: true },
@@ -103,7 +107,9 @@ export function readPage(raw: unknown): PageCfg {
     hfont: FONTS[str(r.hfont, "")] ? (r.hfont as string) : base.hfont,
     hcolor: normHex(r.hcolor) ?? base.hcolor,
     hnum: bool(r.hnum, base.hnum),
-    cite: r.cite === "num" || r.cite === "apa" ? r.cite : base.cite,
+    cite: r.cite === "num" || r.cite === "apa" || r.cite === "chicago" ? r.cite : base.cite,
+    cols: Math.round(num(r.cols, 1, 3, base.cols)),
+    cgap: num(r.cgap, 2, 20, base.cgap),
   };
 }
 
@@ -114,7 +120,22 @@ export function pageBox(p: PageCfg) {
   const W = w * MM;
   const H = h * MM;
   const m = { t: p.m.t * MM, b: p.m.b * MM, l: p.m.l * MM, r: p.m.r * MM };
-  return { W, H, m, contentW: W - m.l - m.r, contentH: H - m.t - m.b };
+  const contentW = W - m.l - m.r;
+  const cols = Math.max(1, Math.min(3, Math.round(p.cols || 1)));
+  const cgap = cols > 1 ? (p.cgap || 6) * MM : 0;
+  const colW = (contentW - cgap * (cols - 1)) / cols;
+  return { W, H, m, contentW, contentH: H - m.t - m.b, cols, cgap, colW };
+}
+
+/**
+ * Columnes de diari: el motor reparteix els blocs en «franges» de l'alçada del full, com si cada
+ * columna fos un full estret. La franja `s` va al full `s / cols` i a la columna `s % cols`.
+ * A la vista Pàgina, l'editor és una sola columna estreta amb una franja rere l'altra, i cada bloc
+ * es desplaça (posició relativa) fins a la seva columna: `slotShift` en dona el desplaçament.
+ */
+export function slotShift(box: { H: number; cols: number; colW: number; cgap: number }, s: number) {
+  const c = box.cols || 1;
+  return { dx: (s % c) * (box.colW + box.cgap), dy: (Math.floor(s / c) - s) * (box.H + GAP) };
 }
 
 /** Codis de capçalera i peu: `{pàgina}`, `{total}` i `{títol}` (també els antics `{n}`, `{N}` i `{title}`). */
@@ -181,9 +202,10 @@ export type Layout = {
  *   i un salt al final del document no crea cap pàgina buida.
  * - Les notes al peu van al full on hi ha la seva crida i en redueixen l'espai útil. Si la nota
  *   no hi cap, la línia que la crida passa al full següent amb ella. `noteSep` és la ratlla de sobre.
- * `firstOffset` és l'espai que ocupa el títol del document a la primera pàgina.
+ * `firstOffset` és l'espai que ocupa el títol del document a la primera pàgina (o a les `firstSlots`
+ * primeres franges, amb columnes).
  */
-export function layoutBlocks(blocks: MeasuredBlock[], contentH: number, firstOffset = 0, noteSep = 0): Layout {
+export function layoutBlocks(blocks: MeasuredBlock[], contentH: number, firstOffset = 0, noteSep = 0, firstSlots = 1): Layout {
   const pageOf: number[] = [];
   const used: number[] = [firstOffset];
   const notesH: number[] = [0];
@@ -194,7 +216,8 @@ export function layoutBlocks(blocks: MeasuredBlock[], contentH: number, firstOff
   let pendingBreak = false;
   const newPage = () => {
     page++;
-    used[page] = 0;
+    // Amb columnes, el títol del document ocupa la part de dalt de totes les columnes del primer full.
+    used[page] = page < firstSlots ? firstOffset : 0;
     notesH[page] = 0;
     firstOnPage = -1;
   };

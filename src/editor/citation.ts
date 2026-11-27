@@ -8,7 +8,7 @@ import { Node, type Editor, type MarkdownToken } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { bibEntry, bibOrder, citeLabel, citeToMarkdown, entryMarkdown, parseCite, type CiteItem, type CiteStyle, type Ref } from "../lib/cite";
+import { bibEntry, bibOrder, citeLabel, citeToMarkdown, entryMarkdown, parseCite, yearSuffixes, type CiteItem, type CiteStyle, type Ref } from "../lib/cite";
 import { applyCuts, registerList, renderLists, type ListView } from "./listblock";
 
 /* ---------- Dades del document (fonts i estil) ---------- */
@@ -16,6 +16,10 @@ import { applyCuts, registerList, renderLists, type ListView } from "./listblock
 let refs: Ref[] = [];
 let byId = new Map<string, Ref>();
 let style: CiteStyle = "apa";
+/** Lletres a, b… per a fonts del mateix autor i any (només en els estils d'autor i any). */
+let suffixes = new Map<string, string>();
+/** Entrada de la bibliografia amb l'estil i la lletra que toquen. */
+export const entryOf = (r: Ref) => bibEntry(r, style, style === "num" ? "" : (suffixes.get(r.id) ?? ""));
 
 const labelKey = new PluginKey<DecorationSet>("citeLabels");
 
@@ -24,6 +28,7 @@ export function setCiteData(editor: Editor | null, r: Ref[], st: CiteStyle) {
   refs = r;
   byId = new Map(r.map((x) => [x.id, x]));
   style = st;
+  suffixes = yearSuffixes(r);
   if (editor && !editor.isDestroyed) {
     const tr = editor.state.tr.setMeta(labelKey, true).setMeta("addToHistory", false);
     editor.view.dispatch(tr);
@@ -54,7 +59,7 @@ function labels(doc: PMNode) {
   const decos: Decoration[] = [];
   doc.descendants((node, pos) => {
     if (node.type.name !== "citation") return;
-    const { text, missing } = citeLabel(citeItemsOf(node), byId, style, num);
+    const { text, missing } = citeLabel(citeItemsOf(node), byId, style, num, suffixes);
     decos.push(
       Decoration.node(pos, pos + node.nodeSize, {
         "data-label": text,
@@ -169,7 +174,7 @@ export const Bibliography = Node.create({
           const ed = editor as Editor;
           if (ed.isDestroyed) return;
           const list = bibRefs(ed.state.doc);
-          const sig = JSON.stringify([style, list.map((r) => [r.id, bibEntry(r)])]);
+          const sig = JSON.stringify([style, list.map((r) => [r.id, entryOf(r)])]);
           if (dom.dataset.sig === sig) return;
           dom.dataset.sig = sig;
           dom.classList.toggle("num", style === "num");
@@ -200,7 +205,7 @@ export const Bibliography = Node.create({
               }
               const body = document.createElement("span");
               body.className = "qbib-b";
-              for (const seg of bibEntry(r)) {
+              for (const seg of entryOf(r)) {
                 const e = document.createElement(seg.i ? "i" : "span");
                 e.textContent = seg.t;
                 body.appendChild(e);
@@ -244,7 +249,7 @@ export const Bibliography = Node.create({
   renderMarkdown: () => {
     const list = mdDoc ? bibRefs(mdDoc) : [];
     if (!list.length) return "::: bibliography\n:::";
-    const lines = list.map((r, k) => (style === "num" ? `${k + 1}. ${entryMarkdown(r)}` : `- ${entryMarkdown(r)}`));
+    const lines = list.map((r, k) => (style === "num" ? `${k + 1}. ${entryMarkdown(r, style)}` : `- ${entryMarkdown(r, style, suffixes.get(r.id) ?? "")}`));
     return `::: bibliography\n${lines.join("\n")}\n:::`;
   },
 });
@@ -254,7 +259,7 @@ export function citeTexts(doc: PMNode): string[] {
   const num = numbering(doc);
   const out: string[] = [];
   doc.descendants((n) => {
-    if (n.type.name === "citation") out.push(citeLabel(citeItemsOf(n), byId, style, num).text);
+    if (n.type.name === "citation") out.push(citeLabel(citeItemsOf(n), byId, style, num, suffixes).text);
   });
   return out;
 }

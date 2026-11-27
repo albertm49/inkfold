@@ -1,7 +1,7 @@
 // Diàleg de citació: tria una o més fonts del document (amb la pàgina, si cal) o n'afegeix una de nova.
 // Les fonts es desen al frontmatter del document (`references:`), en format CSL.
 import { useMemo, useState } from "react";
-import { authorsShort, bibEntry, newRefId, REF_TYPES, toCsl, type CiteItem, type Name, type Ref, type RefType } from "../lib/cite";
+import { authorsShort, bibEntry, fetchDoi, newRefId, parseBibtex, readRefs, REF_TYPES, toCsl, type CiteItem, type Name, type Ref, type RefType } from "../lib/cite";
 import { fold } from "../lib/doc";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -120,6 +120,44 @@ export function CiteDialog({
   // Sense fonts, el formulari s'obre directament.
   const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length ? null : { id: null, d: emptyDraft });
   const changed = raw !== rawRefs;
+  /** Importar fonts: per DOI (doi.org) o des d'un fitxer BibTeX (Zotero, Mendeley…). */
+  const [imp, setImp] = useState<{ doi: string; bib: string; busy: boolean; msg: string; err: boolean } | null>(null);
+
+  const addImported = (csl: Record<string, unknown>[]) => {
+    const taken = new Set(list.map((r) => r.id));
+    const fresh: Record<string, unknown>[] = [];
+    for (const c of csl) {
+      // Una clau que ja existeix rep una lletra (no es trepitja cap font del document).
+      const r0 = readRefs([c])[0];
+      if (!r0) continue;
+      const id = taken.has(r0.id) ? newRefId(r0, taken) : r0.id;
+      taken.add(id);
+      fresh.push({ ...c, id });
+    }
+    const refsNew = readRefs(fresh);
+    setList([...list, ...refsNew]);
+    setRaw([...raw, ...fresh]);
+    setPicked((p) => [...p, ...refsNew.map((r) => ({ id: r.id }))]);
+    return refsNew.length;
+  };
+
+  const importDoi = async () => {
+    if (!imp) return;
+    setImp({ ...imp, busy: true, msg: "Buscant a doi.org…", err: false });
+    try {
+      const csl = await fetchDoi(imp.doi, list.map((r) => r.id));
+      addImported([csl]);
+      setImp(null);
+    } catch (e) {
+      setImp({ ...imp, busy: false, msg: e instanceof Error ? e.message : String(e), err: true });
+    }
+  };
+
+  const importBib = (text: string) => {
+    const n = addImported(parseBibtex(text));
+    if (n) setImp(null);
+    else setImp((i) => i && { ...i, bib: text, msg: "No hi he trobat cap entrada de BibTeX (han de començar per @book{, @article{…).", err: true });
+  };
 
   const shown = useMemo(() => {
     const f = fold(q.trim(), true, false);
@@ -217,6 +255,14 @@ export function CiteDialog({
           )}
           <div className="mfoot">
             <div>
+              {!form.id && (
+                <button className="btn ghost" onClick={() => {
+                  setForm(null);
+                  setImp({ doi: "", bib: "", busy: false, msg: "", err: false });
+                }}>
+                  Importa per DOI o BibTeX
+                </button>
+              )}
               {form.id && (
                 <button
                   className="btn ghost danger"
@@ -248,7 +294,55 @@ export function CiteDialog({
             <button className="btn ghost" onClick={() => setForm({ id: null, d: emptyDraft })}>
               <Icon name="plus" /> Font nova
             </button>
+            <button className="btn ghost" aria-expanded={imp != null} onClick={() => setImp(imp ? null : { doi: "", bib: "", busy: false, msg: "", err: false })}>
+              Importa
+            </button>
           </div>
+          {imp && (
+            <div className="cite-import">
+              <label>
+                Per DOI
+                <span className="cite-import-row">
+                  <input
+                    value={imp.doi}
+                    placeholder="10.1038/nature12373"
+                    autoFocus
+                    onChange={(e) => setImp({ ...imp, doi: e.target.value })}
+                    onKeyDown={(e) => e.key === "Enter" && imp.doi.trim() && !imp.busy && void importDoi()}
+                  />
+                  <button className="btn" disabled={!imp.doi.trim() || imp.busy} onClick={() => void importDoi()}>
+                    Busca
+                  </button>
+                </span>
+              </label>
+              <label>
+                Des de BibTeX (Zotero, Mendeley…)
+                <textarea rows={3} value={imp.bib} placeholder="Enganxa-hi les entrades @book{…}" onChange={(e) => setImp({ ...imp, bib: e.target.value })} />
+              </label>
+              <span className="cite-import-row">
+                <label className="btn ghost filebtn">
+                  Tria un fitxer .bib
+                  <input
+                    type="file"
+                    accept=".bib,.bibtex,text/plain"
+                    hidden
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) importBib(await f.text());
+                    }}
+                  />
+                </label>
+                <button className="btn" disabled={!imp.bib.trim()} onClick={() => importBib(imp.bib)}>
+                  Afegeix les fonts
+                </button>
+              </span>
+              {imp.msg && (
+                <p className={imp.err ? "cite-import-msg err" : "cite-import-msg"} role={imp.err ? "alert" : "status"}>
+                  {imp.msg}
+                </p>
+              )}
+            </div>
+          )}
           <div className="cite-list" role="group" aria-label="Fonts del document">
             {shown.map((r) => {
               const on = picked.some((x) => x.id === r.id);
@@ -271,7 +365,7 @@ export function CiteDialog({
                 </div>
               );
             })}
-            {!shown.length && <p className="hint">Cap font no coincideix amb «{q}».</p>}
+            {!shown.length && <p className="hint">{q.trim() ? `Cap font no coincideix amb «${q}».` : "Encara no hi ha cap font. Afegeix-ne una de nova o importa-la."}</p>}
           </div>
           {picked.length > 0 && (
             <div className="cite-picked">

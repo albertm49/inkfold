@@ -4,8 +4,8 @@
 // Aquí només hi ha funcions pures: llegir les fonts (tolerant el que s'hagi escrit a mà),
 // formatar-les en estil autor-any (APA, en català) o numèric, i crear claus noves.
 
-export type CiteStyle = "apa" | "num";
-export const CITE_STYLES: Record<CiteStyle, string> = { apa: "Autor i any (APA)", num: "Numèric [1]" };
+export type CiteStyle = "apa" | "num" | "chicago";
+export const CITE_STYLES: Record<CiteStyle, string> = { apa: "Autor i any (APA)", chicago: "Autor i any (Chicago)", num: "Numèric [1]" };
 
 export type RefType = "book" | "article-journal" | "chapter" | "webpage" | "report" | "thesis" | "document";
 export const REF_TYPES: Record<RefType, string> = {
@@ -206,7 +206,7 @@ export function bibOrder(cited: string[], refs: Ref[], style: CiteStyle): string
 }
 
 /** Text de la cita al text: «(Ferrer, 2020, p. 23)» o «[1, p. 23]». `num` dona el número de cada font. */
-export function citeLabel(items: CiteItem[], refs: Map<string, Ref>, style: CiteStyle, num: Map<string, number>): { text: string; missing: string[] } {
+export function citeLabel(items: CiteItem[], refs: Map<string, Ref>, style: CiteStyle, num: Map<string, number>, suf?: Map<string, string>): { text: string; missing: string[] } {
   const missing = items.filter((i) => !refs.has(i.id)).map((i) => i.id);
   if (style === "num") {
     const parts = items.map((i) => {
@@ -219,10 +219,36 @@ export function citeLabel(items: CiteItem[], refs: Map<string, Ref>, style: Cite
   const parts = items.map((i) => {
     const r = refs.get(i.id);
     if (!r) return `${i.id}?`;
+    const y = `${r.year ?? "s. d."}${suf?.get(r.id) ?? ""}`;
+    if (style === "chicago") {
+      // Chicago autor-data: «(Ferrer 2020, 23)», sense coma després de l'autor i sense «p.».
+      const l = (i.locator ?? "").trim();
+      return `${authorsShort(r)} ${y}${l ? `, ${l}` : ""}`;
+    }
     const l = locatorText(i.locator);
-    return `${authorsShort(r)}, ${r.year ?? "s. d."}${l ? `, ${l}` : ""}`;
+    return `${authorsShort(r)}, ${y}${l ? `, ${l}` : ""}`;
   });
   return { text: `(${parts.join("; ")})`, missing };
+}
+
+/**
+ * Lletres per distingir fonts del mateix autor i el mateix any (Ferrer, 2020a; Ferrer, 2020b),
+ * com demanen l'APA i el Chicago. Les lletres segueixen l'ordre dels títols.
+ */
+export function yearSuffixes(refs: Ref[]): Map<string, string> {
+  const groups = new Map<string, Ref[]>();
+  for (const r of refs) {
+    if (!r.author.length) continue;
+    const k = `${fold(r.author.map(famOf).join("|"))}#${r.year ?? "sd"}`;
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  const out = new Map<string, string>();
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    g.sort((a, b) => fold(a.title).localeCompare(fold(b.title), "ca"));
+    g.forEach((r, i) => out.set(r.id, String.fromCharCode(97 + (i % 26))));
+  }
+  return out;
 }
 
 /* ---------- Entrada de la bibliografia ---------- */
@@ -247,11 +273,53 @@ function authorList(a: Name[]) {
 
 const endDot = (t: string) => (/[.?!…]$/.test(t) ? t : t + ".");
 
-/** Entrada en estil APA 7 (adaptat al català: «i» entre autors, «s. d.» sense data). */
-export function bibEntry(r: Ref): Seg[] {
+/** Autors en estil Chicago: el primer amb el cognom davant, la resta amb el nom davant. */
+function chicagoAuthors(a: Name[]) {
+  const first = (n: Name) => (n.literal ? n.literal : n.given ? `${n.family}, ${n.given}` : n.family!);
+  const rest = (n: Name) => (n.literal ? n.literal : n.given ? `${n.given} ${n.family}` : n.family!);
+  const list = a.map((n, i) => (i === 0 ? first(n) : rest(n)));
+  if (list.length === 1) return list[0];
+  if (list.length > 10) return `${list.slice(0, 7).join(", ")} et al`;
+  return `${list.slice(0, -1).join(", ")} i ${list[list.length - 1]}`;
+}
+
+/** Entrada en estil Chicago autor-data (17a ed., adaptat al català). */
+function chicagoEntry(r: Ref, suf: string): Seg[] {
   const out: Seg[] = [];
   const add = (t: string, i = false) => t && out.push({ t, i });
-  const year = `(${r.year ?? "s. d."}).`;
+  const year = `${r.year ?? "s. d."}${suf}.`;
+  const italicTitle = r.type !== "article-journal" && r.type !== "chapter";
+  const title = r.title || "Sense títol";
+  if (r.author.length) add(`${endDot(chicagoAuthors(r.author))} ${year} `);
+  if (italicTitle) add(endDot(title), true);
+  else add(`«${title.replace(/[.]$/, "")}».`);
+  if (!r.author.length) add(` ${year}`);
+  if (r.type === "article-journal" && r.container) {
+    add(" ");
+    add(r.container, true);
+    if (r.volume) add(` ${r.volume}`);
+    if (r.issue) add(` (${r.issue})`);
+    add(r.page ? `: ${r.page.replace(/\s*[-–]\s*/, "-")}.` : ".");
+  } else if (r.type === "chapter" && r.container) {
+    add(" A ");
+    add(r.container, true);
+    add(r.page ? `, ${r.page.replace(/\s*[-–]\s*/, "-")}.` : ".");
+    if (r.publisher) add(` ${r.place ? `${r.place}: ` : ""}${endDot(r.publisher)}`);
+  } else if (r.publisher || r.container) {
+    add(` ${r.place ? `${r.place}: ` : ""}${endDot((r.publisher || r.container)!)}`);
+  }
+  if (r.doi) add(` https://doi.org/${r.doi}.`);
+  else if (r.url) add(` ${r.url}.`);
+  return out;
+}
+
+/** Entrada en estil APA 7 (adaptat al català: «i» entre autors, «s. d.» sense data), o Chicago si es demana.
+ *  `suf` és la lletra que distingeix fonts del mateix autor i any. */
+export function bibEntry(r: Ref, style: CiteStyle = "apa", suf = ""): Seg[] {
+  if (style === "chicago") return chicagoEntry(r, suf);
+  const out: Seg[] = [];
+  const add = (t: string, i = false) => t && out.push({ t, i });
+  const year = `(${r.year ?? "s. d."}${style === "apa" ? suf : ""}).`;
   const italicTitle = r.type === "book" || r.type === "webpage" || r.type === "report" || r.type === "thesis" || r.type === "document";
   const title = r.title || "Sense títol";
   if (r.author.length) {
@@ -286,9 +354,164 @@ export function bibEntry(r: Ref): Seg[] {
   return out;
 }
 
-export const entryText = (r: Ref) => bibEntry(r).map((x) => x.t).join("");
+export const entryText = (r: Ref, style: CiteStyle = "apa", suf = "") => bibEntry(r, style, suf).map((x) => x.t).join("");
 /** La mateixa entrada en Markdown (cursives amb `*`). */
-export const entryMarkdown = (r: Ref) =>
-  bibEntry(r)
+export const entryMarkdown = (r: Ref, style: CiteStyle = "apa", suf = "") =>
+  bibEntry(r, style, suf)
     .map((x) => (x.i ? x.t.replace(/^(\s*)(.*?)(\s*)$/, (_m, a, b, c) => (b ? `${a}*${b.replace(/\*/g, "\\*")}*${c}` : _m)) : x.t.replace(/\*/g, "\\*")))
     .join("");
+
+/* ---------- Importar fonts ---------- */
+
+/** Treu les claus i ordres de LaTeX més habituals d'un camp de BibTeX («{\\'e}» → «é»). */
+function texText(t: string) {
+  const acc: Record<string, Record<string, string>> = {
+    "'": { a: "á", e: "é", i: "í", o: "ó", u: "ú", A: "Á", E: "É", I: "Í", O: "Ó", U: "Ú" },
+    "`": { a: "à", e: "è", i: "ì", o: "ò", u: "ù", A: "À", E: "È", O: "Ò" },
+    '"': { a: "ä", e: "ë", i: "ï", o: "ö", u: "ü", A: "Ä", O: "Ö", U: "Ü" },
+    "^": { a: "â", e: "ê", i: "î", o: "ô", u: "û" },
+    "~": { n: "ñ", N: "Ñ", a: "ã", o: "õ" },
+    c: { c: "ç", C: "Ç" },
+  };
+  return t
+    .replace(/\\([`'"^~]|c\s?)\{?\\?([a-zA-Z])\}?/g, (m, a: string, ch: string) => acc[a.trim()]?.[ch] ?? m)
+    .replace(/\\l\.?l/g, "l·l")
+    .replace(/\\&/g, "&")
+    .replace(/\\textit\{([^}]*)\}|\\emph\{([^}]*)\}/g, (_m, a, b) => a ?? b)
+    .replace(/[{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const BIB_TYPES: Record<string, RefType> = {
+  book: "book",
+  article: "article-journal",
+  incollection: "chapter",
+  inbook: "chapter",
+  inproceedings: "chapter",
+  online: "webpage",
+  misc: "document",
+  techreport: "report",
+  report: "report",
+  phdthesis: "thesis",
+  mastersthesis: "thesis",
+  thesis: "thesis",
+};
+
+/** Llegeix un fitxer BibTeX o BibLaTeX (de Zotero, Mendeley…) i torna les fonts en CSL, a punt per desar. */
+export function parseBibtex(src: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const re = /@(\w+)\s*\{\s*([^,\s]+)\s*,/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src))) {
+    const kind = m[1].toLowerCase();
+    if (kind === "comment" || kind === "string" || kind === "preamble") continue;
+    // Camps fins a la clau de tancament que equilibra la de l'entrada.
+    let i = re.lastIndex;
+    let depth = 1;
+    const start = i;
+    for (; i < src.length && depth > 0; i++) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}") depth--;
+    }
+    const body = src.slice(start, i - 1);
+    re.lastIndex = i;
+    const f: Record<string, string> = {};
+    let j = 0;
+    while (j < body.length) {
+      const fm = /\s*([A-Za-z][\w-]*)\s*=\s*/y;
+      fm.lastIndex = j;
+      const k = fm.exec(body);
+      if (!k) break;
+      j = fm.lastIndex;
+      let v = "";
+      if (body[j] === "{") {
+        let d = 0;
+        const s0 = j;
+        for (; j < body.length; j++) {
+          if (body[j] === "{") d++;
+          else if (body[j] === "}" && --d === 0) break;
+        }
+        v = body.slice(s0 + 1, j);
+        j++;
+      } else if (body[j] === '"') {
+        const e = body.indexOf('"', j + 1);
+        v = body.slice(j + 1, e < 0 ? body.length : e);
+        j = e < 0 ? body.length : e + 1;
+      } else {
+        const e = body.slice(j).search(/[,\n]/);
+        v = body.slice(j, e < 0 ? body.length : j + e);
+        j = e < 0 ? body.length : j + e;
+      }
+      f[k[1].toLowerCase()] = v;
+      const c = body.indexOf(",", j);
+      j = c < 0 ? body.length : c + 1;
+    }
+    const names = (v?: string) =>
+      (v ?? "")
+        .split(/\s+and\s+/i)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => (/^\{.*\}$/.test(x) ? { literal: texText(x) } : parseName(texText(x))))
+        .filter((x): x is Name => !!x);
+    const year = parseInt((f.year || f.date || "").slice(0, 4), 10);
+    const r: Omit<Ref, "raw"> = {
+      id: m[2],
+      type: BIB_TYPES[kind] ?? "document",
+      author: names(f.author || f.editor),
+      year: Number.isFinite(year) ? year : undefined,
+      title: texText(f.title || ""),
+      publisher: texText(f.publisher || f.institution || f.school || f.organization || "") || undefined,
+      place: texText(f.address || f.location || "") || undefined,
+      container: texText(f.journal || f.journaltitle || f.booktitle || "") || undefined,
+      volume: f.volume ? texText(f.volume) : undefined,
+      issue: f.number || f.issue ? texText(f.number || f.issue) : undefined,
+      page: f.pages ? texText(f.pages).replace(/--/g, "-") : undefined,
+      doi: f.doi ? texText(f.doi) : undefined,
+      url: f.url ? f.url.trim() : undefined,
+    };
+    out.push(toCsl(r));
+  }
+  return out;
+}
+
+/** Converteix la resposta CSL-JSON de doi.org en una font (amb una clau nova que no es repeteixi). */
+export function fromCslJson(j: Record<string, unknown>, taken: Iterable<string>): Record<string, unknown> {
+  const tmap: Record<string, RefType> = { "journal-article": "article-journal", "article-journal": "article-journal", book: "book", "book-chapter": "chapter", chapter: "chapter", report: "report", thesis: "thesis", dissertation: "thesis", webpage: "webpage" };
+  const issued = (j.issued ?? j["published-print"] ?? j["published-online"]) as { "date-parts"?: number[][] } | undefined;
+  const year = issued?.["date-parts"]?.[0]?.[0];
+  const author = (Array.isArray(j.author) ? j.author : []).map((a) => parseName(a)).filter((x): x is Name => !!x);
+  const first = (v: unknown) => (Array.isArray(v) ? s(v[0]) : s(v));
+  const r: Omit<Ref, "raw"> = {
+    id: "",
+    type: tmap[s(j.type)] ?? "document",
+    author,
+    year: typeof year === "number" ? year : undefined,
+    title: first(j.title),
+    container: first(j["container-title"]) || undefined,
+    publisher: s(j.publisher) || undefined,
+    place: s(j["publisher-place"]) || undefined,
+    volume: s(j.volume) || undefined,
+    issue: s(j.issue) || undefined,
+    page: s(j.page) || undefined,
+    doi: s(j.DOI) || undefined,
+    url: s(j.URL) || undefined,
+  };
+  r.id = newRefId(r, taken);
+  return toCsl(r);
+}
+
+/** Busca una font per DOI a doi.org (format CSL-JSON). Accepta «10.xxx/…» o l'enllaç sencer. */
+export async function fetchDoi(doi: string, taken: Iterable<string>): Promise<Record<string, unknown>> {
+  const d = doi.trim().replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, "").replace(/^doi:\s*/i, "");
+  if (!/^10\.\d{4,9}\/\S+$/.test(d)) throw new Error("Això no sembla un DOI. Ha de començar per 10. (per exemple, 10.1038/nature12373).");
+  let res: Response;
+  try {
+    res = await fetch(`https://doi.org/${encodeURIComponent(d).replace(/%2F/g, "/")}`, { headers: { Accept: "application/vnd.citationstyles.csl+json" } });
+  } catch {
+    throw new Error("No s'ha pogut connectar amb doi.org. Comprova la connexió.");
+  }
+  if (res.status === 404) throw new Error("No s'ha trobat cap publicació amb aquest DOI.");
+  if (!res.ok) throw new Error(`doi.org ha respost amb un error (${res.status}).`);
+  return fromCslJson((await res.json()) as Record<string, unknown>, taken);
+}

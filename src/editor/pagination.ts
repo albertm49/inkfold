@@ -8,6 +8,9 @@ import type { MeasuredBlock } from "../lib/page";
 /** Espai entre fulls. `inline`: dins d'un paràgraf partit (es dibuixa com a salt de línia alt). */
 export type Spacer = { pos: number; height: number; manual: boolean; breakPos: number | null; inline?: boolean; inList?: boolean; row?: boolean };
 
+/** Columnes de diari: un bloc (o un tros d'un paràgraf, `inline`) es desplaça fins a la seva columna. */
+export type Shift = { from: number; to: number; dx: number; dy: number; kind: "node" | "inline" };
+
 const key = new PluginKey<DecorationSet>("pagination");
 
 export const Pagination = Extension.create({
@@ -33,8 +36,11 @@ export const Pagination = Extension.create({
 let spacerSig: string | null = null;
 
 /** Posa (o treu, amb una llista buida) els espais entre fulls. Només despatxa si han canviat. */
-export function setSpacers(editor: Editor, spacers: Spacer[], onRemoveBreak: (pos: number) => void) {
-  const sig = spacers.map((s) => `${s.pos}:${s.height.toFixed(2)}:${s.manual ? 1 : 0}:${s.inline ? "i" : s.inList ? "l" : s.row ? "r" : "b"}`).join("|");
+export function setSpacers(editor: Editor, spacers: Spacer[], onRemoveBreak: (pos: number) => void, shifts: Shift[] = []) {
+  const sig =
+    spacers.map((s) => `${s.pos}:${s.height.toFixed(2)}:${s.manual ? 1 : 0}:${s.inline ? "i" : s.inList ? "l" : s.row ? "r" : "b"}`).join("|") +
+    "#" +
+    shifts.map((x) => `${x.from}-${x.to}:${x.dx.toFixed(1)},${x.dy.toFixed(1)}${x.kind[0]}`).join("|");
   if (sig === spacerSig) return;
   spacerSig = sig;
   const doc = editor.view.state.doc;
@@ -82,7 +88,12 @@ export function setSpacers(editor: Editor, spacers: Spacer[], onRemoveBreak: (po
       { side: -1, key: `sp-${s.pos}-${s.height.toFixed(2)}-${s.manual}-${s.inline ? "i" : s.inList ? "l" : "b"}`, ignoreSelection: true },
     ),
   );
-  const tr = editor.view.state.tr.setMeta(key, DecorationSet.create(doc, [...decos, ...rowDecos]));
+  const shiftDecos = shifts.flatMap((x) => {
+    const attrs = { class: "pg-off", style: `position: relative; left: ${x.dx.toFixed(2)}px; top: ${x.dy.toFixed(2)}px` };
+    if (x.to > doc.content.size || x.from >= x.to) return [];
+    return [x.kind === "inline" ? Decoration.inline(x.from, x.to, attrs) : Decoration.node(x.from, x.to, attrs)];
+  });
+  const tr = editor.view.state.tr.setMeta(key, DecorationSet.create(doc, [...decos, ...rowDecos, ...shiftDecos]));
   tr.setMeta("addToHistory", false);
   editor.view.dispatch(tr);
 }
