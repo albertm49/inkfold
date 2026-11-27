@@ -13,11 +13,34 @@ import { api } from "./api";
 import { FONTS, TEMPLATES, type PageCfg } from "./page";
 
 export type Provider = "claude" | "openai" | "gemini";
-export const PROVIDERS: Record<Provider, { name: string; company: string; keyHint: string; keyRe: RegExp; keyUrl: string; keyUrlLabel: string }> = {
-  claude: { name: "Claude", company: "Anthropic", keyHint: "sk-ant-…", keyRe: /^sk-ant-/, keyUrl: "https://console.anthropic.com/settings/keys", keyUrlLabel: "console.anthropic.com" },
-  openai: { name: "ChatGPT", company: "OpenAI", keyHint: "sk-…", keyRe: /^sk-/, keyUrl: "https://platform.openai.com/api-keys", keyUrlLabel: "platform.openai.com" },
-  gemini: { name: "Gemini", company: "Google", keyHint: "AIza…", keyRe: /^AIza/, keyUrl: "https://aistudio.google.com/apikey", keyUrlLabel: "aistudio.google.com" },
+export const PROVIDERS: Record<Provider, { name: string; company: string; keyHint: string; keyUrl: string; keyUrlLabel: string }> = {
+  claude: { name: "Claude", company: "Anthropic", keyHint: "sk-ant-…", keyUrl: "https://console.anthropic.com/settings/keys", keyUrlLabel: "console.anthropic.com" },
+  openai: { name: "ChatGPT", company: "OpenAI", keyHint: "sk-…", keyUrl: "https://platform.openai.com/api-keys", keyUrlLabel: "platform.openai.com" },
+  gemini: { name: "Gemini", company: "Google", keyHint: "La clau de Google AI Studio", keyUrl: "https://aistudio.google.com/apikey", keyUrlLabel: "aistudio.google.com" },
 };
+
+/**
+ * Si una clau és clarament d'un altre servei, de quin (per avisar abans d'enviar-la enlloc).
+ * No es comprova el format de la clau del servei triat: els formats canvien (Google en fa servir més d'un);
+ * per saber si és bona, es prova contra el servei (`verifyKey`).
+ */
+export function keyLooksLike(k: string): Provider | null {
+  if (/^sk-ant-/.test(k)) return "claude";
+  if (/^AIza/.test(k)) return "gemini";
+  if (/^sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}$/.test(k)) return "openai";
+  return null;
+}
+
+/** Comprova la clau desada amb una petició petita al servei. Torna l'error en català o null si és bona. */
+export async function verifyKey(p: Provider): Promise<AiError | null> {
+  try {
+    if (p === "claude") await (await getClient()).models.list({ limit: 1 });
+    else await listModels(p);
+    return null;
+  } catch (e) {
+    return explain(e);
+  }
+}
 
 export const AI_MODEL = "claude-opus-5-5";
 /** Si Claude declina una petició, l'API la torna a provar amb un altre model dins de la mateixa crida. */

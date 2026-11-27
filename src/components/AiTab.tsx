@@ -5,7 +5,7 @@ import { useEditorState } from "@tiptap/react";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
-import { AI_LANGS, AiError, currentModel, currentProvider, designDocument, listModels, modelLabel, PROVIDERS, reviewText, setModel, setProvider, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type Provider, type WriteAction } from "../lib/ai";
+import { AI_LANGS, AiError, currentModel, keyLooksLike, verifyKey, currentProvider, designDocument, listModels, modelLabel, PROVIDERS, reviewText, setModel, setProvider, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type Provider, type WriteAction } from "../lib/ai";
 import { api, errMsg } from "../lib/api";
 import type { PageCfg } from "../lib/page";
 import { useStore } from "../store";
@@ -205,6 +205,7 @@ function ProviderPicker({ value, onChange }: { value: Provider; onChange: (p: Pr
 function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvider: (p: Provider) => void; onDone: () => void }) {
   const [key, setKey] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const P = PROVIDERS[provider];
   return (
     <form
@@ -212,16 +213,29 @@ function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvi
       onSubmit={async (e) => {
         e.preventDefault();
         const k = key.trim();
-        if (!P.keyRe.test(k) || (provider === "openai" && /^sk-ant-/.test(k))) {
-          setErr(`Una clau de l'API de ${P.name} comença per «${P.keyHint.replace("…", "")}».`);
+        const other = keyLooksLike(k);
+        if (other && other !== provider) {
+          setErr(`Aquesta clau sembla de ${PROVIDERS[other].name}, no de ${P.name}. Tria ${PROVIDERS[other].name} a dalt o enganxa una clau de ${P.name}.`);
           return;
         }
+        setErr(null);
+        setChecking(true);
         try {
           await api.aiKeySet(k, provider);
+          // Es prova la clau amb el servei: si la rebutja, no es queda desada.
+          const bad = await verifyKey(provider);
+          if (bad && bad.kind === "auth") {
+            await api.aiKeySet("", provider);
+            setErr(`${P.name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.`);
+            return;
+          }
+          if (bad && bad.kind === "net") setErr(null);
           setKey("");
           onDone();
         } catch (er) {
           setErr(errMsg(er));
+        } finally {
+          setChecking(false);
         }
       }}
     >
@@ -247,8 +261,8 @@ function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvi
       </ol>
       <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={P.keyHint} aria-label={`Clau de l'API de ${P.name}`} autoComplete="off" spellCheck={false} />
       {err && <span className="hint err">{err}</span>}
-      <button className="btn" type="submit" disabled={!key.trim()}>
-        Connecta
+      <button className="btn" type="submit" disabled={!key.trim() || checking}>
+        {checking ? "Comprovant la clau…" : "Connecta"}
       </button>
     </form>
   );
