@@ -35,6 +35,8 @@ export function setAssetResolver(doc: string, fn: Resolver | null) {
 export function primeAsset(src: string, data: string) {
   cache.set(src, data);
 }
+/** Dades d'una imatge ja llegida (per a l'exportació, que no pot esperar). */
+export const cachedAsset = (src: string) => (isRemote(src) ? src : cache.get(src));
 export const isRemote = (src: string) => /^(https?:|data:|blob:)/i.test(src);
 export function resolveAsset(src: string): Promise<string> {
   if (!src) return Promise.reject(new Error("Sense imatge"));
@@ -68,25 +70,27 @@ const decodeSrc = (s: string) => {
 const escAlt = (s: string) => s.replace(/[[\]\\]/g, (c) => "\\" + c).replace(/\n/g, " ");
 const escTitle = (s: string) => s.replace(/"/g, "'");
 
-/** Separa el títol real de la mida i l'alineació («60% · dreta»). */
-export function parseLayout(title: string | null | undefined): { title: string | null; width: number | null; align: ImgAlign } {
+/** Separa el títol real de la mida, l'alineació i l'ajust del text («40% · dreta · ajustat»). */
+export function parseLayout(title: string | null | undefined): { title: string | null; width: number | null; align: ImgAlign; wrap: boolean } {
   const t = (title ?? "").trim();
   const parts = t.split(/\s*\|\s*/);
   const last = parts[parts.length - 1];
-  const m = /^(?:(\d{1,3})\s*%)?\s*(?:·\s*)?(esquerra|centre|dreta)?$/i.exec(last);
+  const m = /^(?:(\d{1,3})\s*%)?\s*(?:·\s*)?(esquerra|centre|dreta)?(?:\s*·\s*(ajustat))?$/i.exec(last);
   if (last && m && (m[1] || m[2])) {
     const w = m[1] ? Math.max(5, Math.min(100, +m[1])) : null;
-    return { title: parts.slice(0, -1).join(" | ") || null, width: w, align: m[2] ? WORD_ALIGN[m[2].toLowerCase()] : "center" };
+    const align = m[2] ? WORD_ALIGN[m[2].toLowerCase()] : "center";
+    return { title: parts.slice(0, -1).join(" | ") || null, width: w, align, wrap: !!m[3] && align !== "center" };
   }
-  return { title: t || null, width: null, align: "center" };
+  return { title: t || null, width: null, align: "center", wrap: false };
 }
 
-export function layoutTitle(a: { title?: string | null; width?: number | null; align?: ImgAlign }) {
-  const lay = [a.width && a.width < 100 ? `${a.width}%` : a.width === 100 ? "100%" : "", a.align && a.align !== "center" ? ALIGN_WORD[a.align] : ""].filter(Boolean).join(" · ");
+export function layoutTitle(a: { title?: string | null; width?: number | null; align?: ImgAlign; wrap?: boolean }) {
+  const side = a.align && a.align !== "center";
+  const lay = [a.width && a.width < 100 ? `${a.width}%` : a.width === 100 ? "100%" : "", side ? ALIGN_WORD[a.align!] : "", side && a.wrap ? "ajustat" : ""].filter(Boolean).join(" · ");
   return [a.title || "", lay].filter(Boolean).join(" | ");
 }
 
-export function imageMarkdown(a: { src: string; alt?: string | null; title?: string | null; width?: number | null; align?: ImgAlign }) {
+export function imageMarkdown(a: { src: string; alt?: string | null; title?: string | null; width?: number | null; align?: ImgAlign; wrap?: boolean }) {
   const t = layoutTitle(a);
   return `![${escAlt(a.alt || "")}](${mdSrc(a.src)}${t ? ` "${escTitle(t)}"` : ""})`;
 }
@@ -133,6 +137,8 @@ export const Image = Node.create({
       title: { default: null },
       width: { default: null },
       align: { default: "center" },
+      /** Text al voltant: la imatge (a l'esquerra o a la dreta) flota i el text l'envolta. */
+      wrap: { default: false },
     };
   },
 
@@ -143,7 +149,7 @@ export const Image = Node.create({
         getAttrs: (el) => {
           const e = el as HTMLElement;
           const img = e.querySelector("img");
-          return { src: e.dataset.src || img?.getAttribute("src") || "", alt: img?.alt || "", width: e.dataset.width ? +e.dataset.width : null, align: (e.dataset.align as ImgAlign) || "center" };
+          return { src: e.dataset.src || img?.getAttribute("src") || "", alt: img?.alt || "", width: e.dataset.width ? +e.dataset.width : null, align: (e.dataset.align as ImgAlign) || "center", wrap: e.classList.contains("wrap") };
         },
       },
       {
@@ -163,7 +169,7 @@ export const Image = Node.create({
     const a = node.attrs;
     return [
       "figure",
-      mergeAttributes({ class: `qimg al-${a.align}`, "data-src": a.src, "data-align": a.align, "data-width": a.width ?? undefined, style: a.width ? `--w:${a.width}%` : undefined }),
+      mergeAttributes({ class: `qimg al-${a.align}${a.wrap && a.align !== "center" ? " wrap" : ""}`, "data-src": a.src, "data-align": a.align, "data-width": a.width ?? undefined, style: a.width ? `--w:${a.width}%` : undefined }),
       ["img", { src: a.src, alt: a.alt, title: a.title ?? undefined }],
     ];
   },
@@ -198,7 +204,7 @@ export const Image = Node.create({
       img.addEventListener("load", () => selected && place());
       const apply = (n: PMNode) => {
         const a = n.attrs;
-        box.className = `qimg al-${a.align}${selected ? " ProseMirror-selectednode" : ""}`;
+        box.className = `qimg al-${a.align}${a.wrap && a.align !== "center" ? " wrap" : ""}${selected ? " ProseMirror-selectednode" : ""}`;
         box.dataset.align = a.align;
         if (a.width) {
           box.style.setProperty("--w", `${a.width}%`);
@@ -284,7 +290,7 @@ export const Image = Node.create({
     // També arriben aquí les imatges en línia de marked (amb `href`): es tornen bloc.
     const src = t.src ?? t.href ?? "";
     const lay = t.src != null ? t : { ...parseLayout(t.title), alt: t.text ?? "" };
-    return { type: "image", attrs: { src, alt: lay.alt ?? "", title: lay.title ?? null, width: lay.width ?? null, align: lay.align ?? "center" } };
+    return { type: "image", attrs: { src, alt: lay.alt ?? "", title: lay.title ?? null, width: lay.width ?? null, align: lay.align ?? "center", wrap: !!(lay as { wrap?: boolean }).wrap } };
   },
   renderMarkdown: (node: { attrs?: Record<string, unknown> }) => imageMarkdown(node.attrs as never),
 });

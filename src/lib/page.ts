@@ -172,6 +172,8 @@ export type MeasuredBlock = {
   minFirst?: number;
   /** Alçada que s'afegeix a cada continuació (taules: la capçalera repetida). */
   repeatHead?: number;
+  /** Imatges amb el text al voltant: no ocupen lloc al flux (`h` = 0), però necessiten aquest espai al full. */
+  need?: number;
   /** Notes al peu que es criden dins del bloc: `line` és la línia (o l'element) on hi ha la crida. */
   notes?: { id: number; line: number; h: number }[];
 };
@@ -297,6 +299,8 @@ export function layoutBlocks(blocks: MeasuredBlock[], contentH: number, firstOff
       newPage();
       pendingBreak = false;
     }
+    // Una imatge flotant que no hi cap passa sencera al full següent (el text de sota la seguirà).
+    if (b.need && b.need > avail(page) + 0.5 && (used[page] > 0 || firstOnPage >= 0)) newPage();
     if (b.h + need(page, sum(b.notes ?? [])) > avail(page) + 0.5) {
       // Primer, provem de partir-lo aquí mateix.
       if (trySplit(i, b, Math.max(used[page] > 0 ? (b.minLines ?? 1) : 1, b.minFirst ?? 1))) return;

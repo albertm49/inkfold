@@ -181,7 +181,11 @@ export function measureBlocks(editor: Editor, origin: HTMLElement, scale: number
     out.oldSplit.push(cutH / scale);
     pendingSp = 0;
     const h = (r.height - cutH) / scale;
-    if (n.type === "pageBreak") {
+    if (n.type === "image" && el.classList.contains("wrap")) {
+      // Flota: el text del costat ja es mesura amb l'espai que li deixa.
+      out.blocks.push({ h: 0, need: h });
+      out.anchors.push(null);
+    } else if (n.type === "pageBreak") {
       out.blocks.push({ h: 0, brk: true });
       out.anchors.push(null);
     } else if (n.type === "paragraph") {

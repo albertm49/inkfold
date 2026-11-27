@@ -17,6 +17,11 @@ import {
   Header,
   HeadingLevel,
   ImageRun,
+  HorizontalPositionAlign,
+  HorizontalPositionRelativeFrom,
+  TextWrappingSide,
+  TextWrappingType,
+  VerticalPositionRelativeFrom,
   LevelFormat,
   Packer,
   PageBreak,
@@ -108,7 +113,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   const imgs = new Map<string, Img | null>();
   const srcs: string[] = [];
   doc.descendants((n) => {
-    if ((n.type.name === "image" || n.type.name === "signature") && n.attrs.src) srcs.push(String(n.attrs.src));
+    if ((n.type.name === "image" || n.type.name === "signature" || n.type.name === "freeBox") && n.attrs.src) srcs.push(String(n.attrs.src));
   });
   await Promise.all(
     [...new Set(srcs)].map(async (s) => {
@@ -206,20 +211,75 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   let h2 = 0;
   let h3 = 0;
 
-  const imageParagraph = (src: string, widthPct: number | null, align: unknown, maxH = box.contentH) => {
+  const imageParagraph = (src: string, widthPct: number | null, align: unknown, maxH = box.contentH, wrap = false) => {
     const im = imgs.get(src);
     if (!im) return new Paragraph({ children: [new TextRun({ text: "[Imatge que no s'ha trobat]", italics: true, color: "8A3B2B" })] });
-    let w = widthPct ? (box.contentW * widthPct) / 100 : Math.min(im.w, box.contentW);
+    let w = widthPct ? (box.colW * widthPct) / 100 : Math.min(im.w, box.colW);
     let h = (w * im.h) / im.w;
     if (h > maxH) {
       w = (w * maxH) / h;
       h = maxH;
+    }
+    if (wrap) {
+      // Text al voltant: imatge flotant ancorada al paràgraf (Word hi fa passar el text pel costat).
+      const gap = Math.round(4 * (96 / 25.4) * 9525);
+      return new Paragraph({
+        spacing: { after: 0, line: 240 },
+        keepNext: true,
+        children: [
+          new ImageRun({
+            type: im.type,
+            data: im.data,
+            transformation: { width: pxToEmuPx(w), height: pxToEmuPx(h) },
+            floating: {
+              horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, align: align === "right" ? HorizontalPositionAlign.RIGHT : HorizontalPositionAlign.LEFT },
+              verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 },
+              wrap: { type: TextWrappingType.SQUARE, side: TextWrappingSide.BOTH_SIDES },
+              margins: { left: align === "right" ? gap : 0, right: align === "right" ? 0 : gap, bottom: gap },
+            },
+          }),
+        ],
+      });
     }
     return new Paragraph({
       alignment: alignOf(align) ?? AlignmentType.CENTER,
       keepNext: true,
       children: [new ImageRun({ type: im.type, data: im.data, transformation: { width: pxToEmuPx(w), height: pxToEmuPx(h) } })],
     });
+  };
+
+  /** Imatges lliures: flotants respecte del full, al mateix lloc. Van ancorades al primer bloc del seu full. */
+  const freeImgs: { page: number; x: number; y: number; w: number; src: string }[] = [];
+  doc.forEach((n) => {
+    if (n.type.name === "freeBox" && n.attrs.src) freeImgs.push({ page: Number(n.attrs.page) || 1, x: +n.attrs.x, y: +n.attrs.y, w: +n.attrs.w, src: String(n.attrs.src) });
+  });
+  const anchored = new Set<number>();
+  const freeAnchor = (page: number) => {
+    if (anchored.has(page)) return;
+    anchored.add(page);
+    const mine = freeImgs.filter((f) => f.page === page && imgs.get(f.src));
+    if (!mine.length) return;
+    const mm = 96 / 25.4;
+    children.push(
+      new Paragraph({
+        spacing: { after: 0, line: 240 },
+        children: mine.map((f) => {
+          const im = imgs.get(f.src)!;
+          const w = f.w * mm;
+          return new ImageRun({
+            type: im.type,
+            data: im.data,
+            transformation: { width: pxToEmuPx(w), height: pxToEmuPx((w * im.h) / im.w) },
+            floating: {
+              horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: Math.round(f.x * mm * 9525) },
+              verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: Math.round(f.y * mm * 9525) },
+              wrap: { type: TextWrappingType.NONE },
+              allowOverlap: true,
+            },
+          });
+        }),
+      }),
+    );
   };
 
   function list(n: PMNode, ordered: boolean, level: number, inst: number, base: RunStyle = {}) {
@@ -311,7 +371,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       children.push(new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE }, borders: { top: line, bottom: line, left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, insideHorizontal: line, insideVertical: { style: BorderStyle.SINGLE, size: 4, color: "ECE5D8" } } }));
       children.push(new Paragraph({ children: [] }));
     } else if (t === "image") {
-      children.push(imageParagraph(String(n.attrs.src), n.attrs.width ? Number(n.attrs.width) : null, n.attrs.align));
+      children.push(imageParagraph(String(n.attrs.src), n.attrs.width ? Number(n.attrs.width) : null, n.attrs.align, box.contentH, !!n.attrs.wrap && n.attrs.align !== "center"));
     } else if (t === "signature") {
       const a = n.attrs;
       const al = alignOf(a.align) ?? AlignmentType.LEFT;
@@ -370,7 +430,10 @@ export async function buildDocx(input: DocxInput): Promise<string> {
     }
     // Les notes lliures (ancorades al full) no tenen equivalent al flux de Word: no s'exporten.
   };
-  doc.forEach((n, _o, i) => block(n, i));
+  doc.forEach((n, _o, i) => {
+    if (freeImgs.length && n.type.name !== "freeBox") freeAnchor(input.pageOf ? (input.pageOf[i] ?? 0) + 1 : 1);
+    block(n, i);
+  });
 
   /* ---------- Capçalera i peu ---------- */
   const hf = (tpl: string) => {

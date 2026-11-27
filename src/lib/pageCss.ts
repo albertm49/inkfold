@@ -52,6 +52,12 @@ figure.qimg.al-right, figure.qsig.al-right { align-items: flex-end; }
 figure.qimg img { display: block; width: var(--w, auto); max-width: 100%; height: auto; }
 .pflow figure.qimg img { max-height: calc(var(--pcontenth, 1000px) - 2.5em); object-fit: contain; }
 figure.qimg.missing img { display: none; }
+/* Text al voltant: la imatge flota a un costat i el text l'envolta. La mida és un % de l'amplada del text. */
+figure.qimg.wrap { width: var(--w, 40%); box-sizing: border-box; }
+figure.qimg.wrap img { width: 100%; }
+figure.qimg.wrap.al-left { float: left; padding: .2em 1.1em .5em 0 !important; }
+figure.qimg.wrap.al-right { float: right; padding: .2em 0 .5em 1.1em !important; }
+.pflow .pm > p { display: block; }
 figure.qimg.missing::after { content: attr(data-msg); display: block; width: 100%; box-sizing: border-box; padding: 18px 14px; border: 1.5px dashed #CDBFA8; border-radius: 6px; color: #8A3B2B; font: 13px/1.4 var(--f-ui); text-align: center; }
 figure.qsig img, figure.qsig figcaption { width: var(--w, 40%); box-sizing: border-box; }
 figure.qsig img { display: block; height: auto; max-height: 30mm; object-fit: contain; object-position: left bottom; }

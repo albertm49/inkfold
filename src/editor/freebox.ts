@@ -8,7 +8,10 @@
 // i a la vista Flux es veu com una fitxa petita.
 import { Node, type MarkdownToken } from "@tiptap/core";
 
-export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string };
+/** `src`: imatge lliure (en lloc de text). Al fitxer, el bloc conté la imatge en Markdown: `![alt](adjunts/foto.png)`. */
+export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string };
+
+const IMG = /^!\[((?:\\.|[^\]\\])*)\]\(\s*(<[^>\n]+>|[^\s)]+)\s*\)\s*$/;
 
 export const newFreeId = () => Math.random().toString(36).slice(2, 10);
 
@@ -36,7 +39,21 @@ export const escapeFree = (t: string) => t.replace(/^(\\*):::[ \t]*$/gm, "\\$1::
 export const unescapeFree = (t: string) => t.replace(/^\\(\\*:::[ \t]*)$/gm, "$1");
 
 export function freeToMarkdown(a: FreeBoxAttrs) {
-  return `::: free page=${a.page} x=${round(a.x)} y=${round(a.y)} w=${round(a.w)} id=${a.id}\n${escapeFree(a.text || "")}\n:::`;
+  const body = a.src ? `![${(a.alt || "").replace(/[[\]\\]/g, (c) => "\\" + c)}](${a.src.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29")})` : escapeFree(a.text || "");
+  return `::: free page=${a.page} x=${round(a.x)} y=${round(a.y)} w=${round(a.w)} id=${a.id}\n${body}\n:::`;
+}
+
+/** Si el text del bloc és només una imatge, és una imatge lliure. */
+export function freeImageOf(text: string): { src: string; alt: string } | null {
+  const m = IMG.exec(text.trim());
+  if (!m) return null;
+  let src = m[2].startsWith("<") ? m[2].slice(1, -1) : m[2];
+  try {
+    if (!/^(https?:|data:)/i.test(src)) src = decodeURI(src);
+  } catch {
+    /* es queda tal com és */
+  }
+  return { src, alt: m[1].replace(/\\([[\]\\])/g, "$1") };
 }
 
 export const FreeBox = Node.create({
@@ -54,6 +71,8 @@ export const FreeBox = Node.create({
       y: { default: 20 },
       w: { default: 60 },
       text: { default: "" },
+      src: { default: "" },
+      alt: { default: "" },
     };
   },
 
@@ -72,8 +91,8 @@ export const FreeBox = Node.create({
     const a = node.attrs as FreeBoxAttrs;
     return [
       "aside",
-      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": `Nota lliure · full ${a.page}` },
-      a.text || "(buida)",
+      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": `${a.src ? "Imatge lliure" : "Nota lliure"} · full ${a.page}` },
+      a.src ? a.alt || a.src.split("/").pop() || "" : a.text || "(buida)",
     ];
   },
   renderText: () => "",
@@ -90,6 +109,8 @@ export const FreeBox = Node.create({
   },
   parseMarkdown: (token: MarkdownToken) => {
     const t = token as MarkdownToken & { attrsSrc: string; text: string };
+    const img = freeImageOf(t.text);
+    if (img) return { type: "freeBox", attrs: { ...parseFreeAttrs(t.attrsSrc), text: "", ...img } };
     return { type: "freeBox", attrs: { ...parseFreeAttrs(t.attrsSrc), text: unescapeFree(t.text) } };
   },
   renderMarkdown: (node: { attrs?: Partial<FreeBoxAttrs> }) => freeToMarkdown({ id: newFreeId(), page: 1, x: 20, y: 20, w: 60, text: "", ...(node.attrs as object) } as FreeBoxAttrs),

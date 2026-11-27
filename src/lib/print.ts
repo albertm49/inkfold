@@ -12,7 +12,7 @@ export type PageSource = {
   draft: boolean;
   showHeaders: boolean;
   /** Notes lliures, ancorades a un full. */
-  boxes?: FreeBoxAttrs[];
+  boxes?: (FreeBoxAttrs & { data?: string })[];
   /** Paràgrafs i llistes partits: punt del DOM on comença el tros que continua al full `page`. */
   cuts?: { index: number; page: number; at: { node: Node; offset: number } }[];
   /** Notes al peu: a quin full va cada una, amb el seu número i el seu text. */
@@ -113,11 +113,17 @@ export function buildPages(src: PageSource): HTMLElement {
 
   for (const b of src.boxes ?? []) {
     const pg = root.children[b.page - 1] as HTMLElement | undefined;
-    if (!pg || !b.text.trim()) continue;
+    if (!pg || (!b.text.trim() && !b.src)) continue;
     const d = document.createElement("div");
     d.className = "free-print pflow";
     d.style.cssText = `left:${b.x * MM}px;top:${b.y * MM}px;width:${b.w * MM}px`;
-    d.textContent = b.text;
+    if (b.src) {
+      // Imatge lliure: amb les dades ja llegides (l'HTML exportat la porta a dins).
+      const img = document.createElement("img");
+      img.src = b.data || b.src;
+      img.alt = b.alt || "";
+      d.appendChild(img);
+    } else d.textContent = b.text;
     pg.appendChild(d);
   }
 

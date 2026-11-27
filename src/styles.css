@@ -729,3 +729,9 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .cite-import .filebtn { flex-direction: row; cursor: pointer; color: var(--ink); font-size: 13px; }
 .cite-import-msg { margin: 0; font: 12px/1.4 var(--f-ui); color: var(--ink-2); }
 .cite-import-msg.err { color: #8A3B2B; }
+/* Imatge lliure al full */
+.freebox.freeimg { cursor: grab; touch-action: none; }
+.freebox.freeimg.dragging { cursor: grabbing; }
+.freebox.freeimg img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+.freeimg-missing { padding: 14px; border: 1.5px dashed #CDBFA8; border-radius: 6px; color: #8A3B2B; font: 12px/1.4 var(--f-ui); }
+.pg .free-print img { display: block; width: 100%; height: auto; }

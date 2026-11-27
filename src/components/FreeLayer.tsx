@@ -5,6 +5,7 @@ import type { Editor as TEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { newFreeId, type FreeBoxAttrs } from "../editor/freebox";
+import { resolveAsset } from "../editor/media";
 import { GAP, MM } from "../lib/page";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
@@ -19,7 +20,7 @@ export function freeBoxes(e: TEditor): FreeBoxAttrs[] {
   return out;
 }
 
-export function updateFree(e: TEditor, id: string, patch: Partial<FreeBoxAttrs> | null) {
+export function updateFree(e: TEditor, id: string, patch: Partial<FreeBoxAttrs> | { toText: number } | null) {
   let at = -1;
   let attrs: FreeBoxAttrs | null = null;
   e.state.doc.forEach((n, pos) => {
@@ -30,8 +31,19 @@ export function updateFree(e: TEditor, id: string, patch: Partial<FreeBoxAttrs> 
   });
   if (at < 0 || !attrs) return;
   const tr = e.state.tr;
+  if (patch && "toText" in patch) {
+    // Imatge lliure que torna al text: on hi ha el cursor (o al final), com una imatge normal.
+    const a = attrs as FreeBoxAttrs;
+    tr.delete(at, at + 1);
+    const img = e.schema.nodes.image.create({ src: a.src, alt: a.alt || "", width: Math.round(Math.min(100, Math.max(5, (a.w / ((patch as { toText: number }).toText || 160)) * 100))) });
+    const $p = tr.doc.resolve(Math.min(tr.mapping.map(e.state.selection.from), tr.doc.content.size));
+    const after = $p.depth >= 1 ? $p.after(1) : tr.doc.content.size;
+    tr.insert(after, img);
+    e.view.dispatch(tr);
+    return;
+  }
   if (patch === null) tr.delete(at, at + 1);
-  else tr.setNodeMarkup(at, undefined, { ...(attrs as FreeBoxAttrs), ...patch });
+  else tr.setNodeMarkup(at, undefined, { ...(attrs as FreeBoxAttrs), ...(patch as Partial<FreeBoxAttrs>) });
   e.view.dispatch(tr);
 }
 
@@ -137,6 +149,8 @@ function FreeNote({ a, box, sheets, editor, autoFocus, onFocused }: { a: FreeBox
     el.addEventListener("pointercancel", up);
   };
 
+  if (a.src) return <FreeImage a={a} top={top} left={left} width={width} drag={drag} startDrag={startDrag} editor={editor} box={box} />;
+
   return (
     <div
       className={`freebox ${drag ? "dragging" : ""}`}
@@ -188,6 +202,82 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
       {boxes.map((a) => (
         <FreeNote key={a.id} a={a} box={box} sheets={sheets} editor={editor} autoFocus={focusId === a.id} onFocused={onFocused} />
       ))}
+    </div>
+  );
+}
+
+/** Imatge lliure: es mou arrossegant-la, la nansa en canvia la mida i pot tornar al text. */
+function FreeImage({
+  a,
+  top,
+  left,
+  width,
+  drag,
+  startDrag,
+  editor,
+  box,
+}: {
+  a: FreeBoxAttrs;
+  top: number;
+  left: number;
+  width: number;
+  drag: { dx: number; dy: number; dw: number } | null;
+  startDrag: (e: React.PointerEvent, mode: "move" | "size") => void;
+  editor: TEditor;
+  box: Box & { contentW?: number };
+}) {
+  const [data, setData] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setMissing(false);
+    resolveAsset(a.src || "")
+      .then((d) => alive && setData(d))
+      .catch(() => alive && setMissing(true));
+    return () => {
+      alive = false;
+    };
+  }, [a.src]);
+  return (
+    <div
+      className={`freebox freeimg ${drag ? "dragging" : ""}`}
+      style={{ top, left, width, transform: drag ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined }}
+      data-free-id={a.id}
+      onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest("button, .fb-size")) return;
+        startDrag(e, "move");
+      }}
+    >
+      <div className="fb-bar">
+        <button type="button" className="fb-grip" title="Arrossega per moure la imatge" aria-label="Mou la imatge" onPointerDown={(e) => startDrag(e, "move")}>
+          <Icon name="grip" />
+        </button>
+        <button
+          type="button"
+          className="fb-back"
+          title="Torna-la al text (on tens el cursor)"
+          aria-label="Torna la imatge al text"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => updateFree(editor, a.id, { toText: (box.contentW ?? box.W) / MM })}
+        >
+          <Icon name="wrap" />
+        </button>
+        <button
+          type="button"
+          className="fb-del"
+          title="Esborra la imatge"
+          aria-label="Esborra la imatge"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            updateFree(editor, a.id, null);
+            useStore.getState().showToast("Imatge esborrada", "Desfés", () => editor.commands.undo());
+          }}
+        >
+          <Icon name="x" />
+        </button>
+      </div>
+      {missing ? <div className="freeimg-missing">No es troba la imatge: {a.src}</div> : <img src={data ?? undefined} alt={a.alt || ""} draggable={false} />}
+      <span className="fb-size" title="Arrossega per canviar la mida" onPointerDown={(e) => startDrag(e, "size")} />
     </div>
   );
 }

@@ -30,12 +30,12 @@ import { PAGE_CSS } from "../lib/pageCss";
 import { ExportDialog, type ExportOpts } from "./ExportDialog";
 import { Highlight, TextColor } from "../editor/color";
 import { SelectionColors } from "./TextColor";
-import { Image, primeAsset, resolveAsset, setAssetResolver, Signature, type ImgAlign, type SigAttrs } from "../editor/media";
+import { cachedAsset, Image, primeAsset, resolveAsset, setAssetResolver, Signature, type ImgAlign, type SigAttrs } from "../editor/media";
 import { SignatureDialog, type SigResult } from "./SignatureDialog";
 import { docMarkdown, Footnote, FootnoteKeys, footnotesOf, prepareFootnotes } from "../editor/footnote";
 import { activeBlock, filterItems, InsertPanel, itemById, parseSlash, sizeLabel, type InsertItem, type TableSize } from "./InsertMenu";
 import { AlignBlock, AlignedHeading, AlignedParagraph, columnAlign, setColumnAlign, TextAlign } from "../editor/align";
-import { FreeBox } from "../editor/freebox";
+import { FreeBox, newFreeId } from "../editor/freebox";
 import { ALIGN_UI, currentAlign, Inspector } from "./Inspector";
 import { addFree, FreeLayer, freeBoxes, pointToPage } from "./FreeLayer";
 
@@ -587,12 +587,48 @@ export function Editor() {
   }, []);
 
   /** Imatge o signatura seleccionada (selecció de node). */
+  // La barra de la imatge s'ha de tornar a pintar quan canvia la imatge seleccionada o els seus atributs.
+  useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const n = (e?.state.selection as unknown as { node?: { type: { name: string }; attrs: unknown } } | undefined)?.node;
+      return n && (n.type.name === "image" || n.type.name === "signature") ? `${e!.state.selection.from}:${JSON.stringify(n.attrs)}` : "";
+    },
+  });
   const mediaSel = () => {
     if (!editor) return null;
     const sel = editor.state.selection as unknown as { node?: { type: { name: string }; attrs: Record<string, unknown> }; from: number };
     const n = sel.node;
     return n && (n.type.name === "image" || n.type.name === "signature") ? { pos: sel.from, node: n } : null;
   };
+  /** Treu una imatge del flux i la deixa lliure al full, al mateix lloc on es veia. */
+  const toFreeImage = (pos: number) => {
+    if (!editor) return;
+    const node = editor.state.doc.nodeAt(pos);
+    if (node?.type.name !== "image") return;
+    const go = () => {
+      const pagesEl = scrollRef.current?.querySelector<HTMLElement>(".pages");
+      const el = editor.view.nodeDOM(pos) as HTMLElement | null;
+      const img = el?.querySelector("img");
+      const b2 = pageBox(cfgRef.current);
+      const r = img?.getBoundingClientRect();
+      const z = pagesEl ? pagesEl.getBoundingClientRect().width / b2.W || 1 : 1;
+      const hit = pagesEl && r ? pointToPage(r.left + 2, r.top + 2, pagesEl, b2, Math.max(1, layoutRef.current?.pages ?? 1)) : null;
+      const w = r && r.width > 4 ? r.width / z / MM : (b2.contentW / MM) * ((node.attrs.width as number) || 50) / 100;
+      const page = hit?.page ?? 1;
+      const x = hit?.x ?? b2.m.l / MM;
+      const y = hit?.y ?? b2.m.t / MM;
+      const tr = editor.state.tr.delete(pos, pos + node.nodeSize);
+      tr.insert(tr.doc.content.size, editor.schema.nodes.freeBox.create({ id: newFreeId(), page, x, y, w, text: "", src: node.attrs.src, alt: node.attrs.alt }));
+      editor.view.dispatch(tr);
+      showToast("La imatge ara és lliure: arrossega-la on vulguis del full", "Desfés", () => editor.commands.undo());
+    };
+    if (viewRef.current !== "page") {
+      setView("page");
+      setTimeout(go, 400);
+    } else go();
+  };
+
   const setMediaAttrs = (patch: Record<string, unknown>) => {
     const m = mediaSel();
     if (!m || !editor) return;
@@ -930,7 +966,7 @@ export function Editor() {
     const els = [...dom.children].filter((c) => !c.classList.contains("pg-spacer") && !c.classList.contains("ProseMirror-gapcursor")) as HTMLElement[];
     const blocks: (HTMLElement | null)[] = [];
     editor.state.doc.forEach((n, _o, i) => blocks.push(n.type.name === "pageBreak" || n.type.name === "freeBox" ? null : els[i]));
-    const boxes = freeBoxes(editor);
+    const boxes = freeBoxes(editor).map((b) => (b.src ? { ...b, data: cachedAsset(b.src) } : b));
     const cols = pageBox(cfgRef.current).cols;
     // Amb columnes, `layout` compta franges (columnes): n'hi ha `cols` per full.
     const sheets = Math.max(Math.ceil(layout.pages / cols), ...boxes.map((b) => b.page)) * cols;
@@ -1762,10 +1798,30 @@ export function Editor() {
             return (
               <div className="seltool" role="toolbar" aria-label={isImg ? "Accions de la imatge" : "Accions de la signatura"} onMouseDown={(e) => e.preventDefault()}>
                 {ALIGN_UI.filter(([al]) => al !== "justify").map(([al, ic, t]) => (
-                  <button key={al} className={a.align === al ? "on" : ""} title={t} aria-label={t} aria-pressed={a.align === al} onClick={() => setMediaAttrs({ align: al })}>
+                  <button key={al} className={a.align === al ? "on" : ""} title={t} aria-label={t} aria-pressed={a.align === al} onClick={() => setMediaAttrs({ align: al, ...(al === "center" ? { wrap: false } : null) })}>
                     <Icon name={ic} />
                   </button>
                 ))}
+                {isImg && (
+                  <button
+                    className={(a as { wrap?: boolean }).wrap ? "on" : ""}
+                    aria-pressed={!!(a as { wrap?: boolean }).wrap}
+                    title="Text al voltant: la imatge queda a un costat i el text l'envolta"
+                    aria-label="Text al voltant"
+                    onClick={() => {
+                      const on = !(a as { wrap?: boolean }).wrap;
+                      // Al centre no hi pot haver text al voltant: va a l'esquerra. Ocupant tota l'amplada tampoc.
+                      setMediaAttrs({ wrap: on, ...(on && a.align === "center" ? { align: "left" } : null), ...(on && (!a.width || a.width > 70) ? { width: 40 } : null) });
+                    }}
+                  >
+                    <Icon name="wrap" />
+                  </button>
+                )}
+                {isImg && (
+                  <button title="Imatge lliure: posa-la on vulguis del full, davant del text" aria-label="Imatge lliure al full" onClick={() => toFreeImage(m.pos)}>
+                    <Icon name="freeImg" />
+                  </button>
+                )}
                 <span className="vr" />
                 <div className="wseg" role="group" aria-label="Amplada">
                   {(isImg ? [25, 50, 75, 100] : [25, 40, 60]).map((v) => (
