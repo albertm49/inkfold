@@ -12,11 +12,12 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 
 ## Features
 
+- Opens Word documents (.docx) by converting them to Markdown next to the original.
 - Editor with tables, images (with text wrapping or placed freely on the page), signatures, footnotes, citations and bibliography (APA, Chicago, numeric; BibTeX and DOI import), automatic table of contents, columns and comments.
 - Page templates, margins, header and footer, newspaper-style columns and exact pagination.
 - Knowledge network: `[[links]]` between documents, backlinks, a library graph and typed properties.
 - Version history for every document.
-- AI with Claude: language-aware proofreading, writing help and design proposals.
+- AI with your own key for Claude, ChatGPT or Gemini: language-aware proofreading, writing help and design proposals.
 - Your files are plain `.md`: open them with any editor (they work in Obsidian too).
 
 ## Getting started

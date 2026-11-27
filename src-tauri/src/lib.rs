@@ -48,22 +48,29 @@ fn save_config(app: &AppHandle, cfg: &Config) {
     }
 }
 
-/// Clau de l'API de Claude (la posa l'usuari a la pestanya IA). Es desa a la carpeta de configuració
-/// de l'app, en un fitxer que només pot llegir l'usuari; mai dins de la biblioteca.
-fn ai_key_path(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|d| d.join("ia.key"))
+/// Claus de l'API de la IA (les posa l'usuari a la pestanya IA): una per servei (Claude, ChatGPT o Gemini).
+/// Es desen a la carpeta de configuració de l'app, en fitxers que només pot llegir l'usuari; mai dins de la
+/// biblioteca. La de Claude es diu `ia.key` (com abans); les altres, `ia-openai.key` i `ia-gemini.key`.
+fn ai_key_path(app: &AppHandle, provider: &str) -> Option<PathBuf> {
+    let name = match provider {
+        "" | "claude" => "ia.key",
+        "openai" => "ia-openai.key",
+        "gemini" => "ia-gemini.key",
+        _ => return None,
+    };
+    app.path().app_config_dir().ok().map(|d| d.join(name))
 }
 
 #[tauri::command]
-fn ai_key_get(app: AppHandle) -> Option<String> {
-    let k = fs::read_to_string(ai_key_path(&app)?).ok()?;
+fn ai_key_get(app: AppHandle, provider: Option<String>) -> Option<String> {
+    let k = fs::read_to_string(ai_key_path(&app, provider.as_deref().unwrap_or(""))?).ok()?;
     let k = k.trim().to_string();
     (!k.is_empty()).then_some(k)
 }
 
 #[tauri::command]
-fn ai_key_set(app: AppHandle, key: String) -> CmdResult<()> {
-    let p = ai_key_path(&app).ok_or("No es troba la carpeta de configuració")?;
+fn ai_key_set(app: AppHandle, key: String, provider: Option<String>) -> CmdResult<()> {
+    let p = ai_key_path(&app, provider.as_deref().unwrap_or("")).ok_or("Servei d'IA desconegut")?;
     let key = key.trim();
     if key.is_empty() {
         let _ = fs::remove_file(&p);

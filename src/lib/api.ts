@@ -52,9 +52,9 @@ export const api = {
   saveVersion: (doc: string, content: string, name: string, ts: string) => invoke<VersionInfo | null>("save_version", { doc, content, name, ts }),
   readVersion: (doc: string, id: string) => invoke<string>("read_version", { doc, id }),
   deleteVersion: (doc: string, id: string) => invoke<void>("delete_version", { doc, id }),
-  /** Clau de l'API de Claude, desada fora de la biblioteca (buida per esborrar-la). */
-  aiKeyGet: () => invoke<string | null>("ai_key_get"),
-  aiKeySet: (key: string) => invoke<void>("ai_key_set", { key }),
+  /** Clau de l'API del servei d'IA (Claude, ChatGPT o Gemini), desada fora de la biblioteca (buida per esborrar-la). */
+  aiKeyGet: (provider: "claude" | "openai" | "gemini" = "claude") => invoke<string | null>("ai_key_get", { provider }),
+  aiKeySet: (key: string, provider: "claude" | "openai" | "gemini" = "claude") => invoke<void>("ai_key_set", { key, provider }),
   /** Tots els documents amb els seus enllaços [[…]] i el frontmatter (per als backlinks i el graf). */
   linkIndex: () => invoke<import("./links").RawDoc[]>("link_index"),
   /** Després de reanomenar: els enllaços al nom antic passen a dir el nou. Torna els documents canviats. */

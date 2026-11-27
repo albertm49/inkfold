@@ -1,25 +1,80 @@
-// IA d'Inkfold amb Claude (SDK oficial d'Anthropic). Tres feines:
+// IA d'Inkfold. Funciona amb Claude (Anthropic), ChatGPT (OpenAI) o Gemini (Google), amb la clau de l'usuari.
+// Tres feines, iguals per als tres serveis:
 // - revisar un text (ortografia, gramàtica, puntuació i estil) i tornar canvis concrets per acceptar-los un a un;
 // - ajudar a redactar (millorar, reescriure, escurçar, allargar, resumir, continuar o el que demanis), en streaming;
 // - proposar el disseny de pàgina del document.
-// La clau la posa l'usuari i es desa fora de la biblioteca (vegeu `ai_key_set` a lib.rs). Com que és una app
+// Les claus es desen fora de la biblioteca (vegeu `ai_key_set` a lib.rs), una per servei. Com que és una app
 // d'escriptori local i la clau és de qui la fa servir, les crides es fan des de la interfície.
+// Claude va amb l'SDK oficial; ChatGPT i Gemini, amb les seves API REST (sortida JSON amb esquema i streaming SSE).
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { api } from "./api";
 import { FONTS, TEMPLATES, type PageCfg } from "./page";
 
+export type Provider = "claude" | "openai" | "gemini";
+export const PROVIDERS: Record<Provider, { name: string; company: string; keyHint: string; keyRe: RegExp; keyUrl: string; keyUrlLabel: string }> = {
+  claude: { name: "Claude", company: "Anthropic", keyHint: "sk-ant-…", keyRe: /^sk-ant-/, keyUrl: "https://console.anthropic.com/settings/keys", keyUrlLabel: "console.anthropic.com" },
+  openai: { name: "ChatGPT", company: "OpenAI", keyHint: "sk-…", keyRe: /^sk-/, keyUrl: "https://platform.openai.com/api-keys", keyUrlLabel: "platform.openai.com" },
+  gemini: { name: "Gemini", company: "Google", keyHint: "AIza…", keyRe: /^AIza/, keyUrl: "https://aistudio.google.com/apikey", keyUrlLabel: "aistudio.google.com" },
+};
+
 export const AI_MODEL = "claude-opus-5-5";
 /** Si Claude declina una petició, l'API la torna a provar amb un altre model dins de la mateixa crida. */
 const FALLBACK = { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
 
+/* ---------- Servei i model triats (no són secrets: van al localStorage) ---------- */
+
+const LS_PROVIDER = "inkfold.ai.provider";
+const lsModel = (p: Provider) => `inkfold.ai.model.${p}`;
+
+export function currentProvider(): Provider {
+  try {
+    const v = localStorage.getItem(LS_PROVIDER);
+    return v === "openai" || v === "gemini" ? v : "claude";
+  } catch {
+    return "claude";
+  }
+}
+export function setProvider(p: Provider) {
+  try {
+    localStorage.setItem(LS_PROVIDER, p);
+  } catch {
+    /* ignorat */
+  }
+}
+export function currentModel(p: Provider = currentProvider()): string {
+  if (p === "claude") return AI_MODEL;
+  try {
+    return localStorage.getItem(lsModel(p)) || "";
+  } catch {
+    return "";
+  }
+}
+export function setModel(p: Provider, m: string) {
+  try {
+    localStorage.setItem(lsModel(p), m);
+  } catch {
+    /* ignorat */
+  }
+}
+
+/** Nom per mostrar del model triat («Opus 5.5», «gpt-…», «gemini-…»). */
+export function modelLabel(p: Provider = currentProvider()) {
+  return p === "claude" ? "Opus 5.5" : currentModel(p) || "el model per defecte";
+}
+
 let client: Anthropic | null = null;
 let clientKey = "";
 
+async function keyOf(p: Provider) {
+  const key = (await api.aiKeyGet(p)) ?? "";
+  if (!key) throw new AiError("nokey", `Primer cal connectar la IA amb una clau de l'API de ${PROVIDERS[p].name}.`);
+  return key;
+}
+
 async function getClient(): Promise<Anthropic> {
-  const key = (await api.aiKeyGet()) ?? "";
-  if (!key) throw new AiError("nokey", "Primer cal connectar la IA amb una clau de l'API de Claude.");
+  const key = await keyOf("claude");
   if (!client || key !== clientKey) {
     client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
     clientKey = key;
@@ -44,10 +99,184 @@ function explain(e: unknown): AiError {
   if (e instanceof Anthropic.RateLimitError) return new AiError("rate", "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
   if (e instanceof Anthropic.APIConnectionError) return new AiError("net", "No hi ha connexió amb el servei de Claude. Comprova la connexió a internet.");
   if (e instanceof Anthropic.APIError) return new AiError("other", `El servei de Claude ha tornat un error (${e.status ?? "?"}).`);
+  if (e instanceof DOMException && e.name === "AbortError") return new AiError("other", "Aturat.");
+  if (e instanceof TypeError) return new AiError("net", `No hi ha connexió amb el servei de ${PROVIDERS[currentProvider()].name}. Comprova la connexió a internet.`);
   return new AiError("other", e instanceof Error ? e.message : "Error desconegut");
 }
 
-const refused = () => new AiError("refusal", "Claude no ha volgut fer aquesta petició.");
+const refused = () => new AiError("refusal", `${PROVIDERS[currentProvider()].name} no ha volgut fer aquesta petició.`);
+
+/* ---------- ChatGPT i Gemini (REST) ---------- */
+
+/** Error HTTP d'OpenAI o de Google en català. */
+async function httpError(p: Provider, res: Response): Promise<AiError> {
+  let detail = "";
+  try {
+    const j = (await res.json()) as { error?: { message?: string } };
+    detail = j.error?.message ?? "";
+  } catch {
+    /* sense cos */
+  }
+  const name = PROVIDERS[p].name;
+  if (res.status === 401 || (res.status === 400 && /api key/i.test(detail))) return new AiError("auth", "La clau de l'API no és vàlida. Revisa-la a la pestanya IA.");
+  if (res.status === 403) return new AiError("auth", "Aquesta clau no té permís per fer servir el model.");
+  if (res.status === 404) return new AiError("other", `${name} no troba el model «${currentModel(p)}». Tria'n un altre a la pestanya IA.`);
+  if (res.status === 429) return new AiError("rate", /quota|billing|credit/i.test(detail) ? `S'ha acabat el saldo o la quota del compte de ${name}.` : "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
+  return new AiError("other", `El servei de ${name} ha tornat un error (${res.status})${detail ? `: ${detail.slice(0, 160)}` : ""}.`);
+}
+
+/** Converteix un esquema JSON en «estricte» (com demana OpenAI): tots els camps obligatoris i cap camp de més. */
+function strict(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(strict);
+  if (!schema || typeof schema !== "object") return schema;
+  const o: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(schema as Record<string, unknown>)) if (k !== "$schema") o[k] = strict(v);
+  if (o.type === "object" && o.properties && typeof o.properties === "object") {
+    o.required = Object.keys(o.properties as object);
+    o.additionalProperties = false;
+  }
+  return o;
+}
+
+/** Llista de models que la clau pot fer servir, amb el recomanat primer. */
+export async function listModels(p: Provider): Promise<string[]> {
+  if (p === "claude") return [AI_MODEL];
+  const key = await keyOf(p);
+  if (p === "openai") {
+    const res = await fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+    if (!res.ok) throw await httpError(p, res);
+    const j = (await res.json()) as { data: { id: string; created?: number }[] };
+    // Només models de xat de text (fora àudio, imatge, cerca, transcripció…).
+    const ok = j.data.filter((m) => /^(gpt-|o\d|chatgpt-)/.test(m.id) && !/(audio|realtime|image|tts|transcribe|search|embedding|instruct|moderation|codex|computer)/.test(m.id) && !/-\d{4}-\d{2}-\d{2}$/.test(m.id));
+    const rank = (id: string) => (/(mini|nano)/.test(id) ? 1 : 0);
+    return ok.sort((a, b) => rank(a.id) - rank(b.id) || (b.created ?? 0) - (a.created ?? 0) || b.id.localeCompare(a.id)).map((m) => m.id);
+  }
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+  if (!res.ok) throw await httpError(p, res);
+  const j = (await res.json()) as { models: { name: string; supportedGenerationMethods?: string[] }[] };
+  const ok = j.models
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent") && /^models\/gemini-/.test(m.name) && !/(embedding|image|tts|audio|live|vision|aqa|learnlm|-\d{3}$)/.test(m.name))
+    .map((m) => m.name.replace(/^models\//, ""));
+  const ver = (id: string) => parseFloat(/gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] ?? "0");
+  const rank = (id: string) => (/pro/.test(id) ? 0 : /flash-lite|lite/.test(id) ? 2 : 1) + (/(preview|exp)/.test(id) ? 0.5 : 0);
+  return ok.sort((a, b) => ver(b) - ver(a) || rank(a) - rank(b) || a.localeCompare(b));
+}
+
+/** El model triat o, si encara no n'hi ha cap, el primer de la llista (i es recorda). */
+async function modelFor(p: Provider) {
+  let m = currentModel(p);
+  if (!m) {
+    m = (await listModels(p))[0] ?? (p === "openai" ? "gpt-4o" : "gemini-1.5-pro");
+    setModel(p, m);
+  }
+  return m;
+}
+
+/** Resposta JSON validada amb zod, per a ChatGPT o Gemini. */
+async function restStructured<T>(p: Provider, system: string, user: string, schema: z.ZodType<T>, name: string): Promise<T> {
+  const key = await keyOf(p);
+  const model = await modelFor(p);
+  const js = z.toJSONSchema(schema);
+  let text = "";
+  if (p === "openai") {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        response_format: { type: "json_schema", json_schema: { name, strict: true, schema: strict(js) } },
+      }),
+    });
+    if (!res.ok) throw await httpError(p, res);
+    const j = (await res.json()) as { choices: { message: { content: string | null; refusal?: string | null }; finish_reason?: string }[] };
+    const c = j.choices[0];
+    if (c?.message.refusal || c?.finish_reason === "content_filter") throw refused();
+    text = c?.message.content ?? "";
+  } else {
+    const body = (withSchema: boolean) =>
+      JSON.stringify({
+        systemInstruction: { parts: [{ text: system + (withSchema ? "" : `
+Reply only with JSON matching this schema: ${JSON.stringify(js)}`) }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { responseMimeType: "application/json", ...(withSchema ? { responseJsonSchema: js } : {}) },
+      });
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const headers = { "x-goog-api-key": key, "Content-Type": "application/json" };
+    let res = await fetch(url, { method: "POST", headers, body: body(true) });
+    // Models que no accepten l'esquema JSON complet: es demana el JSON a les instruccions.
+    if (res.status === 400) res = await fetch(url, { method: "POST", headers, body: body(false) });
+    if (!res.ok) throw await httpError(p, res);
+    const j = (await res.json()) as { promptFeedback?: { blockReason?: string }; candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] };
+    const c = j.candidates?.[0];
+    if (j.promptFeedback?.blockReason || c?.finishReason === "SAFETY" || c?.finishReason === "PROHIBITED_CONTENT") throw refused();
+    text = (c?.content?.parts ?? []).map((x) => x.text ?? "").join("");
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  } catch {
+    throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+  }
+  const parsed = schema.safeParse(data);
+  if (!parsed.success) throw new AiError("other", "La resposta de la IA no té el format esperat. Torna-ho a provar.");
+  return parsed.data;
+}
+
+/** Text en streaming (SSE) per a ChatGPT o Gemini. */
+async function restStream(p: Provider, system: string, user: string, signal: AbortSignal | undefined, onText: (d: string) => void): Promise<void> {
+  const key = await keyOf(p);
+  const model = await modelFor(p);
+  const res =
+    p === "openai"
+      ? await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          signal,
+          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+        })
+      : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+          method: "POST",
+          signal,
+          headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] }),
+        });
+  if (!res.ok || !res.body) throw await httpError(p, res);
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (!data || data === "[DONE]") continue;
+      let j: Record<string, unknown>;
+      try {
+        j = JSON.parse(data);
+      } catch {
+        continue;
+      }
+      if (p === "openai") {
+        const ch = (j.choices as { delta?: { content?: string; refusal?: string }; finish_reason?: string }[] | undefined)?.[0];
+        if (ch?.delta?.refusal || ch?.finish_reason === "content_filter") throw refused();
+        if (ch?.delta?.content) onText(ch.delta.content);
+      } else {
+        const c = (j.candidates as { finishReason?: string; content?: { parts?: { text?: string }[] } }[] | undefined)?.[0];
+        if ((j.promptFeedback as { blockReason?: string } | undefined)?.blockReason || c?.finishReason === "SAFETY") throw refused();
+        for (const part of c?.content?.parts ?? []) if (part.text) onText(part.text);
+      }
+    }
+  }
+}
 
 /* ---------- Revisar ---------- */
 
@@ -70,28 +299,29 @@ export type AiEdit = z.infer<typeof EditSchema>["edits"][number];
 
 /** Revisa un text i torna els canvis que proposa, cadascun amb el tros exacte que substitueix. */
 export async function reviewText(text: string, lang: AiLang, includeStyle: boolean): Promise<{ language: string; edits: AiEdit[] }> {
-  const c = await getClient();
+  const p = currentProvider();
   const target = lang === "auto" ? "Detect the language of the text and correct it in that language." : `The text is in ${LANG_NAME[lang]}. Correct it according to the norms of that language.`;
+  const system =
+    "You are a meticulous copy editor inside a writing app. You find real errors and propose minimal, precise fixes. " +
+    "Each edit must quote an exact substring of the user's text in `original` (same characters, accents, apostrophes and spacing) so the app can find and replace it. " +
+    "Keep each edit as small as possible but unique within the text. Never rewrite whole paragraphs. Keep the author's voice and Markdown formatting. " +
+    "Explanations go in Catalan, in the second person, in a few words. If there is nothing to fix, return an empty list.";
+  const user = `${target}\n${includeStyle ? "Also suggest a few clear style improvements (wordiness, repetition, unnatural phrasing), marked as «estil»." : "Only fix spelling, grammar and punctuation; no style changes."}\n\n<text>\n${text}\n</text>`;
   try {
-    const r = await c.beta.messages.parse({
-      model: AI_MODEL,
-      max_tokens: 16000,
-      ...FALLBACK,
-      system:
-        "You are a meticulous copy editor inside a writing app. You find real errors and propose minimal, precise fixes. " +
-        "Each edit must quote an exact substring of the user's text in `original` (same characters, accents, apostrophes and spacing) so the app can find and replace it. " +
-        "Keep each edit as small as possible but unique within the text. Never rewrite whole paragraphs. Keep the author's voice and Markdown formatting. " +
-        "Explanations go in Catalan, in the second person, in a few words. If there is nothing to fix, return an empty list.",
-      messages: [
-        {
-          role: "user",
-          content: `${target}\n${includeStyle ? "Also suggest a few clear style improvements (wordiness, repetition, unnatural phrasing), marked as «estil»." : "Only fix spelling, grammar and punctuation; no style changes."}\n\n<text>\n${text}\n</text>`,
-        },
-      ],
-      output_config: { format: betaZodOutputFormat(EditSchema) },
-    });
-    if (r.stop_reason === "refusal") throw refused();
-    const out = r.parsed_output;
+    let out: z.infer<typeof EditSchema> | null;
+    if (p === "claude") {
+      const c = await getClient();
+      const r = await c.beta.messages.parse({
+        model: AI_MODEL,
+        max_tokens: 16000,
+        ...FALLBACK,
+        system,
+        messages: [{ role: "user", content: user }],
+        output_config: { format: betaZodOutputFormat(EditSchema) },
+      });
+      if (r.stop_reason === "refusal") throw refused();
+      out = r.parsed_output;
+    } else out = await restStructured(p, system, user, EditSchema, "edits");
     if (!out) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
     // Només els canvis que de debò es poden aplicar: el tros ha de ser al text i ha de canviar alguna cosa.
     return { language: out.language, edits: out.edits.filter((e) => e.original && e.original !== e.replacement && text.includes(e.original)) };
@@ -129,28 +359,34 @@ const ACTION_PROMPT: Record<Exclude<WriteAction, "custom" | "translate">, string
  * `context` és el document al voltant, perquè la IA sàpiga de què va (no es reescriu).
  */
 export async function writeText(o: { action: WriteAction; text: string; context: string; instruction?: string; targetLang?: string; signal?: AbortSignal; onText?: (sofar: string) => void }): Promise<string> {
-  const c = await getClient();
+  const p = currentProvider();
   const task =
     o.action === "custom"
       ? `Do what the writer asks: ${o.instruction ?? ""}`
       : o.action === "translate"
         ? `Translate this text into ${o.targetLang ?? "English"}, naturally, keeping the formatting.`
         : ACTION_PROMPT[o.action];
+  const system =
+    "You are a writing assistant inside a document editor. Reply with the resulting text only, in Markdown, ready to paste into the document: no preamble, no quotes around it, no explanations. " +
+    "Unless asked to translate, write in the same language as the text. Keep any Markdown formatting (headings, lists, bold, links) that makes sense.";
+  const user = `<document_context>\n${o.context.slice(0, 60000)}\n</document_context>\n\n<text>\n${o.text}\n</text>\n\n${task}`;
   try {
+    if (p !== "claude") {
+      let acc = "";
+      await restStream(p, system, user, o.signal, (d) => {
+        acc += d;
+        o.onText?.(acc);
+      });
+      return acc.trim();
+    }
+    const c = await getClient();
     const stream = c.beta.messages.stream(
       {
         model: AI_MODEL,
         max_tokens: 64000,
         ...FALLBACK,
-        system:
-          "You are a writing assistant inside a document editor. Reply with the resulting text only, in Markdown, ready to paste into the document: no preamble, no quotes around it, no explanations. " +
-          "Unless asked to translate, write in the same language as the text. Keep any Markdown formatting (headings, lists, bold, links) that makes sense.",
-        messages: [
-          {
-            role: "user",
-            content: `<document_context>\n${o.context.slice(0, 60000)}\n</document_context>\n\n<text>\n${o.text}\n</text>\n\n${task}`,
-          },
-        ],
+        system,
+        messages: [{ role: "user", content: user }],
       },
       { signal: o.signal },
     );
@@ -195,29 +431,30 @@ const hex = (s: string, d: string) => (/^#[0-9a-f]{6}$/i.test(s.trim()) ? s.trim
 
 /** Proposa un disseny de pàgina per al document. Torna la configuració nova i l'explicació. */
 export async function designDocument(o: { title: string; outline: string; sample: string; current: PageCfg; wish?: string }): Promise<{ cfg: PageCfg; explanation: string }> {
-  const c = await getClient();
+  const p = currentProvider();
+  const system =
+    "You are a book and document designer. Given a document's title, outline and a sample, choose a page design that suits its purpose and readers: " +
+    "fonts (only from the allowed list), sizes, line height, colors (calm, readable, print-friendly; headings may carry one accent color), margins in millimetres (between 12 and 40), header and footer. " +
+    "Prefer restraint and good typography over decoration. Explain your choices briefly in Catalan.";
+  const user =
+    `Allowed fonts: ${FONT_NAMES.join(", ")}.\nCurrent design: ${JSON.stringify(o.current)}.\n` +
+    (o.wish ? `The writer wants: ${o.wish}\n` : "") +
+    `\n<title>${o.title}</title>\n<outline>\n${o.outline.slice(0, 8000)}\n</outline>\n<sample>\n${o.sample.slice(0, 12000)}\n</sample>`;
   try {
-    const r = await c.beta.messages.parse({
-      model: AI_MODEL,
-      max_tokens: 16000,
-      ...FALLBACK,
-      system:
-        "You are a book and document designer. Given a document's title, outline and a sample, choose a page design that suits its purpose and readers: " +
-        "fonts (only from the allowed list), sizes, line height, colors (calm, readable, print-friendly; headings may carry one accent color), margins in millimetres (between 12 and 40), header and footer. " +
-        "Prefer restraint and good typography over decoration. Explain your choices briefly in Catalan.",
-      messages: [
-        {
-          role: "user",
-          content:
-            `Allowed fonts: ${FONT_NAMES.join(", ")}.\nCurrent design: ${JSON.stringify(o.current)}.\n` +
-            (o.wish ? `The writer wants: ${o.wish}\n` : "") +
-            `\n<title>${o.title}</title>\n<outline>\n${o.outline.slice(0, 8000)}\n</outline>\n<sample>\n${o.sample.slice(0, 12000)}\n</sample>`,
-        },
-      ],
-      output_config: { format: betaZodOutputFormat(DesignSchema) },
-    });
-    if (r.stop_reason === "refusal") throw refused();
-    const d = r.parsed_output;
+    let d: z.infer<typeof DesignSchema> | null;
+    if (p === "claude") {
+      const c = await getClient();
+      const r = await c.beta.messages.parse({
+        model: AI_MODEL,
+        max_tokens: 16000,
+        ...FALLBACK,
+        system,
+        messages: [{ role: "user", content: user }],
+        output_config: { format: betaZodOutputFormat(DesignSchema) },
+      });
+      if (r.stop_reason === "refusal") throw refused();
+      d = r.parsed_output;
+    } else d = await restStructured(p, system, user, DesignSchema, "design");
     if (!d) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
     const cur = o.current;
     const cfg: PageCfg = {

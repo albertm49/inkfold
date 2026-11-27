@@ -1,11 +1,11 @@
 // Pestanya «IA» del panell: revisar el text segons l'idioma, ajudar a redactar i proposar el disseny.
-// Tot passa per src/lib/ai.ts (Claude). Res es canvia al document sense que ho acceptis.
+// Tot passa per src/lib/ai.ts (Claude, ChatGPT o Gemini). Res es canvia al document sense que ho acceptis.
 import type { Editor as TEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
-import { AI_LANGS, AiError, designDocument, reviewText, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type WriteAction } from "../lib/ai";
+import { AI_LANGS, AiError, currentModel, currentProvider, designDocument, listModels, modelLabel, PROVIDERS, reviewText, setModel, setProvider, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type Provider, type WriteAction } from "../lib/ai";
 import { api, errMsg } from "../lib/api";
 import type { PageCfg } from "../lib/page";
 import { useStore } from "../store";
@@ -88,15 +88,21 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
   useEffect(() => {
     if (aiMode) setMode(aiMode as Mode);
   }, [aiMode]);
+  const [provider, setProv] = useState<Provider>(currentProvider);
   useEffect(() => {
+    setHasKey(null);
     void api
-      .aiKeyGet()
+      .aiKeyGet(provider)
       .then((k) => setHasKey(!!k))
       .catch(() => setHasKey(false));
-  }, []);
+  }, [provider]);
+  const choose = (p: Provider) => {
+    setProvider(p);
+    setProv(p);
+  };
 
   if (hasKey == null) return <p className="hint">Carregant…</p>;
-  if (!hasKey) return <Connect onDone={() => setHasKey(true)} />;
+  if (!hasKey) return <Connect provider={provider} onProvider={choose} onDone={() => setHasKey(true)} />;
   return (
     <div className="aitab">
       <div className="seg sm" role="tablist" aria-label="Què vols fer amb la IA">
@@ -115,31 +121,104 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
       {mode === "review" && <Review editor={editor} />}
       {mode === "write" && <Write editor={editor} />}
       {mode === "design" && <Design editor={editor} cfg={cfg} onPage={onPage} title={title} />}
-      <p className="hint aifoot">
-        Fa servir Claude ({"Opus 5.5"}). El text que hi envies surt de l'ordinador cap a Anthropic.{" "}
-        <button className="linkbtn" onClick={() => void api.aiKeySet("").then(() => setHasKey(false))}>
-          Desconnecta
-        </button>
-      </p>
+      <ServiceFoot provider={provider} onProvider={choose} onDisconnect={() => void api.aiKeySet("", provider).then(() => setHasKey(false))} />
     </div>
   );
 }
 
-function Connect({ onDone }: { onDone: () => void }) {
+/** Peu del panell: quin servei i quin model es fan servir, i com canviar-los. */
+function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: Provider; onProvider: (p: Provider) => void; onDisconnect: () => void }) {
+  const P = PROVIDERS[provider];
+  const [models, setModels] = useState<string[] | null>(null);
+  const [model, setM] = useState(() => currentModel(provider));
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    setM(currentModel(provider));
+    setModels(null);
+    if (provider === "claude") return;
+    let alive = true;
+    void listModels(provider)
+      .then((l) => {
+        if (!alive) return;
+        setModels(l);
+        // Primer cop: el model recomanat de la llista.
+        if (!currentModel(provider) && l[0]) {
+          setModel(provider, l[0]);
+          setM(l[0]);
+        }
+      })
+      .catch(() => alive && setModels([]));
+    return () => {
+      alive = false;
+    };
+  }, [provider]);
+  return (
+    <div className="aifoot">
+      <p className="hint">
+        Fa servir <b>{P.name}</b> ({provider === "claude" ? modelLabel("claude") : model || "…"}). El text que hi envies surt de l'ordinador cap a {P.company}.
+      </p>
+      {provider !== "claude" && models && models.length > 0 && (
+        <label className="ai-model">
+          Model
+          <select
+            value={model}
+            onChange={(e) => {
+              setModel(provider, e.target.value);
+              setM(e.target.value);
+            }}
+          >
+            {[...new Set([model, ...models].filter(Boolean))].map((m) => (
+              <option key={m} value={m}>
+                {m}
+                {m === models[0] ? " (recomanat)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p className="hint">
+        <button className="linkbtn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          Canvia de servei
+        </button>
+        {" · "}
+        <button className="linkbtn" onClick={onDisconnect}>
+          Desconnecta {P.name}
+        </button>
+      </p>
+      {open && <ProviderPicker value={provider} onChange={(p) => (onProvider(p), setOpen(false))} />}
+    </div>
+  );
+}
+
+function ProviderPicker({ value, onChange }: { value: Provider; onChange: (p: Provider) => void }) {
+  return (
+    <div className="seg sm ai-prov" role="radiogroup" aria-label="Servei d'IA">
+      {(Object.keys(PROVIDERS) as Provider[]).map((p) => (
+        <button key={p} type="button" role="radio" aria-checked={value === p} className={value === p ? "on" : ""} onClick={() => onChange(p)}>
+          {PROVIDERS[p].name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvider: (p: Provider) => void; onDone: () => void }) {
   const [key, setKey] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const P = PROVIDERS[provider];
   return (
     <form
       className="aiconnect"
       onSubmit={async (e) => {
         e.preventDefault();
         const k = key.trim();
-        if (!/^sk-ant-/.test(k)) {
-          setErr("Una clau de l'API de Claude comença per «sk-ant-».");
+        if (!P.keyRe.test(k) || (provider === "openai" && /^sk-ant-/.test(k))) {
+          setErr(`Una clau de l'API de ${P.name} comença per «${P.keyHint.replace("…", "")}».`);
           return;
         }
         try {
-          await api.aiKeySet(k);
+          await api.aiKeySet(k, provider);
+          setKey("");
           onDone();
         } catch (er) {
           setErr(errMsg(er));
@@ -148,18 +227,25 @@ function Connect({ onDone }: { onDone: () => void }) {
     >
       <Icon name="sparkle" />
       <h3>Connecta la IA</h3>
-      <p>La IA revisa l'ortografia i la gramàtica en l'idioma del text, t'ajuda a redactar i et proposa un disseny per al document. Funciona amb Claude, d'Anthropic, amb una clau de l'API teva.</p>
+      <p>La IA revisa l'ortografia i la gramàtica en l'idioma del text, t'ajuda a redactar i et proposa un disseny per al document. Funciona amb Claude, ChatGPT o Gemini, amb una clau de l'API teva.</p>
+      <ProviderPicker
+        value={provider}
+        onChange={(p) => {
+          setErr(null);
+          onProvider(p);
+        }}
+      />
       <ol>
         <li>
-          Crea una clau a{" "}
-          <button type="button" className="linkbtn" onClick={() => void openUrl("https://console.anthropic.com/settings/keys")}>
-            console.anthropic.com
+          Crea una clau de {P.name} a{" "}
+          <button type="button" className="linkbtn" onClick={() => void openUrl(P.keyUrl)}>
+            {P.keyUrlLabel}
           </button>
           .
         </li>
-        <li>Enganxa-la aquí. Es desa al teu ordinador, fora de la biblioteca.</li>
+        <li>Enganxa-la aquí. Es desa al teu ordinador, fora de la biblioteca, i només la fa servir aquest usuari.</li>
       </ol>
-      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" aria-label="Clau de l'API de Claude" autoComplete="off" spellCheck={false} />
+      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={P.keyHint} aria-label={`Clau de l'API de ${P.name}`} autoComplete="off" spellCheck={false} />
       {err && <span className="hint err">{err}</span>}
       <button className="btn" type="submit" disabled={!key.trim()}>
         Connecta
