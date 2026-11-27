@@ -32,6 +32,7 @@ export const INSERT_ITEMS: InsertItem[] = [
   { id: "quote", label: "Cita", hint: "Text destacat", icon: "quote", group: "Text", keys: "cita quote", run: (e) => e.chain().focus().toggleBlockquote().run() },
   { id: "fn", label: "Nota al peu", hint: "Al peu del full, numerada sola · ⌘⌥F", icon: "footnote", group: "Text", keys: "nota peu footnote referencia", inline: true, run: (e) => void insertFootnote(e) },
   { id: "cite", label: "Citació", hint: "Cita una font; surt a la bibliografia", icon: "cite", group: "Text", keys: "citacio referencia font autor apa cita bibliografica", inline: true, run: () => useStore.getState().insertMedia?.("cite") },
+  { id: "link", label: "Enllaç a un document", hint: "Escriu [[ i tria'n un de la biblioteca", icon: "link", group: "Text", keys: "enllac document wiki link backlink", inline: true, run: (e) => e.chain().focus().insertContent("[[").run() },
   { id: "code", label: "Bloc de codi", hint: "Monoespaiat", icon: "code", group: "Text", keys: "codi code", run: (e) => e.chain().focus().toggleCodeBlock().run() },
   {
     id: "taula",

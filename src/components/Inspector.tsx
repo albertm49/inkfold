@@ -12,11 +12,16 @@ import { PageSettings } from "./PagePanel";
 import { VersionsTab, type VersionsCtx } from "./VersionsPanel";
 import { CommentsTab } from "./CommentsTab";
 import { AiTab } from "./AiTab";
+import { LinksTab } from "./LinksTab";
+import { PropsTab } from "./PropsTab";
+import type { Front } from "../lib/doc";
 
 const TABS: [InspectorTab, string, string][] = [
   ["format", "type", "Format"],
   ["page", "page", "Pàgina"],
   ["ai", "sparkle", "IA"],
+  ["links", "graph", "Connexions"],
+  ["props", "props", "Propietats"],
   ["comments", "comment", "Comentaris"],
   ["versions", "history", "Versions"],
 ];
@@ -190,7 +195,23 @@ function FormatTab({ editor }: { editor: TEditor }) {
   );
 }
 
-export function Inspector({ editor, cfg, onPage, versions, title }: { editor: TEditor | null; cfg: PageCfg; onPage: (c: PageCfg) => void; versions: VersionsCtx; title: string }) {
+export function Inspector({
+  editor,
+  cfg,
+  onPage,
+  versions,
+  title,
+  front,
+  onFront,
+}: {
+  editor: TEditor | null;
+  cfg: PageCfg;
+  onPage: (c: PageCfg) => void;
+  versions: VersionsCtx;
+  title: string;
+  front: Front;
+  onFront: (patch: Partial<Front>) => void;
+}) {
   const tab = useStore((s) => s.inspector);
   const setInspector = useStore((s) => s.setInspector);
   const setView = useStore((s) => s.setView);
@@ -220,12 +241,15 @@ export function Inspector({ editor, cfg, onPage, versions, title }: { editor: TE
           <Icon name="x" />
         </button>
       </div>
-      <div className="ctx-body" role="tabpanel">
+      <div className="ctx-body" role="tabpanel" aria-label={TABS.find(([t]) => t === tab)?.[2]}>
+        <h2 className="ctx-h">{TABS.find(([t]) => t === tab)?.[2]}</h2>
         {tab === "format" && editor && <FormatTab editor={editor} />}
         {tab === "page" && <PageSettings cfg={cfg} onChange={onPage} />}
         {tab === "versions" && <VersionsTab ctx={versions} />}
         {tab === "comments" && editor && <CommentsTab editor={editor} />}
         {tab === "ai" && editor && <AiTab editor={editor} cfg={cfg} onPage={onPage} title={title} />}
+        {tab === "links" && <LinksTab />}
+        {tab === "props" && <PropsTab front={front} onChange={onFront} />}
       </div>
     </aside>
   );

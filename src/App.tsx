@@ -8,6 +8,7 @@ import { Icon } from "./components/Icon";
 import { Library } from "./components/Library";
 import { NotesPane } from "./components/NotesPane";
 import { SearchPane } from "./components/SearchPane";
+import { GraphPane, GraphView } from "./components/GraphPane";
 import { Welcome } from "./components/Welcome";
 import { api } from "./lib/api";
 import { currentTheme, useStore, type Mode } from "./store";
@@ -133,6 +134,9 @@ export default function App() {
       } else if (mod && k === "j") {
         e.preventDefault();
         useStore.setState({ capture: true });
+      } else if (mod && e.shiftKey && k === "g") {
+        e.preventDefault();
+        useStore.setState({ mode: st.mode === "graph" ? "docs" : "graph", focus: false });
       } else if (mod && e.shiftKey && k === "f") {
         e.preventDefault();
         useStore.setState({ mode: "search", focus: false });
@@ -170,10 +174,11 @@ export default function App() {
     ["docs", "files", "Biblioteca"],
     ["notes", "note", "Notes ràpides (⌘J)"],
     ["search", "search", "Cerca a la carpeta (⌘⇧F)"],
+    ["graph", "graph", "Graf de la biblioteca (⌘⇧G)"],
   ];
 
   return (
-    <div className={`app ${s.focus ? "focus" : ""}`}>
+    <div className={`app ${s.focus ? "focus" : ""} ${s.mode === "graph" ? "graph-mode" : ""}`}>
       <a
         href="#text"
         className="skip"
@@ -214,6 +219,7 @@ export default function App() {
         {s.mode === "docs" && <Library />}
         {s.mode === "notes" && <NotesPane />}
         {s.mode === "search" && <SearchPane />}
+        {s.mode === "graph" && <GraphPane />}
         <div className="side-foot">
           <span className="vname" title={s.vault.path}>
             {s.vault.name}
@@ -224,6 +230,7 @@ export default function App() {
         </div>
       </aside>
       <Editor />
+      {s.mode === "graph" && <GraphView />}
       {s.capture && <Capture />}
       {s.palette && <CommandPalette />}
       {s.shortcuts && <Shortcuts />}

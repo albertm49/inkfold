@@ -34,6 +34,7 @@ export function CommandPalette() {
       { id: "note", label: "Nota ràpida", group: "Accions", hint: "⌘J", icon: "note", run: () => useStore.setState({ capture: true }) },
       { id: "search", label: "Cerca a la carpeta", group: "Accions", hint: "⌘⇧F", icon: "search", run: () => useStore.setState({ mode: "search", focus: false }) },
       { id: "lib", label: "Mostra la biblioteca", group: "Accions", icon: "files", run: () => s.setMode("docs") },
+      { id: "graph", label: "Graf de la biblioteca", group: "Accions", hint: "⌘⇧G", icon: "graph", run: () => useStore.setState({ mode: "graph", focus: false }) },
       { id: "keys", label: "Dreceres de teclat", group: "Ajuda", icon: "keyboard", run: () => useStore.setState({ shortcuts: true }) },
       { id: "theme", label: "Canvia entre tema clar i fosc", group: "Aparença", icon: "moon", run: () => s.toggleTheme() },
       { id: "focus", label: s.focus ? "Surt del mode enfocament" : "Mode enfocament", group: "Aparença", hint: "⌘.", icon: "focus", run: () => useStore.setState({ focus: !s.focus }) },
@@ -48,6 +49,8 @@ export function CommandPalette() {
         { id: "ai-review", label: "IA: revisa l'ortografia i la gramàtica", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "review" }) },
         { id: "ai-write", label: "IA: ajuda'm a redactar (millora, reescriu, resumeix…)", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "write" }) },
         { id: "ai-design", label: "IA: proposa un disseny per al document", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "design" }) },
+        { id: "insp-links", label: "Panell: Connexions (qui enllaça aquest document)", group: "Document", icon: "graph", run: () => s.setInspector("links") },
+        { id: "insp-props", label: "Panell: Propietats del document", group: "Document", icon: "props", run: () => s.setInspector("props") },
         { id: "insp-comments", label: "Panell: Comentaris", group: "Document", icon: "comment", run: () => s.setInspector("comments") },
         { id: "insp-versions", label: "Panell: Versions (historial)", group: "Document", icon: "history", run: () => s.setInspector("versions") },
         {

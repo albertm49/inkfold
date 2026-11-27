@@ -14,6 +14,8 @@ const GROUPS: [string, [string, string][]][] = [
       ["⌘N", "Document nou"],
       ["⌘J", "Nota ràpida des de qualsevol lloc"],
       ["⌘⇧F", "Cerca a la carpeta"],
+      ["⌘⇧G", "Graf de la biblioteca"],
+      ["[[", "Enllaça a un altre document"],
       ["⌘S", "Desa ara (es desa sol igualment)"],
       ["⌘.", "Mode enfocament"],
       ["⌘⌥I", "Mostra o amaga el panell de format i pàgina"],

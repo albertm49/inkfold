@@ -15,6 +15,7 @@ import { useStore, type Jump } from "../store";
 import { Icon } from "./Icon";
 import { setLinkResolver, WikiLink } from "../editor/wikilink";
 import { foldName } from "../lib/links";
+import { customProps } from "./PropsTab";
 import { PageBreak } from "../editor/pagebreak";
 import { setTocPages, Toc } from "../editor/toc";
 import { Column, Columns } from "../editor/columns";
@@ -1626,6 +1627,22 @@ export function Editor() {
                 <span className="k">Carpeta</span>
                 {folder || "Arrel"}
               </span>
+              {(() => {
+                const extra = customProps(front).length;
+                const back = loaded && linkIdx ? new Set(linkIdx.backlinks(loaded).map((e) => e.from)).size : 0;
+                return (
+                  <>
+                    <button className="prop prop-more" title="Totes les propietats del document" onClick={() => setInspector("props")}>
+                      {extra ? `${extra} ${extra === 1 ? "propietat" : "propietats"} més` : "Propietats"}
+                    </button>
+                    {back > 0 && (
+                      <button className="prop prop-more" title="Documents que enllacen aquest" onClick={() => setInspector("links")}>
+                        <Icon name="graph" /> {back} {back === 1 ? "enllaç" : "enllaços"} cap aquí
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
             </div>
                 )}
                 <div className={paged ? "pm-wrap" : "prose"}>
@@ -1661,6 +1678,8 @@ export function Editor() {
         </div>
         <Inspector
           editor={editor}
+          front={front}
+          onFront={setF}
           title={(front.title || "").trim() || "Sense títol"}
           cfg={cfg}
           onPage={(c) => setF({ page: c })}
