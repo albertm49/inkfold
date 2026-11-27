@@ -2,11 +2,12 @@ import type { Editor as TEditor } from "@tiptap/core";
 import { create } from "zustand";
 import { api, errMsg, type NoteFile, type SearchResults, type TreeNode, type VaultInfo } from "./lib/api";
 import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "./lib/doc";
+import { buildIndex, type LinkIndex } from "./lib/links";
 
-export type Mode = "docs" | "notes" | "search";
+export type Mode = "docs" | "notes" | "search" | "graph";
 export type View = "flow" | "page";
 /** Pestanyes de l'inspector (panell dret). Les funcions noves hi entren com a pestanya. */
-export type InspectorTab = "format" | "page" | "versions" | "comments" | "ai";
+export type InspectorTab = "format" | "page" | "versions" | "comments" | "ai" | "links" | "props";
 export type Toast = { msg: string; action?: string; fn?: () => void; error?: boolean; id: number } | null;
 export type Jump = { path: string; occurrence: number; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean; seq: number };
 export type SearchState = { folder: string; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean };
@@ -45,6 +46,11 @@ type S = {
   freeNoteHere: (() => void) | null;
   /** Insereix una imatge o obre el diàleg de signatura (l'editor hi posa la funció). */
   insertMedia: ((kind: "image" | "signature" | "cite") => void) | null;
+  /** Enllaços [[…]] de tota la biblioteca, ja resolts (backlinks, graf). */
+  links: LinkIndex | null;
+  refreshLinks: (now?: boolean) => void;
+  /** Obre un enllaç [[…]]: el document si existeix o, si no, en crea un amb aquest nom. */
+  followLink: (target: string) => Promise<void>;
   search: SearchState;
   results: SearchResults | null;
   searching: boolean;
@@ -78,6 +84,8 @@ const remap = (p: string | null, from: string, to: string) =>
   p == null ? p : p === from ? to : p.startsWith(from + "/") ? to + p.slice(from.length) : p;
 
 let toastId = 0;
+let linksTimer: ReturnType<typeof setTimeout> | undefined;
+let linksSeq = 0;
 let searchSeq = 0;
 
 export const useStore = create<S>((set, get) => ({
@@ -132,6 +140,65 @@ export const useStore = create<S>((set, get) => ({
       /* ignorat */
     }
   },
+  links: null,
+  refreshLinks: (now) => {
+    clearTimeout(linksTimer);
+    const run = async () => {
+      if (!get().vault) return;
+      const seq = ++linksSeq;
+      try {
+        const raw = await api.linkIndex();
+        if (seq === linksSeq) set({ links: buildIndex(raw) });
+      } catch {
+        /* sense índex d'enllaços: els backlinks i el graf queden buits */
+      }
+    };
+    if (now) void run();
+    else linksTimer = setTimeout(run, 900);
+  },
+  followLink: async (target) => {
+    const name = target.split("#")[0].trim();
+    if (!name) return;
+    const cur = get().current;
+    let idx = get().links;
+    if (!idx) {
+      try {
+        idx = buildIndex(await api.linkIndex());
+        set({ links: idx });
+      } catch {
+        idx = null;
+      }
+    }
+    const to = idx?.resolve(name, cur ?? undefined);
+    if (to) {
+      set({ mode: get().mode === "graph" ? "docs" : get().mode });
+      await get().openDoc(to);
+      return;
+    }
+    // Encara no existeix: es crea a la mateixa carpeta (o a la indicada a l'enllaç).
+    const slash = name.lastIndexOf("/");
+    const folder = slash >= 0 ? name.slice(0, slash) : cur ? folderOf(cur) : "";
+    const title = slash >= 0 ? name.slice(slash + 1) : name;
+    try {
+      await get().flush();
+      const path = await api.createDoc(folder, title, newDocContent(title));
+      await get().refreshTree();
+      get().refreshLinks(true);
+      await get().openDoc(path);
+      get().showToast(`Document nou: «${title}»`, "Desfés", async () => {
+        try {
+          const back = cur;
+          await api.trash(path);
+          await get().refreshTree();
+          if (back) await get().openDoc(back);
+        } catch (e) {
+          get().fail(e);
+        }
+      });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
   search: { folder: "", text: "", mode: "exact", accents: true, cs: false },
   results: null,
   searching: false,
@@ -146,7 +213,8 @@ export const useStore = create<S>((set, get) => ({
   openVault: async (path) => {
     try {
       const info = await api.openVault(path);
-      set({ vault: info, current: null, collapsed: new Set(), selFolder: "", results: null });
+      set({ vault: info, current: null, collapsed: new Set(), selFolder: "", results: null, links: null });
+      get().refreshLinks(true);
       await Promise.all([get().refreshTree(), get().refreshNotes()]);
       const first = findFirstDoc(get().tree, "Benvinguda a Inkfold") || findFirstDoc(get().tree, "Benvinguda a Quire") || findFirstDoc(get().tree);
       if (first) await get().openDoc(first);
@@ -157,9 +225,10 @@ export const useStore = create<S>((set, get) => ({
   closeVault: async () => {
     await get().flush();
     await api.closeVault();
-    set({ vault: null, tree: [], current: null, notes: [], results: null });
+    set({ vault: null, tree: [], current: null, notes: [], results: null, links: null });
   },
   refreshTree: async () => {
+    get().refreshLinks();
     try {
       set({ tree: await api.tree() });
     } catch (e) {
@@ -228,16 +297,27 @@ export const useStore = create<S>((set, get) => ({
       const touchesCurrent = cur != null && (cur === path || cur.startsWith(path + "/"));
       if (touchesCurrent) await get().flush();
       const np = await api.rename(path, name);
+      let relinked: string[] = [];
       if (isDoc) {
         // El títol del document segueix el nom del fitxer.
         const src = await api.read(np);
         const d = parseDoc(src);
         if (d.front.title !== name) await api.write(np, serializeDoc({ ...d.front, title: name }, d.body));
+        // Els enllaços [[nom antic]] dels altres documents passen a dir el nom nou.
+        try {
+          relinked = await api.rewriteLinks(path, np);
+        } catch {
+          relinked = [];
+        }
+      }
+      if (relinked.length) {
+        const n = relinked.length;
+        setTimeout(() => get().showToast(`S'han actualitzat els enllaços de ${n} ${n === 1 ? "document" : "documents"}`), 50);
       }
       set({
         current: remap(cur, path, np),
         selFolder: remap(get().selFolder, path, np) ?? "",
-        reloadSeq: touchesCurrent && isDoc ? get().reloadSeq + 1 : get().reloadSeq,
+        reloadSeq: (touchesCurrent && isDoc) || (cur != null && relinked.includes(cur)) ? get().reloadSeq + 1 : get().reloadSeq,
       });
       await get().refreshTree();
       return np;
@@ -394,7 +474,7 @@ function loadView(): View {
 function loadInspector(): InspectorTab | null {
   try {
     const v = localStorage.getItem("inkfold.inspector");
-    return v === "format" || v === "page" || v === "versions" || v === "comments" || v === "ai" ? v : null;
+    return v === "format" || v === "page" || v === "versions" || v === "comments" || v === "ai" || v === "links" || v === "props" ? v : null;
   } catch {
     return null;
   }

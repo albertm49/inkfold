@@ -1,5 +1,6 @@
 mod assets;
 mod eyedrop;
+mod links;
 mod search;
 mod vault;
 mod versions;
@@ -232,6 +233,15 @@ async fn search_folder(st: State<'_, AppState>, query: search::Query) -> CmdResu
 }
 
 #[tauri::command]
+async fn link_index(st: State<'_, AppState>) -> CmdResult<Vec<links::DocLinks>> {
+    with_vault(&st, |v| v.link_index())
+}
+#[tauri::command]
+fn rewrite_links(st: State<AppState>, old: String, new: String) -> CmdResult<Vec<String>> {
+    with_vault(&st, |v| v.rewrite_links(&old, &new))
+}
+
+#[tauri::command]
 fn import_asset(st: State<AppState>, doc: String, src: String) -> CmdResult<String> {
     with_vault(&st, |v| v.import_asset(&doc, &src))
 }
@@ -357,7 +367,9 @@ pub fn run() {
             read_asset,
             list_signatures,
             save_signature,
-            delete_signature
+            delete_signature,
+            link_index,
+            rewrite_links
         ])
         .run(tauri::generate_context!())
         .expect("error en iniciar Inkfold");

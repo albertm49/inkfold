@@ -13,7 +13,8 @@ import { api, errMsg } from "../lib/api";
 import { fold, folderOf, nowIso, parseDoc, serializeDoc, STATUSES, titleFromPath, type Front } from "../lib/doc";
 import { useStore, type Jump } from "../store";
 import { Icon } from "./Icon";
-import { WikiLink } from "../editor/wikilink";
+import { setLinkResolver, WikiLink } from "../editor/wikilink";
+import { foldName } from "../lib/links";
 import { PageBreak } from "../editor/pagebreak";
 import { setTocPages, Toc } from "../editor/toc";
 import { Column, Columns } from "../editor/columns";
@@ -64,6 +65,9 @@ const Flash = Extension.create({
 
 /* ---------- Menú «/» ---------- */
 type Slash = { from: number; query: string; size: TableSize | null; idx: number; x: number; y: number; top: number } | null;
+/** Llista de documents que surt en escriure «[[». */
+type LinkQ = { from: number; query: string; idx: number; x: number; y: number; top: number } | null;
+type LinkOpt = { target: string; title: string; path: string | null };
 
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
@@ -92,6 +96,10 @@ export function Editor() {
   const timer = useRef<number>(0);
   const skipLoad = useRef<string | null>(null);
   const slashRef = useRef<Slash>(null);
+  const [linkQ, setLinkQ] = useState<LinkQ>(null);
+  const linkQRef = useRef<LinkQ>(null);
+  linkQRef.current = linkQ;
+  const linkOptsRef = useRef<LinkOpt[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   slashRef.current = slash;
@@ -169,6 +177,22 @@ export function Editor() {
     editorProps: {
       attributes: { spellcheck: "true", lang: "ca", class: "pm", "aria-label": "Text del document", "aria-multiline": "true" },
       handleKeyDown: (_view, e) => {
+        const lq = linkQRef.current;
+        if (lq) {
+          const opts = linkOptsRef.current;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            if (opts.length) setLinkQ({ ...lq, idx: (lq.idx + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length });
+            return true;
+          }
+          if ((e.key === "Enter" || e.key === "Tab") && opts[lq.idx]) {
+            pickLink(opts[lq.idx]);
+            return true;
+          }
+          if (e.key === "Escape") {
+            setLinkQ(null);
+            return true;
+          }
+        }
         const sl = slashRef.current;
         if (!sl) return false;
         const items = filterItems(sl.query, sl.size);
@@ -246,10 +270,33 @@ export function Editor() {
     setSlash(null);
   };
 
+  /** Insereix l'enllaç triat a la llista de «[[». */
+  const pickLink = (o: LinkOpt) => {
+    const lq = linkQRef.current;
+    if (!editor || !lq) return;
+    editor
+      .chain()
+      .focus()
+      .deleteRange({ from: lq.from, to: editor.state.selection.from })
+      .insertContent([{ type: "wikiLink", attrs: { target: o.target, label: null } }, { type: "text", text: " " }])
+      .run();
+    setLinkQ(null);
+  };
+
   const updateSlash = (ed: TEditor) => {
     const { selection } = ed.state;
     const { $from, empty } = selection;
     const par = $from.parent;
+    // «[[» seguit del que s'escriu (sense tancar): llista de documents.
+    if (empty && par.isTextblock && par.type.name !== "codeBlock") {
+      const before = par.textBetween(0, $from.parentOffset, undefined, "\ufffc");
+      const m = /\[\[([^[\]\n|#\ufffc]{0,80})$/.exec(before);
+      if (m) {
+        const c = ed.view.coordsAtPos($from.pos);
+        const prev = linkQRef.current;
+        setLinkQ({ from: $from.pos - m[0].length, query: m[1], idx: prev && prev.query === m[1] ? prev.idx : 0, x: c.left, y: c.bottom, top: c.top });
+      } else if (linkQRef.current) setLinkQ(null);
+    } else if (linkQRef.current) setLinkQ(null);
     if (empty && par.type.name === "paragraph" && $from.parentOffset === par.content.size) {
       const m = parseSlash(par.textContent);
       if (m) {
@@ -698,6 +745,43 @@ export function Editor() {
     showToast("Fes doble clic a qualsevol espai buit del full per escriure-hi");
   }, [view, loaded, exporting, showToast]);
 
+  // Enllaços [[…]]: un clic hi porta; l'índex de la biblioteca diu quins existeixen.
+  const linkIdx = useStore((s) => s.links);
+  useEffect(() => {
+    const h = (e: Event) => void useStore.getState().followLink((e as CustomEvent<{ target: string }>).detail.target);
+    window.addEventListener("inkfold:follow-link", h);
+    return () => window.removeEventListener("inkfold:follow-link", h);
+  }, []);
+  useEffect(() => {
+    if (!editor) return;
+    setLinkResolver(editor, linkIdx ? (t) => linkIdx.resolve(t, pathRef.current ?? undefined) : null);
+  }, [editor, linkIdx, loaded]);
+  const linkOpts = useMemo<LinkOpt[]>(() => {
+    if (!linkQ) return [];
+    const q = foldName(linkQ.query);
+    const all = linkIdx?.docs ?? [];
+    const cur = pathRef.current;
+    const recent = useStore.getState().recentDocs;
+    // El nom curt si és únic; si n'hi ha dos d'iguals, la ruta.
+    const dupe = new Map<string, number>();
+    for (const d of all) dupe.set(foldName(d.name), (dupe.get(foldName(d.name)) ?? 0) + 1);
+    const scored = all
+      .filter((d) => d.path !== cur)
+      .map((d) => {
+        const names = [d.title, d.name, ...d.aliases].map(foldName);
+        const score = !q ? (recent.includes(d.path) ? 10 - recent.indexOf(d.path) : 0) : names.some((n) => n.startsWith(q)) ? 20 : names.some((n) => n.includes(q)) ? 10 : -1;
+        return { d, score };
+      })
+      .filter((x) => x.score >= 0)
+      .sort((a, b) => b.score - a.score || a.d.title.localeCompare(b.d.title, "ca"))
+      .slice(0, 8)
+      .map(({ d }): LinkOpt => ({ target: (dupe.get(foldName(d.name)) ?? 0) > 1 ? d.path.replace(/\.md$/i, "") : d.name, title: d.title, path: d.path }));
+    const exact = linkQ.query.trim() && all.some((d) => foldName(d.name) === q || foldName(d.title) === q);
+    if (linkQ.query.trim() && !exact) scored.push({ target: linkQ.query.trim(), title: linkQ.query.trim(), path: null });
+    return scored;
+  }, [linkQ, linkIdx]);
+  linkOptsRef.current = linkOpts;
+
   // La paleta d'ordres i l'inspector actuen sobre aquest editor.
   useEffect(() => {
     useStore.setState({ editor: editor ?? null });
@@ -1108,6 +1192,8 @@ export function Editor() {
       }
       const out = serializeDoc(f, md);
       await api.write(path, out);
+      // Els backlinks i el graf es posen al dia (amb una mica de retard: s'escriu sovint).
+      useStore.getState().refreshLinks();
       if (Date.now() - lastAuto.current > 10 * 60 * 1000) {
         autoVersion(path, out);
         lastAuto.current = Date.now();
@@ -2012,6 +2098,29 @@ export function Editor() {
             <InsertPanel onInsert={doInsert} />
           </div>
         </>
+      )}
+
+      {linkQ && linkOpts.length > 0 && (
+        <div
+          className="menu linkmenu"
+          role="listbox"
+          aria-label="Enllaça a un document"
+          style={{ left: Math.min(linkQ.x, window.innerWidth - 300), top: linkQ.y + 6 + Math.min(330, 34 + linkOpts.length * 46) > window.innerHeight - 8 ? Math.max(8, linkQ.top - Math.min(330, 34 + linkOpts.length * 46) - 6) : linkQ.y + 6 }}
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          <div className="mh">Enllaça a un document</div>
+          {linkOpts.map((o, i) => (
+            <button key={o.path ?? "new:" + o.target} role="option" aria-selected={i === linkQ.idx} className={i === linkQ.idx ? "on" : ""} onClick={() => pickLink(o)} onMouseEnter={() => setLinkQ({ ...linkQ, idx: i })}>
+              <span className="gl">
+                <Icon name={o.path ? "file" : "plus"} />
+              </span>
+              <span>
+                {o.path ? o.title : `Crea «${o.title}»`}
+                <small className="lk-path">{o.path ? (o.path.includes("/") ? o.path.slice(0, o.path.lastIndexOf("/")) : "Arrel") : "Un enllaç a un document que encara no existeix: es crearà quan hi facis clic"}</small>
+              </span>
+            </button>
+          ))}
+        </div>
       )}
 
       {slash && (

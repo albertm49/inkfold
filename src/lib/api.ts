@@ -11,6 +11,7 @@ export type Hit = { line: number; before: string; matched: string; after: string
 export type DocHits = { path: string; title: string; folder: string; total: number; in_title: boolean; hits: Hit[] };
 export type SavedSignature = { id: string; name: string; role: string; place: string; data: string };
 export type VersionInfo = { id: string; ts: string; name: string; auto: boolean; size: number };
+export type { RawDoc } from "./links";
 export type SearchResults = { docs: DocHits[]; total: number; files_scanned: number };
 
 export const api = {
@@ -54,6 +55,10 @@ export const api = {
   /** Clau de l'API de Claude, desada fora de la biblioteca (buida per esborrar-la). */
   aiKeyGet: () => invoke<string | null>("ai_key_get"),
   aiKeySet: (key: string) => invoke<void>("ai_key_set", { key }),
+  /** Tots els documents amb els seus enllaços [[…]] i el frontmatter (per als backlinks i el graf). */
+  linkIndex: () => invoke<import("./links").RawDoc[]>("link_index"),
+  /** Després de reanomenar: els enllaços al nom antic passen a dir el nou. Torna els documents canviats. */
+  rewriteLinks: (old: string, nw: string) => invoke<string[]>("rewrite_links", { old, new: nw }),
   printPage: () => invoke<void>("print_page"),
   pickScreenColor: () => invoke<string | null>("pick_screen_color"),
   exportFile: (path: string, content: string) => invoke<void>("export_file", { path, content }),
