@@ -236,7 +236,11 @@ export const useStore = create<S>((set, get) => ({
           paths.push("");
         }
       }
-      await api.write(path, newDocContent(title, placeImages(r.markdown, paths), { origen: file }));
+      // La pàgina del Word (mida, marges, tipografia, capçalera i peu) passa als estils de pàgina del document.
+      const page = r.page ? { tpl: "Personalitzada", ...r.page } : undefined;
+      // Si la capçalera o el peu de Word eren el títol, es posa el codi {títol} (així segueix el títol si el canvies).
+      if (page) for (const k of ["header", "footer"] as const) if (page[k]) page[k] = page[k]!.split(title).join("{títol}");
+      await api.write(path, newDocContent(title, placeImages(r.markdown, paths), { origen: file, ...(page ? { page } : {}) }));
       const c = new Set(get().collapsed);
       c.delete(folder);
       set({ collapsed: c, mode: "docs" });

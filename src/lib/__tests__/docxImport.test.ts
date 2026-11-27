@@ -55,3 +55,13 @@ describe("Portada de Word", () => {
     expect(r.markdown).toContain("::: align=justify\nUn text justificat del cos.\n:::");
   });
 });
+
+describe("Pàgina de Word", () => {
+  it("mida, marges, tipografia, capçalera i peu", async () => {
+    const r = await docxToMarkdown(buf("inkfold.docx"));
+    expect(r.page).toMatchObject({ size: "A4", orient: "v", m: { t: 25, b: 22, l: 25, r: 25 }, firstNoHeader: true, font: "Literata", hfont: "Instrument Sans" });
+    expect(r.page?.footer).toBe("Pàgina {pàgina} de {total}");
+    const s = await docxToMarkdown(buf("simple.docx"));
+    expect(s.page?.size).toBe("A4");
+  });
+});

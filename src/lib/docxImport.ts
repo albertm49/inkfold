@@ -7,7 +7,23 @@ import mammoth from "mammoth";
 import TurndownService from "turndown";
 
 export type DocxImage = { name: string; data: string; mime: string };
+/** Configuració de pàgina treta del Word (mateixes claus que `page:` del frontmatter). */
+export type DocxPage = {
+  size: "A4" | "Carta" | "A5";
+  orient: "v" | "h";
+  m: { t: number; b: number; l: number; r: number };
+  font?: string;
+  hfont?: string;
+  pt?: number;
+  lh?: number;
+  header?: string;
+  footer?: string;
+  firstNoHeader?: boolean;
+};
+
 export type DocxImport = {
+  /** Mida del full, marges, tipografia, capçalera i peu del Word. */
+  page: DocxPage | null;
   /** Markdown del cos; les imatges hi surten com a `inkfold-img:N` fins que es desen. */
   markdown: string;
   /** Títol (de l'estil «Títol» de Word), si n'hi ha. */
@@ -100,13 +116,15 @@ export async function readLayout(buf: ArrayBuffer): Promise<ParaLayout[]> {
             }
           }
           // La mida més gran del text del paràgraf (format directe), o la del seu estil, o la normal.
+          // El text sense mida pròpia té la del paràgraf (la seva marca o el seu estil).
+          const paraSz = szOf(child(pPr, "w:rPr")) ?? sizeOfStyle(attr(child(pPr, "w:pStyle"), "val")) ?? normal;
           let sz: number | null = null;
           for (const r of kids(c).flatMap((x) => (x.tagName === "w:r" ? [x] : x.tagName === "w:hyperlink" ? kids(x).filter((y) => y.tagName === "w:r") : []))) {
             if (![...r.getElementsByTagName("w:t")].some((t) => (t.textContent ?? "").trim())) continue;
-            const v = szOf(child(r, "w:rPr"));
-            if (v && (!sz || v > sz)) sz = v;
+            const v = szOf(child(r, "w:rPr")) ?? paraSz;
+            if (!sz || v > sz) sz = v;
           }
-          sz ??= szOf(child(pPr, "w:rPr")) ?? sizeOfStyle(attr(child(pPr, "w:pStyle"), "val")) ?? normal;
+          sz ??= paraSz;
           out.push({ text: norm(text), align, breakBefore, breakAfter, image: c.getElementsByTagName("w:drawing").length > 0 || c.getElementsByTagName("w:pict").length > 0, size: sz / normal });
         }
       }
@@ -281,6 +299,142 @@ function makeTurndown() {
   return td;
 }
 
+/** Tipografies de Word → la més semblant de les d'Inkfold (amb serifa o sense). */
+export function closestFont(name: string | null | undefined): string | null {
+  const n = (name ?? "").toLowerCase();
+  if (!n) return null;
+  if (/literata/.test(n)) return "Literata";
+  if (/source serif/.test(n)) return "Source Serif 4";
+  if (/plex/.test(n)) return "IBM Plex Sans";
+  if (/instrument/.test(n)) return "Instrument Sans";
+  if (/times|cambria|georgia|garamond|book antiqua|palatino|constantia|baskerville|minion|charter|merriweather|serif|libre|bodoni|didot|century|caslon/.test(n) && !/sans/.test(n)) return "Source Serif 4";
+  return "Inter";
+}
+
+const mmOf = (tw: string | null) => {
+  const v = parseInt(tw ?? "", 10);
+  return Number.isFinite(v) ? Math.round((v / 1440) * 25.4) : null;
+};
+
+/** Si un element és dins d'un altre amb aquesta etiqueta (`closest` no serveix: «w:…» no és un selector vàlid). */
+function inside(el: Element, tag: string) {
+  for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === tag) return true;
+  return false;
+}
+
+/** Text d'una capçalera o d'un peu de Word, amb el número de pàgina i el total com a codis d'Inkfold. */
+function headerFooterText(xml: string): string {
+  const d = new DOMParser().parseFromString(xml, "application/xml");
+  const parts: string[] = [];
+  for (const p of [...d.getElementsByTagName("w:p")]) {
+    let t = "";
+    let inField = 0;
+    let skipping = false;
+    for (const n of [...p.getElementsByTagName("*")]) {
+      if (n.tagName === "w:fldSimple") {
+        const ins = (n.getAttribute("w:instr") ?? "").trim().toUpperCase();
+        t += /^NUMPAGES/.test(ins) ? "{total}" : /^PAGE/.test(ins) ? "{pàgina}" : "";
+      } else if (n.tagName === "w:fldChar") {
+        const k = n.getAttribute("w:fldCharType");
+        if (k === "begin") inField++;
+        else if (k === "separate") skipping = true;
+        else if (k === "end") {
+          inField = Math.max(0, inField - 1);
+          skipping = false;
+        }
+      } else if (n.tagName === "w:instrText") {
+        const ins = (n.textContent ?? "").trim().toUpperCase();
+        t += /^NUMPAGES/.test(ins) ? "{total}" : /^PAGE/.test(ins) ? "{pàgina}" : "";
+      } else if (n.tagName === "w:t" && !skipping && !inside(n, "w:fldSimple")) t += n.textContent ?? "";
+      else if (n.tagName === "w:tab") t += "   ";
+    }
+    if (t.trim()) parts.push(norm(t));
+  }
+  return parts.join(" · ");
+}
+
+/** Mida del full, marges, tipografia, interlineat, capçalera i peu (de l'última secció del document). */
+export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const xml = await zip.file("word/document.xml")?.async("string");
+    if (!xml) return null;
+    const d = new DOMParser().parseFromString(xml, "application/xml");
+    const sects = d.getElementsByTagName("w:sectPr");
+    const sect = sects[sects.length - 1];
+    if (!sect) return null;
+    const one = (el: Element | undefined, tag: string) => (el ? [...el.children].find((x) => x.tagName === tag) : undefined);
+    const pgSz = one(sect, "w:pgSz");
+    const pgMar = one(sect, "w:pgMar");
+    let w = parseInt(pgSz?.getAttribute("w:w") ?? "11906", 10);
+    let h = parseInt(pgSz?.getAttribute("w:h") ?? "16838", 10);
+    const orient: "v" | "h" = pgSz?.getAttribute("w:orient") === "landscape" || w > h ? "h" : "v";
+    if (w > h) [w, h] = [h, w];
+    // La mida més propera de les que té Inkfold.
+    const sizes = { A4: [11906, 16838], Carta: [12240, 15840], A5: [8391, 11906] } as const;
+    const size = (Object.keys(sizes) as (keyof typeof sizes)[]).sort((a, b) => Math.abs(sizes[a][0] - w) + Math.abs(sizes[a][1] - h) - (Math.abs(sizes[b][0] - w) + Math.abs(sizes[b][1] - h)))[0];
+    const clampM = (v: number | null, dflt: number) => Math.min(60, Math.max(5, v ?? dflt));
+    const page: DocxPage = {
+      size,
+      orient,
+      m: { t: clampM(mmOf(pgMar?.getAttribute("w:top") ?? null), 25), b: clampM(mmOf(pgMar?.getAttribute("w:bottom") ?? null), 25), l: clampM(mmOf(pgMar?.getAttribute("w:left") ?? null), 25), r: clampM(mmOf(pgMar?.getAttribute("w:right") ?? null), 25) },
+      firstNoHeader: !!one(sect, "w:titlePg"),
+    };
+
+    // Tipografia i mida del text normal (estil «Normal» o valors per defecte; els noms del tema, del theme1.xml).
+    const stylesXml = await zip.file("word/styles.xml")?.async("string");
+    const themeXml = await zip.file("word/theme/theme1.xml")?.async("string");
+    const theme = themeXml ? new DOMParser().parseFromString(themeXml, "application/xml") : null;
+    const themeFont = (which: "minor" | "major") => theme?.getElementsByTagName(`a:${which}Font`)[0]?.getElementsByTagName("a:latin")[0]?.getAttribute("typeface") ?? null;
+    const fontOf = (rFonts: Element | undefined) => {
+      if (!rFonts) return null;
+      const direct = rFonts.getAttribute("w:ascii") ?? rFonts.getAttribute("w:hAnsi");
+      if (direct) return direct;
+      const t = rFonts.getAttribute("w:asciiTheme") ?? rFonts.getAttribute("w:hAnsiTheme") ?? "";
+      return t ? themeFont(/major/i.test(t) ? "major" : "minor") : null;
+    };
+    if (stylesXml) {
+      const sd = new DOMParser().parseFromString(stylesXml, "application/xml");
+      const defR = one(sd.getElementsByTagName("w:rPrDefault")[0], "w:rPr");
+      const defP = one(sd.getElementsByTagName("w:pPrDefault")[0], "w:pPr");
+      const style = (id: string) => [...sd.getElementsByTagName("w:style")].find((x) => x.getAttribute("w:styleId") === id);
+      const normal = style("Normal");
+      const nR = one(normal, "w:rPr");
+      const nP = one(normal, "w:pPr");
+      const body = fontOf(one(nR, "w:rFonts")) ?? fontOf(one(defR, "w:rFonts")) ?? themeFont("minor");
+      const h1 = style("Heading1") ?? style("Ttol1") ?? style("Títol1");
+      const head = fontOf(one(one(h1, "w:rPr"), "w:rFonts")) ?? themeFont("major") ?? body;
+      page.font = closestFont(body) ?? undefined;
+      page.hfont = closestFont(head) ?? page.font;
+      const sz = parseInt(one(nR, "w:sz")?.getAttribute("w:val") ?? one(defR, "w:sz")?.getAttribute("w:val") ?? "", 10);
+      if (Number.isFinite(sz)) page.pt = Math.min(16, Math.max(8, Math.round(sz / 2 * 2) / 2));
+      const sp = one(nP, "w:spacing") ?? one(defP, "w:spacing");
+      const line = parseInt(sp?.getAttribute("w:line") ?? "", 10);
+      const rule = sp?.getAttribute("w:lineRule") ?? "auto";
+      // «Interlineat senzill» de Word és una mica més ample que 1 (depèn de la tipografia): 1,15 aprox.
+      if (Number.isFinite(line) && rule === "auto") page.lh = Math.min(3, Math.max(1, Math.round((line / 240) * 1.15 * 20) / 20));
+    }
+
+    // Capçalera i peu (els de les pàgines normals).
+    const relsXml = await zip.file("word/_rels/document.xml.rels")?.async("string");
+    if (relsXml) {
+      const rels = new DOMParser().parseFromString(relsXml, "application/xml");
+      const target = (id: string | null) => [...rels.getElementsByTagName("Relationship")].find((r) => r.getAttribute("Id") === id)?.getAttribute("Target") ?? null;
+      const hf = async (tag: string) => {
+        const ref = [...sect.children].find((x) => x.tagName === tag && (x.getAttribute("w:type") ?? "default") === "default");
+        const t = target(ref?.getAttribute("r:id") ?? null);
+        const f = t ? await zip.file("word/" + t.replace(/^\/?word\//, ""))?.async("string") : null;
+        return f ? headerFooterText(f) : "";
+      };
+      page.header = await hf("w:headerReference");
+      page.footer = await hf("w:footerReference");
+    }
+    return page;
+  } catch {
+    return null;
+  }
+}
+
 /** Converteix un .docx (bytes) en Markdown, amb les imatges a part. */
 export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
   const images: DocxImage[] = [];
@@ -301,7 +455,7 @@ export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
   );
   const { markdown, title } = htmlToMarkdown(result.value, await readLayout(buf));
   const warnings = result.messages.filter((m) => m.type === "warning").map((m) => m.message);
-  return { markdown, title, images, warnings };
+  return { markdown, title, images, warnings, page: await readPageSetup(buf) };
 }
 
 /** Posa les rutes reals de les imatges desades (`paths[i]` per a la imatge i+1). */
