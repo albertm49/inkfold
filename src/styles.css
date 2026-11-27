@@ -677,3 +677,42 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .pages .pg-hf:hover { background: rgba(71,112,95,.10); color: #2C2721; }
 .pages .pg-hf.empty span { opacity: 0; font-style: italic; }
 .pages .pg-hf.empty:hover span { opacity: .8; }
+
+/* Pestanya IA */
+.aitab { display: flex; flex-direction: column; gap: 12px; }
+.aisec { display: flex; flex-direction: column; gap: 10px; }
+.airow { display: flex; align-items: center; gap: 8px; }
+.airow .field-l { margin: 0; min-width: 52px; }
+.airow select, .aitab select { flex: 1; min-width: 0; height: 30px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--sheet); color: var(--ink); padding: 0 8px; font-size: 13px; }
+.aitab textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 8px; background: var(--sheet); color: var(--ink); padding: 7px 9px; font: inherit; font-size: 13px; line-height: 1.45; resize: vertical; }
+.aitab textarea:focus, .aiconnect input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.aigo { align-self: flex-start; }
+.aitab .btn .ic, .aiconnect .btn .ic { width: 15px; height: 15px; }
+.aigrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.aigrid .btn { justify-content: center; }
+.aiask { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.aires { display: flex; flex-direction: column; gap: 8px; }
+.aiedit { border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
+.aiedit.done, .aiedit.skip { opacity: .55; }
+.aikind { align-self: flex-start; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--line); color: var(--ink-2); }
+.aikind.k-ortografia, .aikind.k-gramàtica { background: var(--del); color: var(--del-ink); }
+.aikind.k-estil { background: var(--accent-soft); color: var(--accent); }
+.aidiff { margin: 0; font-family: var(--f-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.aidiff del { color: var(--del-ink); text-decoration: line-through; }
+.aidiff ins { text-decoration: none; background: color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 3px; padding: 0 2px; }
+.aiwhy { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+.aiacts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.aiout { border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.aiout-text { font-family: var(--f-text); font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 340px; overflow: auto; color: var(--ink); }
+.aidesign { border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--ink); }
+.aidesign p { margin: 0; }
+.aidesign ul { margin: 0; padding-left: 16px; color: var(--ink-2); }
+.aidesign .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-left: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.aiconnect { display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.aiconnect > .ic { width: 22px; height: 22px; color: var(--accent); }
+.aiconnect h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.aiconnect p, .aiconnect ol { margin: 0; }
+.aiconnect ol { padding-left: 18px; }
+.aiconnect input { height: 32px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--sheet); color: var(--ink); padding: 0 9px; font-family: var(--f-mono); font-size: 12.5px; }
+.aiconnect .btn { align-self: flex-start; }
+.aifoot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px !important; }

@@ -43,8 +43,13 @@ export function CommandPalette() {
       c.push(
         { id: "flow", label: "Vista Flux", group: "Document", icon: "paragraph", run: () => s.setView("flow") },
         { id: "page", label: "Vista Pàgina", group: "Document", icon: "page", run: () => s.setView("page") },
-        { id: "export", label: "Exporta a PDF, HTML o Markdown", group: "Document", hint: "⌘P", icon: "download", run: () => useStore.setState({ exportOpen: true }) },
+        { id: "export", label: "Exporta a PDF, Word, HTML o Markdown", group: "Document", hint: "⌘P", icon: "download", run: () => useStore.setState({ exportOpen: true }) },
         { id: "insp-format", label: "Panell: Format", group: "Document", icon: "type", run: () => s.setInspector("format") },
+        { id: "ai-review", label: "IA: revisa l'ortografia i la gramàtica", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "review" }) },
+        { id: "ai-write", label: "IA: ajuda'm a redactar (millora, reescriu, resumeix…)", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "write" }) },
+        { id: "ai-design", label: "IA: proposa un disseny per al document", group: "IA", icon: "sparkle", run: () => useStore.setState({ inspector: "ai", aiMode: "design" }) },
+        { id: "insp-comments", label: "Panell: Comentaris", group: "Document", icon: "comment", run: () => s.setInspector("comments") },
+        { id: "insp-versions", label: "Panell: Versions (historial)", group: "Document", icon: "history", run: () => s.setInspector("versions") },
         {
           id: "insp-page",
           label: "Panell: Pàgina i estils",

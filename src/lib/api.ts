@@ -51,6 +51,9 @@ export const api = {
   saveVersion: (doc: string, content: string, name: string, ts: string) => invoke<VersionInfo | null>("save_version", { doc, content, name, ts }),
   readVersion: (doc: string, id: string) => invoke<string>("read_version", { doc, id }),
   deleteVersion: (doc: string, id: string) => invoke<void>("delete_version", { doc, id }),
+  /** Clau de l'API de Claude, desada fora de la biblioteca (buida per esborrar-la). */
+  aiKeyGet: () => invoke<string | null>("ai_key_get"),
+  aiKeySet: (key: string) => invoke<void>("ai_key_set", { key }),
   printPage: () => invoke<void>("print_page"),
   pickScreenColor: () => invoke<string | null>("pick_screen_color"),
   exportFile: (path: string, content: string) => invoke<void>("export_file", { path, content }),

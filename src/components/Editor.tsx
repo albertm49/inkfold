@@ -1480,6 +1480,7 @@ export function Editor() {
         </div>
         <Inspector
           editor={editor}
+          title={(front.title || "").trim() || "Sense títol"}
           cfg={cfg}
           onPage={(c) => setF({ page: c })}
           versions={{
@@ -1596,6 +1597,13 @@ export function Editor() {
                 </button>
                 <button title="Comenta (⌘⌥M)" aria-label="Comenta el text seleccionat" onClick={startComment}>
                   <Icon name="comment" />
+                </button>
+                <button
+                  title="IA: millora, reescriu o revisa"
+                  aria-label="Treballa el text seleccionat amb la IA"
+                  onClick={() => useStore.setState({ inspector: "ai", aiMode: "write" })}
+                >
+                  <Icon name="sparkle" />
                 </button>
               </>
             ) : (

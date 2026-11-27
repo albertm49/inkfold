@@ -6,7 +6,7 @@ import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "
 export type Mode = "docs" | "notes" | "search";
 export type View = "flow" | "page";
 /** Pestanyes de l'inspector (panell dret). Les funcions noves hi entren com a pestanya. */
-export type InspectorTab = "format" | "page" | "versions" | "comments";
+export type InspectorTab = "format" | "page" | "versions" | "comments" | "ai";
 export type Toast = { msg: string; action?: string; fn?: () => void; error?: boolean; id: number } | null;
 export type Jump = { path: string; occurrence: number; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean; seq: number };
 export type SearchState = { folder: string; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean };
@@ -29,6 +29,8 @@ type S = {
   view: View;
   setView: (v: View) => void;
   inspector: InspectorTab | null;
+  /** Apartat de la pestanya IA que cal obrir (quan s'hi va des de la barra flotant o ⌘K). */
+  aiMode: "review" | "write" | "design" | null;
   setInspector: (t: InspectorTab | null) => void;
   palette: boolean;
   exportOpen: boolean;
@@ -109,6 +111,7 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   insertMedia: null,
+  aiMode: null,
   toggleTheme: () => {
     const r = document.documentElement;
     const dark = currentTheme() === "dark";
@@ -391,7 +394,7 @@ function loadView(): View {
 function loadInspector(): InspectorTab | null {
   try {
     const v = localStorage.getItem("inkfold.inspector");
-    return v === "format" || v === "page" || v === "versions" || v === "comments" ? v : null;
+    return v === "format" || v === "page" || v === "versions" || v === "comments" || v === "ai" ? v : null;
   } catch {
     return null;
   }

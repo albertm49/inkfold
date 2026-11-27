@@ -11,10 +11,12 @@ import { SelectionColors } from "./TextColor";
 import { PageSettings } from "./PagePanel";
 import { VersionsTab, type VersionsCtx } from "./VersionsPanel";
 import { CommentsTab } from "./CommentsTab";
+import { AiTab } from "./AiTab";
 
 const TABS: [InspectorTab, string, string][] = [
   ["format", "type", "Format"],
   ["page", "page", "Pàgina"],
+  ["ai", "sparkle", "IA"],
   ["comments", "comment", "Comentaris"],
   ["versions", "history", "Versions"],
 ];
@@ -188,7 +190,7 @@ function FormatTab({ editor }: { editor: TEditor }) {
   );
 }
 
-export function Inspector({ editor, cfg, onPage, versions }: { editor: TEditor | null; cfg: PageCfg; onPage: (c: PageCfg) => void; versions: VersionsCtx }) {
+export function Inspector({ editor, cfg, onPage, versions, title }: { editor: TEditor | null; cfg: PageCfg; onPage: (c: PageCfg) => void; versions: VersionsCtx; title: string }) {
   const tab = useStore((s) => s.inspector);
   const setInspector = useStore((s) => s.setInspector);
   const setView = useStore((s) => s.setView);
@@ -223,6 +225,7 @@ export function Inspector({ editor, cfg, onPage, versions }: { editor: TEditor |
         {tab === "page" && <PageSettings cfg={cfg} onChange={onPage} />}
         {tab === "versions" && <VersionsTab ctx={versions} />}
         {tab === "comments" && editor && <CommentsTab editor={editor} />}
+        {tab === "ai" && editor && <AiTab editor={editor} cfg={cfg} onPage={onPage} title={title} />}
       </div>
     </aside>
   );

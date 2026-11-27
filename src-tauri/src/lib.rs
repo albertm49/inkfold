@@ -47,6 +47,39 @@ fn save_config(app: &AppHandle, cfg: &Config) {
     }
 }
 
+/// Clau de l'API de Claude (la posa l'usuari a la pestanya IA). Es desa a la carpeta de configuració
+/// de l'app, en un fitxer que només pot llegir l'usuari; mai dins de la biblioteca.
+fn ai_key_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("ia.key"))
+}
+
+#[tauri::command]
+fn ai_key_get(app: AppHandle) -> Option<String> {
+    let k = fs::read_to_string(ai_key_path(&app)?).ok()?;
+    let k = k.trim().to_string();
+    (!k.is_empty()).then_some(k)
+}
+
+#[tauri::command]
+fn ai_key_set(app: AppHandle, key: String) -> CmdResult<()> {
+    let p = ai_key_path(&app).ok_or("No es troba la carpeta de configuració")?;
+    let key = key.trim();
+    if key.is_empty() {
+        let _ = fs::remove_file(&p);
+        return Ok(());
+    }
+    if let Some(dir) = p.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    fs::write(&p, key).map_err(|e| e.to_string())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&p, fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
+}
+
 #[derive(Serialize)]
 struct VaultInfo {
     path: String,
@@ -314,6 +347,8 @@ pub fn run() {
             export_file,
             export_binary,
             list_versions,
+            ai_key_get,
+            ai_key_set,
             save_version,
             read_version,
             delete_version,
