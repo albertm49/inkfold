@@ -819,3 +819,7 @@ nav.qtoc:hover .qtoc-ctl, .qtoc-ctl:focus-within { opacity: 1; }
 .prop-more { color: var(--ink-3); border-radius: 6px; padding: 2px 6px; margin: -2px -6px; font-size: 12.5px; }
 .prop-more:hover { background: var(--paper); color: var(--ink); }
 .prop-more .ic { width: 13px; height: 13px; }
+/* Documents de Word a la biblioteca */
+.row .fi-word { color: #2B579A; }
+[data-theme="dark"] .row .fi-word { color: #8FB0E0; }
+.word-badge { font: 600 10.5px/1 var(--f-ui); letter-spacing: .03em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 4px; margin-left: 4px; flex: none; }

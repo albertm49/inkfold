@@ -25,6 +25,7 @@ const P: Record<string, string> = {
   command: '<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5V15zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9z"/>',
   type: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
   freeText: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6" stroke-dasharray="2 2.2"/>',
+  word: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/><path d="M8.6 11.5l1.2 5 1.7-4 1.7 4 1.2-5"/>',
   wrap: '<rect x="4" y="5" width="7" height="7" rx="1"/><path d="M14 6h6M14 10h6M4 15.5h16M4 19h11"/>',
   freeImg: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5" stroke-dasharray="2.5 2.2"/><rect x="9" y="8" width="8" height="7" rx="1"/><path d="M9 13.5l2.4-2.4 2 2 1.4-1.4 2.2 2.2"/>',
   graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="17" r="2.2"/><circle cx="19" cy="16" r="1.6"/><path d="M8 8l2.9 7M16.2 7l-3.3 8M8.2 7l7.6-.8M14.2 17h3.2"/>',

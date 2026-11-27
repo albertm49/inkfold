@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { fold } from "../lib/doc";
 import type { TreeNode } from "../lib/api";
+import { api } from "../lib/api";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -33,6 +34,10 @@ export function CommandPalette() {
       { id: "folder", label: "Carpeta nova", group: "Accions", icon: "fplus", run: () => void s.newFolder() },
       { id: "note", label: "Nota ràpida", group: "Accions", hint: "⌘J", icon: "note", run: () => useStore.setState({ capture: true }) },
       { id: "search", label: "Cerca a la carpeta", group: "Accions", hint: "⌘⇧F", icon: "search", run: () => useStore.setState({ mode: "search", focus: false }) },
+      { id: "docx", label: "Importa un document de Word (.docx)…", group: "Accions", icon: "word", run: async () => {
+          const f = await api.pickDocx();
+          if (f) await s.importDocx({ external: f });
+        } },
       { id: "lib", label: "Mostra la biblioteca", group: "Accions", icon: "files", run: () => s.setMode("docs") },
       { id: "graph", label: "Graf de la biblioteca", group: "Accions", hint: "⌘⇧G", icon: "graph", run: () => useStore.setState({ mode: "graph", focus: false }) },
       { id: "keys", label: "Dreceres de teclat", group: "Ajuda", icon: "keyboard", run: () => useStore.setState({ shortcuts: true }) },

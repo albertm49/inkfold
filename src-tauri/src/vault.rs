@@ -166,6 +166,9 @@ impl Vault {
                     folders.push(Node { name, path: rel_of(root, &p), kind: "folder", children: walk(root, &p, false)? });
                 } else if ft.is_file() && name.to_lowercase().ends_with(".md") {
                     docs.push(Node { name: name[..name.len() - 3].to_string(), path: rel_of(root, &p), kind: "doc", children: vec![] });
+                } else if ft.is_file() && name.to_lowercase().ends_with(".docx") && !name.starts_with("~$") {
+                    // Documents de Word: surten a la llista i, en obrir-los, es converteixen en un .md al costat.
+                    docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "docx", children: vec![] });
                 }
             }
             let key = |n: &Node| n.name.to_lowercase();
@@ -175,6 +178,16 @@ impl Vault {
             Ok(folders)
         }
         walk(&self.root, &self.root, true)
+    }
+
+    /// Un document de Word de la biblioteca, en base64 (per convertir-lo a la interfície).
+    pub fn read_docx(&self, rel: &str) -> Res<String> {
+        use base64::Engine;
+        if !rel.to_lowercase().ends_with(".docx") {
+            return err("Només es poden llegir documents .docx");
+        }
+        let p = resolve(&self.root, rel)?;
+        Ok(base64::engine::general_purpose::STANDARD.encode(fs::read(p)?))
     }
 
     pub fn read(&self, rel: &str) -> Res<String> {

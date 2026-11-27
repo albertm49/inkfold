@@ -1,0 +1,44 @@
+// @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { docxToMarkdown, htmlToMarkdown, placeImages } from "../docxImport";
+
+const buf = (f: string) => {
+  const b = readFileSync(`src/lib/__tests__/fixtures/${f}`);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+};
+
+describe("Importar Word", () => {
+  it("títols, format, llistes, enllaços i taules", async () => {
+    const r = await docxToMarkdown(buf("simple.docx"));
+    expect(r.title).toBe("Informe trimestral");
+    expect(r.markdown).toMatch(/^# Introducció$/m);
+    expect(r.markdown).toMatch(/^1\. U\n2\. Dos$/m);
+    expect(r.markdown).toMatch(/clau\.\[\^1\][\s\S]*\[\^1\]: Text de la nota al peu\.\n$/);
+    expect(r.images).toHaveLength(1);
+    expect(r.markdown).toContain("![](inkfold-img:1)");
+    expect(r.markdown).toMatch(/\*\*negreta\*\*/);
+    expect(r.markdown).toMatch(/\*cursiva\*/);
+    expect(r.markdown).toMatch(/\[enllaç\]\(https:\/\/inkfold\.cat\/?\)/);
+    expect(r.markdown).toMatch(/^- Primer punt$/m);
+    expect(r.markdown).toMatch(/\| Mes \| Vendes \|\n\| --- \| --- \|\n\| Gener \| 120 \|/);
+    expect(r.markdown).toContain("140 \\| més");
+    expect(r.markdown).toContain("col·laboració");
+  });
+  it("un document exportat per Inkfold: notes al peu i imatges", async () => {
+    const r = await docxToMarkdown(buf("inkfold.docx"));
+    // L'índex de Word es torna el bloc d'índex d'Inkfold, i les notes i els enllaços es conserven.
+    expect(r.markdown.startsWith("::: toc\n:::\n")).toBe(true);
+    expect(r.markdown).toContain("[enllaç](https://softcatala.org) amb nota[^1]");
+    expect(r.markdown).not.toContain("](#sec-");
+  });
+  it("notes al peu de mammoth i títol del document", () => {
+    const html = `<h1 class="doc-title">El títol</h1><p>Text<sup><a href="#footnote-1" id="footnote-ref-1">[1]</a></sup> i més[2].</p><ol><li id="footnote-1"><p>La nota. <a href="#footnote-ref-1">↑</a></p></li></ol>`;
+    const r = htmlToMarkdown(html);
+    expect(r.title).toBe("El títol");
+    expect(r.markdown).toBe("Text[^1] i més\\[2\\].\n\n[^1]: La nota.\n");
+  });
+  it("posa les rutes de les imatges", () => {
+    expect(placeImages("![a](inkfold-img:1)\n![b](inkfold-img:2)", ["adjunts/imatge 1.png", ""])).toBe("![a](adjunts/imatge%201.png)\n![b](inkfold-img:2)");
+  });
+});

@@ -233,6 +233,21 @@ async fn search_folder(st: State<'_, AppState>, query: search::Query) -> CmdResu
 }
 
 #[tauri::command]
+fn read_docx(st: State<AppState>, path: String) -> CmdResult<String> {
+    with_vault(&st, |v| v.read_docx(&path))
+}
+/// Un .docx triat al diàleg d'obrir (fora de la biblioteca), en base64.
+#[tauri::command]
+fn read_external_docx(path: String) -> CmdResult<String> {
+    use base64::Engine;
+    let p = PathBuf::from(&path);
+    if !p.is_absolute() || !path.to_lowercase().ends_with(".docx") || !p.is_file() {
+        return Err("Tria un document de Word (.docx)".into());
+    }
+    fs::read(&p).map(|b| base64::engine::general_purpose::STANDARD.encode(b)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn link_index(st: State<'_, AppState>) -> CmdResult<Vec<links::DocLinks>> {
     with_vault(&st, |v| v.link_index())
 }
@@ -369,7 +384,9 @@ pub fn run() {
             save_signature,
             delete_signature,
             link_index,
-            rewrite_links
+            rewrite_links,
+            read_docx,
+            read_external_docx
         ])
         .run(tauri::generate_context!())
         .expect("error en iniciar Inkfold");

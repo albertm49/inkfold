@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import type { TreeNode } from "../lib/api";
+import { api, type TreeNode } from "../lib/api";
 import { folderOf } from "../lib/doc";
 import { folderColor, useStore } from "../store";
 import { Icon } from "./Icon";
@@ -44,6 +44,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   const s = useStore();
   const [drop, setDrop] = useState(false);
   const isFolder = node.kind === "folder";
+  const isWord = node.kind === "docx";
   const open = !s.collapsed.has(node.path);
   const renaming = s.renaming === node.path;
 
@@ -81,15 +82,16 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         }}
         onDragLeave={() => setDrop(false)}
         onDrop={onDrop}
-        onClick={() => (isFolder ? s.toggleFolder(node.path) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
+        onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
+        title={isWord ? "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : undefined}
         onDoubleClick={(e) => {
           e.stopPropagation();
-          useStore.setState({ renaming: node.path });
+          if (!isWord) useStore.setState({ renaming: node.path });
         }}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === "Enter") (e.currentTarget as HTMLElement).click();
-          if (e.key === "F2") useStore.setState({ renaming: node.path });
+          if (e.key === "F2" && !isWord) useStore.setState({ renaming: node.path });
           if ((e.key === "Backspace" || e.key === "Delete") && (e.metaKey || e.ctrlKey)) void s.trash(node.path, !isFolder);
         }}
       >
@@ -103,10 +105,11 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         ) : (
           <>
             <span style={{ width: 14 }} />
-            <Icon name="file" className="fi" />
+            <Icon name={isWord ? "word" : "file"} className={`fi ${isWord ? "fi-word" : ""}`} />
           </>
         )}
         {renaming ? <Rename initial={node.name} onDone={finishRename} /> : <span className="name">{node.name}</span>}
+        {isWord && !renaming && <span className="word-badge">Word</span>}
         {isFolder && !renaming && <span className="count">{countDocs(node)}</span>}
         {!renaming && (
           <span className="row-acts">
@@ -158,6 +161,12 @@ export function Library() {
         <h2>Biblioteca</h2>
         <button className="hbtn" title="Carpeta nova" aria-label="Carpeta nova" onClick={() => void s.newFolder(s.selFolder || "")}>
           <Icon name="fplus" />
+        </button>
+        <button className="hbtn" title="Importa un document de Word (.docx)" aria-label="Importa un document de Word" onClick={async () => {
+          const f = await api.pickDocx();
+          if (f) await s.importDocx({ external: f });
+        }}>
+          <Icon name="word" />
         </button>
         <button className="hbtn" title="Document nou (⌘N)" aria-label="Document nou (⌘N)" onClick={() => void s.newDoc()}>
           <Icon name="plus" />

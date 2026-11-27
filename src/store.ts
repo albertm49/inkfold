@@ -51,6 +51,8 @@ type S = {
   refreshLinks: (now?: boolean) => void;
   /** Obre un enllaç [[…]]: el document si existeix o, si no, en crea un amb aquest nom. */
   followLink: (target: string) => Promise<void>;
+  /** Converteix un document de Word en un document d'Inkfold (al costat de l'original, que no es toca). */
+  importDocx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
   search: SearchState;
   results: SearchResults | null;
   searching: boolean;
@@ -197,6 +199,54 @@ export const useStore = create<S>((set, get) => ({
       });
     } catch (e) {
       get().fail(e);
+    }
+  },
+  importDocx: async (src, opts) => {
+    const inVault = "path" in src;
+    const file = (inVault ? src.path : src.external).split(/[\\/]/).pop() || "Document.docx";
+    const stem = file.replace(/\.docx$/i, "");
+    const folder = inVault ? folderOf(src.path) : get().selFolder;
+    // Si ja s'havia convertit (el .md en guarda l'origen), s'obre el que ja hi ha.
+    if (inVault && !opts?.force) {
+      const done = get().links?.docs.find((d) => d.folder === folder && d.props.origen === file);
+      if (done) {
+        await get().openDoc(done.path);
+        set({ mode: "docs" });
+        get().showToast(`Ja l'havies convertit: s'obre «${done.title}»`, "Torna a convertir", () => void get().importDocx(src, { force: true }));
+        return;
+      }
+    }
+    get().showToast(`Convertint «${file}»…`);
+    try {
+      const b64 = inVault ? await api.readDocx(src.path) : await api.readExternalDocx(src.external);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      // mammoth és gran: es carrega només quan cal.
+      const { docxToMarkdown, placeImages } = await import("./lib/docxImport");
+      const r = await docxToMarkdown(bytes.buffer);
+      const title = r.title || stem;
+      await get().flush();
+      const path = await api.createDoc(folder, stem, newDocContent(title, "", { origen: file }));
+      const paths: string[] = [];
+      for (const im of r.images) {
+        try {
+          paths.push(await api.saveAsset(path, im.name, im.data));
+        } catch {
+          paths.push("");
+        }
+      }
+      await api.write(path, newDocContent(title, placeImages(r.markdown, paths), { origen: file }));
+      const c = new Set(get().collapsed);
+      c.delete(folder);
+      set({ collapsed: c, mode: "docs" });
+      await get().refreshTree();
+      get().refreshLinks(true);
+      await get().openDoc(path);
+      const extra = r.images.length ? ` amb ${r.images.length} ${r.images.length === 1 ? "imatge" : "imatges"}` : "";
+      get().showToast(`«${file}» convertit${extra}. L'original de Word no s'ha tocat.`);
+    } catch (e) {
+      get().showToast(`No s'ha pogut convertir «${file}»: ${errMsg(e)}`, undefined, undefined, true);
     }
   },
   search: { folder: "", text: "", mode: "exact", accents: true, cs: false },
@@ -358,7 +408,8 @@ export const useStore = create<S>((set, get) => ({
       const t = await api.trash(path);
       if (hit) set({ current: null });
       await get().refreshTree();
-      get().showToast(`${isDoc ? "Document" : "Carpeta"} a la paperera`, "Desfés", async () => {
+      const word = /\.docx$/i.test(path);
+      get().showToast(`${word ? "Document de Word" : isDoc ? "Document" : "Carpeta"} a la paperera`, "Desfés", async () => {
         try {
           const back = await api.restore(t, path);
           await get().refreshTree();
