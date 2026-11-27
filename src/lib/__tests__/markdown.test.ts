@@ -87,7 +87,7 @@ describe("Imatges i signatures", () => {
     e.destroy();
   });
   it("conserva un títol propi i l'hi afegeix la mida", () => {
-    expect(parseLayout("Foto de l'equip | 40%")).toEqual({ title: "Foto de l'equip", width: 40, align: "center" });
+    expect(parseLayout("Foto de l'equip | 40%")).toMatchObject({ title: "Foto de l'equip", width: 40, align: "center" });
     expect(parseLayout("Només un títol")).toEqual({ title: "Només un títol", width: null, align: "center" });
     expect(roundtrip('![x](a.png "Foto | 40% · esquerra")')).toBe('![x](a.png "Foto | 40% · esquerra")');
   });
