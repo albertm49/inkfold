@@ -1,0 +1,58 @@
+import { Logo } from "./Logo";
+import { useState } from "react";
+import { api } from "../lib/api";
+import { writeSample } from "../lib/sample";
+import { useStore } from "../store";
+
+export function Welcome() {
+  const openVault = useStore((s) => s.openVault);
+  const fail = useStore((s) => s.fail);
+  const [busy, setBusy] = useState(false);
+
+  const openExisting = async () => {
+    const p = await api.pickFolder("Tria la carpeta de la teva biblioteca");
+    if (p) await openVault(p);
+  };
+
+  const createSample = async () => {
+    const parent = await api.pickFolder("On vols crear la biblioteca d'exemple?");
+    if (!parent) return;
+    setBusy(true);
+    try {
+      // Es crea una subcarpeta nova perquè no es barregi amb els teus fitxers.
+      const root = await api.makeLibraryDir(parent, "Biblioteca Inkfold");
+      await api.openVault(root);
+      await writeSample(api);
+      await openVault(root);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="welcome">
+      <div className="wcard">
+        <Logo />
+        <h1>Benvinguda a Inkfold</h1>
+        <p>
+          Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb
+          qualsevol altre programa, copiar o sincronitzar com vulguis.
+        </p>
+        <div className="wacts">
+          <button className="btn big" onClick={openExisting} disabled={busy}>
+            Obre una carpeta
+          </button>
+          <button className="btn big ghost" onClick={createSample} disabled={busy}>
+            {busy ? "Creant…" : "Crea una biblioteca d'exemple"}
+          </button>
+        </div>
+        <div className="hint">
+          La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents
+          i notes per provar l'editor, les notes ràpides i la cerca.
+        </div>
+      </div>
+    </div>
+  );
+}

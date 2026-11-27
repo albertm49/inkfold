@@ -1,0 +1,96 @@
+// Capa lliure: text escrit on vulguis del full, ancorat al full (no al paràgraf).
+// Al fitxer és un bloc llegible:
+//   ::: free page=2 x=140 y=30 w=50
+//   El text de la nota
+//   :::
+// Les mides són en mil·límetres des de la cantonada superior esquerra del full.
+// No ocupa lloc al flux del text: a la vista de pàgina es dibuixa a sobre del full,
+// i a la vista Flux es veu com una fitxa petita.
+import { Node, type MarkdownToken } from "@tiptap/core";
+
+export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string };
+
+export const newFreeId = () => Math.random().toString(36).slice(2, 10);
+
+const num = (v: string | undefined, d: number, lo: number, hi: number) => {
+  const n = parseFloat(v ?? "");
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+};
+const round = (n: number) => Math.round(n * 10) / 10;
+
+/** Llegeix `page=2 x=140 y=30 w=50` (i, si n'hi ha, `id=…`). */
+export function parseFreeAttrs(s: string): Omit<FreeBoxAttrs, "text"> {
+  const kv: Record<string, string> = {};
+  for (const m of s.matchAll(/(\w+)=("([^"]*)"|\S+)/g)) kv[m[1]] = m[3] ?? m[2];
+  return {
+    id: /^[\w-]{1,40}$/.test(kv.id || "") ? kv.id : newFreeId(),
+    page: Math.round(num(kv.page, 1, 1, 9999)),
+    x: num(kv.x, 20, -50, 1000),
+    y: num(kv.y, 20, -50, 1000),
+    w: num(kv.w, 60, 8, 1000),
+  };
+}
+
+/** Una línia que fos només `:::` tancaria el bloc abans d'hora: s'escapa amb una barra. */
+export const escapeFree = (t: string) => t.replace(/^(\\*):::[ \t]*$/gm, "\\$1:::");
+export const unescapeFree = (t: string) => t.replace(/^\\(\\*:::[ \t]*)$/gm, "$1");
+
+export function freeToMarkdown(a: FreeBoxAttrs) {
+  return `::: free page=${a.page} x=${round(a.x)} y=${round(a.y)} w=${round(a.w)} id=${a.id}\n${escapeFree(a.text || "")}\n:::`;
+}
+
+export const FreeBox = Node.create({
+  name: "freeBox",
+  group: "block",
+  atom: true,
+  selectable: false,
+  draggable: false,
+
+  addAttributes() {
+    return {
+      id: { default: "" },
+      page: { default: 1 },
+      x: { default: 20 },
+      y: { default: 20 },
+      w: { default: 60 },
+      text: { default: "" },
+    };
+  },
+
+  parseHTML() {
+    return [
+      {
+        tag: "aside[data-free]",
+        getAttrs: (el) => {
+          const e = el as HTMLElement;
+          return { ...parseFreeAttrs(e.dataset.free || ""), text: e.textContent || "" };
+        },
+      },
+    ];
+  },
+  renderHTML({ node }) {
+    const a = node.attrs as FreeBoxAttrs;
+    return [
+      "aside",
+      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": `Nota lliure · full ${a.page}` },
+      a.text || "(buida)",
+    ];
+  },
+  renderText: () => "",
+
+  markdownTokenizer: {
+    name: "freeBox",
+    level: "block",
+    start: (src: string) => src.search(/^ {0,3}::: ?free\b/m),
+    tokenize: (src: string) => {
+      const m = /^ {0,3}::: ?free\b([^\n]*)\n([\s\S]*?)\n {0,3}:::[ \t]*(?:\n+|$)/.exec(src);
+      if (!m) return undefined;
+      return { type: "freeBox", raw: m[0], attrsSrc: m[1], text: m[2] } as never;
+    },
+  },
+  parseMarkdown: (token: MarkdownToken) => {
+    const t = token as MarkdownToken & { attrsSrc: string; text: string };
+    return { type: "freeBox", attrs: { ...parseFreeAttrs(t.attrsSrc), text: unescapeFree(t.text) } };
+  },
+  renderMarkdown: (node: { attrs?: Partial<FreeBoxAttrs> }) => freeToMarkdown({ id: newFreeId(), page: 1, x: 20, y: 20, w: 60, text: "", ...(node.attrs as object) } as FreeBoxAttrs),
+});

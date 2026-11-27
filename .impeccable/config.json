@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/lib/docx.ts"
+        ],
+        "createdAt": "2026-11-27T12:29:49.866Z",
+        "reason": "model triage: L74 is an off-DOM Image() used only to decode a data URL for .docx export, never rendered"
+      }
+    ]
+  }
+}

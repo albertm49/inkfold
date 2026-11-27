@@ -1,0 +1,87 @@
+// @vitest-environment happy-dom
+import { Editor } from "@tiptap/core";
+import { Markdown } from "@tiptap/markdown";
+import StarterKit from "@tiptap/starter-kit";
+import { describe, expect, it } from "vitest";
+import { Bibliography, Citation, setCiteData } from "../../editor/citation";
+import { docMarkdown, Footnote, prepareFootnotes } from "../../editor/footnote";
+import { citeLabel, entryMarkdown, entryText, locatorText, newRefId, parseCite, readRefs, toCsl } from "../cite";
+
+const RAW = [
+  { id: "ferrer2020", type: "book", author: [{ family: "Ferrer", given: "Laia Maria" }], issued: { "date-parts": [[2020]] }, title: "L'atenció lenta", publisher: "Edicions 62" },
+  { id: "puig2019", type: "article-journal", author: ["Puig, Marc", "Soler, Anna"], issued: 2019, title: "Ritmes de lectura", "container-title": "Revista de Psicologia", volume: 12, issue: "3", page: "45–60", DOI: "https://doi.org/10.1/abc" },
+  { id: "gencat", type: "webpage", author: [{ literal: "Generalitat de Catalunya" }], title: "Pla de lectura", "container-title": "gencat.cat", URL: "https://gencat.cat/pla" },
+  { id: "tres", type: "book", author: ["Abril, Pere", "Bosch, Jan", "Coll, Rita"], issued: 2021, title: "Tres veus" },
+  { title: "sense id" },
+];
+
+describe("Fonts (CSL)", () => {
+  const refs = readRefs(RAW);
+  const by = new Map(refs.map((r) => [r.id, r]));
+  it("llegeix les fonts tolerant noms escrits com a text i anys solts", () => {
+    expect(refs.map((r) => r.id)).toEqual(["ferrer2020", "puig2019", "gencat", "tres"]);
+    expect(by.get("puig2019")!.author[1]).toEqual({ family: "Soler", given: "Anna" });
+    expect(by.get("puig2019")!.year).toBe(2019);
+    expect(by.get("puig2019")!.doi).toBe("10.1/abc");
+  });
+  it("formata les entrades en APA", () => {
+    expect(entryText(by.get("ferrer2020")!)).toBe("Ferrer, L. M. (2020). L'atenció lenta. Edicions 62.");
+    expect(entryText(by.get("puig2019")!)).toBe("Puig, M. i Soler, A. (2019). Ritmes de lectura. Revista de Psicologia, 12(3), 45-60. https://doi.org/10.1/abc");
+    expect(entryText(by.get("gencat")!)).toBe("Generalitat de Catalunya. (s. d.). Pla de lectura. gencat.cat. https://gencat.cat/pla");
+    expect(entryMarkdown(by.get("ferrer2020")!)).toBe("Ferrer, L. M. (2020). *L'atenció lenta.* Edicions 62.");
+  });
+  it("cites al text en APA i numèriques", () => {
+    const num = new Map([["puig2019", 1], ["ferrer2020", 2]]);
+    expect(citeLabel([{ id: "ferrer2020", locator: "23" }], by, "apa", num).text).toBe("(Ferrer, 2020, p. 23)");
+    expect(citeLabel([{ id: "puig2019" }, { id: "tres" }], by, "apa", num).text).toBe("(Puig i Soler, 2019; Abril et al., 2021)");
+    expect(citeLabel([{ id: "ferrer2020", locator: "3-5" }], by, "num", num).text).toBe("[2, pp. 3-5]");
+    expect(citeLabel([{ id: "nou" }], by, "apa", num).missing).toEqual(["nou"]);
+  });
+  it("llegeix la sintaxi de Pandoc", () => {
+    expect(parseCite("@ferrer2020, p. 23; @puig2019")).toEqual([{ id: "ferrer2020", locator: "p. 23" }, { id: "puig2019" }]);
+    expect(parseCite("no és una cita")).toBeNull();
+    expect(locatorText("cap. 3")).toBe("cap. 3");
+  });
+  it("crea claus noves sense repetir-ne", () => {
+    expect(newRefId({ author: [{ family: "Ferrer" }], year: 2020, title: "" }, ["ferrer2020"])).toBe("ferrer2020a");
+    expect(newRefId({ author: [{ literal: "Àrea Metropolitana" }], title: "x" }, [])).toBe("areametropolitana");
+  });
+  it("desa en CSL i conserva les claus desconegudes", () => {
+    const r = by.get("ferrer2020")!;
+    const csl = toCsl({ ...r, raw: { ...r.raw, note: "meva" } });
+    expect(csl).toMatchObject({ id: "ferrer2020", issued: { "date-parts": [[2020]] }, note: "meva" });
+    expect(readRefs([csl])[0].author).toEqual([{ family: "Ferrer", given: "Laia Maria" }]);
+  });
+});
+
+describe("Cites i bibliografia al document", () => {
+  const mk = () => new Editor({ extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } }), Footnote, Citation, Bibliography, Markdown] });
+  const roundtrip = (md: string) => {
+    const e = mk();
+    e.commands.setContent(prepareFootnotes(md), { contentType: "markdown" });
+    const out = docMarkdown(e).replace(/\s+$/, "");
+    e.destroy();
+    return out;
+  };
+  it("conserva les cites i escriu la bibliografia ordenada", () => {
+    setCiteData(null, readRefs(RAW), "apa");
+    const md = "Ho diu [@puig2019, p. 3] i també [@ferrer2020; @tres].\n\n::: bibliography\n- vella\n:::";
+    const out = roundtrip(md);
+    expect(out).toContain("[@puig2019, p. 3]");
+    expect(out).toContain("[@ferrer2020; @tres]");
+    expect(out).toContain("::: bibliography\n- Abril, P., Bosch, J. i Coll, R. (2021). *Tres veus.*\n- Ferrer, L. M.");
+    expect(out).not.toContain("vella");
+    expect(roundtrip(out)).toBe(out);
+  });
+  it("en estil numèric, per ordre de cita", () => {
+    setCiteData(null, readRefs(RAW), "num");
+    const out = roundtrip("A [@puig2019]. B [@ferrer2020].\n\n::: bibliography\n:::");
+    expect(out).toContain("::: bibliography\n1. Puig, M.");
+    expect(out).toContain("\n2. Ferrer, L. M.");
+    setCiteData(null, [], "apa");
+  });
+  it("no confon enllaços ni notes amb cites", () => {
+    const out = roundtrip("Un [@enllaç](https://x.cat) i una nota[^1].\n\n[^1]: text");
+    expect(out).toContain("[@enllaç](https://x.cat)");
+  });
+});

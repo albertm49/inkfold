@@ -1,0 +1,383 @@
+import { useEffect, useRef, useState } from "react";
+import { CUSTOM, FONTS, HEAD_SWATCHES, normHex, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
+import { api, errMsg } from "../lib/api";
+import { CITE_STYLES, type CiteStyle } from "../lib/cite";
+import { useStore } from "../store";
+import { Icon } from "./Icon";
+
+const RECENT_KEY = "inkfold.recentColors";
+const loadRecent = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(v) ? v.map(normHex).filter((x): x is string => !!x).slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Colors fets servir darrerament, compartits entre la pestanya Pàgina i el color del text. */
+export function useRecentColors(): [string[], (c: string) => void] {
+  const [recent, setRecent] = useState(loadRecent);
+  const add = (c: string) => {
+    const n = normHex(c);
+    if (!n) return;
+    setRecent((cur) => {
+      const next = [n, ...cur.filter((x) => x !== n)].slice(0, 8);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        /* ignorat */
+      }
+      return next;
+    });
+  };
+  return [recent, add];
+}
+
+type EyeDropperCtor = new () => { open: () => Promise<{ sRGBHex: string }> };
+const IS_MAC = /Mac/i.test(navigator.userAgent);
+/** A Mac, la lupa del sistema; en altres llocs, l'API del navegador si n'hi ha. Si no, el botó no surt. */
+const CAN_EYEDROP = IS_MAC || "EyeDropper" in window;
+
+export function ColorField({ label, value, swatches, recent, onPick, onRecent }: { label: string; value: string; swatches: string[]; recent: string[]; onPick: (c: string) => void; onRecent: (c: string) => void }) {
+  const [hex, setHex] = useState(value.toUpperCase());
+  const [editing, setEditing] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const showToast = useStore((s) => s.showToast);
+  useEffect(() => {
+    if (!editing) setHex(value.toUpperCase());
+  }, [value, editing]);
+  const bad = !normHex(hex) && hex.replace("#", "").length >= 3;
+
+  const eyedrop = async () => {
+    try {
+      let picked: string | null = null;
+      if (IS_MAC) picked = await api.pickScreenColor();
+      else {
+        const ED = (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper;
+        if (!ED) return;
+        picked = (await new ED().open()).sRGBHex;
+      }
+      const n = normHex(picked);
+      if (n) {
+        onPick(n);
+        onRecent(n);
+        showToast(`Color agafat: ${n.toUpperCase()}`);
+      }
+    } catch (e) {
+      // Cancel·lar (Esc) no és un error.
+      if (!(e instanceof DOMException && e.name === "AbortError")) showToast(`No s'ha pogut obrir el comptagotes: ${errMsg(e)}`, undefined, undefined, true);
+    }
+  };
+
+  const sw = (c: string) => (
+    <button key={c} type="button" className={`swb ${c === value ? "on" : ""}`} style={{ background: c }} title={c.toUpperCase()} aria-label={`${label}: ${c.toUpperCase()}`} onClick={() => onPick(c)} />
+  );
+
+  return (
+    <>
+      <div className="swrow">{swatches.map(sw)}</div>
+      {recent.length > 0 && (
+        <div className="swrow recents">
+          <span className="hint">Recents</span>
+          {recent.map(sw)}
+        </div>
+      )}
+      <details className="custom-color" open={value && !swatches.includes(value) && !recent.includes(value) ? true : undefined}>
+        <summary>Color personalitzat…</summary>
+      <div className="swrow">
+        <input
+          ref={picker}
+          type="color"
+          value={value || "#2c2721"}
+          title="Obre el selector de color"
+          aria-label={`${label}: selector`}
+          onChange={(e) => onPick(e.target.value)}
+          onBlur={(e) => onRecent(e.target.value)}
+        />
+        <input
+          type="text"
+          className={`hexin ${bad ? "bad" : ""}`}
+          value={hex}
+          maxLength={7}
+          spellCheck={false}
+          aria-label={`${label} en hexadecimal`}
+          aria-invalid={bad}
+          onFocus={() => setEditing(true)}
+          onChange={(e) => {
+            setHex(e.target.value);
+            const n = normHex(e.target.value);
+            if (n) onPick(n);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          onBlur={() => {
+            const n = normHex(hex);
+            if (n) onRecent(n);
+            setEditing(false);
+            setHex(value.toUpperCase());
+          }}
+        />
+        {CAN_EYEDROP && (
+          <button type="button" className="eyed" title="Comptagotes: agafa un color de qualsevol lloc de la pantalla" aria-label="Comptagotes" onClick={eyedrop}>
+            <Icon name="eyedrop" />
+          </button>
+        )}
+      </div>
+      {bad && <span className="hint err">Escriu sis xifres hexadecimals, p. ex. #47705F</span>}
+      </details>
+    </>
+  );
+}
+
+/** Resum en paraules del que aplica la plantilla actual. */
+function describe(c: PageCfg) {
+  const parts = [`${c.size} ${c.orient === "v" ? "vertical" : "horitzontal"}`, `${c.font} ${String(c.pt).replace(".", ",")} pt`];
+  if (c.hfont !== c.font) parts.push(`títols en ${c.hfont}`);
+  if (c.hnum) parts.push("títols numerats");
+  const f = c.footer.trim();
+  parts.push(f ? `peu «${f.replace(/\{(pàgina|n)\}/g, "n").replace(/\{(total|N)\}/g, "N").replace(/\{(títol|title)\}/g, "títol")}»` : "sense peu");
+  return parts.join(" · ");
+}
+
+/** Camp numèric que no perd el focus mentre escrius i només aplica valors dins del rang. */
+function NumField({ value, min, max, step, label, onValid }: { value: number; min: number; max: number; step: number; label: string; onValid: (v: number) => void }) {
+  const [v, setV] = useState(String(value));
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!editing) setV(String(value));
+  }, [value, editing]);
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={v}
+      aria-label={label}
+      onFocus={() => setEditing(true)}
+      onBlur={() => setEditing(false)}
+      onChange={(e) => {
+        setV(e.target.value);
+        const n = parseFloat(e.target.value.replace(",", "."));
+        if (Number.isFinite(n) && n >= min && n <= max) onValid(n);
+      }}
+    />
+  );
+}
+
+/** Pestanya «Pàgina» de l'inspector: estils del full del document obert. */
+function TplThumb({ t }: { t: Omit<PageCfg, "tpl"> }) {
+  const k = 0.25;
+  const pad = `${t.m.t * k}px ${t.m.r * k}px ${t.m.b * k}px ${t.m.l * k}px`;
+  const gap = Math.round((t.lh - 1) * 6 + 3);
+  return (
+    <span className="tpl-thumb" style={{ padding: pad }} aria-hidden="true">
+      {t.header && <i className="tt-hf" style={{ top: t.m.t * k * 0.4, left: t.m.l * k, right: t.m.r * k }} />}
+      <b style={{ background: t.hcolor }} />
+      <span className="tt-lines" style={{ gap }}>
+        {[100, 92, 97, 60, 95, 88].map((w, i) => (
+          <i key={i} style={{ width: `${w}%` }} />
+        ))}
+      </span>
+      {t.footer && <i className="tt-hf" style={{ bottom: t.m.b * k * 0.4, left: t.m.l * k, right: t.m.r * k, width: "auto" }} />}
+    </span>
+  );
+}
+
+export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: PageCfg) => void }) {
+  const [lastField, setLastField] = useState<"header" | "footer">("footer");
+  const headRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const h = (e: Event) => {
+      const el = (e as CustomEvent<string>).detail === "header" ? headRef.current : footRef.current;
+      el?.scrollIntoView({ block: "center" });
+      el?.focus();
+      el?.select();
+    };
+    window.addEventListener("inkfold:edit-hf", h);
+    return () => window.removeEventListener("inkfold:edit-hf", h);
+  }, []);
+  const footRef = useRef<HTMLInputElement>(null);
+  /** Afegeix un codi al camp on s'era, a la posició del cursor. */
+  const addToken = (tok: string) => {
+    const key = lastField;
+    const el = key === "header" ? headRef.current : footRef.current;
+    const cur = cfg[key];
+    const at = el && document.activeElement === el ? (el.selectionStart ?? cur.length) : cur.length;
+    const sep = at > 0 && !/\s$/.test(cur.slice(0, at)) ? " " : "";
+    set({ [key]: cur.slice(0, at) + sep + tok + cur.slice(at) } as Partial<PageCfg>);
+    requestAnimationFrame(() => el?.focus());
+  };
+  const [recent, addRecent] = useRecentColors();
+  const set = (patch: Partial<PageCfg>) => onChange({ ...cfg, ...patch, tpl: CUSTOM });
+  const seg = <K extends keyof PageCfg>(key: K, items: [PageCfg[K], string][]) => (
+    <div className="seg sm">
+      {items.map(([v, l]) => (
+        <button key={String(v)} type="button" className={cfg[key] === v ? "on" : ""} onClick={() => set({ [key]: v } as Partial<PageCfg>)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+  const fontOpts = Object.keys(FONTS).map((f) => (
+    <option key={f} value={f}>
+      {f}
+    </option>
+  ));
+  const margin = (k: keyof PageCfg["m"], v: string) => {
+    const n = Math.round(parseFloat(v));
+    if (n >= 5 && n <= 60) set({ m: { ...cfg.m, [k]: n } });
+  };
+  const preset = [13, 25, 35].find((v) => cfg.m.t === v && cfg.m.b === v && cfg.m.l === v && cfg.m.r === v);
+
+  return (
+      <div className="pset">
+        <div className="pgroup lead">
+          <span className="plabel" id="lblTpl">
+            Plantilla
+          </span>
+          <div className="tpl-cards" role="radiogroup" aria-labelledby="lblTpl">
+            {Object.entries(TEMPLATES).map(([name, t]) => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={cfg.tpl === name}
+                className={`tpl-card ${cfg.tpl === name ? "on" : ""}`}
+                onClick={() => onChange({ ...structuredClone(t), tpl: name })}
+              >
+                <TplThumb t={t} />
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+          <span className="hint">
+            {cfg.tpl === CUSTOM ? <b>Personalitzada · </b> : null}
+            {describe(cfg)}
+          </span>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Mida i orientació</span>
+          <div className="two">
+            {seg("size", (["A4", "Carta", "A5"] as SizeName[]).map((s) => [s, s]))}
+            {seg("orient", [
+              ["v", "Vertical"],
+              ["h", "Horitzontal"],
+            ])}
+          </div>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Marges en mil·límetres</span>
+          <div className="seg sm">
+            {(
+              [
+                ["Estrets", 13],
+                ["Normals", 25],
+                ["Amples", 35],
+              ] as const
+            ).map(([n, v]) => (
+              <button key={n} type="button" className={preset === v ? "on" : ""} onClick={() => set({ m: { t: v, b: v, l: v, r: v } })}>
+                {n}
+              </button>
+            ))}
+          </div>
+          <div className="mgrid">
+            {(
+              [
+                ["t", "Superior"],
+                ["b", "Inferior"],
+                ["l", "Esquerre"],
+                ["r", "Dret"],
+              ] as const
+            ).map(([k, n]) => (
+              <label key={k}>
+                {n}
+                <NumField value={cfg.m[k]} min={5} max={60} step={1} label={`Marge ${n.toLowerCase()}`} onValid={(v) => margin(k, String(v))} />
+              </label>
+            ))}
+          </div>
+          <label className="chk">
+            <input type="checkbox" checked={cfg.guides} onChange={(e) => set({ guides: e.target.checked })} /> Mostra la guia dels marges
+          </label>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Capçalera i peu</span>
+          <label className="field-l" htmlFor="pHead">
+            Capçalera
+          </label>
+          <input id="pHead" ref={headRef} type="text" spellCheck={false} value={cfg.header} placeholder="Buida: sense capçalera" onFocus={() => setLastField("header")} onChange={(e) => set({ header: e.target.value })} />
+          <label className="field-l" htmlFor="pFoot">
+            Peu de pàgina
+          </label>
+          <input id="pFoot" ref={footRef} type="text" spellCheck={false} value={cfg.footer} placeholder="Buit: sense peu" onFocus={() => setLastField("footer")} onChange={(e) => set({ footer: e.target.value })} />
+          <div className="chips" role="group" aria-label={`Afegeix a ${lastField === "header" ? "la capçalera" : "el peu"}`}>
+            {(
+              [
+                [TOKENS.page, "Número de pàgina"],
+                [TOKENS.total, "Total de pàgines"],
+                [TOKENS.title, "Títol"],
+              ] as const
+            ).map(([tok, l]) => (
+              <button key={tok} type="button" className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => addToken(tok)}>
+                <Icon name="plus" />
+                {l}
+              </button>
+            ))}
+          </div>
+          <span className="hint">S'afegeix {lastField === "header" ? "a la capçalera" : "al peu"} (el camp on eres per última vegada).</span>
+          <label className="chk">
+            <input type="checkbox" checked={cfg.firstNoHeader} onChange={(e) => set({ firstNoHeader: e.target.checked })} /> Sense capçalera a la primera pàgina
+          </label>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Text</span>
+          <select value={cfg.font} aria-label="Tipografia del text" onChange={(e) => set({ font: e.target.value })}>
+            {fontOpts}
+          </select>
+          <div className="two">
+            <label className="chk">
+              Mida
+              <NumField value={cfg.pt} min={8} max={16} step={0.5} label="Mida del text en punts" onValid={(v) => set({ pt: v })} />
+              pt
+            </label>
+            <select value={String(cfg.lh)} aria-label="Interlineat" onChange={(e) => set({ lh: parseFloat(e.target.value) })}>
+              {[...new Set([1.15, 1.3, 1.45, 1.5, 1.55, 1.8, 2, cfg.lh])].sort((a, b) => a - b).map((v) => (
+                <option key={v} value={String(v)}>
+                  Interlineat {String(v).replace(".", ",")}
+                </option>
+              ))}
+            </select>
+          </div>
+          <ColorField label="Color del text" value={cfg.color} swatches={TEXT_SWATCHES} recent={recent} onPick={(c) => set({ color: c })} onRecent={addRecent} />
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Títols</span>
+          <select value={cfg.hfont} aria-label="Tipografia dels títols" onChange={(e) => set({ hfont: e.target.value })}>
+            {fontOpts}
+          </select>
+          <ColorField label="Color dels títols" value={cfg.hcolor} swatches={HEAD_SWATCHES} recent={recent} onPick={(c) => set({ hcolor: c })} onRecent={addRecent} />
+          <label className="chk">
+            <input type="checkbox" checked={cfg.hnum} onChange={(e) => set({ hnum: e.target.checked })} /> Numera els títols (1, 1.1…)
+          </label>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">Cites</span>
+          <select value={cfg.cite} aria-label="Estil de les cites" onChange={(e) => onChange({ ...cfg, cite: e.target.value as PageCfg["cite"] })}>
+            {(Object.keys(CITE_STYLES) as CiteStyle[]).map((k) => (
+              <option key={k} value={k}>
+                {CITE_STYLES[k]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <p className="disclaim">Aquests estils són del document i es guarden a les seves metadades. Es veuen a la vista de pàgina i surten iguals al PDF. La vista Flux és per escriure sense pensar en el format.</p>
+      </div>
+  );
+}

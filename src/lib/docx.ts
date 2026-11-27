@@ -1,0 +1,457 @@
+// Exportació a Word (.docx). Es fa a partir del document de l'editor (no del Markdown), amb els
+// estils de pàgina del document: mida i marges, tipografies, interlineat, capçalera i peu amb el
+// número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
+// notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
+// Word actualitza en obrir-lo) i la bibliografia.
+import {
+  AlignmentType,
+  Bookmark,
+  CommentRangeEnd,
+  CommentRangeStart,
+  CommentReference,
+  BorderStyle,
+  Document,
+  ExternalHyperlink,
+  FootnoteReferenceRun,
+  Footer,
+  Header,
+  HeadingLevel,
+  ImageRun,
+  LevelFormat,
+  Packer,
+  PageBreak,
+  PageNumber,
+  PageOrientation,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableOfContents,
+  TableRow,
+  TextRun,
+  WidthType,
+  type IParagraphOptions,
+  type ParagraphChild,
+} from "docx";
+import type { Node as PMNode, Mark } from "@tiptap/pm/model";
+import { bibRefs, citeStyleNow, citeTexts } from "../editor/citation";
+import { tocEntries } from "../editor/toc";
+import { bibEntry } from "./cite";
+import { pageBox, type PageCfg } from "./page";
+
+export type DocxInput = {
+  doc: PMNode;
+  cfg: PageCfg;
+  title: string;
+  headers: boolean;
+  /** Full (0, 1…) on comença cada bloc de primer nivell, segons la vista Pàgina (per a l'índex). */
+  pageOf: number[] | null;
+  /** Imatge com a URL de dades a partir del `src` del document. */
+  resolve: (src: string) => Promise<string>;
+};
+
+const TW_PER_MM = 1440 / 25.4;
+const hex = (c: string) => c.replace("#", "").toUpperCase();
+/** Primera família de la llista CSS (la que s'escriu al .docx). */
+const FONT_NAME: Record<string, string> = {
+  Literata: "Literata",
+  "Source Serif 4": "Source Serif 4",
+  Inter: "Inter",
+  "IBM Plex Sans": "IBM Plex Sans",
+  "Instrument Sans": "Instrument Sans",
+};
+const MONO = "Consolas";
+const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT, justify: AlignmentType.JUSTIFIED } as const;
+const alignOf = (a: unknown) => (a === "center" || a === "right" || a === "justify" || a === "left" ? ALIGN[a] : undefined);
+
+type Img = { data: Uint8Array; type: "png" | "jpg" | "gif"; w: number; h: number };
+
+function b64ToBytes(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Llegeix una imatge (URL de dades) i, si Word no l'accepta tal qual (webp, svg, avif…), la passa a PNG. */
+async function loadImage(url: string): Promise<Img | null> {
+  const el = new window.Image();
+  el.decoding = "async";
+  el.src = url;
+  try {
+    await el.decode();
+  } catch {
+    return null;
+  }
+  const w = el.naturalWidth || 300;
+  const h = el.naturalHeight || 150;
+  const m = /^data:image\/(png|jpe?g|gif);base64,(.*)$/i.exec(url);
+  if (m) return { data: b64ToBytes(m[2]), type: m[1].toLowerCase() === "png" ? "png" : m[1].toLowerCase() === "gif" ? "gif" : "jpg", w, h };
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  c.getContext("2d")!.drawImage(el, 0, 0);
+  const png = c.toDataURL("image/png").split(",")[1];
+  return { data: b64ToBytes(png), type: "png", w, h };
+}
+
+export async function buildDocx(input: DocxInput): Promise<string> {
+  const { doc, cfg, title } = input;
+  const box = pageBox(cfg);
+  const font = FONT_NAME[cfg.font] ?? cfg.font;
+  const hfont = FONT_NAME[cfg.hfont] ?? cfg.hfont;
+  const size = Math.round(cfg.pt * 2); // mitjos punts
+  const after = Math.round(cfg.pt * 0.7 * 20);
+  const line = Math.round(cfg.lh * 240);
+  const pxToEmuPx = (px: number) => Math.round(px); // docx fa servir píxels a 96 ppp
+
+  // Imatges: es carreguen totes abans de construir el document.
+  const imgs = new Map<string, Img | null>();
+  const srcs: string[] = [];
+  doc.descendants((n) => {
+    if ((n.type.name === "image" || n.type.name === "signature") && n.attrs.src) srcs.push(String(n.attrs.src));
+  });
+  await Promise.all(
+    [...new Set(srcs)].map(async (s) => {
+      try {
+        imgs.set(s, await loadImage(await input.resolve(s)));
+      } catch {
+        imgs.set(s, null);
+      }
+    }),
+  );
+
+  const footnotes: Record<number, { children: Paragraph[] }> = {};
+  // Comentaris: es converteixen en comentaris de Word (un per identificador).
+  const comments: { id: number; author: string; date: Date; children: Paragraph[] }[] = [];
+  const commentNum = new Map<string, number>();
+  let fnId = 0;
+  const cites = citeTexts(doc);
+  let citeK = 0;
+
+  /* ---------- Text en línia ---------- */
+  type RunStyle = { bold?: boolean; italics?: boolean; strike?: boolean; mono?: boolean; color?: string; shade?: string; size?: number; font?: string };
+  const styleOf = (marks: readonly Mark[], base: RunStyle): RunStyle => {
+    const s: RunStyle = { ...base };
+    for (const m of marks) {
+      if (m.type.name === "bold") s.bold = true;
+      else if (m.type.name === "italic") s.italics = true;
+      else if (m.type.name === "strike") s.strike = true;
+      else if (m.type.name === "code") s.mono = true;
+      else if (m.type.name === "textColor" && m.attrs.color) s.color = hex(String(m.attrs.color));
+      else if (m.type.name === "highlight" && m.attrs.color) s.shade = hex(String(m.attrs.color));
+    }
+    return s;
+  };
+  const run = (text: string, s: RunStyle, extra: Record<string, unknown> = {}) =>
+    new TextRun({
+      text,
+      bold: s.bold,
+      italics: s.italics,
+      strike: s.strike,
+      color: s.color,
+      size: s.size ?? (s.mono ? Math.round(size * 0.85) : undefined),
+      font: s.mono ? MONO : s.font,
+      shading: s.shade ? { type: ShadingType.CLEAR, color: "auto", fill: s.shade } : s.mono ? { type: ShadingType.CLEAR, color: "auto", fill: "F5F0E7" } : undefined,
+      ...extra,
+    });
+
+  function inline(n: PMNode, base: RunStyle = {}): ParagraphChild[] {
+    const out: ParagraphChild[] = [];
+    let openCm: number | null = null;
+    const closeCm = () => {
+      if (openCm == null) return;
+      out.push(new CommentRangeEnd(openCm), new TextRun({ children: [new CommentReference(openCm)] }));
+      openCm = null;
+    };
+    n.forEach((c) => {
+      const cm = c.marks.find((m) => m.type.name === "comment");
+      const cid = cm ? String(cm.attrs.id) : null;
+      const num = cid != null ? commentNum.get(cid) ?? (() => {
+        const k = comments.length;
+        commentNum.set(cid, k);
+        comments.push({ id: k, author: "Inkfold", date: new Date(), children: [new Paragraph(String(cm!.attrs.text ?? ""))] });
+        return k;
+      })() : null;
+      if (num !== openCm) {
+        closeCm();
+        if (num != null) {
+          out.push(new CommentRangeStart(num));
+          openCm = num;
+        }
+      }
+      const s = styleOf(c.marks, base);
+      const link = c.marks.find((m) => m.type.name === "link");
+      let piece: ParagraphChild | null = null;
+      if (c.isText) piece = run(c.text ?? "", s);
+      else if (c.type.name === "hardBreak") piece = new TextRun({ text: "", break: 1 });
+      else if (c.type.name === "footnote") {
+        const id = ++fnId;
+        footnotes[id] = { children: [new Paragraph({ children: [new TextRun({ text: String(c.attrs.text ?? "") })] })] };
+        piece = new FootnoteReferenceRun(id);
+      } else if (c.type.name === "citation") piece = run(cites[citeK++] ?? "", s);
+      else if (c.type.name === "wikiLink") piece = run(String(c.attrs.label || c.attrs.target || c.textContent || ""), s);
+      else if (c.textContent) piece = run(c.textContent, s);
+      if (!piece) return;
+      if (link && c.isText && link.attrs.href) out.push(new ExternalHyperlink({ link: String(link.attrs.href), children: [run(c.text ?? "", { ...s, color: hex(cfg.hcolor) }, { underline: {} })] }));
+      else out.push(piece);
+    });
+    closeCm();
+    return out;
+  }
+
+  /* ---------- Blocs ---------- */
+  let children: (Paragraph | Table | TableOfContents)[] = [];
+  let listInstance = 0;
+  // Numeració dels títols, la mateixa que «Numera els títols» (els H1 no es numeren).
+  let h2 = 0;
+  let h3 = 0;
+
+  const imageParagraph = (src: string, widthPct: number | null, align: unknown, maxH = box.contentH) => {
+    const im = imgs.get(src);
+    if (!im) return new Paragraph({ children: [new TextRun({ text: "[Imatge que no s'ha trobat]", italics: true, color: "8A3B2B" })] });
+    let w = widthPct ? (box.contentW * widthPct) / 100 : Math.min(im.w, box.contentW);
+    let h = (w * im.h) / im.w;
+    if (h > maxH) {
+      w = (w * maxH) / h;
+      h = maxH;
+    }
+    return new Paragraph({
+      alignment: alignOf(align) ?? AlignmentType.CENTER,
+      keepNext: true,
+      children: [new ImageRun({ type: im.type, data: im.data, transformation: { width: pxToEmuPx(w), height: pxToEmuPx(h) } })],
+    });
+  };
+
+  function list(n: PMNode, ordered: boolean, level: number, inst: number, base: RunStyle = {}) {
+    n.forEach((li) => {
+      let first = true;
+      li.forEach((c) => {
+        if (c.type.name === "bulletList" || c.type.name === "orderedList") {
+          const nested = c.type.name === "orderedList";
+          list(c, nested, level + 1, nested ? ++listInstance : inst, base);
+          return;
+        }
+        const opts: IParagraphOptions = first
+          ? { numbering: { reference: ordered ? "num" : "bul", level: Math.min(level, 8), instance: ordered ? inst : 0 }, children: inline(c, base), spacing: { after: Math.round(after / 4) } }
+          : { indent: { left: 720 * (level + 1) }, children: inline(c, base), spacing: { after: Math.round(after / 4) } };
+        children.push(new Paragraph(opts));
+        first = false;
+      });
+    });
+  }
+
+  /** Converteix un bloc. `index` és la posició entre els blocs de primer nivell (-1 dins de columnes). */
+  const block = (n: PMNode, index: number): void => {
+    const t = n.type.name;
+    if (t === "paragraph") {
+      children.push(new Paragraph({ alignment: alignOf(n.attrs.textAlign), children: inline(n) }));
+    } else if (t === "heading") {
+      const level = Number(n.attrs.level) || 1;
+      if (level === 2) {
+        h2++;
+        h3 = 0;
+      } else if (level === 3) h3++;
+      const num = cfg.hnum ? (level === 2 ? `${h2}. ` : level === 3 ? `${h2}.${h3} ` : "") : "";
+      const kids = inline(n);
+      const content: ParagraphChild[] = num ? [new TextRun({ text: num }), ...kids] : kids;
+      children.push(
+        new Paragraph({
+          heading: level === 1 ? HeadingLevel.HEADING_1 : level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3,
+          alignment: alignOf(n.attrs.textAlign),
+          children: index >= 0 ? [new Bookmark({ id: `sec-${index}`, children: content })] : content,
+        }),
+      );
+    } else if (t === "bulletList" || t === "orderedList") {
+      list(n, t === "orderedList", 0, t === "orderedList" ? ++listInstance : 0);
+    } else if (t === "blockquote") {
+      n.forEach((c) => {
+        if (c.type.name === "bulletList" || c.type.name === "orderedList") list(c, c.type.name === "orderedList", 1, ++listInstance, { italics: true, color: "5E554A" });
+        else
+          children.push(
+            new Paragraph({
+              indent: { left: 400 },
+              border: { left: { style: BorderStyle.SINGLE, size: 18, color: "D2C6B3", space: 10 } },
+              children: inline(c, { italics: true, color: "5E554A" }),
+            }),
+          );
+      });
+    } else if (t === "codeBlock") {
+      const lines = n.textContent.split("\n");
+      children.push(
+        new Paragraph({
+          shading: { type: ShadingType.CLEAR, color: "auto", fill: "F5F0E7" },
+          spacing: { line: 276 },
+          children: lines.map((l, i) => new TextRun({ text: l, font: MONO, size: Math.round(size * 0.82), break: i ? 1 : undefined })),
+        }),
+      );
+    } else if (t === "horizontalRule") {
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: "D2C6B3", space: 1 } }, indent: { left: Math.round(box.contentW * 0.3 * 15), right: Math.round(box.contentW * 0.3 * 15) }, children: [] }));
+    } else if (t === "pageBreak") {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+    } else if (t === "table") {
+      const rows: TableRow[] = [];
+      n.forEach((row, _o, ri) => {
+        const cells: TableCell[] = [];
+        let header = false;
+        row.forEach((cell) => {
+          header = header || cell.type.name === "tableHeader";
+          const paras: Paragraph[] = [];
+          cell.forEach((p) => paras.push(new Paragraph({ alignment: alignOf(cell.attrs.align), spacing: { after: 0 }, children: inline(p, cell.type.name === "tableHeader" ? { bold: true } : {}) })));
+          cells.push(
+            new TableCell({
+              children: paras.length ? paras : [new Paragraph("")],
+              shading: cell.type.name === "tableHeader" ? { type: ShadingType.CLEAR, color: "auto", fill: "F4EFE6" } : undefined,
+              margins: { top: 60, bottom: 60, left: 110, right: 110 },
+            }),
+          );
+        });
+        rows.push(new TableRow({ children: cells, tableHeader: header && ri === 0, cantSplit: true }));
+      });
+      const line = { style: BorderStyle.SINGLE, size: 4, color: "DCD2C1" };
+      children.push(new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE }, borders: { top: line, bottom: line, left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, insideHorizontal: line, insideVertical: { style: BorderStyle.SINGLE, size: 4, color: "ECE5D8" } } }));
+      children.push(new Paragraph({ children: [] }));
+    } else if (t === "image") {
+      children.push(imageParagraph(String(n.attrs.src), n.attrs.width ? Number(n.attrs.width) : null, n.attrs.align));
+    } else if (t === "signature") {
+      const a = n.attrs;
+      const al = alignOf(a.align) ?? AlignmentType.LEFT;
+      children.push(imageParagraph(String(a.src), Number(a.width ?? 40), a.align, 30 * (96 / 25.4)));
+      const place = [a.place, a.date ? new Date(`${a.date}T12:00`).toLocaleDateString("ca", { day: "numeric", month: "long", year: "numeric" }) : ""].filter(Boolean).join(", ");
+      const lines = [a.name ? { text: String(a.name), bold: true } : null, a.role ? { text: String(a.role) } : null, place ? { text: place } : null].filter(Boolean) as { text: string; bold?: boolean }[];
+      lines.forEach((l, i) =>
+        children.push(
+          new Paragraph({
+            alignment: al,
+            spacing: { after: i === lines.length - 1 ? after : 0 },
+            border: i === 0 ? { top: { style: BorderStyle.SINGLE, size: 4, color: "8C8478", space: 4 } } : undefined,
+            children: [new TextRun({ text: l.text, bold: l.bold, size: Math.round(size * 0.85) })],
+          }),
+        ),
+      );
+    } else if (t === "toc") {
+      const levels = Number(n.attrs.levels) || 3;
+      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun("Índex")] }));
+      const entries = tocEntries(doc, levels).map((e) => ({
+        title: (cfg.hnum && e.num ? `${e.num} ` : "") + e.text,
+        level: e.level,
+        page: input.pageOf ? (input.pageOf[e.index] ?? 0) + 1 : undefined,
+        href: `sec-${e.index}`,
+      }));
+      children.push(new TableOfContents("Índex", { hyperlink: true, headingStyleRange: `1-${levels}`, cachedEntries: entries, beginDirty: true }));
+    } else if (t === "bibliography") {
+      const refs = bibRefs(doc);
+      const numbered = citeStyleNow() === "num";
+      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun("Bibliografia")] }));
+      refs.forEach((r, k) => {
+        const segs = bibEntry(r).map((s) => new TextRun({ text: s.t, italics: s.i }));
+        children.push(
+          new Paragraph({
+            indent: { left: 720, hanging: 720 },
+            spacing: { after: Math.round(after * 0.6) },
+            children: numbered ? [new TextRun({ text: `[${k + 1}]\t` }), ...segs] : segs,
+            tabStops: numbered ? [{ type: "left", position: 720 }] : undefined,
+          }),
+        );
+      });
+    }
+    else if (t === "columns") {
+      // Una taula sense vores d'una fila, amb una cel·la per columna.
+      const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+      const cells: TableCell[] = [];
+      n.forEach((col) => {
+        const saved = children;
+        children = [];
+        col.forEach((c) => block(c, -1));
+        const kids = children.filter((k): k is Paragraph | Table => !(k instanceof TableOfContents));
+        children = saved;
+        cells.push(new TableCell({ children: kids.length ? kids : [new Paragraph("")], borders: { top: none, bottom: none, left: none, right: none }, margins: { left: 0, right: 240 } }));
+      });
+      children.push(new Table({ rows: [new TableRow({ children: cells, cantSplit: true })], width: { size: 100, type: WidthType.PERCENTAGE }, borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none } }));
+    }
+    // Les notes lliures (ancorades al full) no tenen equivalent al flux de Word: no s'exporten.
+  };
+  doc.forEach((n, _o, i) => block(n, i));
+
+  /* ---------- Capçalera i peu ---------- */
+  const hf = (tpl: string) => {
+    const parts: (string | (typeof PageNumber)[keyof typeof PageNumber])[] = [];
+    const re = /\{(n|pàgina|pagina|N|total|title|títol|titol)\}/g;
+    let last = 0;
+    for (let m = re.exec(tpl); m; m = re.exec(tpl)) {
+      if (m.index > last) parts.push(tpl.slice(last, m.index));
+      const k = m[1];
+      parts.push(k === "n" || k.startsWith("p") ? PageNumber.CURRENT : k === "N" || k === "total" ? PageNumber.TOTAL_PAGES : title || "Sense títol");
+      last = m.index + m[0].length;
+    }
+    if (last < tpl.length) parts.push(tpl.slice(last));
+    return parts;
+  };
+  const hfPara = (tpl: string, align: (typeof AlignmentType)[keyof typeof AlignmentType]) =>
+    new Paragraph({ alignment: align, children: [new TextRun({ children: hf(tpl), font: "Instrument Sans", size: 17, color: "6F6457" })] });
+  const header = input.headers && cfg.header ? new Header({ children: [hfPara(cfg.header, AlignmentType.LEFT)] }) : undefined;
+  const footer = input.headers && cfg.footer ? new Footer({ children: [hfPara(cfg.footer, AlignmentType.CENTER)] }) : undefined;
+
+  /* ---------- Document ---------- */
+  const lvl = (i: number, ordered: boolean) => ({
+    level: i,
+    format: ordered ? LevelFormat.DECIMAL : LevelFormat.BULLET,
+    text: ordered ? `%${i + 1}.` : ["•", "◦", "▪"][i % 3],
+    alignment: AlignmentType.LEFT,
+    style: { paragraph: { indent: { left: 720 * (i + 1) - 360, hanging: 360 } } },
+  });
+  const heading = (em: number, before: number, aft: number) => ({
+    run: { font: hfont, size: Math.round(size * em), bold: true, color: hex(cfg.hcolor) },
+    paragraph: { spacing: { before: Math.round(cfg.pt * before * 20), after: Math.round(cfg.pt * aft * 20), line: Math.round(1.2 * 240) }, keepNext: true, keepLines: true },
+  });
+  const sizeTw = { w: Math.round((box.W / (96 / 25.4)) * TW_PER_MM), h: Math.round((box.H / (96 / 25.4)) * TW_PER_MM) };
+
+  const document_ = new Document({
+    title,
+    creator: "",
+    features: { updateFields: true },
+    styles: {
+      default: {
+        document: { run: { font, size, color: hex(cfg.color) }, paragraph: { spacing: { after, line } } },
+        heading1: heading(1.75, 0.6, 0.35),
+        heading2: heading(1.42, 0.85, 0.3),
+        heading3: heading(1.14, 0.65, 0.25),
+        title: { run: { font: hfont, size: Math.round(size * 2.1), bold: true, color: hex(cfg.hcolor) }, paragraph: { spacing: { after: Math.round(cfg.pt * 0.9 * 20) } } },
+      },
+      paragraphStyles: [
+        { id: "InkfoldBlockTitle", name: "Títol de bloc", basedOn: "Normal", next: "Normal", run: { font: hfont, size: Math.round(size * 1.25), bold: true, color: hex(cfg.hcolor) }, paragraph: { spacing: { after: Math.round(cfg.pt * 0.5 * 20) }, keepNext: true } },
+      ],
+    },
+    numbering: {
+      config: [
+        { reference: "bul", levels: Array.from({ length: 9 }, (_, i) => lvl(i, false)) },
+        { reference: "num", levels: Array.from({ length: 9 }, (_, i) => lvl(i, true)) },
+      ],
+    },
+    footnotes,
+    comments: { children: comments },
+    sections: [
+      {
+        properties: {
+          titlePage: cfg.firstNoHeader,
+          page: {
+            // A l'horitzontal, docx vol l'amplada i l'alçada del full en vertical i la gira ell.
+            size: cfg.orient === "h" ? { width: sizeTw.h, height: sizeTw.w, orientation: PageOrientation.LANDSCAPE } : { width: sizeTw.w, height: sizeTw.h, orientation: PageOrientation.PORTRAIT },
+            margin: {
+              top: Math.round(cfg.m.t * TW_PER_MM),
+              bottom: Math.round(cfg.m.b * TW_PER_MM),
+              left: Math.round(cfg.m.l * TW_PER_MM),
+              right: Math.round(cfg.m.r * TW_PER_MM),
+              header: Math.round(cfg.m.t * 0.42 * TW_PER_MM),
+              footer: Math.round(cfg.m.b * 0.38 * TW_PER_MM),
+            },
+          },
+        },
+        headers: header ? { default: header, first: cfg.firstNoHeader ? new Header({ children: [] }) : header } : undefined,
+        footers: footer ? { default: footer, first: footer } : undefined,
+        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title || "Sense títol")] }), ...children],
+      },
+    ],
+  });
+  return Packer.toBase64String(document_);
+}

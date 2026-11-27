@@ -1,0 +1,311 @@
+// Diàleg de citació: tria una o més fonts del document (amb la pàgina, si cal) o n'afegeix una de nova.
+// Les fonts es desen al frontmatter del document (`references:`), en format CSL.
+import { useMemo, useState } from "react";
+import { authorsShort, bibEntry, newRefId, REF_TYPES, toCsl, type CiteItem, type Name, type Ref, type RefType } from "../lib/cite";
+import { fold } from "../lib/doc";
+import { Dialog } from "./Dialog";
+import { Icon } from "./Icon";
+
+type Draft = { type: RefType; authors: string; year: string; title: string; container: string; publisher: string; place: string; volume: string; issue: string; page: string; doi: string; url: string };
+
+const emptyDraft: Draft = { type: "book", authors: "", year: "", title: "", container: "", publisher: "", place: "", volume: "", issue: "", page: "", doi: "", url: "" };
+
+const nameLine = (n: Name) => (n.literal ? n.literal : n.given ? `${n.family}, ${n.given}` : n.family ?? "");
+
+function draftOf(r: Ref): Draft {
+  return {
+    type: r.type,
+    authors: r.author.map(nameLine).join("\n"),
+    year: r.year ? String(r.year) : "",
+    title: r.title,
+    container: r.container ?? "",
+    publisher: r.publisher ?? "",
+    place: r.place ?? "",
+    volume: r.volume ?? "",
+    issue: r.issue ?? "",
+    page: r.page ?? "",
+    doi: r.doi ?? "",
+    url: r.url ?? "",
+  };
+}
+
+/** Una línia per autor: «Cognom, Nom». Sense coma es pren tal qual (una institució, per exemple). */
+const parseAuthors = (t: string): Name[] =>
+  t
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      if (!l.includes(",")) return { literal: l };
+      const [family, ...rest] = l.split(",");
+      const given = rest.join(",").trim();
+      return given ? { family: family.trim(), given } : { family: family.trim() };
+    });
+
+function refOf(d: Draft, id: string, raw?: Record<string, unknown>): Ref {
+  const y = parseInt(d.year, 10);
+  const t = (v: string) => v.trim() || undefined;
+  return {
+    id,
+    type: d.type,
+    author: parseAuthors(d.authors),
+    year: y > 0 && y < 3000 ? y : undefined,
+    title: d.title.trim(),
+    container: t(d.container),
+    publisher: t(d.publisher),
+    place: t(d.place),
+    volume: t(d.volume),
+    issue: t(d.issue),
+    page: t(d.page),
+    doi: t(d.doi)?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""),
+    url: t(d.url),
+    raw: raw ?? {},
+  };
+}
+
+/** Quins camps té sentit demanar per a cada tipus de font. */
+const FIELDS: Record<RefType, (keyof Draft)[]> = {
+  book: ["publisher", "place", "doi", "url"],
+  "article-journal": ["container", "volume", "issue", "page", "doi", "url"],
+  chapter: ["container", "page", "publisher", "place", "doi", "url"],
+  webpage: ["container", "url"],
+  report: ["publisher", "place", "doi", "url"],
+  thesis: ["publisher", "place", "url"],
+  document: ["container", "publisher", "place", "doi", "url"],
+};
+const LABELS: Partial<Record<keyof Draft, (t: RefType) => string>> = {
+  container: (t) => (t === "article-journal" ? "Revista" : t === "chapter" ? "Títol del llibre" : t === "webpage" ? "Lloc web" : "Publicat a"),
+  publisher: (t) => (t === "thesis" ? "Universitat o centre" : t === "report" ? "Institució" : "Editorial"),
+  place: () => "Lloc",
+  volume: () => "Volum",
+  issue: () => "Número",
+  page: () => "Pàgines",
+  doi: () => "DOI",
+  url: () => "Adreça web (URL)",
+};
+
+function Entry({ r }: { r: Ref }) {
+  return (
+    <>
+      {bibEntry(r).map((s, i) => (s.i ? <i key={i}>{s.t}</i> : <span key={i}>{s.t}</span>))}
+    </>
+  );
+}
+
+export type CiteResult = { items: CiteItem[]; refs: Record<string, unknown>[] };
+
+export function CiteDialog({
+  refs,
+  rawRefs,
+  initial,
+  cited,
+  onClose,
+  onDone,
+  onRemove,
+}: {
+  refs: Ref[];
+  /** Les fonts tal com són al frontmatter (per conservar-ne les claus desconegudes). */
+  rawRefs: Record<string, unknown>[];
+  initial: CiteItem[] | null;
+  /** Claus citades en altres llocs del document (no es poden eliminar). */
+  cited: Set<string>;
+  onClose: () => void;
+  onDone: (r: CiteResult) => void;
+  onRemove?: () => void;
+}) {
+  const [list, setList] = useState<Ref[]>(refs);
+  const [raw, setRaw] = useState<Record<string, unknown>[]>(rawRefs);
+  const [picked, setPicked] = useState<CiteItem[]>(initial ?? []);
+  const [q, setQ] = useState("");
+  // Sense fonts, el formulari s'obre directament.
+  const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length ? null : { id: null, d: emptyDraft });
+  const changed = raw !== rawRefs;
+
+  const shown = useMemo(() => {
+    const f = fold(q.trim(), true, false);
+    if (!f) return list;
+    return list.filter((r) => fold(`${r.author.map(nameLine).join(" ")} ${r.year ?? ""} ${r.title} ${r.container ?? ""} ${r.id}`, true, false).includes(f));
+  }, [list, q]);
+
+  const toggle = (id: string) => setPicked((p) => (p.some((x) => x.id === id) ? p.filter((x) => x.id !== id) : [...p, { id }]));
+  const setLoc = (id: string, locator: string) => setPicked((p) => p.map((x) => (x.id === id ? { id, ...(locator ? { locator } : {}) } : x)));
+
+  const saveForm = () => {
+    if (!form) return;
+    const old = form.id ? list.find((r) => r.id === form.id) : undefined;
+    const id = form.id ?? newRefId(refOf(form.d, ""), list.map((r) => r.id));
+    const r = refOf(form.d, id, old?.raw);
+    const csl = toCsl(r);
+    r.raw = csl;
+    if (old) {
+      setList(list.map((x) => (x.id === id ? r : x)));
+      setRaw(raw.map((x) => (x.id === id ? csl : x)));
+    } else {
+      setList([...list, r]);
+      setRaw([...raw, csl]);
+      setPicked((p) => [...p, { id }]);
+    }
+    setForm(null);
+    setQ("");
+  };
+
+  const deleteRef = (id: string) => {
+    setList(list.filter((r) => r.id !== id));
+    setRaw(raw.filter((r) => r.id !== id));
+    setPicked((p) => p.filter((x) => x.id !== id));
+    setForm(null);
+  };
+
+  const preview = form ? refOf(form.d, form.id ?? "") : null;
+  const canSave = !!form && (form.d.title.trim() !== "" || form.d.authors.trim() !== "");
+  const byId = new Map(list.map((r) => [r.id, r]));
+  const editing = initial != null;
+
+  return (
+    <Dialog className="modal citedlg" labelledBy="citeTitle" onClose={onClose}>
+      <h2 id="citeTitle">{form ? (form.id ? "Edita la font" : "Font nova") : editing ? "Canvia la citació" : "Citació"}</h2>
+      <button className="xbtn" title="Tanca" aria-label="Tanca" onClick={onClose}>
+        <Icon name="x" />
+      </button>
+
+      {form ? (
+        <div className="cite-form">
+          <div className="cite-grid">
+            <label className="wide">
+              Tipus
+              <select value={form.d.type} onChange={(e) => setForm({ ...form, d: { ...form.d, type: e.target.value as RefType } })}>
+                {(Object.keys(REF_TYPES) as RefType[]).map((t) => (
+                  <option key={t} value={t}>
+                    {REF_TYPES[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="wide">
+              Autors
+              <textarea
+                rows={2}
+                autoFocus
+                value={form.d.authors}
+                placeholder={"Ferrer, Laia\nPuig, Marc"}
+                onChange={(e) => setForm({ ...form, d: { ...form.d, authors: e.target.value } })}
+              />
+              <small>Un per línia: «Cognom, Nom». Sense coma es posa tal qual, per exemple una institució.</small>
+            </label>
+            <label className="wide">
+              Títol
+              <input value={form.d.title} onChange={(e) => setForm({ ...form, d: { ...form.d, title: e.target.value } })} />
+            </label>
+            <label>
+              Any
+              <input inputMode="numeric" value={form.d.year} placeholder="2024" onChange={(e) => setForm({ ...form, d: { ...form.d, year: e.target.value.replace(/[^\d]/g, "").slice(0, 4) } })} />
+            </label>
+            {FIELDS[form.d.type].map((k) => (
+              <label key={k} className={k === "container" || k === "url" || k === "publisher" ? "wide" : ""}>
+                {LABELS[k]!(form.d.type)}
+                <input value={form.d[k]} onChange={(e) => setForm({ ...form, d: { ...form.d, [k]: e.target.value } })} />
+              </label>
+            ))}
+          </div>
+          {preview && canSave && (
+            <div className="cite-preview" aria-live="polite">
+              <span className="plabel">A la bibliografia</span>
+              <p>
+                <Entry r={preview} />
+              </p>
+            </div>
+          )}
+          <div className="mfoot">
+            <div>
+              {form.id && (
+                <button
+                  className="btn ghost danger"
+                  disabled={cited.has(form.id)}
+                  title={cited.has(form.id) ? "Aquesta font es cita en altres llocs del document" : undefined}
+                  onClick={() => deleteRef(form.id!)}
+                >
+                  Elimina la font
+                </button>
+              )}
+            </div>
+            <div className="mfoot-r">
+              {list.length > 0 && (
+                <button className="btn ghost" onClick={() => setForm(null)}>
+                  Torna a la llista
+                </button>
+              )}
+              <button className="btn" disabled={!canSave} onClick={saveForm}>
+                {form.id ? "Desa la font" : "Afegeix la font"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="muted">Tria les fonts que cites aquí. Sortiran a la bibliografia del document.</p>
+          <div className="cite-tools">
+            <input className="cite-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per autor, títol o any" aria-label="Cerca una font" autoFocus />
+            <button className="btn ghost" onClick={() => setForm({ id: null, d: emptyDraft })}>
+              <Icon name="plus" /> Font nova
+            </button>
+          </div>
+          <div className="cite-list" role="group" aria-label="Fonts del document">
+            {shown.map((r) => {
+              const on = picked.some((x) => x.id === r.id);
+              return (
+                <div key={r.id} className={`cite-row ${on ? "on" : ""}`}>
+                  <button type="button" role="checkbox" aria-checked={on} className="cite-pick" onClick={() => toggle(r.id)}>
+                    <span className="cite-box" aria-hidden="true">
+                      {on && <Icon name="check" />}
+                    </span>
+                    <span className="cite-txt">
+                      <b>
+                        {authorsShort(r)} · {r.year ?? "s. d."}
+                      </b>
+                      <span>{r.title || "Sense títol"}</span>
+                    </span>
+                  </button>
+                  <button type="button" className="cite-edit" title="Edita la font" aria-label={`Edita la font ${r.title}`} onClick={() => setForm({ id: r.id, d: draftOf(r) })}>
+                    <Icon name="note" />
+                  </button>
+                </div>
+              );
+            })}
+            {!shown.length && <p className="hint">Cap font no coincideix amb «{q}».</p>}
+          </div>
+          {picked.length > 0 && (
+            <div className="cite-picked">
+              <span className="plabel">Pàgina o lloc (opcional)</span>
+              {picked.map((p) => {
+                const r = byId.get(p.id);
+                return (
+                  <label key={p.id} className="cite-loc">
+                    <span>{r ? `${authorsShort(r)}, ${r.year ?? "s. d."}` : p.id}</span>
+                    <input value={p.locator ?? ""} placeholder="23, 23-25 o cap. 3" onChange={(e) => setLoc(p.id, e.target.value)} />
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          <div className="mfoot">
+            <div>
+              {onRemove && (
+                <button className="btn ghost danger" onClick={onRemove}>
+                  Treu la citació
+                </button>
+              )}
+            </div>
+            <div className="mfoot-r">
+              <button className="btn ghost" onClick={onClose}>
+                Cancel·la
+              </button>
+              <button className="btn" disabled={!picked.length && !changed} onClick={() => onDone({ items: picked.filter((p) => byId.has(p.id)), refs: raw })}>
+                {picked.length ? (editing ? "Desa" : "Insereix") : "Desa les fonts"}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </Dialog>
+  );
+}

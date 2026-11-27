@@ -1,0 +1,405 @@
+import type { Editor as TEditor } from "@tiptap/core";
+import { create } from "zustand";
+import { api, errMsg, type NoteFile, type SearchResults, type TreeNode, type VaultInfo } from "./lib/api";
+import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "./lib/doc";
+
+export type Mode = "docs" | "notes" | "search";
+export type View = "flow" | "page";
+/** Pestanyes de l'inspector (panell dret). Les funcions noves hi entren com a pestanya. */
+export type InspectorTab = "format" | "page" | "versions" | "comments";
+export type Toast = { msg: string; action?: string; fn?: () => void; error?: boolean; id: number } | null;
+export type Jump = { path: string; occurrence: number; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean; seq: number };
+export type SearchState = { folder: string; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean };
+
+type S = {
+  vault: VaultInfo | null;
+  tree: TreeNode[];
+  mode: Mode;
+  current: string | null;
+  reloadSeq: number;
+  focusTitleSeq: number;
+  collapsed: Set<string>;
+  selFolder: string;
+  renaming: string | null;
+  notes: NoteFile[];
+  toast: Toast;
+  focus: boolean;
+  capture: boolean;
+  /** Flux (escriptura contínua) o Pàgina (fulls amb marges, com sortirà al PDF). */
+  view: View;
+  setView: (v: View) => void;
+  inspector: InspectorTab | null;
+  setInspector: (t: InspectorTab | null) => void;
+  palette: boolean;
+  exportOpen: boolean;
+  /** L'editor actiu, perquè la paleta d'ordres i l'inspector hi puguin actuar. */
+  editor: TEditor | null;
+  toggleTheme: () => void;
+  theme: "light" | "dark";
+  /** Documents oberts fa poc, del més recent al més antic (per a la paleta). */
+  recentDocs: string[];
+  shortcuts: boolean;
+  /** L'editor hi registra com crear una nota lliure al full que es veu (per a la paleta). */
+  freeNoteHere: (() => void) | null;
+  /** Insereix una imatge o obre el diàleg de signatura (l'editor hi posa la funció). */
+  insertMedia: ((kind: "image" | "signature" | "cite") => void) | null;
+  search: SearchState;
+  results: SearchResults | null;
+  searching: boolean;
+  jump: Jump | null;
+  /** L'editor hi registra una funció que desa els canvis pendents. */
+  flush: () => Promise<void>;
+  editorDirty: () => boolean;
+
+  setMode: (m: Mode) => void;
+  showToast: (msg: string, action?: string, fn?: () => void, error?: boolean) => void;
+  fail: (e: unknown) => void;
+  openVault: (path: string) => Promise<void>;
+  closeVault: () => Promise<void>;
+  refreshTree: () => Promise<void>;
+  refreshNotes: () => Promise<void>;
+  openDoc: (path: string | null, jump?: Omit<Jump, "seq" | "path">) => Promise<void>;
+  toggleFolder: (p: string) => void;
+  newDoc: (folder?: string) => Promise<void>;
+  newFolder: (parent?: string) => Promise<void>;
+  rename: (path: string, name: string, isDoc: boolean) => Promise<string | null>;
+  move: (path: string, dest: string) => Promise<void>;
+  trash: (path: string, isDoc: boolean) => Promise<void>;
+  addNote: (text: string) => Promise<boolean>;
+  deleteNote: (n: NoteFile) => Promise<void>;
+  convertNote: (n: NoteFile) => Promise<void>;
+  setSearch: (p: Partial<SearchState>) => void;
+  runSearch: () => Promise<void>;
+};
+
+const remap = (p: string | null, from: string, to: string) =>
+  p == null ? p : p === from ? to : p.startsWith(from + "/") ? to + p.slice(from.length) : p;
+
+let toastId = 0;
+let searchSeq = 0;
+
+export const useStore = create<S>((set, get) => ({
+  vault: null,
+  tree: [],
+  mode: "docs",
+  current: null,
+  reloadSeq: 0,
+  focusTitleSeq: 0,
+  collapsed: new Set(),
+  selFolder: "",
+  renaming: null,
+  notes: [],
+  toast: null,
+  focus: false,
+  capture: false,
+  inspector: loadInspector(),
+  setInspector: (t) => {
+    set({ inspector: t });
+    try {
+      localStorage.setItem("inkfold.inspector", t ?? "");
+    } catch {
+      /* ignorat */
+    }
+  },
+  palette: false,
+  exportOpen: false,
+  editor: null,
+  theme: currentTheme(),
+  recentDocs: [],
+  shortcuts: false,
+  freeNoteHere: null,
+  insertMedia: null,
+  toggleTheme: () => {
+    const r = document.documentElement;
+    const dark = currentTheme() === "dark";
+    r.dataset.theme = dark ? "light" : "dark";
+    set({ theme: dark ? "light" : "dark" });
+    try {
+      localStorage.setItem("inkfold.theme", r.dataset.theme);
+    } catch {
+      /* ignorat */
+    }
+  },
+  view: loadView(),
+  setView: (v) => {
+    set({ view: v });
+    try {
+      localStorage.setItem("inkfold.view", v);
+    } catch {
+      /* ignorat */
+    }
+  },
+  search: { folder: "", text: "", mode: "exact", accents: true, cs: false },
+  results: null,
+  searching: false,
+  jump: null,
+  flush: async () => {},
+  editorDirty: () => false,
+
+  setMode: (m) => set({ mode: m }),
+  showToast: (msg, action, fn, error) => set({ toast: { msg, action, fn, error, id: ++toastId } }),
+  fail: (e) => get().showToast(errMsg(e), undefined, undefined, true),
+
+  openVault: async (path) => {
+    try {
+      const info = await api.openVault(path);
+      set({ vault: info, current: null, collapsed: new Set(), selFolder: "", results: null });
+      await Promise.all([get().refreshTree(), get().refreshNotes()]);
+      const first = findFirstDoc(get().tree, "Benvinguda a Inkfold") || findFirstDoc(get().tree, "Benvinguda a Quire") || findFirstDoc(get().tree);
+      if (first) await get().openDoc(first);
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  closeVault: async () => {
+    await get().flush();
+    await api.closeVault();
+    set({ vault: null, tree: [], current: null, notes: [], results: null });
+  },
+  refreshTree: async () => {
+    try {
+      set({ tree: await api.tree() });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  refreshNotes: async () => {
+    try {
+      set({ notes: await api.notes() });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  openDoc: async (path, jump) => {
+    await get().flush();
+    const j = path && jump ? { ...jump, path, seq: Date.now() } : null;
+    if (path === get().current) {
+      set({ jump: j });
+      return;
+    }
+    set({
+      current: path,
+      jump: j,
+      selFolder: path ? folderOf(path) : get().selFolder,
+      recentDocs: path ? [path, ...get().recentDocs.filter((p) => p !== path)].slice(0, 8) : get().recentDocs,
+    });
+  },
+  toggleFolder: (p) => {
+    const c = new Set(get().collapsed);
+    c.has(p) ? c.delete(p) : c.add(p);
+    set({ collapsed: c, selFolder: p });
+  },
+  newDoc: async (folder) => {
+    const f = folder ?? get().selFolder;
+    try {
+      const path = await api.createDoc(f, "Sense títol", newDocContent("Sense títol"));
+      const c = new Set(get().collapsed);
+      c.delete(f);
+      set({ collapsed: c });
+      await get().refreshTree();
+      await get().openDoc(path);
+      set({ focusTitleSeq: Date.now(), mode: "docs" });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  newFolder: async (parent) => {
+    try {
+      const p = await api.createFolder(parent ?? "", "Carpeta nova");
+      if (parent) {
+        const c = new Set(get().collapsed);
+        c.delete(parent);
+        set({ collapsed: c });
+      }
+      await get().refreshTree();
+      set({ renaming: p, selFolder: p });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  rename: async (path, name, isDoc) => {
+    name = name.trim();
+    if (!name || name === titleFromPath(path)) return path;
+    try {
+      const cur = get().current;
+      const touchesCurrent = cur != null && (cur === path || cur.startsWith(path + "/"));
+      if (touchesCurrent) await get().flush();
+      const np = await api.rename(path, name);
+      if (isDoc) {
+        // El títol del document segueix el nom del fitxer.
+        const src = await api.read(np);
+        const d = parseDoc(src);
+        if (d.front.title !== name) await api.write(np, serializeDoc({ ...d.front, title: name }, d.body));
+      }
+      set({
+        current: remap(cur, path, np),
+        selFolder: remap(get().selFolder, path, np) ?? "",
+        reloadSeq: touchesCurrent && isDoc ? get().reloadSeq + 1 : get().reloadSeq,
+      });
+      await get().refreshTree();
+      return np;
+    } catch (e) {
+      get().fail(e);
+      return null;
+    }
+  },
+  move: async (path, dest) => {
+    if (folderOf(path) === dest) return;
+    try {
+      const cur = get().current;
+      if (cur && (cur === path || cur.startsWith(path + "/"))) await get().flush();
+      const np = await api.move(path, dest);
+      const c = new Set(get().collapsed);
+      c.delete(dest);
+      set({ current: remap(cur, path, np), collapsed: c });
+      await get().refreshTree();
+      const name = titleFromPath(path);
+      get().showToast(`«${name}» mogut a ${dest || "l'arrel"}`, "Desfés", async () => {
+        try {
+          const back = await api.move(np, folderOf(path));
+          set({ current: remap(get().current, np, back) });
+          await get().refreshTree();
+        } catch (e) {
+          get().fail(e);
+        }
+      });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  trash: async (path, isDoc) => {
+    try {
+      const cur = get().current;
+      const hit = cur != null && (cur === path || cur.startsWith(path + "/"));
+      if (hit) await get().flush();
+      const t = await api.trash(path);
+      if (hit) set({ current: null });
+      await get().refreshTree();
+      get().showToast(`${isDoc ? "Document" : "Carpeta"} a la paperera`, "Desfés", async () => {
+        try {
+          const back = await api.restore(t, path);
+          await get().refreshTree();
+          if (isDoc) await get().openDoc(back);
+        } catch (e) {
+          get().fail(e);
+        }
+      });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  addNote: async (text) => {
+    text = text.trim();
+    if (!text || !get().vault) return false;
+    try {
+      await api.createNote(text + "\n");
+      await get().refreshNotes();
+      return true;
+    } catch (e) {
+      get().fail(e);
+      return false;
+    }
+  },
+  deleteNote: async (n) => {
+    try {
+      const t = await api.trash(n.path);
+      await get().refreshNotes();
+      get().showToast("Nota esborrada", "Desfés", async () => {
+        await api.restore(t, n.path);
+        await get().refreshNotes();
+      });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  convertNote: async (n) => {
+    try {
+      const text = parseDoc(n.content).body.trim();
+      const tags = [...text.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]+)/gu)].map((m) => m[1]);
+      const clean = text.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, "$1").replace(/[ \t]+/g, " ").trim();
+      const firstLine = clean.split("\n")[0];
+      const first = (firstLine.split(/(?<=[.!?»])\s/)[0] || firstLine).replace(/[.:]$/, "").trim();
+      const title = first.length > 60 ? first.slice(0, 57).trimEnd() + "…" : first || "Nota";
+      const path = await api.createDoc("Entrada", title, newDocContent(title, clean, { tags }));
+      await api.trash(n.path);
+      const c = new Set(get().collapsed);
+      c.delete("Entrada");
+      set({ collapsed: c, mode: "docs" });
+      await Promise.all([get().refreshTree(), get().refreshNotes()]);
+      await get().openDoc(path);
+      get().showToast("Nota convertida en document a Entrada");
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  setSearch: (p) => set({ search: { ...get().search, ...p } }),
+  runSearch: async () => {
+    const s = get().search;
+    if (!s.text.trim() || !get().vault) {
+      set({ results: null, searching: false });
+      return;
+    }
+    const seq = ++searchSeq;
+    set({ searching: true });
+    try {
+      await get().flush();
+      const r = await api.search({ folder: s.folder, text: s.text, mode: s.mode, ignoreAccents: s.accents, caseSensitive: s.cs });
+      if (seq === searchSeq) set({ results: r, searching: false });
+    } catch (e) {
+      if (seq === searchSeq) set({ searching: false });
+      get().fail(e);
+    }
+  },
+}));
+
+export function findFirstDoc(nodes: TreeNode[], name?: string): string | null {
+  for (const n of nodes) {
+    if (n.kind === "doc" && (!name || n.name === name)) return n.path;
+    const c = findFirstDoc(n.children, name);
+    if (c) return c;
+  }
+  return null;
+}
+
+export function allFolders(nodes: TreeNode[], depth = 0, out: { path: string; name: string; depth: number }[] = []) {
+  for (const n of nodes)
+    if (n.kind === "folder") {
+      out.push({ path: n.path, name: n.name, depth });
+      allFolders(n.children, depth + 1, out);
+    }
+  return out;
+}
+
+const PALETTE = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+/** Color estable per carpeta de primer nivell. */
+export function folderColor(path: string) {
+  const top = path.split("/")[0];
+  if (!top) return "--ink-3";
+  let h = 0;
+  for (const ch of top) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+
+function loadView(): View {
+  try {
+    return localStorage.getItem("inkfold.view") === "page" ? "page" : "flow";
+  } catch {
+    return "flow";
+  }
+}
+
+function loadInspector(): InspectorTab | null {
+  try {
+    const v = localStorage.getItem("inkfold.inspector");
+    return v === "format" || v === "page" || v === "versions" || v === "comments" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function currentTheme(): "light" | "dark" {
+  if (typeof document === "undefined") return "light";
+  const t = document.documentElement.dataset.theme;
+  if (t === "dark" || t === "light") return t;
+  return typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}

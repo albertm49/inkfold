@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import type { TreeNode } from "../lib/api";
+import { folderOf } from "../lib/doc";
+import { folderColor, useStore } from "../store";
+import { Icon } from "./Icon";
+
+const DRAG = "application/x-inkfold-path";
+
+function countDocs(n: TreeNode): number {
+  return n.children.reduce((a, c) => a + (c.kind === "doc" ? 1 : countDocs(c)), 0);
+}
+
+function Rename({ initial, onDone }: { initial: string; onDone: (v: string | null) => void }) {
+  const [v, setV] = useState(initial);
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
+  const finish = (ok: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(ok ? v : null);
+  };
+  return (
+    <input
+      ref={ref}
+      className="rename"
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") finish(true);
+        if (e.key === "Escape") finish(false);
+      }}
+      onBlur={() => finish(true)}
+    />
+  );
+}
+
+function Row({ node, depth }: { node: TreeNode; depth: number }) {
+  const s = useStore();
+  const [drop, setDrop] = useState(false);
+  const isFolder = node.kind === "folder";
+  const open = !s.collapsed.has(node.path);
+  const renaming = s.renaming === node.path;
+
+  const onDragStart = (e: DragEvent) => {
+    e.dataTransfer.setData(DRAG, node.path);
+    e.dataTransfer.effectAllowed = "move";
+  };
+  const accepts = (e: DragEvent) => isFolder && e.dataTransfer.types.includes(DRAG);
+  const onDrop = (e: DragEvent) => {
+    setDrop(false);
+    const p = e.dataTransfer.getData(DRAG);
+    if (!p || p === node.path || node.path.startsWith(p + "/")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void s.move(p, node.path);
+  };
+  const finishRename = async (v: string | null) => {
+    useStore.setState({ renaming: null });
+    if (v != null) await s.rename(node.path, v, !isFolder);
+  };
+
+  return (
+    <div>
+      <div
+        className={`row ${isFolder ? "folder" : "doc"} ${!isFolder && s.current === node.path ? "active" : ""} ${isFolder && s.selFolder === node.path ? "sel" : ""} ${drop ? "drop" : ""}`}
+        style={{ ["--d" as string]: depth }}
+        tabIndex={0}
+        draggable={!renaming}
+        onDragStart={onDragStart}
+        onDragOver={(e) => {
+          if (accepts(e)) {
+            e.preventDefault();
+            setDrop(true);
+          }
+        }}
+        onDragLeave={() => setDrop(false)}
+        onDrop={onDrop}
+        onClick={() => (isFolder ? s.toggleFolder(node.path) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          useStore.setState({ renaming: node.path });
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter") (e.currentTarget as HTMLElement).click();
+          if (e.key === "F2") useStore.setState({ renaming: node.path });
+          if ((e.key === "Backspace" || e.key === "Delete") && (e.metaKey || e.ctrlKey)) void s.trash(node.path, !isFolder);
+        }}
+      >
+        {isFolder ? (
+          <>
+            <span className={`chev ${open ? "open" : ""}`}>
+              <Icon name="chev" />
+            </span>
+            <span className="dot" style={{ background: `var(${folderColor(node.path)})` }} />
+          </>
+        ) : (
+          <>
+            <span style={{ width: 14 }} />
+            <Icon name="file" className="fi" />
+          </>
+        )}
+        {renaming ? <Rename initial={node.name} onDone={finishRename} /> : <span className="name">{node.name}</span>}
+        {isFolder && !renaming && <span className="count">{countDocs(node)}</span>}
+        {!renaming && (
+          <span className="row-acts">
+            {isFolder && (
+              <>
+                <button className="row-act" title="Document nou aquí" aria-label="Document nou aquí" onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
+                  <Icon name="plus" />
+                </button>
+                <button
+                  className="row-act"
+                  title="Cerca en aquesta carpeta" aria-label="Cerca en aquesta carpeta"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    s.setSearch({ folder: node.path });
+                    s.setMode("search");
+                  }}
+                >
+                  <Icon name="search" />
+                </button>
+              </>
+            )}
+            <button className="row-act danger" title="Envia a la paperera (⌘⌫)" aria-label="Envia a la paperera (⌘⌫)" onClick={(e) => (e.stopPropagation(), void s.trash(node.path, !isFolder))}>
+              <Icon name="trash" />
+            </button>
+          </span>
+        )}
+      </div>
+      {isFolder && open && (
+        <div>
+          {node.children.length ? (
+            node.children.map((c) => <Row key={c.path} node={c} depth={depth + 1} />)
+          ) : (
+            <div className="empty-row" style={{ ["--d" as string]: depth }}>
+              Buida. Arrossega-hi documents.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Library() {
+  const s = useStore();
+  const [rootDrop, setRootDrop] = useState(false);
+  return (
+    <section className="pane">
+      <div className="pane-head">
+        <h2>Biblioteca</h2>
+        <button className="hbtn" title="Carpeta nova" aria-label="Carpeta nova" onClick={() => void s.newFolder(s.selFolder || "")}>
+          <Icon name="fplus" />
+        </button>
+        <button className="hbtn" title="Document nou (⌘N)" aria-label="Document nou (⌘N)" onClick={() => void s.newDoc()}>
+          <Icon name="plus" />
+        </button>
+      </div>
+      <div
+        className={`pane-body ${rootDrop ? "drop" : ""}`}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes(DRAG)) {
+            e.preventDefault();
+            setRootDrop(true);
+          }
+        }}
+        onDragLeave={() => setRootDrop(false)}
+        onDrop={(e) => {
+          setRootDrop(false);
+          const p = e.dataTransfer.getData(DRAG);
+          if (p && folderOf(p) !== "") void s.move(p, "");
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) useStore.setState({ selFolder: "" });
+        }}
+      >
+        {s.tree.length ? (
+          s.tree.map((n) => <Row key={n.path} node={n} depth={0} />)
+        ) : (
+          <div className="empty">
+            <b>La biblioteca és buida</b>
+            Crea el primer document amb el botó + de dalt.
+          </div>
+        )}
+        <div className="root-drop" title="Deixa-hi un document per moure'l a l'arrel" />
+      </div>
+    </section>
+  );
+}

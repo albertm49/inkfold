@@ -1,0 +1,1738 @@
+<title>Quire · Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* Layout: finestra d'app sobre un "escriptori"; rail 56 · biblioteca 280 · full centrat · context 340 opcional */
+:root{
+  --desk:#E4DCCD; --paper:#F2ECE1; --sheet:#FBF8F2; --raise:#FFFDF9;
+  --ink:#2C2721; --ink-2:#5E554A; --ink-3:#6F6457;
+  --line:#E2D9CA; --line-2:#D2C6B3;
+  --accent:#47705F; --accent-soft:#DCE7DF; --on-accent:#FBF8F2;
+  --mark:#F3DE9C; --mark-ink:#3B2F10;
+  --del:#F3D9D1; --del-ink:#8A3B2B; --ins:#D8E9D8; --ins-ink:#2D5A35;
+  --c1:#5C8A73; --c2:#B5873A; --c3:#B06C62; --c4:#5F7896; --c5:#8A6E93;
+  --shadow:0 1px 2px rgba(70,50,25,.06),0 10px 30px rgba(70,50,25,.10);
+  --shadow-pop:0 2px 6px rgba(70,50,25,.10),0 18px 48px rgba(70,50,25,.18);
+  --f-ui:'Instrument Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-text:'Literata',Charter,'Iowan Old Style',Georgia,serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#141210; --paper:#1D1A16; --sheet:#24201B; --raise:#2C2721;
+  --ink:#ECE4D6; --ink-2:#BDB2A1; --ink-3:#8E8473; --line:#342E27; --line-2:#463E34;
+  --accent:#8DBBA6; --accent-soft:#2C3B33; --on-accent:#1A1814;
+  --mark:#6A5520; --mark-ink:#F8ECC8; --del:#4A2A24; --del-ink:#F0B8AA; --ins:#263D2B; --ins-ink:#B5DDB9;
+  --c1:#86B39C; --c2:#D4A75A; --c3:#D08C80; --c4:#8AA3C2; --c5:#B497BD;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --shadow-pop:0 2px 6px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#141210; --paper:#1D1A16; --sheet:#24201B; --raise:#2C2721;
+  --ink:#ECE4D6; --ink-2:#BDB2A1; --ink-3:#8E8473; --line:#342E27; --line-2:#463E34;
+  --accent:#8DBBA6; --accent-soft:#2C3B33; --on-accent:#1A1814;
+  --mark:#6A5520; --mark-ink:#F8ECC8; --del:#4A2A24; --del-ink:#F0B8AA; --ins:#263D2B; --ins-ink:#B5DDB9;
+  --c1:#86B39C; --c2:#D4A75A; --c3:#D08C80; --c4:#8AA3C2; --c5:#B497BD;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --shadow-pop:0 2px 6px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+html,body{height:100%}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kbd{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:5px;padding:2px 6px;white-space:nowrap}
+
+/* ---------- Shell ---------- */
+.app{position:relative;height:100%;display:grid;grid-template-columns:56px 280px minmax(0,1fr);
+  background:var(--sheet);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.app.with-ctx{grid-template-columns:56px 280px minmax(0,1fr) 340px}
+.app.focus{grid-template-columns:minmax(0,1fr)}
+.app.focus .rail,.app.focus .side,.app.focus .ctx{display:none}
+
+.rail{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font-family:var(--f-text);font-weight:600;font-size:17px;margin-bottom:10px;font-style:italic}
+.rbtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink-3);position:relative;transition:background .15s,color .15s}
+.rbtn:hover{background:var(--line);color:var(--ink)}
+.rbtn.on{background:var(--sheet);color:var(--accent);box-shadow:0 0 0 1px var(--line)}
+.rbtn .ic{width:20px;height:20px}
+.rail .grow{flex:1}
+
+.side{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}
+.pane-head{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
+.pane-head h2{font-size:13px;font-weight:600;margin:0;flex:1;letter-spacing:.01em}
+.hbtn{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--ink-3)}
+.hbtn:hover{background:var(--line);color:var(--ink)}
+.hbtn .ic{width:16px;height:16px}
+.pane-body{overflow:auto;flex:1;min-height:0;padding:0 8px 16px}
+.side-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.side-foot b{font-weight:600;color:var(--ink-2)}
+
+/* tree */
+.row{display:flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 calc(8px + var(--d,0)*14px);border-radius:7px;cursor:pointer;color:var(--ink-2);position:relative;user-select:none}
+.row:hover{background:var(--line)}
+.row.folder{font-weight:500;color:var(--ink)}
+.row.folder.sel{background:color-mix(in srgb,var(--line) 70%,transparent)}
+.row.doc.active{background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.row .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .count{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.row .chev{display:grid;place-items:center;color:var(--ink-3);transition:transform .15s}
+.row .chev .ic{width:14px;height:14px}
+.row .chev.open{transform:rotate(90deg)}
+.row .dot{width:8px;height:8px;border-radius:3px;flex:none}
+.row .fi{width:15px;height:15px;color:var(--ink-3)}
+.row-act{display:none;width:22px;height:22px;border-radius:5px;place-items:center;color:var(--ink-3)}
+.row-act .ic{width:14px;height:14px}
+.row.folder:hover .row-act{display:grid}.row.folder:hover .count{display:none}
+.row-act:hover{background:var(--sheet);color:var(--accent)}
+.row.drop{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.empty-row{padding:4px 8px 6px calc(30px + var(--d,0)*14px);font-size:12px;color:var(--ink-3);font-style:italic}
+.rename{flex:1;min-width:0;border:1px solid var(--accent);border-radius:5px;padding:2px 6px;background:var(--sheet);outline:none}
+
+/* ---------- Main / editor ---------- */
+.main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--sheet);position:relative}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 20px;border-bottom:1px solid transparent;min-height:52px}
+.crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden}
+.crumbs b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.crumbs .sep{opacity:.6}
+.saved{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.saved i{width:6px;height:6px;border-radius:50%;background:var(--c1)}
+.saved.busy i{background:var(--c2)}
+.tbtn{height:32px;padding:0 10px;border-radius:8px;display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.tbtn:hover{background:var(--paper);color:var(--ink)}
+.tbtn.on{background:var(--accent-soft);color:var(--accent)}
+.tbtn .ic{width:17px;height:17px}
+.scroll{flex:1;overflow:auto;min-height:0}
+.page{max-width:calc(68ch + 96px);margin:0 auto;padding:28px 48px 160px}
+.doc-title{font-family:var(--f-text);font-size:38px;line-height:1.18;font-weight:600;letter-spacing:-.01em;margin:0 0 14px;outline:none;text-wrap:balance}
+.doc-title:empty::before{content:'Sense títol';color:var(--ink-3)}
+.props{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 0 22px;margin-bottom:26px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.prop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prop .k{text-transform:uppercase;letter-spacing:.07em;font-size:11px;font-weight:600}
+.pill{padding:3px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--ink-2);font-size:12px}
+.pill:hover{border-color:var(--line-2);color:var(--ink)}
+.pill .d{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--ink-3)}
+.tag{color:var(--accent);font-size:12.5px}
+.tag-add{width:20px;height:20px;border-radius:5px;color:var(--ink-3);display:inline-grid;place-items:center}
+.tag-add:hover{background:var(--paper);color:var(--ink)}
+.tag-input{width:96px;border:1px solid var(--line-2);border-radius:5px;padding:1px 6px;background:var(--sheet);font-size:12px;outline:none}
+
+.prose{font-family:var(--f-text);font-size:19px;line-height:1.7;color:var(--ink);outline:none;caret-color:var(--accent);font-optical-sizing:auto}
+.prose>*{margin:0 0 .85em}
+.prose h2{font-size:1.32em;line-height:1.3;font-weight:600;margin:1.5em 0 .5em;text-wrap:balance}
+.prose h3{font-size:1.1em;font-weight:600;margin:1.3em 0 .4em}
+.prose ul,.prose ol{padding-left:1.3em}
+.prose li{margin:.2em 0;padding-left:.2em}
+.prose li::marker{color:var(--ink-3)}
+.prose blockquote{margin:1.2em 0;padding:.1em 0 .1em 1.1em;border-left:3px solid var(--line-2);color:var(--ink-2);font-style:italic}
+.prose pre{font-family:var(--f-mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-x:auto}
+.prose hr{border:0;border-top:1px solid var(--line-2);margin:2em auto;width:40%}
+.prose strong{font-weight:600}
+.prose .wl{color:var(--accent);text-decoration:none;background:linear-gradient(var(--accent-soft),var(--accent-soft)) 0 100%/100% .38em no-repeat;cursor:pointer;border-radius:2px}
+.prose .wl::before{content:'[[';opacity:.35;font-size:.8em}
+.prose .wl::after{content:']]';opacity:.35;font-size:.8em}
+.prose .wl.ghost{color:var(--ink-3);background:none;border-bottom:1px dashed var(--line-2)}
+.prose .callout{background:var(--accent-soft);border-radius:10px;padding:12px 16px;font-size:.92em;font-style:normal}
+.prose>p:only-child:has(>br:only-child)::before{content:'Escriu, o prem / per inserir un bloc';color:var(--ink-3);position:absolute;pointer-events:none}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+
+.flash{position:fixed;pointer-events:none;background:var(--mark);mix-blend-mode:multiply;border-radius:3px;z-index:30;animation:flash 1.9s ease-out forwards}
+:root[data-theme="dark"] .flash{mix-blend-mode:screen}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .flash{mix-blend-mode:screen}}
+@keyframes flash{0%,55%{opacity:.95}100%{opacity:0}}
+
+/* selection toolbar & slash menu */
+.seltool{position:fixed;z-index:40;display:flex;align-items:center;gap:2px;padding:4px;background:var(--ink);color:var(--sheet);border-radius:10px;box-shadow:var(--shadow-pop)}
+.seltool button{height:30px;min-width:30px;padding:0 7px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:500}
+.seltool button:hover{background:color-mix(in srgb,var(--sheet) 16%,transparent)}
+.seltool .ic{width:16px;height:16px}
+.seltool .vr{width:1px;height:18px;background:color-mix(in srgb,var(--sheet) 25%,transparent);margin:0 3px}
+.seltool .ai{display:flex;gap:5px;color:var(--mark)}
+.menu{position:fixed;z-index:41;width:260px;max-height:300px;overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-pop);padding:6px}
+.menu .mh{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);padding:6px 8px 4px;font-weight:600}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;text-align:left}
+.menu button.on{background:var(--paper)}
+.menu .gl{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:11px;color:var(--ink-2);background:var(--sheet);flex:none}
+.menu small{display:block;color:var(--ink-3);font-size:11.5px}
+
+/* ---------- Notes ---------- */
+.capbox{margin:0 8px 12px;background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 8px;transition:border-color .15s,box-shadow .15s}
+.capbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.capbox textarea{width:100%;border:0;resize:none;background:none;outline:none;font-family:var(--f-text);font-size:15px;line-height:1.5}
+.capfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-3)}
+.btn{height:28px;padding:0 12px;border-radius:7px;background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:500}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:none;color:var(--ink-2);border:1px solid var(--line-2)}
+.btn.ghost:hover{color:var(--ink);background:var(--paper)}
+.daylabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:600;padding:12px 12px 6px}
+.note{margin:0 8px 6px;padding:10px 12px;border-radius:var(--r);background:var(--sheet);border:1px solid var(--line);position:relative}
+.note p{margin:0;font-family:var(--f-text);font-size:14.5px;line-height:1.5}
+.note .meta{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.note .meta .grow{flex:1}
+.note .na{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--ink-3);opacity:0;transition:opacity .15s}
+.note:hover .na,.note:focus-within .na{opacity:1}
+.note .na:hover{background:var(--paper);color:var(--accent)}
+.note .na .ic{width:15px;height:15px}
+.note.new{animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+
+/* ---------- Search ---------- */
+.sform{padding:0 8px 10px;display:flex;flex-direction:column;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.field select{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--ink);height:32px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);padding:0 8px}
+.sinput{display:flex;align-items:center;gap:8px;height:38px;border-radius:9px;border:1px solid var(--line-2);background:var(--sheet);padding:0 10px;color:var(--ink-3)}
+.sinput:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sinput input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;color:var(--ink)}
+.seg{display:flex;background:var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{flex:1;height:26px;border-radius:6px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.seg button.on{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.opts{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+.opts label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.opts input{accent-color:var(--accent)}
+.ssum{padding:6px 12px 8px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line);margin:0 8px 8px}
+.ssum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.rgroup{margin:0 0 10px}
+.rhead{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;cursor:pointer}
+.rhead:hover{background:var(--line)}
+.rhead .dot{width:8px;height:8px;border-radius:3px;flex:none}
+.rhead .t{font-weight:600;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rhead .n{font-size:11px;color:var(--ink-3);background:var(--sheet);border:1px solid var(--line);border-radius:99px;padding:0 7px;font-variant-numeric:tabular-nums}
+.rpath{font-size:11px;color:var(--ink-3);padding:0 8px 4px 23px}
+.hit{display:block;width:100%;text-align:left;margin:0 0 3px;padding:7px 10px 7px 22px;border-radius:7px;font-family:var(--f-text);font-size:13.5px;line-height:1.5;color:var(--ink-2);position:relative}
+.hit:hover{background:var(--sheet);box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+.hit::before{content:'';position:absolute;left:12px;top:12px;width:3px;height:calc(100% - 24px);min-height:8px;border-radius:2px;background:var(--line-2)}
+.hit:hover::before{background:var(--accent)}
+mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
+.more{font-size:12px;color:var(--accent);padding:2px 22px 6px}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-3);font-size:13px;line-height:1.5}
+.empty b{display:block;color:var(--ink-2);font-weight:600;margin-bottom:4px}
+
+/* ---------- Graph ---------- */
+.gview{position:absolute;inset:0;background:var(--sheet)}
+.gview canvas{width:100%;height:100%;display:block;touch-action:none}
+.ghint{position:absolute;left:20px;top:16px;font-size:12.5px;color:var(--ink-3);display:flex;gap:14px;flex-wrap:wrap;pointer-events:none}
+.ghint b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.chip{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:7px;text-align:left;color:var(--ink)}
+.chip:hover{background:var(--line)}
+.chip .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.chip .nm{flex:1}
+.chip .c{font-size:11px;color:var(--ink-3)}
+.chip.off{color:var(--ink-3)}.chip.off .sw{opacity:.25}
+.gnote{margin:14px 16px 0;font-size:12px;color:var(--ink-3);line-height:1.55}
+
+/* ---------- Context panel ---------- */
+.ctx{background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--line)}
+.tab{height:36px;padding:0 12px;font-size:13px;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.tab.on{color:var(--ink);border-color:var(--accent);font-weight:500}
+.tab .ic{width:15px;height:15px}
+.tabs .grow{flex:1}
+.ctx-body{flex:1;overflow:auto;min-height:0;padding:14px 12px 24px}
+.sect{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:600;margin:6px 4px 8px;display:flex;justify-content:space-between;gap:8px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--line-2)}
+.card .ttl{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+.card .ttl .dot{width:8px;height:8px;border-radius:3px}
+.card .snip{font-family:var(--f-text);font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:5px}
+.lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+.lrow:hover{background:var(--line)}
+.lrow .dot{width:8px;height:8px;border-radius:3px;flex:none}
+.lrow .g{flex:1;min-width:0}
+.lrow small{color:var(--ink-3);font-size:11.5px}
+.kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--paper);color:var(--ink-2)}
+.kind.ort{color:var(--c3)}.kind.gra{color:var(--c4)}.kind.est{color:var(--c2)}.kind.ia{color:var(--accent)}
+.kind i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.why{font-size:12.5px;color:var(--ink-2);margin:7px 0 8px;line-height:1.45}
+.diff{font-family:var(--f-text);font-size:14px;line-height:1.6;background:var(--paper);border-radius:7px;padding:8px 10px;cursor:pointer}
+del{background:var(--del);color:var(--del-ink);text-decoration:line-through;text-decoration-thickness:1px;border-radius:3px;padding:0 2px}
+ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;border-radius:3px;padding:0 2px}
+.acts{display:flex;gap:6px;margin-top:9px}
+.acts .btn{height:26px;font-size:12px;display:flex;align-items:center;gap:4px}
+.acts .btn .ic{width:14px;height:14px}
+.aigrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.aibtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--sheet);text-align:left;font-size:12.5px;font-weight:500}
+.aibtn small{font-weight:400;color:var(--ink-3);font-size:11.5px;line-height:1.35}
+.aibtn:hover{border-color:var(--accent)}
+.aibtn .ic{width:16px;height:16px;color:var(--accent);margin-bottom:3px}
+.disclaim{font-size:11.5px;color:var(--ink-3);line-height:1.5;padding:10px 4px 0;border-top:1px dashed var(--line-2);margin-top:14px}
+.stack{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+
+/* ---------- overlays ---------- */
+.capture{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:min(520px,calc(100vw - 40px));z-index:60;background:var(--raise);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-pop);padding:14px 16px 10px}
+.capture .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;display:flex;justify-content:space-between}
+.capture textarea{width:100%;border:0;outline:none;resize:none;background:none;font-family:var(--f-text);font-size:18px;line-height:1.5;margin:8px 0 6px}
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--desk) 55%,transparent);z-index:55}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 32px));max-height:calc(100% - 48px);overflow:auto;z-index:60;background:var(--raise);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-pop);padding:24px 26px}
+.modal h2{font-family:var(--f-text);font-size:26px;margin:0 0 4px;font-weight:600}
+.modal h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:22px 0 10px}
+.modal p{margin:0;color:var(--ink-2);line-height:1.55;max-width:62ch}
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sw-item{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.sw-item div{height:46px;border-bottom:1px solid var(--line)}
+.sw-item span{display:block;padding:6px 8px 0;font-weight:600}
+.sw-item code{display:block;padding:0 8px 7px;font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.type-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.type-row .k{font-size:12px;color:var(--ink-3)}
+.type-row .k b{display:block;color:var(--ink);font-size:13px}
+.layout-demo{display:grid;grid-template-columns:28px 90px 1fr 100px;gap:4px;height:110px}
+.layout-demo div{border-radius:6px;background:var(--paper);border:1px solid var(--line);font-size:11px;color:var(--ink-3);display:grid;place-items:center;text-align:center;padding:4px}
+.layout-demo .s{background:var(--sheet)}
+.xbtn{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3)}
+.xbtn:hover{background:var(--paper);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--sheet);border-radius:10px;padding:9px 10px 9px 14px;display:flex;align-items:center;gap:12px;font-size:13px;box-shadow:var(--shadow-pop);max-width:calc(100vw - 40px)}
+.toast button{color:var(--mark);font-weight:600;padding:3px 6px;border-radius:6px}
+.toast button:hover{background:color-mix(in srgb,var(--sheet) 15%,transparent)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .app{grid-template-columns:56px 248px minmax(0,1fr)}
+  .app.with-ctx{grid-template-columns:56px 248px minmax(0,1fr) 300px}
+  .page{padding:24px 32px 160px}
+}
+@media (max-width:980px){
+  .app.with-ctx{grid-template-columns:56px 248px minmax(0,1fr)}
+  .app.with-ctx .ctx{position:absolute;right:0;top:0;bottom:0;width:min(340px,100%);z-index:20;box-shadow:var(--shadow-pop)}
+}
+@media (max-width:760px){
+  body{padding-block:10px}
+  .app,.app.with-ctx{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 56px}
+  .main{grid-row:1}
+  .rail{grid-row:2;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:0 6px}
+  .rail .logo,.rail .grow{display:none}
+  .side{position:absolute;left:0;top:0;bottom:56px;width:min(330px,88%);z-index:25;box-shadow:var(--shadow-pop);transform:translateX(-105%);transition:transform .22s ease}
+  .app.side-open .side{transform:none}
+  .app.with-ctx .ctx{bottom:56px;width:100%}
+  .page{padding:18px 18px 140px}
+  .doc-title{font-size:30px}
+  .prose{font-size:17.5px}
+  .topbar{padding:8px 8px 8px 14px}
+  .tbtn .lbl,.saved .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- v2: vista de pàgina ---------- */
+[hidden]{display:none!important}
+.rail,.side,.ctx,.menu,.modal,.capture,.ttool,.zoombar{color:var(--ink)}
+.crumbs{min-width:90px}
+.app.with-ctx #words{display:none}
+@media (max-width:1560px){.app.with-ctx #insBtn .lbl{display:none}}
+.menu .gl .ic{width:15px;height:15px}
+.vseg{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;flex:none}
+.vseg button{height:26px;padding:0 10px;border-radius:6px;font-size:12.5px;color:var(--ink-2)}
+.vseg button.on{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tbtn.ico{width:32px;padding:0;justify-content:center;position:relative}
+.tbtn.primary{background:var(--accent);color:var(--on-accent)}
+.tbtn.primary:hover{background:var(--accent);color:var(--on-accent);filter:brightness(1.07)}
+.tsep{width:1px;height:22px;background:var(--line);flex:none}
+.badge{position:absolute;top:0;right:-2px;min-width:16px;height:16px;border-radius:99px;background:var(--ink);color:var(--sheet);font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.badge:empty{display:none}
+.pview{flex:1;min-height:0;overflow:auto;background:var(--paper)}
+.pages{display:flex;flex-direction:column;align-items:center;gap:28px;padding:32px 24px 140px;outline:none;width:max-content;min-width:100%}
+.pg{--ink:#2C2721;--ink-2:#5E554A;--ink-3:#6F6457;--line:#E2D9CA;--line-2:#D2C6B3;--paper:#F4EFE6;--sheet:#FFFEFB;--accent:#47705F;--accent-soft:#DCE7DF;--mark:#F3DE9C;--mark-ink:#3B2F10;color-scheme:light;
+  position:relative;flex:none;background:#FFFEFB;color:var(--pcolor);border-radius:2px;box-shadow:0 1px 3px rgba(60,40,20,.16),0 12px 30px rgba(60,40,20,.10)}
+.pg-head,.pg-foot{position:absolute;font-family:var(--f-ui);font-size:11px;color:#6F6457;display:flex;gap:12px;white-space:nowrap;overflow:hidden;user-select:none}
+.pg-foot{justify-content:center}
+.pg-body{position:absolute;display:flex;flex-direction:column}
+.pg.guides .pg-body{outline:1px dashed #CDBFA8}
+.pg-flow{display:flow-root;font-family:var(--pfont);font-size:var(--psize);line-height:var(--plh);color:var(--pcolor);outline:none}
+.pg-flow>*{margin:0 0 .7em}
+.pg-flow .ptitle{font-family:var(--phfont);font-size:2.2em;line-height:1.15;font-weight:600;color:var(--phcolor);margin:0 0 .9em;text-wrap:balance}
+.pg-flow .ptitle:empty::before{content:'Sense títol';color:#B3A794}
+.pg-flow h2{font-family:var(--phfont);color:var(--phcolor);font-size:1.4em;line-height:1.25;font-weight:600;margin:1.2em 0 .45em}
+.pg-flow h3{font-family:var(--phfont);color:var(--phcolor);font-size:1.12em;font-weight:600;margin:1em 0 .35em}
+.pg-flow ul,.pg-flow ol{padding-left:1.3em}
+.pg-flow blockquote{border-left:3px solid #D2C6B3;padding-left:1em;margin-left:0;color:#5E554A;font-style:italic}
+.pg-flow pre{font-family:var(--f-mono);font-size:.82em;background:#F5F0E7;border-radius:6px;padding:8px 10px;white-space:pre-wrap}
+.pg-flow hr{border:0;border-top:1px solid #D2C6B3;margin:1.4em auto;width:40%}
+.pg-flow .wl{color:var(--phcolor);text-decoration:underline;text-decoration-color:#D2C6B3;text-underline-offset:3px;cursor:pointer}
+.pages.hnum{counter-reset:h2}
+.pages.hnum .pg-flow>h2{counter-increment:h2;counter-reset:h3}
+.pages.hnum .pg-flow>h2::before{content:counter(h2) '. ';opacity:.6}
+.pages.hnum .pg-flow>h3{counter-increment:h3}
+.pages.hnum .pg-flow>h3::before{content:counter(h2) '.' counter(h3) '  ';opacity:.6}
+.pages.draft .pg::after{content:'ESBORRANY';position:absolute;inset:0;display:grid;place-items:center;font:600 84px var(--f-ui);letter-spacing:.1em;color:rgba(176,108,98,.12);transform:rotate(-32deg);pointer-events:none}
+.pg-notes{margin-top:auto;font-family:var(--pfont);font-size:calc(var(--psize)*.78);line-height:1.4;color:#5E554A}
+.pg-notes:not(:empty)::before{content:'';display:block;width:30%;border-top:1px solid #D2C6B3;margin:8px 0 6px}
+.pg-notes p{margin:0 0 2px}
+.pb-mark{position:absolute;left:0;right:0;bottom:-22px;display:flex;align-items:center;gap:8px;font-family:var(--f-ui);font-size:11px;color:#6F6457;user-select:none}
+.pb-mark::before{content:'';flex:1;border-top:1px dashed #CDBFA8}
+.pb-mark span::before{content:'Salt de pàgina manual'}
+.pb-mark button{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#6F6457}
+.pb-mark button:hover{background:#F3D9D1;color:#8A3B2B}
+.pb-mark .ic{width:13px;height:13px}
+.zoombar{position:absolute;right:16px;bottom:16px;z-index:5;display:flex;align-items:center;gap:2px;background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:3px;box-shadow:var(--shadow);font-size:12px;color:var(--ink-2)}
+.zoombar button{height:26px;min-width:26px;padding:0 6px;border-radius:6px}
+.zoombar button:hover{background:var(--paper);color:var(--ink)}
+.zoombar span{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.zoombar .zp{color:var(--ink-3);padding:0 8px;border-right:1px solid var(--line);margin-right:2px;min-width:0}
+
+/* blocs del document (flux i pàgina) */
+.prose table,.pg-flow table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.4;font-variant-numeric:tabular-nums}
+.prose th,.pg-flow th{text-align:left;font-family:var(--f-ui);font-weight:600;font-size:.92em;background:var(--paper);border-bottom:1.5px solid var(--line-2);padding:6px 8px}
+.prose td,.pg-flow td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}
+.prose .n,.pg-flow .n{text-align:right}
+.prose caption,.pg-flow caption{caption-side:top;text-align:left;font-family:var(--f-ui);font-size:12px;color:var(--ink-2);padding:0 0 6px}
+caption.contcap::before{content:attr(data-l);color:var(--ink-3)}
+.xlbadge{display:inline-flex;gap:4px;align-items:center;color:var(--c1);font-weight:600;margin-left:6px;font-size:11.5px}
+.xlbadge .ic,.chart figcaption .ic{width:13px;height:13px}
+.pbreak{text-align:center;font-family:var(--f-ui);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);background:linear-gradient(var(--line-2),var(--line-2)) center/100% 1px no-repeat;user-select:none}
+.pbreak::before{content:'Salt de pàgina';background:var(--sheet);padding:0 10px}
+figure.chart{margin:1em 0;border:1px solid var(--line);border-radius:10px;padding:12px 14px 10px;background:var(--sheet);user-select:none}
+figure.chart figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-family:var(--f-ui);font-size:13px;margin-bottom:6px;color:var(--ink)}
+figure.chart figcaption span{color:var(--ink-3);font-size:11.5px;display:inline-flex;gap:4px;align-items:center}
+.chsvg{width:100%;height:auto;display:block}
+.chsvg text{font-family:var(--f-ui)}
+.chart-acts{display:flex;gap:6px;margin-top:6px;font-family:var(--f-ui)}
+.chart-acts button{font-size:11.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.chart-acts button:hover{border-color:var(--accent);color:var(--accent)}
+figure.sig{margin:2em 0 0;width:250px;max-width:100%;font-family:var(--f-ui);font-size:12px;color:var(--ink-2);user-select:none}
+figure.sig img{display:block;height:72px;width:auto;max-width:100%;background:#FFFEFB;border-radius:6px}
+figure.sig figcaption{border-top:1px solid var(--ink-3);padding-top:6px;line-height:1.45}
+figure.sig figcaption b{display:block;color:var(--ink)}
+figure.img{margin:1em 0}
+figure.img img{display:block;max-width:100%;border-radius:4px}
+figure.img figcaption{font-family:var(--f-ui);font-size:12px;color:var(--ink-3);margin-top:4px}
+nav.toc{margin:0 0 1.4em;font-family:var(--f-ui);font-size:.86em;user-select:none}
+.toc .toc-h{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.82em;color:var(--ink-3);margin-bottom:6px}
+.toc a{display:flex;align-items:baseline;gap:6px;padding:2px 0;color:var(--ink);cursor:pointer;text-decoration:none}
+.toc a.l3{padding-left:1.2em;color:var(--ink-2)}
+.toc a:hover span{text-decoration:underline}
+.toc a i{flex:1;border-bottom:1px dotted var(--line-2);transform:translateY(-3px)}
+.toc a b{font-weight:500;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+sup.fn{color:var(--accent);font-family:var(--f-ui);font-weight:600;font-size:.68em;cursor:pointer;padding:0 1px}
+sup.fn::after{content:attr(data-n)}
+.pg sup.fn{color:var(--phcolor)}
+span.cite{color:var(--ink-2)}
+span.cite::before{content:attr(data-l)}
+.biblio{user-select:none}
+.biblio p{margin:0 0 .5em;padding-left:1.5em;text-indent:-1.5em;font-size:.92em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
+.cols>div{min-width:0}
+.prose .cols>div{outline:1px dashed var(--line-2);outline-offset:5px;border-radius:2px}
+.cm{background:color-mix(in srgb,var(--c2) 22%,transparent);border-bottom:2px solid var(--c2);cursor:pointer}
+.ttool{position:fixed;z-index:39;display:flex;align-items:center;gap:2px;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:var(--shadow-pop);font-size:12px}
+.ttool button{padding:4px 8px;border-radius:6px;white-space:nowrap}
+.ttool button:hover{background:var(--paper)}
+.ttool .danger{color:var(--del-ink)}
+.ttool .vr{width:1px;height:16px;background:var(--line);margin:0 2px}
+.fnpop{width:300px}
+.fnpop textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--sheet);padding:6px 8px;font-family:var(--f-text);font-size:13.5px;resize:vertical;outline:none}
+.fnpop .acts{padding:0 2px 2px}
+
+/* panell de pàgina, versions, comentaris */
+.tab{padding:0 10px}
+.tab:not(.on) .tl{display:none}
+.pset{display:flex;flex-direction:column;gap:16px}
+.pgroup{display:flex;flex-direction:column;gap:7px}
+.plabel{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
+.pset select,.pset input[type=text],.pset input[type=number]{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);padding:0 8px;font-size:13px;width:100%;min-width:0}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mgrid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.swrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.swb{width:24px;height:24px;border-radius:7px;border:2px solid var(--sheet);box-shadow:0 0 0 1px var(--line-2)}
+.swb.on{box-shadow:0 0 0 2px var(--accent)}
+.swrow input[type=color]{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+figure.img{display:block;margin:1em auto;max-width:100%}
+figure.img[data-align="left"]{margin-left:0;margin-right:auto}
+figure.img[data-align="right"]{margin-left:auto;margin-right:0}
+figure.img img{width:100%;cursor:pointer}
+figure.img.sel img{outline:2.5px solid var(--accent);outline-offset:3px}
+figure.img figcaption{text-align:center;outline:none}
+.itool{position:fixed;z-index:42;display:flex;align-items:center;gap:2px;background:var(--ink);color:var(--sheet);border-radius:10px;padding:4px;box-shadow:var(--shadow-pop);font-size:12.5px;flex-wrap:wrap;max-width:calc(100vw - 16px)}
+.itool button{height:28px;padding:0 9px;border-radius:7px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.itool button:hover{background:color-mix(in srgb,var(--sheet) 16%,transparent)}
+.itool button.on{background:color-mix(in srgb,var(--sheet) 24%,transparent)}
+.itool .ai{color:var(--mark)}
+.itool .danger{color:var(--del)}
+.itool .vr{width:1px;height:18px;background:color-mix(in srgb,var(--sheet) 25%,transparent);margin:0 3px}
+.itool .ic{width:15px;height:15px}
+.iagrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 12px}
+.iagrid figure{margin:0;position:relative;background:repeating-conic-gradient(var(--paper) 0 25%,var(--sheet) 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:10px;min-height:180px;display:grid;place-items:center;overflow:hidden}
+.iagrid img{max-width:100%;max-height:260px;display:block}
+.iagrid figcaption{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;background:var(--raise);border-radius:6px;padding:2px 8px;color:var(--ink-2)}
+.iagrid .iaempty,.iagrid .iabusy{display:none;color:var(--ink-3);font-size:13px}
+.iagrid figure.empty img{display:none}.iagrid figure.empty .iaempty{display:block}
+.iagrid figure.busy img,.iagrid figure.busy .iaempty{display:none}.iagrid figure.busy .iabusy{display:block}
+.iachips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.iachips button{font-size:12.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--sheet);color:var(--ink-2)}
+.iachips button:hover{border-color:var(--accent);color:var(--accent)}
+.iainput{display:flex;gap:8px;align-items:flex-end}
+.iainput textarea{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:9px;background:var(--sheet);padding:8px 10px;font-size:14px;resize:none;outline:none}
+.iainput textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.iainput .btn{height:36px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.recents .swb{width:20px;height:20px;border-radius:6px}
+@media (max-width:760px){.iagrid{grid-template-columns:1fr}}
+.pset input.hexin{width:92px;height:28px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.03em;padding:0 8px}
+.pset input.hexin.bad{border-color:var(--del-ink);color:var(--del-ink)}
+.eyed{width:30px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--sheet);display:grid;place-items:center;color:var(--ink-2)}
+.eyed:hover{border-color:var(--accent);color:var(--accent)}
+.eyed .ic{width:16px;height:16px}
+.chk{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.chk input{accent-color:var(--accent)}
+.chk input[type=number]{width:64px!important}
+.hint{color:var(--ink-3);font-size:11.5px}
+.seg.sm button{height:24px}
+.vlist{position:relative}
+.vlist::before{content:'';position:absolute;left:12px;top:16px;bottom:16px;border-left:1px solid var(--line-2)}
+.ver{display:flex;gap:10px;padding:8px 6px;position:relative;font-size:13px}
+.ver .dotv{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);background:var(--paper);margin-top:3px;flex:none}
+.ver.now .dotv{background:var(--accent)}
+.ver .vb{flex:1;min-width:0}
+.ver small{color:var(--ink-3);font-size:11.5px}
+.cmc .who{font-weight:600;font-size:12.5px}
+.cmc .who small{font-weight:400;color:var(--ink-3);margin-left:4px}
+.cmc q{display:block;quotes:none;font-family:var(--f-text);font-size:13px;color:var(--ink-2);border-left:2px solid var(--c2);padding-left:8px;margin:6px 0;cursor:pointer}
+.cmc .ctext{font-size:13px;line-height:1.45}
+.cmc .reply{font-size:12.5px;line-height:1.45;margin-top:6px;padding-left:10px;border-left:1px solid var(--line)}
+.cmta{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:6px 8px;font-size:12.5px;resize:vertical;outline:none}
+.cmta:focus{border-color:var(--accent)}
+.card.hl{border-color:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 25%,transparent)}
+
+/* modals d'exportació i signatura */
+.fmt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fmt{border:1.5px solid var(--line);border-radius:10px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--sheet)}
+.fmt.on{border-color:var(--accent);background:var(--accent-soft)}
+.fmt b{font-size:14px}
+.fmt small{color:var(--ink-3);font-size:11.5px;line-height:1.35}
+.optlist{display:flex;flex-direction:column;gap:9px}
+.mfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.mfoot .muted{color:var(--ink-3);font-size:12.5px;font-family:var(--f-mono)}
+.sigpad{display:block;width:100%;height:170px;border:1.5px dashed var(--line-2);border-radius:12px;background:#FFFEFB;touch-action:none;cursor:crosshair}
+.sigrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sigrow input{flex:1;min-width:160px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);padding:0 10px}
+.sigs{display:flex;gap:8px;flex-wrap:wrap}
+.sigs button{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:#FFFEFB;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#5E554A}
+.sigs button:hover{border-color:var(--accent)}
+.sigs img{height:38px;width:auto}
+
+@media (max-width:1280px){#words{display:none}}
+@media (max-width:1100px){#insBtn .lbl,#exportBtn .lbl{display:none}}
+@media (max-width:760px){
+  .topbar{flex-wrap:wrap;gap:6px}
+  .crumbs{flex-basis:100%}
+  .saved,.tsep{display:none}
+  .fmt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zoombar{bottom:12px;right:12px}
+}
+</style>
+
+<div class="app" id="app">
+  <nav class="rail" aria-label="Seccions">
+    <div class="logo" title="Quire">q</div>
+    <button class="rbtn on" data-mode="docs" title="Biblioteca"></button>
+    <button class="rbtn" data-mode="notes" title="Notes ràpides  ⌘J"></button>
+    <button class="rbtn" data-mode="search" title="Cerca a la carpeta  ⌘⇧F"></button>
+    <button class="rbtn" data-mode="graph" title="Graf de connexions"></button>
+    <div class="grow"></div>
+    <button class="rbtn" id="themeBtn" title="Canvia entre clar i fosc"></button>
+    <button class="rbtn" id="sysBtn" title="Sistema visual"></button>
+  </nav>
+
+  <aside class="side" id="side">
+    <section class="pane" data-pane="docs">
+      <div class="pane-head"><h2>Biblioteca</h2>
+        <button class="hbtn" id="newFolder" title="Carpeta nova"></button>
+        <button class="hbtn" id="newDoc" title="Document nou"></button>
+      </div>
+      <div class="pane-body" id="tree"></div>
+    </section>
+
+    <section class="pane" data-pane="notes" hidden>
+      <div class="pane-head"><h2>Notes ràpides</h2><span class="kbd">⌘J</span></div>
+      <div class="capbox">
+        <textarea id="noteInput" rows="3" placeholder="Apunta una idea abans que se t'escapi…"></textarea>
+        <div class="capfoot"><span>Enter desa · #etiqueta classifica</span><button class="btn" id="noteSave">Desa</button></div>
+      </div>
+      <div class="pane-body" id="notesList"></div>
+    </section>
+
+    <section class="pane" data-pane="search" hidden>
+      <div class="pane-head"><h2>Cerca a la carpeta</h2><span class="kbd">⌘⇧F</span></div>
+      <div class="sform">
+        <label class="field" for="sFolder"><span>Carpeta</span><select id="sFolder"></select></label>
+        <div class="sinput"><span id="sIcon"></span><input id="sQuery" value="temps lent" placeholder="Frase o paraules…" autocomplete="off"></div>
+        <div class="seg" id="sMode">
+          <button data-m="exact" class="on">Frase exacta</button>
+          <button data-m="any">Qualsevol paraula</button>
+          <button data-m="idea" disabled title="Cerca semàntica amb IA: Fase 3">Per idea</button>
+        </div>
+        <div class="opts">
+          <label><input type="checkbox" id="sAccents" checked> Ignora accents</label>
+          <label><input type="checkbox" id="sCase"> Distingeix majúscules</label>
+        </div>
+      </div>
+      <div class="ssum" id="sSum"></div>
+      <div class="pane-body" id="sResults"></div>
+    </section>
+
+    <section class="pane" data-pane="graph" hidden>
+      <div class="pane-head"><h2>Graf de connexions</h2><span class="kbd">Fase 2</span></div>
+      <div class="sect" style="margin:4px 16px 8px">Carpetes visibles</div>
+      <div class="chips" id="gChips"></div>
+      <div class="chips" style="margin-top:8px"><button class="chip" id="gGhost"><span class="sw" style="border:1.5px dashed var(--ink-3)"></span><span class="nm">Enllaços sense document</span><span class="c">on</span></button></div>
+      <p class="gnote">Les connexions surten dels enllaços <code>[[...]]</code> dels documents. Passa el ratolí per sobre d'un node per veure'n els veïns, arrossega'l per reorganitzar i fes-hi clic per obrir-lo.</p>
+    </section>
+
+    <div class="side-foot">Prototip <b>Fase 0</b> · dades d'exemple</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar" id="topbar">
+      <div class="crumbs" id="crumbs"></div>
+      <span class="saved" id="saved"><i></i><span class="lbl">Desat</span></span>
+      <span class="saved" id="words"></span>
+      <div class="vseg" id="viewSeg" role="group" aria-label="Vista"><button data-v="flow" title="Escriptura contínua, sense pàgines">Flux</button><button data-v="page" class="on" title="Vista de pàgina amb marges">Pàgina</button></div>
+      <button class="tbtn" id="insBtn" title="Insereix taula, gràfic, signatura…"><span class="i"></span><span class="lbl">Insereix</span></button>
+      <span class="tsep"></span>
+      <button class="tbtn ico" id="pageBtn" title="Disseny de pàgina i estils"><span class="i"></span></button>
+      <button class="tbtn ico" id="cmBtn" title="Comentaris"><span class="i"></span><span class="badge" id="cmBadge"></span></button>
+      <button class="tbtn ico" id="verBtn" title="Historial de versions"><span class="i"></span></button>
+      <button class="tbtn ico" id="linksBtn" title="Connexions i backlinks"><span class="i"></span></button>
+      <button class="tbtn ico" id="reviewBtn" title="Revisió: corrector i IA"><span class="i"></span></button>
+      <button class="tbtn ico" id="focusBtn" title="Mode enfocament  ⌘."><span class="i"></span></button>
+      <button class="tbtn primary" id="exportBtn" title="Exporta a PDF, Word, Markdown o HTML"><span class="i"></span><span class="lbl">Exporta</span></button>
+    </div>
+    <div class="scroll" id="scroll">
+      <div class="page">
+        <h1 class="doc-title" id="docTitle" contenteditable="true" spellcheck="false"></h1>
+        <div class="props" id="props"></div>
+        <div class="prose" id="editor" contenteditable="true" spellcheck="false"></div>
+      </div>
+    </div>
+    <div class="pview" id="pview" hidden><div class="pages" id="pages" contenteditable="true" spellcheck="false"></div></div>
+    <div class="zoombar" id="zoombar" hidden><span class="zp" id="zpages"></span><button id="zOut" title="Allunya">−</button><span id="zlabel">100%</span><button id="zIn" title="Apropa">+</button><button id="zFit" title="Ajusta a l'amplada">Ajusta</button></div>
+    <div class="gview" id="gview" hidden>
+      <canvas id="gcanvas"></canvas>
+      <div class="ghint" id="ghint"></div>
+    </div>
+  </main>
+
+  <aside class="ctx" id="ctx" hidden>
+    <div class="tabs">
+      <button class="tab" data-tab="page" title="Pàgina"><span class="i"></span><span class="tl">Pàgina</span></button>
+      <button class="tab" data-tab="comments" title="Comentaris"><span class="i"></span><span class="tl">Comentaris</span></button>
+      <button class="tab" data-tab="versions" title="Versions"><span class="i"></span><span class="tl">Versions</span></button>
+      <button class="tab" data-tab="links" title="Connexions"><span class="i"></span><span class="tl">Connexions</span></button>
+      <button class="tab" data-tab="review" title="Revisió"><span class="i"></span><span class="tl">Revisió</span></button>
+      <span class="grow"></span>
+      <button class="hbtn" id="ctxClose" title="Tanca el panell"></button>
+    </div>
+    <div class="ctx-body" id="ctxBody"></div>
+  </aside>
+</div>
+
+<div class="seltool" id="seltool" hidden>
+  <button data-c="bold" title="Negreta ⌘B"><b>B</b></button>
+  <button data-c="italic" title="Cursiva ⌘I"><i style="font-family:var(--f-text)">I</i></button>
+  <span class="vr"></span>
+  <button data-c="h2" title="Títol">H2</button>
+  <button data-c="h3" title="Subtítol">H3</button>
+  <button data-c="ul" title="Llista">•</button>
+  <button data-c="quote" title="Cita" style="font-family:var(--f-text);font-size:18px">“</button>
+  <button data-c="code" title="Codi" style="font-family:var(--f-mono);font-size:12px">{ }</button>
+  <button data-c="link" title="Converteix en enllaç [[...]]" style="font-family:var(--f-mono);font-size:12px">[[ ]]</button>
+  <span class="vr"></span>
+  <button data-c="comment" title="Afegeix un comentari"><span class="i" id="cmIco"></span></button>
+  <button data-c="improve" class="ai" title="Proposa una millora (revisable)"><span class="i"></span>Millora</button>
+</div>
+<div class="menu" id="menu" hidden></div>
+<div class="menu" id="insMenu" hidden></div>
+<div class="ttool" id="ttool" hidden><button data-t="row">+ Fila</button><button data-t="col">+ Columna</button><button data-t="delrow">− Fila</button><button data-t="delcol">− Columna</button><span class="vr"></span><button data-t="deltable" class="danger">Elimina la taula</button></div>
+<div class="menu fnpop" id="fnPop" hidden><div class="mh">Nota al peu</div><textarea id="fnText" rows="3"></textarea><div class="acts"><button class="btn" id="fnSave">Desa</button><button class="btn ghost" id="fnCancel">Cancel·la</button></div></div>
+<input type="file" id="imgInput" accept="image/*" hidden>
+<div class="itool" id="itool" hidden>
+  <button data-iw="25">25%</button><button data-iw="50">50%</button><button data-iw="75">75%</button><button data-iw="100">100%</button>
+  <span class="vr"></span>
+  <button data-ia2="left" title="A l'esquerra">Esq.</button><button data-ia2="center" title="Centrada">Centre</button><button data-ia2="right" title="A la dreta">Dreta</button>
+  <span class="vr"></span>
+  <button data-io="ai" class="ai"><span class="i" id="iaIco"></span>Edita amb IA</button>
+  <button data-io="replace">Substitueix</button>
+  <button data-io="del" class="danger">Elimina</button>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="capture" id="capture" hidden>
+  <div class="lbl"><span>Nota ràpida</span><span>Enter desa · Esc tanca</span></div>
+  <textarea id="capInput" rows="2" placeholder="Què tens al cap?"></textarea>
+</div>
+<div class="modal" id="sysModal" hidden role="dialog" aria-labelledby="sysTitle">
+  <button class="xbtn" id="sysClose" title="Tanca"></button>
+  <h2 id="sysTitle">Sistema visual</h2>
+  <p>Taula de treball de paper: fons de lli càlid, full una mica més clar al centre i tinta marró en lloc de negre. Un sol accent verd sàlvia per a accions i enllaços; el groc mel només marca resultats de cerca.</p>
+  <h3>Paleta (tema actual)</h3>
+  <div class="sw-grid" id="swGrid"></div>
+  <h3>Tipografia</h3>
+  <div class="type-row"><div class="k"><b>Literata</b>Text llarg · 19/1,7</div><div style="font-family:var(--f-text);font-size:19px;line-height:1.7">L'al·lèrgia a les presses també s'escriu: frases que respiren, cursives que no criden.</div></div>
+  <div class="type-row"><div class="k"><b>Instrument Sans</b>Interfície · 13–14 px</div><div style="font-size:14px">Biblioteca · Notes ràpides · Cerca a la carpeta · Desat fa 3 s</div></div>
+  <div class="type-row"><div class="k"><b>JetBrains Mono</b>Codi i dreceres</div><div style="font-family:var(--f-mono);font-size:13px">⌘J nota ràpida · ⌘⇧F cerca · ⌘. enfocament</div></div>
+  <h3>Distribució</h3>
+  <div class="layout-demo"><div>Rail<br>56</div><div>Barra lateral<br>280</div><div class="s">Full centrat · màx. 68 caràcters</div><div>Context<br>340 · opcional</div></div>
+</div>
+<div class="modal" id="expModal" hidden role="dialog" aria-labelledby="expTitle">
+  <button class="xbtn" data-close title="Tanca"></button>
+  <h2 id="expTitle">Exporta el document</h2>
+  <p id="expSum"></p>
+  <h3>Format</h3>
+  <div class="fmt-grid" id="fmtGrid">
+    <button class="fmt on" data-f="pdf"><b>PDF</b><small>Idèntic a la vista de pàgina</small></button>
+    <button class="fmt" data-f="docx"><b>Word</b><small>.docx editable, amb estils i taules</small></button>
+    <button class="fmt" data-f="md"><b>Markdown</b><small>Text pla, el format de la biblioteca</small></button>
+    <button class="fmt" data-f="html"><b>HTML</b><small>Una pàgina web autònoma</small></button>
+  </div>
+  <h3>Opcions</h3>
+  <div class="optlist">
+    <label class="chk"><input type="checkbox" id="eHead" checked> Capçaleres, peus i números de pàgina</label>
+    <label class="chk"><input type="checkbox" id="eCm"> Inclou els comentaris al marge</label>
+    <label class="chk"><input type="checkbox" id="eDraft"> Marca d'aigua «Esborrany» (la veus ara mateix a la pàgina)</label>
+    <label class="chk" style="opacity:.6;cursor:default"><input type="checkbox" disabled> Signa digitalment amb certificat (idCAT, DNIe) · fase posterior</label>
+  </div>
+  <div class="mfoot"><span class="muted" id="expFile"></span><div style="display:flex;gap:8px"><button class="btn ghost" data-close>Cancel·la</button><button class="btn" id="expGo">Exporta</button></div></div>
+</div>
+<div class="modal" id="sigModal" hidden role="dialog" aria-labelledby="sigTitle">
+  <button class="xbtn" data-close title="Tanca"></button>
+  <h2 id="sigTitle">Signatura</h2>
+  <p>Dibuixa-la amb el ratolí, el trackpad o el dit. Queda desada per reutilitzar-la en altres documents.</p>
+  <h3>Dibuixa</h3>
+  <canvas id="sigCanvas" class="sigpad"></canvas>
+  <div class="sigrow"><input type="text" id="sigName" placeholder="Nom i càrrec (opcional)"><button class="btn ghost" id="sigClear">Esborra</button><button class="btn" id="sigUse">Desa i insereix</button></div>
+  <h3>Signatures desades</h3>
+  <div class="sigs" id="sigSaved"></div>
+  <p class="disclaim">És una signatura visual: es veu al document i al PDF. La signatura digital amb certificat (idCAT, DNIe), amb validesa legal, arribarà en una fase posterior.</p>
+</div>
+<div class="modal" id="imgAi" hidden role="dialog" aria-labelledby="iaTitle">
+  <button class="xbtn" data-close title="Tanca"></button>
+  <h2 id="iaTitle">Edita la imatge amb IA</h2>
+  <p>Descriu què vols canviar. Veuràs la proposta al costat de l'original i només s'aplicarà si l'acceptes.</p>
+  <div class="iagrid">
+    <figure><img id="iaBefore" alt="Original"><figcaption>Original</figcaption></figure>
+    <figure id="iaAfterBox" class="empty"><img id="iaAfter" alt="Proposta"><span class="iaempty">La proposta apareixerà aquí</span><span class="iabusy">Generant…</span><figcaption>Proposta</figcaption></figure>
+  </div>
+  <div class="iachips" id="iaChips"><button>Elimina el fons</button><button>Més llum</button><button>Millora el color i el contrast</button><button>Fes-la més càlida</button><button>Blanc i negre</button><button>Retalla al centre</button></div>
+  <div class="iainput"><textarea id="iaPrompt" rows="2" placeholder="p. ex. fes-la més clara i retalla-la al centre"></textarea><button class="btn" id="iaGo">Genera</button></div>
+  <p class="hint" id="iaNote">Simulació local amb retocs bàsics. A la Fase 4 ho farà un model d'edició d'imatges.</p>
+  <div class="mfoot"><span class="hint">L'original es guarda a l'historial de versions.</span><div style="display:flex;gap:8px"><button class="btn ghost" id="iaDiscard">Descarta</button><button class="btn" id="iaAccept" disabled>Accepta el canvi</button></div></div>
+</div>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+
+<script>
+const ICON={
+  files:'<path d="M3.5 6.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  note:'<path d="M12 20h8"/><path d="M16.5 3.8a2 2 0 0 1 2.9 2.9L7.5 18.6l-3.8.9.9-3.8z"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  graph:'<circle cx="6" cy="6.5" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="9.5" cy="18" r="2.4"/><path d="M8.4 6.8l7.2.9M6.8 8.8l1.8 6.9M16.5 9.9l-5.3 6.3"/>',
+  spark:'<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  moon:'<path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/>',
+  swatch:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><circle cx="17" cy="17" r="3.5"/>',
+  panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
+  plus:'<path d="M12 5.5v13M5.5 12h13"/>',
+  fplus:'<path d="M3.5 6.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
+  chev:'<path d="m9.5 6 6 6-6 6"/>',
+  file:'<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',
+  focus:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  out:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  page:'<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8 7.5h8M8 11h8M8 14.5h5"/>',
+  history:'<path d="M3.8 12a8.2 8.2 0 1 0 2.5-5.9"/><path d="M3.8 4.5v3.8h3.8"/><path d="M12 8v4.3l2.8 1.9"/>',
+  comment:'<path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5h-2.5z"/>',
+  insert:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  download:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  sign:'<path d="M3 16.5c3-1 4-9 6-9s-1 8 1 8 3-5 4-5 0 4 2 4 3-2 5-2"/><path d="M3 20.5h18"/>',
+  table:'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
+  chart:'<path d="M4 20V4M4 20h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/>',
+  eyedrop:'<path d="M16.6 3.9a2.1 2.1 0 0 1 3 3l-2.4 2.4-3-3z"/><path d="M13 7.5l3.5 3.5"/><path d="M14.5 9 6 17.5 5 21l3.5-1 8.5-8.5"/>'
+};
+const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wl=t=>`<a class="wl" data-t="${esc(t)}">${esc(t)}</a>`;
+const isNarrow=()=>matchMedia('(max-width:760px)').matches;
+
+/* ---------- Dades d'exemple ---------- */
+let folders=['Assaigs','Feina','Feina/Reunions','Lectures','Diari','Entrada'];
+const FCOL={Assaigs:'--c1',Feina:'--c2',Lectures:'--c3',Diari:'--c4',Entrada:'--c5'};
+const folderColor=p=>FCOL[p.split('/')[0]]||'--ink-3';
+const STATUS=['Idea','Esborrany','En curs','Revisat','Actiu','Obert','Tancat'];
+const STCOL={Idea:'--c5',Esborrany:'--c2','En curs':'--c4',Revisat:'--c1',Actiu:'--c1',Obert:'--c4',Tancat:'--ink-3'};
+
+let docs=[
+ {id:'d1',title:'Elogi de la lentitud',folder:'Assaigs',tags:['assaig','atenció'],status:'Esborrany',html:
+ `<h2>Per què escric a poc a poc</h2><p>Fa temps que sospito que el temps lent és l'únic temps en què penso de debò. Quan escric de pressa, ordeno frases; quan escric a poc a poc, ordeno idees. La diferència no es veu a la pàgina, però es nota en el que queda després.</p><p>En quant a les eines, ho he provat gairebé tot. Apart de la llibreta, cap programa m'ha deixat escriure sense interrupcions: notificacions, menús que s'obren sols, correctors que subratllen cada paraula abans que acabi la frase.</p><blockquote>Escriure és tornar a mirar el que ja havíem vist sense adonar-nos-en.</blockquote><h2>Tres condicions</h2><ul><li>Una pàgina que no em demani res.</li><li>Les notes a tocar, però fora de la vista.</li><li>Poder trobar qualsevol frase antiga en segons.</li></ul><p>Tinc que acceptar que la lentitud té un cost. Degut a aquest ritme, alguns textos triguen setmanes a quedar acabats. Però és molt molt important no confondre lentitud amb deixadesa: el temps lent és un temps atent.</p><p>Ho vaig començar a pensar llegint ${wl('Ritme i atenció')}, i ho vaig continuar a ${wl('Escriure a mà')}.</p>`},
+ {id:'d2',title:'Escriure a mà',folder:'Assaigs',tags:['assaig','eines'],status:'Revisat',html:
+ `<p>La llibreta té una virtut que cap pantalla no ha copiat: no em deixa esborrar del tot. El que ratllo continua allà, i de vegades és el millor del dia.</p><p>Quan passo les notes a net, el temps lent torna a aparèixer. Copiar és rellegir, i rellegir és decidir què val la pena.</p><h2>El que vull conservar a l'ordinador</h2><ul><li>Marges amples i una lletra que convidi a llegir.</li><li>Notes ràpides que no s'hagin de classificar al moment.</li><li>Enllaços entre idees, com fletxes al marge.</li></ul><p>Relacionat: ${wl('Elogi de la lentitud')}, ${wl('Notes sobre Mercè Rodoreda')}.</p>`},
+ {id:'d3',title:'Ritme i atenció',folder:'Lectures',tags:['lectura','atenció'],status:'En curs',html:
+ `<p>Notes de lectura sobre com l'atenció s'organitza en ritmes. La idea central: no ens concentrem de manera contínua, sinó per onades d'entre vint i quaranta minuts.</p><h2>Idees per aprofitar</h2><ul><li>Treballar en blocs curts i protegir-los de les interrupcions.</li><li>El temps lent no és temps perdut: és quan es consolida el que hem après.</li><li>Les pauses també formen part de la feina.</li></ul><blockquote>Una distracció breu costa molt més que el temps que dura.</blockquote><p>Connecta amb ${wl('Elogi de la lentitud')} i amb el ${wl('Pla del trimestre')}.</p>`},
+ {id:'d4',title:'Notes sobre Mercè Rodoreda',folder:'Lectures',tags:['lectura','literatura'],status:'En curs',html:
+ `<p>Rellegint <em>La plaça del Diamant</em>. M'interessa com el ritme de les frases imita el pensament de la Colometa: frases llargues encadenades amb «i», amb poca puntuació, com qui parla sense aturar-se.</p><p>Anotacions per a un possible assaig:</p><ul><li>La repetició com a manera de recordar.</li><li>Els objectes quotidians que carreguen la memòria.</li><li>El temps lent de la postguerra, que la novel·la fa sentir sense explicar-lo.</li></ul><p>Vegeu també ${wl('Escriure a mà')} i ${wl('La memòria dels objectes')}.</p>`},
+ {id:'d5',title:'Pla del trimestre',folder:'Feina',tags:['planificació'],status:'Actiu',html:
+ `<h2>Objectius fins al març</h2><ol><li>Tancar l'informe de resultats abans del 15 de desembre.</li><li>Preparar la presentació per a l'equip de producte.</li><li>Reservar dues tardes a la setmana per a temps lent: lectura i escriptura sense reunions.</li></ol><h2>Seguiment</h2><p>Les actes setmanals són a ${wl('Reunió 14 de novembre')} i ${wl('Reunió 21 de novembre')}.</p><pre>Estat: 2 de 3 objectius en marxa\nProper punt de control: 9 de gener</pre><p>Base dels blocs de feina: ${wl('Ritme i atenció')}.</p>`},
+ {id:'d6',title:'Reunió 14 de novembre',folder:'Feina/Reunions',tags:['reunió'],status:'Tancat',html:
+ `<p><strong>Assistents:</strong> Laia, Pau, Marta i jo.</p><h2>Acords</h2><ul><li>La Marta revisa l'informe de resultats abans de divendres.</li><li>Provar de no fer reunions els dimecres a la tarda.</li></ul><p>Pendent per a la propera: decidir el format de la presentació. Vinculat a ${wl('Pla del trimestre')}.</p>`},
+ {id:'d7',title:'Reunió 21 de novembre',folder:'Feina/Reunions',tags:['reunió'],status:'Obert',html:
+ `<p><strong>Assistents:</strong> Laia, Marta i jo. En Pau s'excusa.</p><h2>Acords</h2><ul><li>La presentació serà curta: deu diapositives com a màxim.</li><li>Els dimecres sense reunions funcionen. L'equip demana mantenir aquest temps lent.</li></ul><p>Seguim a partir de ${wl('Reunió 14 de novembre')}.</p>`},
+ {id:'d8',title:'Novembre',folder:'Diari',tags:['diari'],status:'Obert',html:
+ `<p><strong>Dia 3.</strong> Primer dia de pluja. He escrit dues hores seguides sense mirar el mòbil.</p><p><strong>Dia 12.</strong> Idea per a un assaig: la memòria dels objectes. Lligar-ho amb la Rodoreda.</p><p><strong>Dia 20.</strong> Tornar a llegir les notes de ${wl('Ritme i atenció')}. Tinc la sensació que el temps lent em fa més precís, no més lent.</p>`}
+];
+let notes=[
+ {id:'n1',day:'Avui',time:'09:12',text:'Provar d\'escriure els dimecres a la tarda, sense connexió. #hàbits'},
+ {id:'n2',day:'Ahir',time:'22:40',text:'Títol possible: «La memòria dels objectes». Començar per la capsa de botons de l\'àvia. #assaig'},
+ {id:'n3',day:'Ahir',time:'18:05',text:'Comprar una llibreta de punts A5.'},
+ {id:'n4',day:'Dilluns',time:'11:30',text:'Preguntar a la Marta si l\'informe pot anar en un document compartit. #feina'}
+];
+const SUGG=[
+ {id:'s1',doc:'d1',kind:'gra',label:'Gramàtica',find:'En quant a',rep:'Pel que fa a',why:'«En quant a» és un calc. Les formes recomanades són «pel que fa a» o «quant a».'},
+ {id:'s2',doc:'d1',kind:'ort',label:'Ortografia',find:'Apart de',rep:'A part de',why:'Com a locució s\'escriu separat: «a part de».'},
+ {id:'s3',doc:'d1',kind:'gra',label:'Gramàtica',find:'Tinc que acceptar',rep:'He d\'acceptar',why:'«Tenir que» per expressar obligació no és normatiu. Fes servir «haver de».'},
+ {id:'s4',doc:'d1',kind:'est',label:'Estil',find:'Degut a aquest ritme',rep:'A causa d\'aquest ritme',why:'«Degut a» com a causa es desaconsella. «A causa de» sona més natural.'},
+ {id:'s5',doc:'d1',kind:'ia',label:'IA · Claredat',find:'és molt molt important',rep:'és essencial',why:'Dos intensificadors seguits afebleixen la frase. Una sola paraula precisa té més força.'}
+];
+
+const state={mode:'docs',current:null,ctx:null,collapsed:new Set(),selFolder:'Assaigs',sMode:'exact',gHidden:new Set(),gGhost:true,proposal:null,ai:null,dismissed:new Set()};
+let uid=100;
+const cur=()=>docs.find(d=>d.id===state.current);
+const editor=$('#editor'), docTitle=$('#docTitle'), app=$('#app');
+
+/* ---------- Icones estàtiques ---------- */
+const railIcons={docs:'files',notes:'note',search:'search',graph:'graph'};
+$$('.rbtn[data-mode]').forEach(b=>b.innerHTML=ic(railIcons[b.dataset.mode]));
+$('#themeBtn').innerHTML=ic('moon'); $('#sysBtn').innerHTML=ic('swatch');
+$('#newDoc').innerHTML=ic('plus'); $('#newFolder').innerHTML=ic('fplus');
+$('#sIcon').innerHTML=ic('search');
+$('#linksBtn .i').innerHTML=ic('link'); $('#reviewBtn .i').innerHTML=ic('spark'); $('#focusBtn .i').innerHTML=ic('focus');
+$('[data-tab=links] .i').innerHTML=ic('link'); $('[data-tab=review] .i').innerHTML=ic('spark');
+$('#ctxClose').innerHTML=ic('x'); $('#sysClose').innerHTML=ic('x'); $('[data-c=improve] .i').innerHTML=ic('spark');
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg,act,fn){
+  const t=$('#toast'); $('#toastMsg').textContent=msg; const b=$('#toastAct');
+  b.hidden=!act; if(act){b.textContent=act; b.onclick=()=>{fn();t.hidden=true}}
+  t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,4800);
+}
+
+/* ---------- Modes ---------- */
+function setMode(m){
+  const same=state.mode===m;
+  state.mode=m;
+  $$('.rbtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  $$('.pane').forEach(p=>p.hidden=p.dataset.pane!==m);
+  const g=m==='graph';
+  $('#gview').hidden=!g; applyView();
+  if(g){app.classList.remove('with-ctx'); $('#ctx').hidden=true; startGraph();} else {stopGraph(); renderCtx();}
+  if(isNarrow()){ if(g) app.classList.toggle('side-open',same && !app.classList.contains('side-open')); else app.classList.toggle('side-open',!(same && app.classList.contains('side-open'))); }
+  if(m==='search') setTimeout(()=>{if(!isNarrow()||app.classList.contains('side-open'))$('#sQuery').focus()},30);
+  if(m==='notes') renderNotes();
+}
+$$('.rbtn[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+const closeSide=()=>app.classList.remove('side-open');
+
+/* ---------- Arbre ---------- */
+const byTitle=(a,b)=>a.title.localeCompare(b.title,'ca');
+const childFolders=p=>folders.filter(f=>p===''?!f.includes('/'):f.startsWith(p+'/')&&f.split('/').length===p.split('/').length+1).sort((a,b)=>a.localeCompare(b,'ca'));
+const folderCount=p=>docs.filter(d=>d.folder===p||d.folder.startsWith(p+'/')).length;
+function folderHTML(p,depth){
+  const open=!state.collapsed.has(p);
+  const kids=childFolders(p).map(c=>folderHTML(c,depth+1)).join('')+docs.filter(d=>d.folder===p).sort(byTitle).map(d=>
+    `<div class="row doc ${d.id===state.current?'active':''}" data-id="${d.id}" draggable="true" tabindex="0" style="--d:${depth+1}"><span style="width:14px"></span><svg class="ic fi" viewBox="0 0 24 24">${ICON.file}</svg><span class="name">${esc(d.title||'Sense títol')}</span></div>`).join('');
+  return `<div><div class="row folder ${state.selFolder===p?'sel':''}" data-folder="${esc(p)}" tabindex="0" style="--d:${depth}">
+    <span class="chev ${open?'open':''}">${ic('chev')}</span><span class="dot" style="background:var(${folderColor(p)})"></span>
+    <span class="name">${esc(p.split('/').pop())}</span><span class="count">${folderCount(p)}</span>
+    <button class="row-act" data-act="search" title="Cerca en aquesta carpeta">${ic('search')}</button></div>
+    <div ${open?'':'hidden'}>${kids||`<div class="empty-row" style="--d:${depth}">Buida. Arrossega-hi documents o converteix-hi notes.</div>`}</div></div>`;
+}
+function renderTree(){ $('#tree').innerHTML=childFolders('').map(f=>folderHTML(f,0)).join(''); }
+const tree=$('#tree');
+tree.addEventListener('click',e=>{
+  const act=e.target.closest('.row-act'); const row=e.target.closest('.row'); if(!row||e.target.closest('.rename'))return;
+  if(act){e.stopPropagation(); searchIn(row.dataset.folder); return;}
+  if(row.classList.contains('folder')){const p=row.dataset.folder; state.selFolder=p; state.collapsed.has(p)?state.collapsed.delete(p):state.collapsed.add(p); renderTree();}
+  else openDoc(row.dataset.id);
+});
+tree.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('row'))e.target.click(); if(e.key==='F2'&&e.target.classList.contains('row'))startRename(e.target);});
+tree.addEventListener('dblclick',e=>{const row=e.target.closest('.row'); if(row)startRename(row);});
+tree.addEventListener('dragstart',e=>{const r=e.target.closest('.row.doc'); if(r)e.dataTransfer.setData('text/plain',r.dataset.id);});
+tree.addEventListener('dragover',e=>{const r=e.target.closest('.row.folder'); if(r){e.preventDefault(); $$('.row.drop').forEach(x=>x!==r&&x.classList.remove('drop')); r.classList.add('drop');}});
+tree.addEventListener('dragleave',e=>{const r=e.target.closest('.row.folder'); if(r&&!r.contains(e.relatedTarget))r.classList.remove('drop');});
+tree.addEventListener('drop',e=>{const r=e.target.closest('.row.folder'); if(!r)return; e.preventDefault();
+  const d=docs.find(x=>x.id===e.dataTransfer.getData('text/plain')); if(!d)return; const from=d.folder; d.folder=r.dataset.folder;
+  state.collapsed.delete(d.folder); renderTree(); if(d.id===state.current){renderCrumbs();renderProps();}
+  toast(`«${d.title}» mogut a ${d.folder}`,'Desfés',()=>{d.folder=from;renderTree();renderCrumbs();renderProps();});});
+function startRename(row){
+  const span=$('.name',row); if(!span)return; const old=span.textContent;
+  const inp=document.createElement('input'); inp.className='rename'; inp.value=old; span.replaceWith(inp); inp.focus(); inp.select();
+  let done=false;
+  const commit=ok=>{ if(done)return; done=true; const v=inp.value.trim();
+    if(ok&&v&&v!==old){
+      if(row.dataset.id){const d=docs.find(x=>x.id===row.dataset.id); d.title=v; if(d.id===state.current){docTitle.textContent=v;renderCrumbs();}}
+      else{const p=row.dataset.folder; const parent=p.includes('/')?p.slice(0,p.lastIndexOf('/'))+'/':''; const np=parent+v.replace(/\//g,'-');
+        folders=folders.map(f=>f===p?np:f.startsWith(p+'/')?np+f.slice(p.length):f);
+        docs.forEach(d=>{if(d.folder===p)d.folder=np;else if(d.folder.startsWith(p+'/'))d.folder=np+d.folder.slice(p.length)});
+        if(!p.includes('/')&&FCOL[p]){FCOL[np]=FCOL[p];} if(state.selFolder===p)state.selFolder=np; renderCrumbs(); fillFolderSelect();}
+    }
+    renderTree(); };
+  inp.addEventListener('keydown',e=>{e.stopPropagation(); if(e.key==='Enter')commit(true); if(e.key==='Escape')commit(false);});
+  inp.addEventListener('blur',()=>commit(true));
+}
+$('#newDoc').onclick=()=>{
+  const f=state.selFolder||'Entrada'; const d={id:'d'+(++uid),title:'',folder:f,tags:[],status:'Idea',html:'<p><br></p>'};
+  docs.push(d); state.collapsed.delete(f); openDoc(d.id); focusTitle(); toast(`Document nou a ${f}`);
+};
+$('#newFolder').onclick=()=>{
+  let n='Carpeta nova',i=2; while(folders.includes(n))n='Carpeta nova '+(i++);
+  folders.push(n); FCOL[n]='--c5'; state.selFolder=n; renderTree(); fillFolderSelect();
+  const row=$(`.row.folder[data-folder="${n}"]`); row&&startRename(row);
+};
+
+/* ---------- Editor ---------- */
+document.execCommand('defaultParagraphSeparator',false,'p');
+function saveCurrent(){flushPages(); const d=cur(); if(d)d.html=editor.innerHTML;}
+function openDoc(id,opts={}){
+  if(state.current&&state.current!==id)saveCurrent();
+  const changed=state.current!==id;
+  state.current=id; const d=cur();
+  if(changed){editor.innerHTML=d.html; fillAuto(editor); state.proposal=null; state.ai=null; state.verCmp=null;}
+  docTitle.textContent=d.title; state.selFolder=d.folder;
+  renderProps(); renderCrumbs(); updateCount(); setSaved(false);
+  if(state.mode==='graph')setMode('docs');
+  renderTree(); renderCtx();
+  if(state.view==='page')paginate();
+  if(opts.jump)requestAnimationFrame(()=>jumpTo(opts.jump)); else if(changed){$('#scroll').scrollTop=0; pview.scrollTop=0;}
+  if(isNarrow())closeSide();
+}
+function renderCrumbs(){const d=cur(); $('#crumbs').innerHTML=d.folder.split('/').map(p=>`<span>${esc(p)}</span><span class="sep">/</span>`).join('')+`<b>${esc(d.title||'Sense títol')}</b>`;}
+function renderProps(){
+  const d=cur();
+  $('#props').innerHTML=`<span class="prop"><span class="k">Estat</span><button class="pill" id="stBtn" title="Clic per canviar"><span class="d" style="background:var(${STCOL[d.status]})"></span>${d.status}</button></span>
+   <span class="prop"><span class="k">Etiquetes</span>${d.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}<button class="tag-add" id="tagAdd" title="Afegeix etiqueta">${ic('plus')}</button></span>
+   <span class="prop"><span class="k">Carpeta</span>${esc(d.folder)}</span>`;
+  $('#stBtn').onclick=()=>{d.status=STATUS[(STATUS.indexOf(d.status)+1)%STATUS.length]; renderProps();};
+  $('#tagAdd').onclick=e=>{const inp=document.createElement('input'); inp.className='tag-input'; inp.placeholder='etiqueta'; e.currentTarget.replaceWith(inp); inp.focus();
+    const fin=()=>{const v=inp.value.trim().replace(/^#/,''); if(v&&!d.tags.includes(v))d.tags.push(v); renderProps();};
+    inp.onkeydown=k=>{if(k.key==='Enter')fin(); if(k.key==='Escape')renderProps();}; inp.onblur=fin;};
+}
+function updateCount(){const w=(editor.innerText.match(/[\p{L}\p{N}·'’-]+/gu)||[]).length; $('#words').innerHTML=`<span class="lbl">${w} paraules · ${Math.max(1,Math.round(w/200))} min</span>`;}
+let saveT;
+function setSaved(busy){const s=$('#saved'); s.classList.toggle('busy',busy); $('.lbl',s).textContent=busy?'Desant…':'Desat al disc';}
+function touched(fromPages){setSaved(true); clearTimeout(saveT); saveT=setTimeout(()=>{saveCurrent(); setSaved(false);},650); updateCount(); afterTouch(fromPages);}
+editor.addEventListener('input',()=>{touched(); menuOnInput(); if(state.ctx)renderCtxSoon();});
+docTitle.addEventListener('input',()=>{const d=cur(); d.title=docTitle.textContent.trim(); renderCrumbs(); clearTimeout(docTitle._t); docTitle._t=setTimeout(renderTree,250); touched();});
+docTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); editor.focus();}});
+editor.addEventListener('click',e=>{const a=e.target.closest('.wl'); if(!a)return; e.preventDefault(); followLink(a.dataset.t);});
+function followLink(t){const d=docs.find(x=>x.title===t); if(d)openDoc(d.id); else toast(`«${t}» encara no existeix`,'Crea\'l',()=>createFromLink(t));}
+function createFromLink(t){const d={id:'d'+(++uid),title:t,folder:'Entrada',tags:[],status:'Idea',html:'<p><br></p>'}; docs.push(d); state.collapsed.delete('Entrada'); openDoc(d.id); toast(`Creat «${t}» a Entrada`);}
+let ctxT; function renderCtxSoon(){if(state.ctx==='page'||$('#ctxBody').contains(document.activeElement))return; clearTimeout(ctxT); ctxT=setTimeout(renderCtx,400);}
+
+/* Barra contextual de selecció */
+const seltool=$('#seltool');
+function updateSeltool(){
+  const s=getSelection();
+  const inE=n=>editor.contains(n)||pagesEl.contains(n);
+  if(!s.rangeCount||s.isCollapsed||!inE(s.anchorNode)||!inE(s.focusNode)){seltool.hidden=true;return;}
+  const r=s.getRangeAt(0).getBoundingClientRect(); seltool.hidden=false;
+  const w=seltool.offsetWidth; let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8); let y=r.top-seltool.offsetHeight-10; if(y<8)y=r.bottom+10;
+  seltool.style.left=x+'px'; seltool.style.top=y+'px';
+}
+document.addEventListener('selectionchange',()=>requestAnimationFrame(()=>{updateSeltool(); updateTtool();}));
+$('#scroll').addEventListener('scroll',()=>{seltool.hidden=true; closeMenu();});
+seltool.addEventListener('mousedown',e=>e.preventDefault());
+seltool.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const c=b.dataset.c;
+  const block=t=>{const cur=document.queryCommandValue('formatBlock').toLowerCase(); document.execCommand('formatBlock',false,cur===t?'p':t);};
+  if(c==='bold'||c==='italic')document.execCommand(c);
+  if(c==='h2'||c==='h3')block(c); if(c==='quote')block('blockquote'); if(c==='code')block('pre');
+  if(c==='ul')document.execCommand('insertUnorderedList');
+  if(c==='link'){const t=getSelection().toString().trim(); if(t)document.execCommand('insertHTML',false,wl(t)+'&nbsp;');}
+  if(c==='improve')proposeImprovement();
+  if(c==='comment'){addComment(); return;}
+  if(!pagesEl.contains(getSelection().anchorNode))touched(); updateSeltool();
+});
+document.addEventListener('keydown',e=>{if(document.activeElement===editor&&(e.metaKey||e.ctrlKey)&&!e.shiftKey){if(e.key==='b'){e.preventDefault();document.execCommand('bold')} if(e.key==='i'){e.preventDefault();document.execCommand('italic')}}});
+
+/* Menú / i [[ */
+const menuEl=$('#menu');
+const BLOCKS=[['h2','Títol','Secció principal','H2'],['h3','Subtítol','Subsecció','H3'],['ul','Llista','Punts','•'],['ol','Llista numerada','Passos ordenats','1.'],['quote','Cita destacada','Text en cursiva','“'],['code','Bloc de codi','Monoespaiat','{}'],['hr','Separador','Línia de pausa','—'],['link','Enllaç a document','[[ ]] a una altra nota','[['],
+ ['table','Taula','Files i columnes','▦'],['xltable',"Taula d'Excel",'Enllaçada a un .xlsx','⊞'],['chart',"Gràfic d'Excel",'Es refresca amb l\'Excel','▥'],['image','Imatge','Des d\'un fitxer','▣'],['cols','Dues columnes','Text en paral·lel','‖'],['sig','Signatura','Dibuixada o desada','✍'],['pbreak','Salt de pàgina','Comença un full nou','↵'],['toc','Índex','Taula de continguts','≡'],['fn','Nota al peu','Es numera sola','¹'],['cite','Citació','Va a la bibliografia','( )'],['biblio','Bibliografia','Fonts citades','B']];
+const menu={open:false};
+const fold0=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function menuOnInput(){
+  const s=getSelection(); if(!s.rangeCount)return; const r=s.getRangeAt(0); const n=r.startContainer;
+  if(n.nodeType!==3){closeMenu();return;}
+  if(menu.open){
+    if(n!==menu.node||r.startOffset<menu.start+menu.tl){closeMenu();return;}
+    const q=n.data.slice(menu.start+menu.tl,r.startOffset); if(q.length>40||(menu.kind==='block'&&/\s/.test(q))){closeMenu();return;}
+    menu.q=q; menu.idx=0; drawMenu(); return;
+  }
+  const before=n.data.slice(0,r.startOffset);
+  if(before.endsWith('[['))openMenu('doc',n,r.startOffset-2,2);
+  else if(before.endsWith('/')&&(before.length===1||/\s$/.test(before.slice(0,-1))))openMenu('block',n,r.startOffset-1,1);
+}
+function openMenu(kind,node,start,tl){Object.assign(menu,{open:true,kind,node,start,tl,q:'',idx:0}); drawMenu();
+  const rr=document.createRange(); rr.setStart(node,start); rr.setEnd(node,start+tl); const b=rr.getBoundingClientRect();
+  menuEl.hidden=false; const y=b.bottom+6+menuEl.offsetHeight>innerHeight?b.top-menuEl.offsetHeight-6:b.bottom+6;
+  menuEl.style.left=Math.min(b.left,innerWidth-menuEl.offsetWidth-8)+'px'; menuEl.style.top=y+'px';}
+function menuItems(){
+  const q=fold0(menu.q);
+  if(menu.kind==='block')return BLOCKS.filter(b=>fold0(b[1]).includes(q)).map(b=>({id:b[0],t:b[1],s:b[2],g:b[3]}));
+  const list=docs.filter(d=>d.id!==state.current&&fold0(d.title).includes(q)).sort(byTitle).slice(0,7).map(d=>({id:'doc',t:d.title,s:d.folder,g:'↗',title:d.title}));
+  if(menu.q.trim()&&!docs.some(d=>fold0(d.title)===q))list.push({id:'doc',t:`Crea «${menu.q.trim()}»`,s:'Document nou a Entrada',g:'+',title:menu.q.trim(),create:true});
+  return list;
+}
+function drawMenu(){const it=menuItems(); menu.items=it; if(!it.length){menuEl.innerHTML=`<div class="mh">Cap coincidència</div>`;return;}
+  menuEl.innerHTML=`<div class="mh">${menu.kind==='block'?'Insereix un bloc':'Enllaça a…'}</div>`+it.map((x,i)=>`<button data-i="${i}" class="${i===menu.idx?'on':''}"><span class="gl">${esc(x.g)}</span><span>${esc(x.t)}<small>${esc(x.s)}</small></span></button>`).join('');
+  menuEl.querySelector('button.on')?.scrollIntoView({block:'nearest'});}
+function closeMenu(){menu.open=false; menuEl.hidden=true;}
+menuEl.addEventListener('mousedown',e=>{e.preventDefault(); const b=e.target.closest('button'); if(b)chooseMenu(+b.dataset.i);});
+editor.addEventListener('keydown',e=>{
+  if(!menu.open)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); const n=menu.items.length; if(!n)return; menu.idx=(menu.idx+(e.key==='ArrowDown'?1:n-1))%n; drawMenu();}
+  else if(e.key==='Enter'||e.key==='Tab'){if(menu.items.length){e.preventDefault(); chooseMenu(menu.idx);}}
+  else if(e.key==='Escape'){e.preventDefault(); closeMenu();}
+});
+function chooseMenu(i){
+  const it=menu.items[i]; if(!it)return; const s=getSelection(); const r=document.createRange();
+  r.setStart(menu.node,menu.start); r.setEnd(menu.node,Math.min(menu.node.data.length,menu.start+menu.tl+menu.q.length));
+  s.removeAllRanges(); s.addRange(r); document.execCommand('delete'); closeMenu();
+  const map={h2:'h2',h3:'h3',quote:'blockquote',code:'pre'};
+  if(map[it.id])document.execCommand('formatBlock',false,map[it.id]);
+  if(it.id==='ul')document.execCommand('insertUnorderedList'); if(it.id==='ol')document.execCommand('insertOrderedList');
+  if(it.id==='hr')document.execCommand('insertHorizontalRule');
+  if(INSK.has(it.id)){insertBlock(it.id); return;}
+  if(it.id==='link'){document.execCommand('insertText',false,'[['); return;}
+  if(it.id==='doc'){ if(it.create){docs.push({id:'d'+(++uid),title:it.title,folder:'Entrada',tags:[],status:'Idea',html:'<p><br></p>'}); renderTree(); toast(`Creat «${it.title}» a Entrada`);}
+    document.execCommand('insertHTML',false,wl(it.title)+'&nbsp;'); }
+  touched();
+}
+
+/* ---------- Índex de text, cerca i salt ---------- */
+function textIndex(root){
+  const segs=[]; let text='',last=null; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){const b=n.parentElement.closest('p,h1,h2,h3,li,blockquote,pre')||root; if(last&&b!==last)text+='\n'; last=b; segs.push({node:n,start:text.length}); text+=n.data;}
+  return {text,segs};
+}
+function fold(s,acc,cs){let o='';for(const ch of s){let c=cs?ch:ch.toLowerCase(); if(c.length!==ch.length)c=ch; if(acc){const d=c.normalize('NFD').replace(/[̀-ͯ]/g,''); if(d.length===c.length)c=d;} o+=c;} return o;}
+function htmlOf(d){return d.id===state.current?editor.innerHTML:d.html;}
+function rangeFromOffsets(idx,start,end){
+  const r=document.createRange(); let sOk=false;
+  for(const s of idx.segs){const len=s.node.data.length;
+    if(!sOk&&start>=s.start&&start<=s.start+len){r.setStart(s.node,start-s.start); sOk=true;}
+    if(sOk&&end>=s.start&&end<=s.start+len){r.setEnd(s.node,end-s.start); return r;}}
+  return null;
+}
+function flashRange(r){r&&[...r.getClientRects()].forEach(b=>{const f=document.createElement('div'); f.className='flash'; Object.assign(f.style,{left:b.left-2+'px',top:b.top-1+'px',width:b.width+4+'px',height:b.height+2+'px'}); document.body.appendChild(f); setTimeout(()=>f.remove(),2000);});}
+function scrollToRange(r,cb,sc){sc=sc||(state.view==='page'?pview:$('#scroll')); const b=r.getBoundingClientRect(), c=sc.getBoundingClientRect(); sc.scrollTop+=b.top-c.top-c.height*.33; setTimeout(()=>cb&&cb(),60);}
+function jumpTo(j){const idx=textIndex(editor); const r=rangeFromOffsets(idx,j.start,j.end); if(!r)return;
+  if(state.view!=='page'){scrollToRange(r,()=>flashRange(r)); return;}
+  let top=r.startContainer; while(top&&top.parentNode!==editor)top=top.parentNode; const bi=[...editor.children].indexOf(top); if(bi<0)return;
+  let off=0; const w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())&&n!==r.startContainer)off+=n.length; off+=r.startOffset;
+  const ns=[]; $$(`.pg-flow > [data-bi="${bi}"]`,pagesEl).forEach(f=>{const w2=document.createTreeWalker(f,NodeFilter.SHOW_TEXT); let m; while((m=w2.nextNode()))ns.push(m);});
+  const rr=document.createRange(); let a=off,b=off+(j.end-j.start),ok=false;
+  for(const m of ns){ if(!ok&&a<=m.length){rr.setStart(m,Math.max(0,a)); ok=true;} if(ok&&b<=m.length){rr.setEnd(m,b); scrollToRange(rr,()=>flashRange(rr),pview); return;} a-=m.length; b-=m.length; }
+}
+
+function fillFolderSelect(){
+  const sel=$('#sFolder'); const v=sel.value;
+  const walk=(p,d)=>childFolders(p).map(f=>`<option value="${esc(f)}">${' '.repeat(d)}${esc(f.split('/').pop())}</option>`+walk(f,d+1)).join('');
+  sel.innerHTML=`<option value="">Tota la biblioteca</option>`+walk('',0); sel.value=folders.includes(v)?v:'';
+}
+function searchIn(f){fillFolderSelect(); $('#sFolder').value=f; setMode('search'); runSearch(); toast(`Cercant només a ${f}`);}
+function runSearch(){
+  const q=$('#sQuery').value.trim(), F=$('#sFolder').value, acc=$('#sAccents').checked, cs=$('#sCase').checked;
+  const out=$('#sResults'), sum=$('#sSum');
+  if(!q){sum.innerHTML='Escriu una frase o unes paraules'; out.innerHTML=`<div class="empty"><b>Cerca en una carpeta concreta</b>Tria la carpeta a dalt i escriu una frase. Veuràs cada aparició amb el seu context; un clic et porta al fragment.</div>`; return;}
+  const terms=(state.sMode==='exact'?[q]:q.split(/\s+/)).map(t=>fold(t,acc,cs)).filter(Boolean);
+  const res=[]; let total=0;
+  for(const d of docs){
+    if(F&&!(d.folder===F||d.folder.startsWith(F+'/')))continue;
+    const tmp=document.createElement('div'); tmp.innerHTML=htmlOf(d); const idx=textIndex(tmp); const ft=fold(idx.text,acc,cs);
+    const hits=[]; for(const t of terms){let i=ft.indexOf(t); while(i>-1){hits.push({start:i,end:i+t.length}); i=ft.indexOf(t,i+t.length);}}
+    hits.sort((a,b)=>a.start-b.start);
+    const inTitle=terms.some(t=>fold(d.title,acc,cs).includes(t));
+    if(hits.length||inTitle){res.push({d,hits,text:idx.text,inTitle}); total+=hits.length;}
+  }
+  sum.innerHTML=`<b>${total}</b> coincidències a <b>${res.length}</b> ${res.length===1?'document':'documents'} · ${esc(F||'tota la biblioteca')}`;
+  if(!res.length){out.innerHTML=`<div class="empty"><b>Cap resultat a ${esc(F||'la biblioteca')}</b>Prova «Qualsevol paraula» o tria una carpeta més amplia.</div>`;return;}
+  res.sort((a,b)=>b.hits.length-a.hits.length);
+  out.innerHTML=res.map(r=>{
+    const shown=r.hits.slice(0,4);
+    return `<div class="rgroup"><div class="rhead" data-id="${r.d.id}"><span class="dot" style="background:var(${folderColor(r.d.folder)})"></span><span class="t">${esc(r.d.title)}</span><span class="n">${r.hits.length||'títol'}</span></div>
+    <div class="rpath">${esc(r.d.folder)}</div>
+    ${shown.map(h=>`<button class="hit" data-id="${r.d.id}" data-s="${h.start}" data-e="${h.end}">${snippet(r.text,h)}</button>`).join('')}
+    ${r.hits.length>4?`<div class="more">i ${r.hits.length-4} més en aquest document</div>`:''}</div>`;}).join('');
+}
+function snippet(text,h){
+  const ls=text.lastIndexOf('\n',h.start-1)+1; let le=text.indexOf('\n',h.end); if(le<0)le=text.length;
+  const a=Math.max(ls,h.start-70), b=Math.min(le,h.end+90);
+  return (a>ls?'…':'')+esc(text.slice(a,h.start))+'<mark>'+esc(text.slice(h.start,h.end))+'</mark>'+esc(text.slice(h.end,b))+(b<le?'…':'');
+}
+let sT; $('#sQuery').addEventListener('input',()=>{clearTimeout(sT); sT=setTimeout(runSearch,120);});
+$('#sFolder').onchange=runSearch; $('#sAccents').onchange=runSearch; $('#sCase').onchange=runSearch;
+$('#sMode').onclick=e=>{const b=e.target.closest('button'); if(!b||b.disabled)return; state.sMode=b.dataset.m; $$('#sMode button').forEach(x=>x.classList.toggle('on',x===b)); runSearch();};
+$('#sResults').addEventListener('click',e=>{const h=e.target.closest('.hit'); const hd=e.target.closest('.rhead');
+  if(h)openDoc(h.dataset.id,{jump:{start:+h.dataset.s,end:+h.dataset.e}}); else if(hd)openDoc(hd.dataset.id);});
+
+/* ---------- Notes ràpides ---------- */
+const nowTime=()=>new Date().toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'});
+function noteHTML(t){return esc(t).replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu,'$1<span class="tag">#$2</span>');}
+function renderNotes(newId){
+  const L=$('#notesList'); if(!notes.length){L.innerHTML=`<div class="empty"><b>Cap nota pendent</b>Prem ⌘J des de qualsevol lloc per apuntar una idea sense sortir del que fas.</div>`;return;}
+  let day=null, h='';
+  for(const n of notes){ if(n.day!==day){day=n.day; h+=`<div class="daylabel">${esc(day)}</div>`;}
+    h+=`<div class="note ${n.id===newId?'new':''}" data-id="${n.id}"><p>${noteHTML(n.text)}</p><div class="meta"><span>${n.time}</span><span class="grow"></span>
+      <button class="na" data-a="convert" title="Converteix en document">${ic('out')}</button><button class="na" data-a="del" title="Esborra">${ic('trash')}</button></div></div>`;}
+  L.innerHTML=h;
+}
+function addNote(text){text=text.trim(); if(!text)return false; const n={id:'n'+(++uid),day:'Avui',time:nowTime(),text}; notes.unshift(n); renderNotes(n.id); return true;}
+$('#noteInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); if(addNote(e.target.value))e.target.value='';}});
+$('#noteSave').onclick=()=>{const t=$('#noteInput'); if(addNote(t.value))t.value=''; t.focus();};
+$('#notesList').addEventListener('click',e=>{
+  const b=e.target.closest('.na'); if(!b)return; const card=b.closest('.note'); const i=notes.findIndex(n=>n.id===card.dataset.id); const n=notes[i];
+  if(b.dataset.a==='del'){notes.splice(i,1); renderNotes(); toast('Nota esborrada','Desfés',()=>{notes.splice(i,0,n); renderNotes();});}
+  if(b.dataset.a==='convert'){
+    const tags=[...n.text.matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m=>m[1]); const clean=n.text.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu,'').trim();
+    const first=clean.split(/(?<=[.!?»])\s/)[0].replace(/[.:]$/,''); const title=first.length>60?first.slice(0,57)+'…':first;
+    const d={id:'d'+(++uid),title,folder:'Entrada',tags,status:'Idea',html:`<p>${esc(clean)}</p><p><br></p>`};
+    docs.push(d); notes.splice(i,1); renderNotes(); state.collapsed.delete('Entrada');
+    openDoc(d.id); toast('Nota convertida en document a Entrada');
+  }
+});
+function openCapture(){$('#scrim').hidden=false; $('#capture').hidden=false; $('#capInput').value=''; setTimeout(()=>$('#capInput').focus(),10);}
+function closeCapture(){$('#scrim').hidden=true; $('#capture').hidden=true;}
+$('#capInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); if(addNote(e.target.value)){closeCapture(); toast('Desada a Notes ràpides','Mostra',()=>setMode('notes'));}} if(e.key==='Escape')closeCapture();});
+
+/* ---------- Panell de context ---------- */
+function setCtx(t){state.ctx=state.ctx===t?null:t; renderCtx();}
+$('#linksBtn').onclick=()=>setCtx('links'); $('#reviewBtn').onclick=()=>setCtx('review');
+$('#ctxClose').onclick=()=>{state.ctx=null; renderCtx();};
+$$('.tab').forEach(t=>t.onclick=()=>{state.ctx=t.dataset.tab; renderCtx();});
+const linksOf=d=>[...htmlOf(d).matchAll(/data-t="([^"]+)"/g)].map(m=>m[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+function renderCtx(){
+  const on=!!state.ctx&&state.mode!=='graph';
+  $('#ctx').hidden=!on; app.classList.toggle('with-ctx',on);
+  [['linksBtn','links'],['reviewBtn','review'],['pageBtn','page'],['verBtn','versions'],['cmBtn','comments']].forEach(([b,t])=>$('#'+b).classList.toggle('on',state.ctx===t));
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===state.ctx));
+  updateCmBadge();
+  if(!on||!cur())return;
+  const R={links:linksHTML,review:reviewHTML,page:pageSetHTML,versions:versionsHTML,comments:commentsHTML};
+  $('#ctxBody').innerHTML=R[state.ctx]();
+}
+function linksHTML(){
+  const d=cur(), t=d.title; const outs=[...new Set($$('.wl',editor).map(a=>a.dataset.t))];
+  const backs=docs.filter(x=>x.id!==d.id&&linksOf(x).includes(t));
+  const ment=docs.filter(x=>x.id!==d.id&&!backs.includes(x)&&t.length>3&&fold0(htmlOf(x).replace(/<[^>]+>/g,' ')).includes(fold0(t)));
+  const ctxSnip=x=>{const tmp=document.createElement('div'); tmp.innerHTML=htmlOf(x); const a=[...tmp.querySelectorAll('.wl')].find(a=>a.dataset.t===t); const b=a&&(a.closest('p,li,blockquote')||a.parentElement); return b?esc(b.textContent.slice(0,150)).replace(esc(t),`<mark>${esc(t)}</mark>`):'';};
+  let h=`<div class="sect"><span>Enllaços entrants</span><span>${backs.length}</span></div>`;
+  h+=backs.length?backs.map(x=>`<div class="card click" data-open="${x.id}"><div class="ttl"><span class="dot" style="background:var(${folderColor(x.folder)})"></span>${esc(x.title)}</div><div class="snip">${ctxSnip(x)}</div></div>`).join('')
+    :`<div class="card"><div class="snip">Cap document enllaça aquí encara. Escriu <code>[[${esc(t)}]]</code> en un altre document.</div></div>`;
+  h+=`<div class="sect" style="margin-top:18px"><span>Enllaços sortints</span><span>${outs.length}</span></div>`;
+  h+=outs.map(o=>{const x=docs.find(y=>y.title===o); return x?`<div class="lrow" data-open="${x.id}"><span class="dot" style="background:var(${folderColor(x.folder)})"></span><span class="g">${esc(o)}</span><small>${esc(x.folder)}</small></div>`
+     :`<div class="lrow" data-create="${esc(o)}"><span class="dot" style="border:1.5px dashed var(--ink-3)"></span><span class="g" style="color:var(--ink-3)">${esc(o)}</span><small>No existeix · crea</small></div>`;}).join('')||`<div class="snip" style="padding:4px 8px;color:var(--ink-3);font-size:12.5px">Escriu [[ per enllaçar un altre document.</div>`;
+  if(ment.length)h+=`<div class="sect" style="margin-top:18px"><span>Mencions sense enllaç</span><span>${ment.length}</span></div>`+ment.map(x=>`<div class="lrow" data-open="${x.id}"><span class="dot" style="background:var(${folderColor(x.folder)})"></span><span class="g">${esc(x.title)}</span><small>esmenta «${esc(t)}»</small></div>`).join('');
+  h+=`<div class="disclaim">Vista prèvia de la Fase 2. Els backlinks es calcularan des de l'índex local i s'actualitzaran en desar.</div>`;
+  return h;
+}
+function editorText(){return textIndex(editor).text;}
+function reviewHTML(){
+  const d=cur(), txt=editorText();
+  const list=SUGG.filter(s=>s.doc===d.id&&!state.dismissed.has(s.id)&&txt.includes(s.find));
+  let h='';
+  if(state.proposal){const p=state.proposal; h+=`<div class="sect"><span>Fragment seleccionat</span></div><div class="card"><span class="kind ia"><i></i>IA · Millora</span>
+    <div class="why">${p.same?'No hi veig res a millorar: el fragment ja és clar.':'Proposta més directa. Revisa-la abans d\'acceptar-la.'}</div><div class="diff">${wordDiff(p.orig,p.prop)}</div>
+    <div class="acts">${p.same?'':`<button class="btn" data-pa="ok">${ic('check')}Accepta</button>`}<button class="btn ghost" data-pa="no">Descarta</button></div></div>`;}
+  if(state.ai){h+=`<div class="sect"><span>${esc(state.ai.title)}</span></div><div class="card">${state.ai.html}</div>`;}
+  h+=`<div class="sect"><span>Correccions</span><span>${list.length}</span></div>`;
+  if(list.length){
+    const counts={}; list.forEach(s=>counts[s.label]=(counts[s.label]||0)+1);
+    h+=`<div class="stack">${Object.entries(counts).map(([k,v])=>`<span class="kind ${list.find(s=>s.label===k).kind}"><i></i>${v} ${esc(k)}</span>`).join('')}</div>`;
+    h+=list.map(s=>{const i=txt.indexOf(s.find); const a=Math.max(0,i-38); const b=Math.min(txt.length,i+s.find.length+38);
+      return `<div class="card"><span class="kind ${s.kind}"><i></i>${s.label}</span><div class="why">${esc(s.why)}</div>
+      <div class="diff" data-loc="${esc(s.find)}" title="Mostra al text">${a>0?'…':''}${esc(txt.slice(a,i).replace(/\n/g,' '))}<del>${esc(s.find)}</del><ins>${esc(s.rep)}</ins>${esc(txt.slice(i+s.find.length,b).replace(/\n/g,' '))}…</div>
+      <div class="acts"><button class="btn" data-sa="ok" data-id="${s.id}">${ic('check')}Accepta</button><button class="btn ghost" data-sa="no" data-id="${s.id}">Descarta</button></div></div>`;}).join('');
+  } else h+=`<div class="card"><div class="snip">Cap correcció pendent en aquest document.${d.id!=='d1'?' Obre «Elogi de la lentitud» per veure exemples.':''}</div></div>`;
+  h+=`<div class="sect" style="margin-top:18px"><span>Ajuda d'IA</span></div><div class="aigrid">
+    <button class="aibtn" data-ai="sum">${ic('file')}Resumeix<small>Un paràgraf per al principi</small></button>
+    <button class="aibtn" data-ai="rel">${ic('graph')}Connecta idees<small>Documents relacionats</small></button>
+    <button class="aibtn" data-ai="sel">${ic('spark')}Millora un fragment<small>Selecciona text i prem Millora</small></button>
+    <button class="aibtn" data-ai="ask" disabled style="opacity:.55">${ic('search')}Pregunta a la carpeta<small>Fase 3</small></button></div>`;
+  h+=`<div class="disclaim">Simulació. A la Fase 3 el corrector serà LanguageTool (regles de català) i les propostes vindran d'un model d'IA. Cap canvi s'aplica sense el teu clic.</div>`;
+  return h;
+}
+$('#ctxBody').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'); if(o){openDoc(o.dataset.open);return;}
+  const cr=e.target.closest('[data-create]'); if(cr){createFromLink(cr.dataset.create);return;}
+  const loc=e.target.closest('[data-loc]'); if(loc){const r=findRange(loc.dataset.loc,state.view==='page'?pagesEl:editor); if(r)scrollToRange(r,()=>flashRange(r));return;}
+  const sa=e.target.closest('[data-sa]'); if(sa){const s=SUGG.find(x=>x.id===sa.dataset.id);
+    if(sa.dataset.sa==='no'){state.dismissed.add(s.id); renderCtx(); toast('Suggeriment descartat','Desfés',()=>{state.dismissed.delete(s.id);renderCtx();}); return;}
+    const r=findRange(s.find); if(!r)return; const node=r.startContainer, old=node.data;
+    node.data=old.slice(0,r.startOffset)+s.rep+old.slice(r.endOffset); touched(); renderCtx();
+    if(state.view==='flow'){const nr=findRange(s.rep); nr&&scrollToRange(nr,()=>flashRange(nr));}
+    toast('Canvi aplicat','Desfés',()=>{node.data=old; touched(); renderCtx();}); return;}
+  const pa=e.target.closest('[data-pa]'); if(pa){const p=state.proposal;
+    if(pa.dataset.pa==='ok'){const r=p.range; r.deleteContents(); const tn=document.createTextNode(p.prop); r.insertNode(tn); const nr=document.createRange(); nr.selectNodeContents(tn); flashRange(nr); if(pagesEl.contains(tn)){syncFromPages(); touched(true); paginate();} else touched(); toast('Fragment substituït');}
+    state.proposal=null; renderCtx(); return;}
+  const ai=e.target.closest('[data-ai]'); if(ai)runAI(ai.dataset.ai);
+  const ia=e.target.closest('[data-ia]'); if(ia)aiAct(ia.dataset.ia,ia.dataset.v);
+});
+function findRange(str,root=editor){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){const i=n.data.indexOf(str); if(i>-1){const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+str.length); return r;}} return null;}
+
+/* IA simulada */
+const RULES=[[/molt molt/gi,'molt'],[/és molt important/gi,'és essencial'],[/en quant a/gi,'pel que fa a'],[/apart de/gi,'a part de'],[/degut a/gi,'a causa de'],[/tinc que/gi,'he de'],[/realment /gi,''],[/una mica /gi,''],[/el fet de que/gi,'el fet que'],[/ gairebé tot/gi,' tot'],[/\s{2,}/g,' ']];
+const matchCase=(m,r)=>m[0]&&m[0]===m[0].toUpperCase()&&m[0]!==m[0].toLowerCase()?r.charAt(0).toUpperCase()+r.slice(1):r;
+function improve(t){let o=t; for(const [re,rep] of RULES)o=o.replace(re,m=>matchCase(m,rep)); return o;}
+function proposeImprovement(){
+  const s=getSelection(); if(!s.rangeCount||s.isCollapsed)return; const range=s.getRangeAt(0).cloneRange(); const orig=s.toString();
+  if(orig.includes('\n')||range.startContainer!==range.endContainer){toast('Per ara, selecciona dins d\'un sol paràgraf'); return;}
+  const prop=improve(orig); state.proposal={range,orig,prop,same:prop===orig}; state.ctx='review'; renderCtx(); seltool.hidden=true;
+}
+function wordDiff(a,b){
+  const A=a.split(/(\s+)/), B=b.split(/(\s+)/), n=A.length, m=B.length; const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,o=''; while(i<n&&j<m){if(A[i]===B[j]){o+=esc(A[i]);i++;j++;} else if(L[i+1][j]>=L[i][j+1]){o+=`<del>${esc(A[i++])}</del>`;} else o+=`<ins>${esc(B[j++])}</ins>`;}
+  while(i<n)o+=`<del>${esc(A[i++])}</del>`; while(j<m)o+=`<ins>${esc(B[j++])}</ins>`; return o.replace(/<\/del><del>/g,'').replace(/<\/ins><ins>/g,'');
+}
+const SUMMARY={d1:'El text defensa el temps lent com a condició per pensar a fons. Demana eines que no interrompin, notes a mà però fora de la vista i una manera ràpida de trobar frases antigues. Admet que la lentitud té un cost, però la separa de la deixadesa.'};
+function runAI(k){
+  const d=cur();
+  if(k==='sel'){toast('Selecciona un fragment del text i prem «Millora» a la barra flotant');return;}
+  if(k==='sum'){const txt=editorText().replace(/\n/g,' '); const s=SUMMARY[d.id]||(txt.match(/[^.!?]+[.!?]/g)||[txt]).slice(0,2).join(' ').trim();
+    state.ai={title:'Resum proposat',html:`<span class="kind ia"><i></i>IA · Resum</span><div class="diff" style="margin-top:8px;cursor:default"><ins>${esc(s)}</ins></div><div class="acts"><button class="btn" data-ia="ins" data-v="${esc(s)}">${ic('check')}Insereix al principi</button><button class="btn ghost" data-ia="no">Descarta</button></div>`};}
+  if(k==='rel'){
+    const words=t=>new Set((fold0(t).match(/[a-z·]{6,}/g)||[]));
+    const me=words(editorText()), linked=new Set(linksOf(d));
+    const rel=docs.filter(x=>x.id!==d.id&&!linked.has(x.title)).map(x=>{const tmp=document.createElement('div'); tmp.innerHTML=x.html; const w=[...words(tmp.textContent)].filter(v=>me.has(v)); return {x,w};}).filter(r=>r.w.length).sort((a,b)=>b.w.length-a.w.length).slice(0,3);
+    state.ai={title:'Connexions possibles',html:`<span class="kind ia"><i></i>IA · Connexions</span>`+(rel.length?rel.map(r=>`<div class="lrow" style="margin-top:6px"><span class="dot" style="background:var(${folderColor(r.x.folder)})"></span><span class="g">${esc(r.x.title)}<br><small>Comparteixen: ${esc(r.w.slice(0,3).join(', '))}</small></span><button class="btn ghost" data-ia="link" data-v="${esc(r.x.title)}">Enllaça</button></div>`).join(''):`<div class="why">No he trobat documents relacionats que no estiguin ja enllaçats.</div>`)+`<div class="acts"><button class="btn ghost" data-ia="no">Tanca</button></div>`};}
+  renderCtx();
+}
+function aiAct(a,v){
+  if(a==='no'){state.ai=null; renderCtx(); return;}
+  if(a==='ins'){const p=document.createElement('p'); p.className='callout'; p.innerHTML=`<strong>Resum.</strong> ${esc(v)}`; editor.prepend(p); state.ai=null; touched(); renderCtx(); $('#scroll').scrollTop=0; const r=document.createRange(); r.selectNodeContents(p); setTimeout(()=>flashRange(r),40);
+    toast('Resum inserit','Desfés',()=>{p.remove(); touched(); renderCtx();});}
+  if(a==='link'){const p=document.createElement('p'); p.innerHTML=`Vegeu també ${wl(v)}.`; editor.appendChild(p); touched(); runAI('rel'); const r=document.createRange(); r.selectNodeContents(p); scrollToRange(r,()=>flashRange(r)); toast(`Enllaç a «${v}» afegit al final`);}
+}
+
+/* ---------- Graf ---------- */
+const G={nodes:[],edges:[],raf:0,hover:null,drag:null,moved:false,alpha:1};
+const cv=$('#gcanvas'), gx=cv.getContext('2d');
+function buildGraph(){
+  saveCurrent(); const old=new Map(G.nodes.map(n=>[n.id,n])); const T=new Map(docs.map(d=>[d.title,d]));
+  const W=cv.clientWidth||800,H=cv.clientHeight||600; const nodes=[],edges=[],ghosts=new Map();
+  const mk=(id,title,folder,ghost)=>{const o=old.get(id); const a=Math.random()*6.28,r=60+Math.random()*180; return {id,title,folder,ghost,x:o?o.x:W/2+Math.cos(a)*r,y:o?o.y:H/2+Math.sin(a)*r,vx:0,vy:0,deg:0};};
+  docs.forEach(d=>nodes.push(mk(d.id,d.title,d.folder,false)));
+  docs.forEach(d=>new Set(linksOf(d)).forEach(t=>{const tg=T.get(t); let id;
+    if(tg)id=tg.id; else{id='g:'+t; if(!ghosts.has(id)){const g=mk(id,t,'',true); ghosts.set(id,g); nodes.push(g);}}
+    if(id!==d.id&&!edges.some(e=>(e.a===d.id&&e.b===id)||(e.a===id&&e.b===d.id)))edges.push({a:d.id,b:id});}));
+  const M=new Map(nodes.map(n=>[n.id,n])); edges.forEach(e=>{e.A=M.get(e.a);e.B=M.get(e.b);e.A.deg++;e.B.deg++;});
+  G.nodes=nodes; G.edges=edges; G.alpha=1;
+}
+const visible=n=>n.ghost?state.gGhost:!state.gHidden.has(n.folder.split('/')[0]);
+function step(){
+  const W=cv.clientWidth,H=cv.clientHeight; const ns=G.nodes.filter(visible), al=G.alpha;
+  for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j]; let dx=a.x-b.x,dy=a.y-b.y; let d2=dx*dx+dy*dy||1; const d=Math.sqrt(d2); const f=2600/Math.max(d2,400); a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f;}
+  G.edges.forEach(e=>{if(!visible(e.A)||!visible(e.B))return; const dx=e.B.x-e.A.x,dy=e.B.y-e.A.y,d=Math.hypot(dx,dy)||1,k=(d-110)*.02; e.A.vx+=dx/d*k; e.A.vy+=dy/d*k; e.B.vx-=dx/d*k; e.B.vy-=dy/d*k;});
+  ns.forEach(n=>{n.vx+=(W/2-n.x)*.006; n.vy+=(H/2-n.y)*.006; if(n===G.drag)return; n.vx*=.8; n.vy*=.8; n.x+=n.vx*al; n.y+=n.vy*al; n.x=Math.max(40,Math.min(W-40,n.x)); n.y=Math.max(50,Math.min(H-30,n.y));});
+  G.alpha=Math.max(.04,G.alpha*.992);
+}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rad=n=>4.5+Math.sqrt(n.deg)*2.8;
+function draw(){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight; if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+  gx.setTransform(dpr,0,0,dpr,0,0); gx.clearRect(0,0,W,H);
+  const hv=G.hover, nb=new Set(); if(hv){nb.add(hv); G.edges.forEach(e=>{if(e.A===hv)nb.add(e.B); if(e.B===hv)nb.add(e.A);});}
+  const line=css('--line-2'),acc=css('--accent'),ink2=css('--ink-2'),ink3=css('--ink-3'),sheet=css('--sheet');
+  G.edges.forEach(e=>{if(!visible(e.A)||!visible(e.B))return; const on=hv&&(e.A===hv||e.B===hv); gx.globalAlpha=hv&&!on?.25:1; gx.strokeStyle=on?acc:line; gx.lineWidth=on?1.8:1.2; gx.beginPath(); gx.moveTo(e.A.x,e.A.y); gx.lineTo(e.B.x,e.B.y); gx.stroke();});
+  gx.font=`500 12px ${css('--f-ui')}`; gx.textAlign='center';
+  G.nodes.forEach(n=>{if(!visible(n))return; const dim=hv&&!nb.has(n); gx.globalAlpha=dim?.3:1; const r=rad(n);
+    if(n.id===state.current){gx.strokeStyle=acc; gx.lineWidth=2; gx.beginPath(); gx.arc(n.x,n.y,r+4,0,7); gx.stroke();}
+    gx.beginPath(); gx.arc(n.x,n.y,r,0,7);
+    if(n.ghost){gx.fillStyle=sheet; gx.fill(); gx.setLineDash([3,3]); gx.strokeStyle=ink3; gx.lineWidth=1.3; gx.stroke(); gx.setLineDash([]);}
+    else{gx.fillStyle=css(folderColor(n.folder)); gx.fill();}
+    gx.fillStyle=n===hv?css('--ink'):(n.ghost?ink3:ink2); gx.fillText(n.title,n.x,n.y+r+15);});
+  gx.globalAlpha=1;
+}
+function loop(){step(); draw(); G.raf=requestAnimationFrame(loop);}
+function startGraph(){buildGraph(); renderGChips(); cancelAnimationFrame(G.raf); requestAnimationFrame(()=>{ if(G.nodes.every(n=>n.x===0))buildGraph(); loop();});
+  const ne=G.edges.length, nd=G.nodes.filter(n=>!n.ghost).length; $('#ghint').innerHTML=`<span><b>${nd}</b> documents</span><span><b>${ne}</b> connexions</span><span>Arrossega · clic per obrir</span>`;}
+function stopGraph(){cancelAnimationFrame(G.raf);}
+function hit(e){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top; let best=null,bd=1e9; G.nodes.forEach(n=>{if(!visible(n))return; const d=Math.hypot(n.x-x,n.y-y); if(d<rad(n)+8&&d<bd){bd=d;best=n;}}); return {n:best,x,y};}
+cv.addEventListener('pointermove',e=>{const h=hit(e); if(G.drag){G.moved=true; G.drag.x=h.x; G.drag.y=h.y; G.alpha=Math.max(G.alpha,.3); return;} G.hover=h.n; cv.style.cursor=h.n?'pointer':'default';});
+cv.addEventListener('pointerdown',e=>{const h=hit(e); if(h.n){G.drag=h.n; G.moved=false; G.hover=h.n; cv.setPointerCapture(e.pointerId);}});
+cv.addEventListener('pointerup',()=>{const n=G.drag; G.drag=null; if(n&&!G.moved){ if(n.ghost)toast(`«${n.title}» encara no té document`,'Crea\'l',()=>createFromLink(n.title)); else openDoc(n.id);}});
+cv.addEventListener('pointerleave',()=>{if(!G.drag)G.hover=null;});
+function renderGChips(){
+  const tops=childFolders('');
+  $('#gChips').innerHTML=tops.map(f=>`<button class="chip ${state.gHidden.has(f)?'off':''}" data-f="${esc(f)}"><span class="sw" style="background:var(${folderColor(f)})"></span><span class="nm">${esc(f)}</span><span class="c">${folderCount(f)}</span></button>`).join('');
+  $('#gGhost').classList.toggle('off',!state.gGhost); $('.c',$('#gGhost')).textContent=state.gGhost?'visibles':'amagats';
+}
+$('#gChips').onclick=e=>{const c=e.target.closest('.chip'); if(!c)return; const f=c.dataset.f; state.gHidden.has(f)?state.gHidden.delete(f):state.gHidden.add(f); G.alpha=.6; renderGChips();};
+$('#gGhost').onclick=()=>{state.gGhost=!state.gGhost; G.alpha=.6; renderGChips();};
+
+/* ---------- Tema, sistema visual, enfocament ---------- */
+$('#themeBtn').onclick=()=>{const r=document.documentElement; const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme=dark?'light':'dark'; if(!$('#sysModal').hidden)fillSwatches();};
+const SW=[['Escriptori','--desk'],['Paper','--paper'],['Full','--sheet'],['Tinta','--ink'],['Tinta suau','--ink-2'],['Línia','--line'],['Sàlvia','--accent'],['Mel · cerca','--mark'],['Assaigs','--c1'],['Feina','--c2'],['Lectures','--c3'],['Diari','--c4'],['Entrada','--c5']];
+function fillSwatches(){$('#swGrid').innerHTML=SW.map(([n,v])=>`<div class="sw-item"><div style="background:var(${v})"></div><span>${n}</span><code>${css(v)}</code></div>`).join('');}
+function openSys(){fillSwatches(); $('#scrim').hidden=false; $('#sysModal').hidden=false;}
+function closeSys(){$('#sysModal').hidden=true; $('#scrim').hidden=true;}
+$('#sysBtn').onclick=openSys; $('#sysClose').onclick=closeSys;
+$('#scrim').onclick=()=>closeModals();
+function toggleFocus(){app.classList.toggle('focus'); $('#focusBtn').classList.toggle('on',app.classList.contains('focus')); if(app.classList.contains('focus'))toast('Mode enfocament · Esc per sortir');}
+$('#focusBtn').onclick=toggleFocus;
+
+document.addEventListener('keydown',e=>{
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()==='j'){e.preventDefault(); openCapture();}
+  else if(mod&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault(); if(state.mode!=='search')setMode('search'); $('#sQuery').focus(); $('#sQuery').select();}
+  else if(mod&&e.key==='.'){e.preventDefault(); toggleFocus();}
+  else if(e.key==='Escape'){ closeFloaters(); if(anyModal())closeModals(); else if(!$('#capture').hidden)closeCapture(); else if(app.classList.contains('focus'))toggleFocus(); else if(isNarrow())closeSide(); }
+});
+addEventListener('resize',()=>{seltool.hidden=true;});
+
+/* ======================================================================
+   v2 · Pàgina personalitzable, taules, Excel, signatura, versions, comentaris
+   ====================================================================== */
+const pagesEl=$('#pages'), pview=$('#pview');
+const MM=3.7795, PT=1.3333;
+const SIZES={A4:[210,297],Carta:[216,279],A5:[148,210]};
+const FONTS={'Literata':"'Literata',Georgia,serif",'Source Serif 4':"'Source Serif 4',Georgia,serif",'Inter':"'Inter',system-ui,sans-serif",'IBM Plex Sans':"'IBM Plex Sans',system-ui,sans-serif",'Instrument Sans':"'Instrument Sans',system-ui,sans-serif"};
+const BASEP={size:'A4',orient:'v',firstNoHeader:true,color:'#2C2721',guides:false};
+const TPL={
+  'Informe':{...BASEP,font:'Literata',pt:11,lh:1.5,hfont:'Instrument Sans',hcolor:'#47705F',header:'{title}',footer:'Pàgina {n} de {N}',m:{t:25,b:22,l:25,r:25},hnum:true},
+  'Carta':{...BASEP,font:'Source Serif 4',pt:12,lh:1.45,hfont:'Source Serif 4',hcolor:'#2C2721',header:'',footer:'',m:{t:30,b:30,l:30,r:30},hnum:false},
+  'Acta de reunió':{...BASEP,font:'IBM Plex Sans',pt:10.5,lh:1.45,hfont:'IBM Plex Sans',hcolor:'#5F7896',header:'Acta · {title}',footer:'{n}/{N}',m:{t:20,b:20,l:22,r:22},hnum:false},
+  'Treball acadèmic':{...BASEP,font:'Source Serif 4',pt:12,lh:1.8,hfont:'Source Serif 4',hcolor:'#2C2721',header:'{title}',footer:'{n}',m:{t:25,b:25,l:30,r:25},hnum:true}
+};
+const DEF_PAGE={...BASEP,tpl:'Personalitzada',font:'Literata',pt:11.5,lh:1.55,hfont:'Literata',hcolor:'#2C2721',header:'{title}',footer:'{n}',m:{t:25,b:25,l:25,r:25},hnum:false};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function pageCfg(d){ if(!d.page)d.page=clone(DEF_PAGE); return d.page; }
+const INSK=new Set(['table','xltable','chart','image','cols','sig','pbreak','toc','fn','cite','biblio']);
+Object.assign(state,{view:'page',zoom:'fit',pagesDirty:false,pgDirty:false,verCmp:null,named:{},sigs:[],cell:null});
+
+/* dades d'Excel i bibliografia d'exemple */
+const XL={file:'vendes-2026.xlsx',range:'Resum!A1:C5',upd:'fa 2 min',a:[182,205,198,236],b:[214,241,263,null]};
+const CLIENTS=[['Forn Vilaró','Restauració',48,18420],['Cooperativa del Priorat','Distribució',31,27950],['Llibreria La Lluna','Comerç',22,6380],['Hotel Mirador','Restauració',39,22110],['Ferreteria Puig','Comerç',17,4975],['Celler Can Ribes','Distribució',26,19840],['Bar Els Amics','Restauració',54,9630],['Escola Montseny','Serveis',12,7420],['Fruites Soler','Comerç',61,11260],['Taller Mecànic Roca','Serveis',9,3890],['Restaurant La Barca','Restauració',44,20575],['Farmàcia Casals','Comerç',28,8140],['Gimnàs Ona','Serveis',15,5210],['Distribucions Ebre','Distribució',37,31480],['Pastisseria Mas','Restauració',33,10970],['Floristeria Gessamí','Comerç',19,3420],['Càmping Les Dunes','Restauració',21,14650],['Assessoria Vidal','Serveis',8,6100],['Parada 14 del mercat','Comerç',46,9980],['Formatgeria Pirineu','Distribució',24,13370],['Cafeteria Nord','Restauració',57,8820],['Clínica Dental Riera','Serveis',11,4560],['Queviures Ferrer','Comerç',38,7215],['Vins i Caves Martí','Distribució',18,16730]];
+const BIB={idescat2025:{short:'(Idescat, 2025)',full:"Institut d'Estadística de Catalunya (2025). Anuari estadístic de Catalunya. Barcelona: Idescat."},vendes2026:{short:'(Equip de Vendes, 2026)',full:'Equip de Vendes (2026). Tancament del tercer trimestre. Document intern.'}};
+const SIGIMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 80"><path d="M8 58c14-4 18-40 30-40 9 0-6 38 4 38 8 0 12-24 20-24 6 0 1 18 8 18 6 0 10-12 16-12 5 0 3 10 9 10 8 0 14-20 22-30 4-5 8-3 6 3-4 14-12 30-8 30 6 0 12-14 20-14 5 0 4 9 10 9 7 0 14-6 22-6M30 68c40-4 100-6 150-8" fill="none" stroke="#2C2721" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+state.sigs=[{url:SIGIMG,name:'Laia Ferrer'}];
+const eur=v=>v.toLocaleString('ca-ES');
+
+function chartSVG(){
+  const W=520,H=252,L=40,B=200,T=16,R=10,max=300,step=(W-L-R)/4,bw=24; const acc='var(--phcolor,var(--accent))';
+  let s=`<svg class="chsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos per trimestre de 2025 i 2026, en milers d'euros">`;
+  for(let v=0;v<=max;v+=100){const y=B-(B-T)*v/max; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" style="fill:var(--ink-3)">${v}</text>`;}
+  ['T1','T2','T3','T4'].forEach((q,i)=>{const cx=L+step*i+step/2;
+    [[XL.a[i],'var(--line-2)'],[XL.b[i],acc]].forEach(([v,c],j)=>{const x=cx+(j?2:-bw-2);
+      if(v==null){s+=`<rect x="${x}" y="${B-40}" width="${bw}" height="40" rx="3" style="fill:none;stroke:var(--ink-3)" stroke-dasharray="3 3"/><text x="${x+bw/2}" y="${B-46}" text-anchor="middle" font-size="10" style="fill:var(--ink-3)">previsió</text>`;return;}
+      const h=(B-T)*v/max; s+=`<rect x="${x}" y="${B-h}" width="${bw}" height="${h}" rx="3" style="fill:${c}"/>`;
+      if(j===1)s+=`<text x="${x+bw/2}" y="${B-h-6}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--ink)">${v}</text>`;});
+    s+=`<text x="${cx}" y="${B+18}" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">${q}</text>`;});
+  s+=`<rect x="${L}" y="${H-14}" width="10" height="10" rx="2" style="fill:var(--line-2)"/><text x="${L+15}" y="${H-5}" font-size="11" style="fill:var(--ink-2)">2025</text><rect x="${L+64}" y="${H-14}" width="10" height="10" rx="2" style="fill:${acc}"/><text x="${L+79}" y="${H-5}" font-size="11" style="fill:var(--ink-2)">2026</text>`;
+  return s+'</svg>';
+}
+const chartBlock=()=>`<figure class="chart" contenteditable="false" data-src="${XL.file}"><figcaption><b>Ingressos per trimestre (milers d'euros)</b><span>${ic('table')} ${XL.file} · ${XL.range} · actualitzat ${XL.upd}</span></figcaption>${chartSVG()}<div class="chart-acts"><button data-ch="refresh">Actualitza des de l'Excel</button><button data-ch="open">Obre l'Excel</button></div></figure>`;
+const xlTableHTML=(rows,name)=>`<table class="xl" data-name="${esc(name)}" data-src="clients-2026.xlsx"><caption contenteditable="false"><b>${esc(name)}</b><span class="xlbadge">${ic('table')}clients-2026.xlsx · full «Clients»</span></caption><thead><tr><th>Client</th><th>Sector</th><th class="n">Comandes</th><th class="n">Import (€)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${eur(r[3])}</td></tr>`).join('')}</tbody></table>`;
+const cite=k=>`<span class="cite" contenteditable="false" data-key="${k}" data-l="${esc(BIB[k].short)}"></span>`;
+
+docs.push({id:'d9',title:'Informe de resultats del tercer trimestre',folder:'Feina',tags:['informe','vendes'],status:'Revisat',page:{...clone(TPL['Informe']),tpl:'Informe'},html:
+ `<nav class="toc" contenteditable="false"></nav><h2>Resum</h2><p>El tercer trimestre tanca amb uns ingressos de 263.000 €, <span class="cm" data-c="c1">un 11 % més que el mateix trimestre de l'any passat</span>.<sup class="fn" contenteditable="false" data-note="Dades provisionals a 30 de setembre. Les definitives es tancaran amb l'auditoria anual."></sup> El creixement ve sobretot de la restauració i del comerç de proximitat, mentre que la distribució es manté estable.</p><p>Aquest informe recull l'evolució per trimestres, els clients amb més volum i les decisions per al tancament de l'any. Les xifres de context sectorial surten de l'anuari estadístic ${cite('idescat2025')}.</p><h2>Evolució dels ingressos</h2><p>Els tres primers trimestres de 2026 superen els de 2025. El gràfic es llegeix directament del full de càlcul de vendes i s'actualitza quan l'equip hi afegeix dades noves.</p>${chartBlock()}<p>El quart trimestre encara és una previsió. Si es manté el ritme dels últims mesos, l'any tancarà a prop del milió d'euros ${cite('vendes2026')}.</p><h2>Clients principals</h2><p>La taula següent ve del full «Clients» de l'Excel. És llarga a propòsit: fixa't com continua a la pàgina següent repetint la capçalera, sense deixar cap fila tallada ni cap taula buida.</p>${xlTableHTML(CLIENTS,'Taula 1. Clients del trimestre')}<p>La restauració és el sector amb més comandes. És on hem de mantenir l'atenció durant l'hivern.</p><h3>Observacions per sector</h3><ul><li><strong>Restauració:</strong> creix per sisè trimestre seguit.</li><li><strong>Comerç:</strong> comandes petites però molt freqüents.</li><li><strong>Distribució:</strong> pocs clients amb imports alts; convé dependre'n menys.</li></ul><div class="pbreak" contenteditable="false"></div><h2>Conclusions i propers passos</h2><p>Proposo tancar l'any amb tres accions concretes, que ja es van comentar a la ${wl('Reunió 21 de novembre')}:</p><ol><li>Revisar els preus de distribució abans del gener.</li><li>Preparar una campanya d'hivern per a la restauració.</li><li>Generar aquest informe automàticament a partir de l'Excel de vendes.</li></ol><h2>Bibliografia</h2><div class="biblio" contenteditable="false"></div><figure class="sig" contenteditable="false"><img alt="Signatura" src="${SIGIMG}"><figcaption><b>Laia Ferrer</b>Responsable de projectes · Barcelona, 26 de novembre de 2026</figcaption></figure>`});
+state.comments=[{id:'c1',doc:'d9',author:'Marta Puig',time:'Ahir 17:52',quote:"un 11 % més que el mateix trimestre de l'any passat",text:"Pots indicar d'on surt aquest percentatge? Si és provisional, posa-ho en una nota.",replies:[],resolved:false}];
+
+/* icones noves */
+$('#insBtn .i').innerHTML=ic('insert'); $('#pageBtn .i').innerHTML=ic('page'); $('#cmBtn .i').innerHTML=ic('comment');
+$('#verBtn .i').innerHTML=ic('history'); $('#exportBtn .i').innerHTML=ic('download'); $('#cmIco').innerHTML=ic('comment');
+const TABI={page:'page',comments:'comment',versions:'history',links:'link',review:'spark'};
+$$('.tab').forEach(t=>$('.i',t).innerHTML=ic(TABI[t.dataset.tab]));
+$$('.xbtn').forEach(b=>b.innerHTML=ic('x')); $('#iaIco').innerHTML=ic('spark');
+
+/* contingut automàtic: índex, notes, bibliografia */
+function fillAuto(root){
+  root.querySelectorAll('sup.fn').forEach((s,i)=>s.dataset.n=i+1);
+  const heads=[...root.querySelectorAll('h2,h3')].filter(h=>!h.closest('nav.toc'));
+  root.querySelectorAll('nav.toc').forEach(t=>t.innerHTML=`<div class="toc-h">Índex</div>`+(heads.length?heads.map(h=>`<a class="l${h.tagName[1]}"><span>${esc(h.textContent)}</span><i></i><b></b></a>`).join(''):'<span>Afegeix títols perquè apareguin aquí.</span>'));
+  const keys=[...new Set([...root.querySelectorAll('span.cite')].map(c=>c.dataset.key))];
+  root.querySelectorAll('.biblio').forEach(b=>b.innerHTML=keys.length?keys.map(k=>`<p>${esc(BIB[k]?.full||k)}</p>`).join(''):'<p>Encara no hi ha cap citació.</p>');
+}
+
+/* ---------- Paginació ---------- */
+let pageCount=0;
+const tokens=(s,n,N)=>s.replace(/\{n\}/g,n).replace(/\{N\}/g,N).replace(/\{title\}/g,cur().title||'Sense títol');
+function paginate(){
+  const d=cur(); if(!d)return;
+  if(pview.hidden){state.pgDirty=true; return;} state.pgDirty=false;
+  const sc=pview.scrollTop; const P=pageCfg(d);
+  [...editor.childNodes].forEach(n=>{if(n.nodeType===3){ if(n.data.trim()){const p=document.createElement('p'); n.replaceWith(p); p.appendChild(n);} else n.remove(); }});
+  fillAuto(editor);
+  let [w,h]=SIZES[P.size]; if(P.orient==='h')[w,h]=[h,w];
+  const W=w*MM,H=h*MM,m={t:P.m.t*MM,b:P.m.b*MM,l:P.m.l*MM,r:P.m.r*MM};
+  const st=pagesEl.style;
+  st.setProperty('--pfont',FONTS[P.font]); st.setProperty('--psize',P.pt*PT+'px'); st.setProperty('--plh',P.lh);
+  st.setProperty('--pcolor',P.color); st.setProperty('--phfont',FONTS[P.hfont]); st.setProperty('--phcolor',P.hcolor);
+  pagesEl.classList.toggle('hnum',!!P.hnum); pagesEl.classList.toggle('draft',$('#eDraft').checked);
+  pagesEl.innerHTML=''; const pages=[];
+  const newPage=()=>{const prev=pages[pages.length-1]; const base=prev?prev.base+prev.flow.querySelectorAll('sup.fn').length:0;
+    const el=document.createElement('div'); el.className='pg'+(P.guides?' guides':''); el.style.width=W+'px'; el.style.height=H+'px';
+    el.innerHTML=`<div class="pg-head" contenteditable="false" style="top:${m.t*.42}px;left:${m.l}px;right:${m.r}px"></div><div class="pg-body" style="top:${m.t}px;left:${m.l}px;right:${m.r}px;bottom:${m.b}px"><div class="pg-flow"></div><div class="pg-notes" contenteditable="false"></div></div><div class="pg-foot" contenteditable="false" style="bottom:${m.b*.38}px;left:${m.l}px;right:${m.r}px"></div>`;
+    pagesEl.appendChild(el); const pg={el,flow:$('.pg-flow',el),notes:$('.pg-notes',el),body:$('.pg-body',el),base}; pages.push(pg); return pg;};
+  const updNotes=p=>{const fns=[...p.flow.querySelectorAll('sup.fn')]; fns.forEach((s,i)=>s.dataset.n=p.base+i+1); p.notes.innerHTML=fns.map((s,i)=>`<p><sup>${p.base+i+1}</sup> ${esc(s.dataset.note||'')}</p>`).join('');};
+  const fits=p=>p.flow.offsetHeight+p.notes.offsetHeight<=p.body.clientHeight+.5;
+  let pg=newPage();
+  const carryHeading=()=>{const last=pg.flow.lastElementChild; if(last&&/^H[23]$/.test(last.tagName)&&pg.flow.children.length>1){pg.flow.removeChild(last); updNotes(pg); return last;} return null;};
+  const put=node=>{pg.flow.appendChild(node); updNotes(pg); if(fits(pg)||pg.flow.children.length===1)return;
+    pg.flow.removeChild(node); updNotes(pg); const c=carryHeading(); pg=newPage(); if(c)pg.flow.appendChild(c); pg.flow.appendChild(node); updNotes(pg);};
+  const t=document.createElement('h1'); t.className='ptitle'; t.textContent=d.title||''; put(t);
+  const kids=[...editor.children];
+  kids.forEach((el,bi)=>{
+    if(el.classList.contains('pbreak')){ if(bi===kids.length-1)return;
+      const mk=document.createElement('div'); mk.className='pb-mark'; mk.contentEditable='false'; mk.dataset.bi=bi; mk.innerHTML=`<span></span><button title="Elimina el salt de pàgina">${ic('x')}</button>`; pg.flow.appendChild(mk); pg=newPage(); return; }
+    if(el.tagName==='TABLE'){ splitTable(el,bi); return; }
+    const c=el.cloneNode(true); c.dataset.bi=bi; put(c);
+  });
+  function splitTable(el,bi){
+    const rows=[...(el.tBodies[0]?el.tBodies[0].rows:[])];
+    const mk=cont=>{const tb=el.cloneNode(false); tb.dataset.bi=bi;
+      if(cont){const c=document.createElement('caption'); c.className='contcap'; c.contentEditable='false'; c.dataset.l=(el.dataset.name||'Taula')+' (continuació)'; tb.appendChild(c);} else if(el.caption)tb.appendChild(el.caption.cloneNode(true));
+      if(el.tHead)tb.appendChild(el.tHead.cloneNode(true)); tb.appendChild(document.createElement('tbody')); return tb;};
+    let t=mk(false); put(t);
+    rows.forEach((r,ri)=>{const rc=r.cloneNode(true); rc.dataset.ri=ri; t.tBodies[0].appendChild(rc); if(fits(pg))return;
+      t.tBodies[0].removeChild(rc);
+      if(!t.tBodies[0].rows.length){ pg.flow.removeChild(t); const c=carryHeading(); pg=newPage(); if(c)pg.flow.appendChild(c); pg.flow.appendChild(t); t.tBodies[0].appendChild(rc); return; }
+      pg=newPage(); t=mk(true); pg.flow.appendChild(t); t.tBodies[0].appendChild(rc); updNotes(pg);});
+  }
+  const N=pages.length; pageCount=N;
+  pages.forEach((p,i)=>{const hd=(P.firstNoHeader&&i===0)?'':tokens(P.header||'',i+1,N); $('.pg-head',p.el).innerHTML=hd?`<span>${esc(hd)}</span>`:''; const ft=tokens(P.footer||'',i+1,N); $('.pg-foot',p.el).innerHTML=ft?`<span>${esc(ft)}</span>`:'';});
+  const heads=[]; pages.forEach((p,i)=>p.flow.querySelectorAll('h2,h3').forEach(hh=>{if(!hh.closest('nav.toc'))heads.push(i+1);}));
+  pagesEl.querySelectorAll('nav.toc').forEach(toc=>toc.querySelectorAll('a').forEach((a,k)=>{const b=$('b',a); if(b)b.textContent=heads[k]||'';}));
+  applyZoom(); pview.scrollTop=sc; reselectImage();
+}
+function applyZoom(){const pg=$('.pg',pagesEl); const w=pg?parseFloat(pg.style.width):794; let z=state.zoom==='fit'?Math.min(1.2,(pview.clientWidth-48)/w):state.zoom; z=Math.max(.3,Math.round(z*100)/100); pagesEl.style.zoom=z; $('#zlabel').textContent=Math.round(z*100)+'%'; $('#zpages').textContent=pageCount+(pageCount===1?' pàgina':' pàgines');}
+$('#zIn').onclick=()=>{state.zoom=Math.min(2,(parseFloat(pagesEl.style.zoom)||1)+.1); applyZoom();};
+$('#zOut').onclick=()=>{state.zoom=Math.max(.3,(parseFloat(pagesEl.style.zoom)||1)-.1); applyZoom();};
+$('#zFit').onclick=()=>{state.zoom='fit'; applyZoom();};
+new ResizeObserver(()=>{if(!pview.hidden&&state.zoom==='fit')applyZoom();}).observe(pview);
+
+function setView(v){flushPages(); state.view=v; $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); if(v==='flow')fillAuto(editor); applyView(); if(v==='page')paginate();}
+function applyView(){const g=state.mode==='graph'; $('#scroll').hidden=g||state.view!=='flow'; pview.hidden=g||state.view!=='page'; $('#zoombar').hidden=pview.hidden; $('#topbar').style.visibility=g?'hidden':''; if(!pview.hidden&&state.pgDirty)paginate();}
+$('#viewSeg').onclick=e=>{const b=e.target.closest('button'); if(b)setView(b.dataset.v);};
+function focusTitle(){ if(state.view==='flow'){docTitle.focus();return;} const t=$('.ptitle',pagesEl); if(!t)return; pagesEl.focus({preventScroll:true}); const r=document.createRange(); r.selectNodeContents(t); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r);}
+
+/* edició directa sobre les pàgines */
+const editableText=n=>!n.parentElement.closest('[contenteditable="false"]');
+function blockList(){const out=[]; let lastBi=null; $$('.pg-flow',pagesEl).forEach(f=>[...f.children].forEach(ch=>{ if(ch.classList.contains('pb-mark'))return;
+  if(ch.tagName==='TABLE'&&ch.dataset.bi!=null&&ch.dataset.bi===lastBi)out[out.length-1].push(ch); else out.push([ch]); lastBi=ch.tagName==='TABLE'?ch.dataset.bi:null;})); return out;}
+function textNodes(els){const a=[]; els.forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode()))if(editableText(n))a.push(n);}); return a;}
+function saveCaret(){const s=getSelection(); if(!s.rangeCount||!pagesEl.contains(s.anchorNode))return null; const bl=blockList(), an=s.anchorNode, ao=s.anchorOffset;
+  const bi=bl.findIndex(f=>f.some(el=>el.contains(an))); if(bi<0)return null; const rr=document.createRange(); rr.setStart(an,ao); let off=0;
+  for(const n of textNodes(bl[bi])){ if(n===an){off+=ao; break;} if(rr.comparePoint(n,n.length)<=0)off+=n.length; else break; } return {bi,off};}
+function restoreCaret(c){ if(!c)return; const bl=blockList(); const b=bl[Math.min(c.bi,bl.length-1)]; if(!b)return; const r=document.createRange(); let off=c.off, set=false; const ns=textNodes(b);
+  for(const n of ns){ if(off<=n.length){r.setStart(n,off); set=true; break;} off-=n.length; }
+  if(!set){ if(ns.length){const n=ns[ns.length-1]; r.setStart(n,n.length);} else r.setStart(b[0],0); }
+  r.collapse(true); pagesEl.focus({preventScroll:true}); const s=getSelection(); s.removeAllRanges(); s.addRange(r);}
+function syncFromPages(){
+  const out=document.createElement('div'); let lastBi=null,lastT=null,titled=false;
+  $$('.pg-flow',pagesEl).forEach(f=>[...f.children].forEach(ch=>{
+    if(ch.classList.contains('ptitle')){ if(titled)return; titled=true; const v=ch.textContent.trim(), d=cur(); if(d.title!==v){d.title=v; docTitle.textContent=v; renderCrumbs(); clearTimeout(docTitle._t); docTitle._t=setTimeout(renderTree,300);} return; }
+    if(ch.classList.contains('pb-mark')){const b=document.createElement('div'); b.className='pbreak'; b.contentEditable='false'; out.appendChild(b); lastBi=null; return;}
+    if(ch.tagName==='TABLE'&&ch.dataset.bi!=null&&ch.dataset.bi===lastBi&&lastT){[...(ch.tBodies[0]?ch.tBodies[0].rows:[])].forEach(r=>lastT.tBodies[0].appendChild(r.cloneNode(true))); return;}
+    const c=ch.cloneNode(true); c.querySelectorAll('caption.contcap').forEach(x=>x.remove()); out.appendChild(c);
+    if(ch.tagName==='TABLE'){lastBi=ch.dataset.bi; lastT=c;} else lastBi=null;
+  }));
+  out.querySelectorAll('[data-bi],[data-ri]').forEach(x=>{x.removeAttribute('data-bi'); x.removeAttribute('data-ri');});
+  editor.innerHTML=out.innerHTML; fillAuto(editor); state.pagesDirty=false;
+}
+let pT;
+function flushPages(){ if(state.pagesDirty){clearTimeout(pT); syncFromPages();} }
+pagesEl.addEventListener('input',()=>{state.pagesDirty=true; setSaved(true); clearTimeout(pT); pT=setTimeout(()=>{const c=saveCaret(); syncFromPages(); touched(true); paginate(); restoreCaret(c);},450);});
+pagesEl.addEventListener('keydown',e=>{ if(e.key!=='Enter')return; const s=getSelection(); const n=s.anchorNode; const el=n&&(n.nodeType===3?n.parentElement:n); const t=el&&el.closest('.ptitle'); if(!t)return; e.preventDefault(); const nx=t.nextElementSibling; if(nx){const r=document.createRange(); r.setStart(nx,0); s.removeAllRanges(); s.addRange(r);} });
+pagesEl.addEventListener('click',e=>{
+  const a=e.target.closest('.wl'); if(a){e.preventDefault(); followLink(a.dataset.t); return;}
+  const tl=e.target.closest('.toc a'); if(tl){const k=[...tl.parentElement.querySelectorAll('a')].indexOf(tl); const hs=[...pagesEl.querySelectorAll('.pg-flow h2,.pg-flow h3')].filter(h=>!h.closest('nav.toc')); const h=hs[k]; if(h){const r=document.createRange(); r.selectNodeContents(h); scrollToRange(r,()=>flashRange(r),pview);} return;}
+  const pb=e.target.closest('.pb-mark button'); if(pb){flushPages(); const src=editor.children[+pb.closest('.pb-mark').dataset.bi]; if(src&&src.classList.contains('pbreak')){const nx=src.nextSibling; src.remove(); touched(); toast('Salt de pàgina eliminat','Desfés',()=>{editor.insertBefore(src,nx); touched();});}}
+});
+pview.addEventListener('scroll',()=>{seltool.hidden=true; ttool.hidden=true; closeFloaters();});
+function afterTouch(fromPages){ if(state.view==='page'&&!fromPages){clearTimeout(afterTouch.t); afterTouch.t=setTimeout(paginate,150);} else if(state.view==='flow'){clearTimeout(afterTouch.f); afterTouch.f=setTimeout(()=>fillAuto(editor),500);} }
+
+/* ---------- Inserir blocs ---------- */
+let lastRange=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection(); if(s.rangeCount&&(editor.contains(s.anchorNode)||pagesEl.contains(s.anchorNode)))lastRange=s.getRangeAt(0).cloneRange();});
+const INS=[['table','Taula','Files i columnes','table'],['xltable',"Taula d'Excel",'Enllaçada a clients-2026.xlsx','table'],['chart',"Gràfic d'Excel",'Es refresca amb l\'Excel','chart'],['image','Imatge','Des d\'un fitxer','file'],['cols','Dues columnes','Text en paral·lel','page'],['sig','Signatura','Dibuixada o desada','sign'],['pbreak','Salt de pàgina','Comença un full nou','page'],['toc','Índex','Amb números de pàgina','page'],['fn','Nota al peu','Al peu de la seva pàgina','comment'],['cite','Citació','Va a la bibliografia','file'],['biblio','Bibliografia','Fonts citades','file']];
+const insMenu=$('#insMenu');
+insMenu.innerHTML=`<div class="mh">Insereix</div>`+INS.map(([k,t,s,i])=>`<button data-k="${k}"><span class="gl">${ic(i)}</span><span>${esc(t)}<small>${esc(s)}</small></span></button>`).join('');
+$('#insBtn').addEventListener('mousedown',e=>e.preventDefault());
+$('#insBtn').onclick=()=>{ if(!insMenu.hidden){insMenu.hidden=true;return;} const b=$('#insBtn').getBoundingClientRect(); insMenu.hidden=false; insMenu.style.left=Math.min(b.left,innerWidth-insMenu.offsetWidth-8)+'px'; insMenu.style.top=b.bottom+6+'px'; insMenu.style.maxHeight=(innerHeight-b.bottom-24)+'px'; };
+insMenu.addEventListener('mousedown',e=>{e.preventDefault(); const b=e.target.closest('button'); if(b)insertBlock(b.dataset.k);});
+function closeFloaters(){insMenu.hidden=true; $('#fnPop').hidden=true;}
+document.addEventListener('mousedown',e=>{ if(!insMenu.hidden&&!insMenu.contains(e.target)&&!$('#insBtn').contains(e.target))insMenu.hidden=true; const fp=$('#fnPop'); if(!fp.hidden&&!fp.contains(e.target)&&!e.target.closest('sup.fn'))fp.hidden=true; });
+function blockHTML(k){
+  if(k==='table')return `<table data-name="Taula"><thead><tr><th>Concepte</th><th>Detall</th><th class="n">Import</th></tr></thead><tbody><tr><td><br></td><td><br></td><td class="n"><br></td></tr><tr><td><br></td><td><br></td><td class="n"><br></td></tr></tbody></table><p><br></p>`;
+  if(k==='xltable')return xlTableHTML(CLIENTS.slice(0,5),'Resum de clients')+'<p><br></p>';
+  if(k==='chart')return chartBlock()+'<p><br></p>';
+  if(k==='cols')return `<div class="cols"><div><p>Primera columna.</p></div><div><p>Segona columna.</p></div></div><p><br></p>`;
+  if(k==='pbreak')return `<div class="pbreak" contenteditable="false"></div><p><br></p>`;
+  if(k==='toc')return `<nav class="toc" contenteditable="false"></nav>`;
+  if(k==='fn')return `<sup class="fn" contenteditable="false" data-note="Escriu aquí el text de la nota."></sup>`;
+  if(k==='cite')return cite('idescat2025');
+  if(k==='biblio')return `<div class="biblio" contenteditable="false"></div>`;
+  return '';
+}
+function insertBlock(k){
+  closeFloaters();
+  if(k==='sig'){openSig(); return;}
+  if(k==='image'){$('#imgInput').click(); return;}
+  insertHTMLAt(blockHTML(k));
+  if(k==='fn')toast('Fes clic al número de la nota per escriure-hi');
+  if(k==='chart'||k==='xltable')toast(`Enllaçat a ${k==='chart'?XL.file:'clients-2026.xlsx'}. Si l'Excel canvia, s'actualitza.`);
+}
+function insertHTMLAt(html){
+  const root=state.view==='page'?pagesEl:editor; const s=getSelection();
+  const inCur=s.rangeCount&&root.contains(s.anchorNode);
+  if(!inCur&&lastRange&&root.contains(lastRange.startContainer)){root.focus({preventScroll:true}); s.removeAllRanges(); s.addRange(lastRange);}
+  if(s.rangeCount&&root.contains(s.anchorNode)){ document.execCommand('insertHTML',false,html);
+    if(root===pagesEl){clearTimeout(pT); const c=saveCaret(); syncFromPages(); touched(true); paginate(); restoreCaret(c);} else {fillAuto(editor); touched();} }
+  else { flushPages(); editor.insertAdjacentHTML('beforeend',html); fillAuto(editor); touched(); }
+}
+$('#imgInput').onchange=e=>{const f=e.target.files[0]; if(!f)return; if(state.replaceImg){state.replaceImg=false; readImage(f).then(url=>withImg(fig=>{fig.querySelector('img').src=url;},'Imatge substituïda'));} else insertImageFile(f,f.name.replace(/\.[^.]+$/,'')); e.target.value='';};
+
+/* ---------- Imatges: enganxar, arrossegar, seleccionar, editar ---------- */
+function readImage(file){ return new Promise((res,rej)=>{const fr=new FileReader(); fr.onerror=rej; fr.onload=()=>{const im=new Image(); im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)); if(k===1){res(fr.result);return;} const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.9));}; im.onerror=rej; im.src=fr.result;}; fr.readAsDataURL(file);}); }
+const figHTML=(url,cap)=>`<figure class="img" contenteditable="false" data-align="center" style="width:75%"><img src="${url}" alt="${esc(cap)}"><figcaption contenteditable="true">${esc(cap)}</figcaption></figure><p><br></p>`;
+function insertImageFile(f,cap){ readImage(f).then(url=>{insertHTMLAt(figHTML(url,cap||'Peu de foto')); toast('Imatge afegida. Fes-hi clic per ajustar-la o editar-la amb IA');}).catch(()=>toast("No s'ha pogut llegir la imatge"));}
+[editor,pagesEl].forEach(root=>{
+  root.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/')); if(!it)return; e.preventDefault(); insertImageFile(it.getAsFile(),'Imatge enganxada');});
+  root.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+  root.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/')); if(!f)return; e.preventDefault();
+    const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null; if(r){const s=getSelection(); s.removeAllRanges(); s.addRange(r);} insertImageFile(f,f.name.replace(/\.[^.]+$/,''));});
+});
+const itool=$('#itool');
+function imgRoot(){return state.view==='page'?pagesEl:editor;}
+function selectImage(fig){ $$('figure.img.sel').forEach(f=>f.classList.remove('sel')); const root=pagesEl.contains(fig)?pagesEl:editor; state.img={idx:[...root.querySelectorAll('figure.img')].indexOf(fig)}; fig.classList.add('sel'); placeItool(fig); }
+function placeItool(fig){ const b=fig.querySelector('img').getBoundingClientRect(); itool.hidden=false; const w=itool.offsetWidth; itool.style.left=Math.max(8,Math.min(b.left+b.width/2-w/2,innerWidth-w-8))+'px'; itool.style.top=(b.top-itool.offsetHeight-8<8?b.bottom+8:b.top-itool.offsetHeight-8)+'px';
+  const W=parseInt(fig.style.width)||100; $$('[data-iw]',itool).forEach(x=>x.classList.toggle('on',+x.dataset.iw===W)); $$('[data-ia2]',itool).forEach(x=>x.classList.toggle('on',x.dataset.ia2===(fig.dataset.align||'center'))); }
+function deselectImage(){ state.img=null; itool.hidden=true; $$('figure.img.sel').forEach(f=>f.classList.remove('sel')); }
+function reselectImage(){ if(!state.img)return; const f=imgRoot().querySelectorAll('figure.img')[state.img.idx]; if(f){f.classList.add('sel'); requestAnimationFrame(()=>placeItool(f));} else deselectImage(); }
+function withImg(fn,msg){ if(!state.img)return; flushPages(); const f=editor.querySelectorAll('figure.img')[state.img.idx]; if(!f)return; fn(f); touched(); if(msg)toast(msg); if(state.view==='flow')setTimeout(reselectImage,20); }
+document.addEventListener('click',e=>{ const im=e.target.closest('figure.img img'); if(im&&(editor.contains(im)||pagesEl.contains(im))){selectImage(im.closest('figure')); return;} if(!itool.contains(e.target)&&!e.target.closest('#imgAi'))deselectImage(); });
+itool.addEventListener('mousedown',e=>e.preventDefault());
+itool.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.iw)withImg(f=>{f.style.width=b.dataset.iw+'%';});
+  if(b.dataset.ia2)withImg(f=>{f.dataset.align=b.dataset.ia2;});
+  if(b.dataset.io==='ai')openImgAi();
+  if(b.dataset.io==='replace'){state.replaceImg=true; $('#imgInput').click();}
+  if(b.dataset.io==='del'){ let saved,nx,par; withImg(f=>{saved=f; nx=f.nextSibling; par=f.parentNode; f.remove();}); deselectImage(); toast('Imatge eliminada','Desfés',()=>{par.insertBefore(saved,nx); touched();}); }
+});
+addEventListener('resize',()=>deselectImage()); $('#scroll').addEventListener('scroll',()=>{if(state.img)reselectImage();}); pview.addEventListener('scroll',()=>{if(state.img)reselectImage();});
+
+/* editor d'imatge amb IA (simulat amb processament local) */
+const IAI={orig:null,result:null};
+function openImgAi(){ flushPages(); const f=editor.querySelectorAll('figure.img')[state.img?.idx]; if(!f)return; IAI.orig=f.querySelector('img').src; IAI.result=null;
+  $('#iaBefore').src=IAI.orig; $('#iaAfter').removeAttribute('src'); $('#iaAfterBox').classList.add('empty'); $('#iaPrompt').value=''; $('#iaAccept').disabled=true;
+  itool.hidden=true; $('#scrim').hidden=false; $('#imgAi').hidden=false; setTimeout(()=>$('#iaPrompt').focus(),30); }
+function loadImg(src){return new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src=src;});}
+async function runImgAi(){
+  const p=fold0($('#iaPrompt').value); if(!p.trim()){$('#iaPrompt').focus(); toast("Escriu què vols canviar o tria una proposta"); return;}
+  const box=$('#iaAfterBox'); box.classList.add('busy'); $('#iaGo').disabled=true;
+  const im=await loadImg(IAI.orig); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d');
+  let crop=null; if(/retalla|enquadra|apropa/.test(p)){const k=.8; crop=[im.naturalWidth*(1-k)/2,im.naturalHeight*(1-k)/2,im.naturalWidth*k,im.naturalHeight*k]; c.width=crop[2]; c.height=crop[3];}
+  crop?x.drawImage(im,...crop,0,0,c.width,c.height):x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height), px=d.data; const done=[];
+  const each=fn=>{for(let i=0;i<px.length;i+=4)fn(i);};
+  const clamp=v=>v<0?0:v>255?255:v;
+  if(/fons|fondo|background|retall/.test(p)&&!crop){ const s=[0,(c.width-1)*4,(c.height-1)*c.width*4,((c.height)*c.width-1)*4]; const bg=[0,1,2].map(k=>s.reduce((a,i)=>a+px[i+k],0)/4);
+    each(i=>{const dd=Math.hypot(px[i]-bg[0],px[i+1]-bg[1],px[i+2]-bg[2]); if(dd<48)px[i+3]=0; else if(dd<80)px[i+3]=Math.round(255*(dd-48)/32);}); done.push('fons eliminat'); }
+  if(/blanc i negre|gris|monocrom/.test(p)){ each(i=>{const g=.299*px[i]+.587*px[i+1]+.114*px[i+2]; px[i]=px[i+1]=px[i+2]=g;}); done.push('blanc i negre'); }
+  if(/llum|brillant|clara|il.lumin/.test(p)){ each(i=>{for(let k=0;k<3;k++)px[i+k]=clamp(px[i+k]*1.18+8);}); done.push('més llum'); }
+  if(/fosc/.test(p)){ each(i=>{for(let k=0;k<3;k++)px[i+k]=clamp(px[i+k]*.82);}); done.push('més fosca'); }
+  if(/calid|calida|calor|taronja/.test(p)){ each(i=>{px[i]=clamp(px[i]*1.08+10); px[i+2]=clamp(px[i+2]*.9);}); done.push('to més càlid'); }
+  if(/fred|blav/.test(p)){ each(i=>{px[i]=clamp(px[i]*.92); px[i+2]=clamp(px[i+2]*1.08+8);}); done.push('to més fred'); }
+  if(/contrast|millora|nitid|viva|color/.test(p)||!done.length&&!crop){ each(i=>{const g=.299*px[i]+.587*px[i+1]+.114*px[i+2]; for(let k=0;k<3;k++){let v=g+(px[i+k]-g)*1.18; v=(v-128)*1.12+128; px[i+k]=clamp(v);}}); done.push('més contrast i color'); }
+  if(crop)done.unshift('retallada al centre');
+  x.putImageData(d,0,0);
+  setTimeout(()=>{ IAI.result=c.toDataURL('image/png'); $('#iaAfter').src=IAI.result; box.classList.remove('busy','empty'); $('#iaGo').disabled=false; $('#iaAccept').disabled=false; $('#iaNote').textContent='Proposta: '+done.join(', ')+'. Compara-la i decideix.'; },650);
+}
+$('#iaChips').onclick=e=>{const b=e.target.closest('button'); if(!b)return; $('#iaPrompt').value=b.textContent; runImgAi();};
+$('#iaGo').onclick=runImgAi;
+$('#iaPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); runImgAi();}});
+$('#iaAccept').onclick=()=>{ if(!IAI.result)return; const prev=IAI.orig, res=IAI.result; closeModals(); withImg(f=>{f.querySelector('img').src=res;}); toast("Canvi aplicat. L'original queda a l'historial",'Desfés',()=>withImg(f=>{f.querySelector('img').src=prev;})); };
+$('#iaDiscard').onclick=()=>{closeModals(); reselectImage();};
+
+/* gràfics i notes */
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('[data-ch]'); if(ch){e.preventDefault();
+    if(ch.dataset.ch==='refresh'){flushPages(); XL.b[2]=XL.b[2]===263?271:263; XL.upd='ara mateix'; editor.querySelectorAll('figure.chart').forEach(f=>f.outerHTML=chartBlock()); touched(); toast(`Dades recarregades de ${XL.file}: T3 2026 = ${XL.b[2]}`);}
+    else toast(`A la versió real s'obrirà ${XL.file} amb Excel o Numbers`); return;}
+  const fn=e.target.closest('sup.fn'); if(fn&&(editor.contains(fn)||pagesEl.contains(fn))){openFnPop(fn); return;}
+  const cm=e.target.closest('.cm'); if(cm&&(editor.contains(cm)||pagesEl.contains(cm))){state.ctx='comments'; renderCtx(); const card=$(`[data-cid="${cm.dataset.c}"]`); if(card){card.classList.add('hl'); card.scrollIntoView({block:'nearest'}); setTimeout(()=>card.classList.remove('hl'),1600);}}
+});
+function openFnPop(fn){ const root=pagesEl.contains(fn)?pagesEl:editor; state.fnIdx=[...root.querySelectorAll('sup.fn')].indexOf(fn); const p=$('#fnPop'); $('#fnText').value=fn.dataset.note||''; p.hidden=false; const b=fn.getBoundingClientRect(); p.style.left=Math.max(8,Math.min(b.left-20,innerWidth-p.offsetWidth-8))+'px'; p.style.top=(b.bottom+8+p.offsetHeight>innerHeight?b.top-p.offsetHeight-8:b.bottom+8)+'px'; $('#fnText').focus(); $('#fnText').select(); }
+function saveFn(){ flushPages(); const f=editor.querySelectorAll('sup.fn')[state.fnIdx]; if(f){f.dataset.note=$('#fnText').value.trim(); touched();} $('#fnPop').hidden=true; }
+$('#fnSave').onclick=saveFn; $('#fnCancel').onclick=()=>$('#fnPop').hidden=true;
+$('#fnText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); saveFn();} if(e.key==='Escape')$('#fnPop').hidden=true;});
+
+/* eina de taules: sempre opera sobre el document font */
+const ttool=$('#ttool');
+function updateTtool(){ const s=getSelection(); const n=s.rangeCount&&s.anchorNode; const el=n&&(n.nodeType===3?n.parentElement:n); const cell=el&&el.closest&&el.closest('td,th');
+  if(!cell||!(editor.contains(cell)||pagesEl.contains(cell))){ttool.hidden=true; return;} state.cell=cell; const t=cell.closest('table').getBoundingClientRect(); ttool.hidden=false; ttool.style.left=Math.max(8,Math.min(t.left,innerWidth-ttool.offsetWidth-8))+'px'; ttool.style.top=Math.max(8,t.top-ttool.offsetHeight-6)+'px'; }
+ttool.addEventListener('mousedown',e=>e.preventDefault());
+ttool.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!state.cell)return;
+  const cell=state.cell, tr=cell.parentElement, frag=cell.closest('table'), ci=cell.cellIndex, inPages=pagesEl.contains(frag);
+  flushPages();
+  const src=inPages?editor.children[+frag.dataset.bi]:frag; if(!src||src.tagName!=='TABLE')return;
+  const inHead=tr.parentElement.tagName==='THEAD'; const srow=inPages?(inHead?src.tHead.rows[0]:src.tBodies[0].rows[+tr.dataset.ri]):tr;
+  const mkRow=ref=>{const r=document.createElement('tr'); [...ref.cells].forEach(c=>{const td=document.createElement('td'); td.className=c.className; td.innerHTML='<br>'; r.appendChild(td);}); return r;};
+  const op=b.dataset.t;
+  if(op==='row'){ if(inHead)src.tBodies[0].prepend(mkRow(srow)); else srow.after(mkRow(srow)); }
+  if(op==='delrow'){ if(inHead||src.tBodies[0].rows.length<2){toast('Una taula necessita com a mínim una fila'); return;} srow.remove(); }
+  if(op==='col'){ [...src.rows].forEach(r=>{const isH=r.parentElement.tagName==='THEAD'; const c=document.createElement(isH?'th':'td'); c.innerHTML=isH?'Nova':'<br>'; const ref=r.cells[ci]; ref?ref.after(c):r.appendChild(c);}); }
+  if(op==='delcol'){ if(srow.cells.length<2){toast('Queda una sola columna'); return;} [...src.rows].forEach(r=>r.cells[ci]&&r.cells[ci].remove()); }
+  if(op==='deltable'){ const nx=src.nextSibling, par=src.parentNode; src.remove(); ttool.hidden=true; touched(); toast('Taula eliminada del tot, a totes les pàgines','Desfés',()=>{par.insertBefore(src,nx); touched();}); return; }
+  touched(); if(!inPages)fillAuto(editor);
+});
+
+/* ---------- Signatura ---------- */
+const sigC=$('#sigCanvas'), sg=sigC.getContext('2d'); let sigOn=false, sigDirty=false;
+function openSig(){ $('#scrim').hidden=false; $('#sigModal').hidden=false; $('#sigSaved').innerHTML=state.sigs.map((s,i)=>`<button data-si="${i}" title="Insereix aquesta signatura"><img src="${s.url}" alt=""><span>${esc(s.name||'Sense nom')}</span></button>`).join('');
+  requestAnimationFrame(()=>{const r=sigC.getBoundingClientRect(), dpr=devicePixelRatio||1; sigC.width=r.width*dpr; sigC.height=r.height*dpr; sg.setTransform(dpr,0,0,dpr,0,0); Object.assign(sg,{lineWidth:2.3,lineCap:'round',lineJoin:'round',strokeStyle:'#2C2721'}); sigDirty=false;}); }
+const sp=e=>{const r=sigC.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top];};
+sigC.addEventListener('pointerdown',e=>{sigOn=true; sigC.setPointerCapture(e.pointerId); const [x,y]=sp(e); sg.beginPath(); sg.moveTo(x,y);});
+sigC.addEventListener('pointermove',e=>{if(!sigOn)return; const [x,y]=sp(e); sg.lineTo(x,y); sg.stroke(); sigDirty=true;});
+sigC.addEventListener('pointerup',()=>sigOn=false);
+$('#sigClear').onclick=()=>{sg.clearRect(0,0,sigC.width,sigC.height); sigDirty=false;};
+function insertSig(url,name){ const date=new Date().toLocaleDateString('ca-ES',{day:'numeric',month:'long',year:'numeric'}); closeModals();
+  insertHTMLAt(`<figure class="sig" contenteditable="false"><img alt="Signatura" src="${url}"><figcaption><b>${esc(name||'Signatura')}</b>${esc(date)}</figcaption></figure><p><br></p>`); toast('Signatura inserida'); }
+$('#sigUse').onclick=()=>{ if(!sigDirty){toast('Dibuixa la signatura al requadre'); return;} const url=sigC.toDataURL('image/png'), name=$('#sigName').value.trim(); state.sigs.unshift({url,name}); insertSig(url,name); };
+$('#sigSaved').onclick=e=>{const b=e.target.closest('[data-si]'); if(b){const s=state.sigs[+b.dataset.si]; insertSig(s.url,s.name);}};
+
+/* ---------- Exportació ---------- */
+function openExport(){ if(state.view!=='page')setView('page'); const d=cur(), P=pageCfg(d);
+  $('#expSum').textContent=`${pageCount} ${pageCount===1?'pàgina':'pàgines'} · ${P.size} ${P.orient==='v'?'vertical':'horitzontal'} · ${P.font} ${String(P.pt).replace('.',',')} pt · plantilla ${P.tpl}`;
+  updExpFile(); $('#scrim').hidden=false; $('#expModal').hidden=false; }
+const slug=s=>(s||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase();
+function updExpFile(){const f=$('.fmt.on').dataset.f; $('#expFile').textContent=`${slug(cur().title)}.${f}`; $('#expGo').textContent='Exporta a '+$('.fmt.on b').textContent;}
+$('#exportBtn').onclick=openExport;
+$('#fmtGrid').onclick=e=>{const b=e.target.closest('.fmt'); if(!b)return; $$('.fmt').forEach(x=>x.classList.toggle('on',x===b)); updExpFile();};
+$('#eDraft').onchange=()=>pagesEl.classList.toggle('draft',$('#eDraft').checked);
+$('#expGo').onclick=()=>{closeModals(); toast(`Simulació: a la Fase 2 es desarà «${$('#expFile').textContent}»`);};
+const MODALS=['#sysModal','#expModal','#sigModal','#capture','#imgAi'];
+const anyModal=()=>MODALS.some(s=>!$(s).hidden);
+function closeModals(){MODALS.forEach(s=>$(s).hidden=true); $('#scrim').hidden=true;}
+$$('[data-close]').forEach(b=>b.onclick=closeModals);
+
+/* ---------- Panell: pàgina i estils ---------- */
+function pageSetHTML(){ const P=pageCfg(cur());
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const sw=(key,list,v)=>`<div class="swrow">${list.map(c=>`<button class="swb ${c.toLowerCase()===String(v).toLowerCase()?'on':''}" data-pk="${key}" data-pv="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
+    <div class="swrow recents" data-rec="${key}" ${state.recent.length?'':'hidden'}>${recentHTML(key,v)}</div>
+    <div class="swrow"><input type="color" data-pk="${key}" value="${v}" title="Obre el selector de color"><input type="text" class="hexin" id="hex-${key}" data-hex="${key}" value="${String(v).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="Color en hexadecimal"><button class="eyed" data-eye="${key}" title="Comptagotes: agafa un color de la pantalla">${ic('eyedrop')}</button></div>`;
+  const seg=(key,items)=>`<div class="seg sm">${items.map(([v,l])=>`<button data-pk="${key}" data-pv="${v}" class="${String(P[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  return `<div class="pset">
+  <div class="pgroup"><label class="plabel" for="pTpl">Plantilla</label><select id="pTpl" data-pk="tpl">${opt(Object.keys(TPL).concat('Personalitzada'),P.tpl)}</select></div>
+  <div class="pgroup"><span class="plabel">Mida i orientació</span><div class="two">${seg('size',[['A4','A4'],['Carta','Carta'],['A5','A5']])}${seg('orient',[['v','Vertical'],['h','Horitzontal']])}</div></div>
+  <div class="pgroup"><span class="plabel">Marges en mil·límetres</span><div class="seg sm">${[['Estrets',13],['Normals',25],['Amples',35]].map(([n,v])=>`<button data-pk="mpreset" data-pv="${v}">${n}</button>`).join('')}</div>
+    <div class="mgrid">${[['t','Superior'],['b','Inferior'],['l','Esquerre'],['r','Dret']].map(([k,n])=>`<label>${n}<input type="number" min="5" max="60" step="1" data-pk="m.${k}" value="${P.m[k]}" id="pm${k}"></label>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="pGuides" data-pk="guides" ${P.guides?'checked':''}> Mostra la guia dels marges</label></div>
+  <div class="pgroup"><span class="plabel">Capçalera i peu</span><input type="text" id="pHead" data-pk="header" value="${esc(P.header)}" placeholder="Capçalera (buida = sense)"><input type="text" id="pFoot" data-pk="footer" value="${esc(P.footer)}" placeholder="Peu de pàgina"><span class="hint">{n} pàgina actual · {N} total · {title} títol del document</span>
+    <label class="chk"><input type="checkbox" id="pFirst" data-pk="firstNoHeader" ${P.firstNoHeader?'checked':''}> Sense capçalera a la primera pàgina</label></div>
+  <div class="pgroup"><span class="plabel">Text</span><select id="pFont" data-pk="font">${opt(Object.keys(FONTS),P.font)}</select>
+    <div class="two"><label class="chk">Mida <input type="number" id="pPt" step=".5" min="8" max="16" data-pk="pt" value="${P.pt}"> pt</label><select id="pLh" data-pk="lh">${[1.15,1.3,1.5,1.8,2].map(v=>`<option value="${v}" ${+P.lh===v?'selected':''}>Interlineat ${String(v).replace('.',',')}</option>`).join('')}</select></div>
+    ${sw('color',['#2C2721','#1F2A37','#33402F','#4A2F2A'],P.color)}</div>
+  <div class="pgroup"><span class="plabel">Títols</span><select id="pHFont" data-pk="hfont">${opt(Object.keys(FONTS),P.hfont)}</select>
+    ${sw('hcolor',['#2C2721','#47705F','#B5873A','#B06C62','#5F7896','#8A6E93'],P.hcolor)}
+    <label class="chk"><input type="checkbox" id="pHnum" data-pk="hnum" ${P.hnum?'checked':''}> Numera els títols (1, 1.1…)</label></div>
+  <div class="disclaim">Aquests estils són del document i es guarden a les seves metadades. Es veuen a la vista de pàgina i surten iguals al PDF i al Word. La vista Flux és per escriure sense pensar en el format.</div></div>`;
+}
+function setP(key,val){ const P=pageCfg(cur());
+  if(key==='tpl'){ if(TPL[val])Object.assign(P,clone(TPL[val])); P.tpl=val; renderCtx(); if(state.view!=='page')setView('page'); else paginate(); fontsThen(); return; }
+  if(key==='mpreset'){P.m={t:+val,b:+val,l:+val,r:+val}; ['t','b','l','r'].forEach(k=>{const i=$('#pm'+k); if(i)i.value=val;});}
+  else if(key.startsWith('m.')){const v=+val; if(!(v>=5&&v<=60))return; P.m[key.slice(2)]=v;}
+  else if(key==='pt'||key==='lh'){const v=+val; if(!v||v<6)return; P[key]=v;}
+  else P[key]=val;
+  P.tpl='Personalitzada'; const s=$('#pTpl'); if(s)s.value='Personalitzada';
+  $$(`#ctxBody [data-pk="${key}"][data-pv]`).forEach(b=>b.classList.toggle('on',b.dataset.pv.toLowerCase()===String(val).toLowerCase()));
+  if(key==='color'||key==='hcolor'){const ci=$(`#ctxBody input[type=color][data-pk="${key}"]`); if(ci)ci.value=String(val).toLowerCase(); const hx=$(`#hex-${key}`); if(hx&&document.activeElement!==hx){hx.value=String(val).toUpperCase(); hx.classList.remove('bad');}}
+  if(state.view!=='page')setView('page'); else paginate();
+  if(key==='font'||key==='hfont')fontsThen();
+}
+function fontsThen(){const P=pageCfg(cur()); Promise.all([P.font,P.hfont].map(f=>document.fonts.load(`16px "${f}"`))).then(()=>paginate()).catch(()=>{});}
+const normHex=v=>{v=String(v).trim().replace(/^#/,''); if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join(''); return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null;};
+$('#ctxBody').addEventListener('input',e=>{const t=e.target; if(!t.dataset||!t.dataset.hex)return; const n=normHex(t.value); t.classList.toggle('bad',!n&&t.value.replace('#','').length>=3); if(n)setP(t.dataset.hex,n);});
+$('#ctxBody').addEventListener('focusout',e=>{const t=e.target; if(t.dataset&&t.dataset.hex){const P=pageCfg(cur()); if(normHex(t.value))addRecent(normHex(t.value)); t.value=String(P[t.dataset.hex]).toUpperCase(); t.classList.remove('bad');}});
+$('#ctxBody').addEventListener('change',e=>{const t=e.target; if(t.type==='color'&&t.dataset.pk)addRecent(t.value);});
+
+/* colors recents: es recorden entre documents (al navegador; a l'app, a la configuració) */
+state.recent=(()=>{try{return JSON.parse(localStorage.getItem('quire.recentColors')||'[]').filter(normHex).slice(0,8);}catch(_){return [];}})();
+function recentHTML(key,v){ return state.recent.length?`<span class="hint" style="margin-right:2px">Recents</span>`+state.recent.map(c=>`<button class="swb ${c===String(v).toLowerCase()?'on':''}" data-pk="${key}" data-pv="${c}" style="background:${c}" title="${c.toUpperCase()}"></button>`).join(''):''; }
+function addRecent(c){ c=normHex(c); if(!c)return; state.recent=[c,...state.recent.filter(x=>x!==c)].slice(0,8);
+  try{localStorage.setItem('quire.recentColors',JSON.stringify(state.recent));}catch(_){}
+  const P=cur()&&pageCfg(cur()); $$('#ctxBody [data-rec]').forEach(el=>{el.innerHTML=recentHTML(el.dataset.rec,P?P[el.dataset.rec]:''); el.hidden=false;}); }
+$('#ctxBody').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.hex&&e.key==='Enter')e.target.blur();});
+$('#ctxBody').addEventListener('click',async e=>{const b=e.target.closest('[data-eye]'); if(!b)return;
+  if(!('EyeDropper' in window)){toast("Aquest navegador no té comptagotes. A l'app d'escriptori farà servir el del sistema; mentrestant, el selector de color de l'esquerra en porta un.");return;}
+  try{const r=await new EyeDropper().open(); const n=normHex(r.sRGBHex); if(n){setP(b.dataset.eye,n); addRecent(n); toast(`Color agafat: ${n.toUpperCase()}`);}}
+  catch(err){ if(!err||err.name!=='AbortError')toast("El visor no ha deixat obrir el comptagotes. Obre el fitxer local en Chrome o Edge per provar-lo, o fes servir el selector de color.");}});
+$('#ctxBody').addEventListener('input',e=>{const t=e.target; if(!t.dataset||!t.dataset.pk)return; setP(t.dataset.pk,t.type==='checkbox'?t.checked:t.value);});
+$('#ctxBody').addEventListener('click',e=>{const b=e.target.closest('button[data-pk][data-pv]'); if(b)setP(b.dataset.pk,b.dataset.pv);});
+
+/* ---------- Panell: versions ---------- */
+const VERS=[{t:'Avui 10:03',k:'Desat automàtic'},{t:'Avui 09:41',k:"Abans d'acceptar suggeriments de la IA"},{t:'Ahir 18:20',k:'Versió anomenada',name:'Enviat a la Marta'},{t:'Dilluns 12:05',k:'Document creat'}];
+const OLD={d9:"El tercer trimestre tanca amb uns ingressos de 255.000 €, un 8 % més que l'any passat. El creixement ve sobretot de la restauració."};
+const verList=()=>[...(state.named[state.current]||[]),...VERS];
+function versionsHTML(){ const d=cur(), list=verList(); let h='';
+  if(state.verCmp!=null&&list[state.verCmp]){ const v=list[state.verCmp]; const p=[...editor.querySelectorAll('p')].find(x=>x.textContent.length>60); const now=p?p.textContent.trim():'';
+    let old=OLD[d.id]; if(!old){const ss=now.match(/[^.!?]+[.!?]+/g)||[now]; old=ss.length>1?ss.slice(0,-1).join('').trim():now.replace(/\s\S+$/,'');}
+    h+=`<div class="sect"><span>Comparació amb ${esc(v.t.toLowerCase())}</span></div><div class="card"><div class="why" style="margin-top:0">Primer paràgraf. En vermell, el que hi havia; en verd, el que hi ha ara.</div><div class="diff" style="cursor:default">${wordDiff(old,now)}</div><div class="acts"><button class="btn" data-va="restore">Restaura aquesta versió</button><button class="btn ghost" data-va="close">Tanca</button></div></div>`; }
+  h+=`<div class="sect"><span>Historial</span><span>${list.length+1}</span></div><div class="vlist"><div class="ver now"><span class="dotv"></span><div class="vb"><b>Versió actual</b><br><small>Es desa sola mentre escrius</small></div></div>`+
+    list.map((v,i)=>`<div class="ver"><span class="dotv"></span><div class="vb"><b>${esc(v.name?'«'+v.name+'»':v.k)}</b><br><small>${esc(v.t)}${v.name?' · '+esc(v.k):''}</small><div class="acts"><button class="btn ghost" data-va="cmp" data-i="${i}">Compara</button></div></div></div>`).join('')+`</div>
+   <div class="card" style="margin-top:10px"><div class="why" style="margin-top:0">Posa nom a la versió actual per trobar-la fàcilment.</div><div style="display:flex;gap:6px"><input type="text" id="verName" placeholder="p. ex. Enviat a direcció" style="flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:0 8px"><button class="btn" data-va="name">Desa</button></div></div>
+   <div class="disclaim">Les versions es guarden a <code>.quire/versions/</code> dins la teva biblioteca. Abans d'acceptar canvis de la IA se'n fa una còpia automàtica.</div>`;
+  return h; }
+
+/* ---------- Panell: comentaris ---------- */
+function commentsHTML(){ const all=state.comments.filter(c=>c.doc===state.current), open=all.filter(c=>!c.resolved), done=all.length-open.length;
+  let h=`<div class="sect"><span>Oberts</span><span>${open.length}</span></div>`;
+  h+=open.length?open.map(c=>`<div class="card cmc" data-cid="${c.id}"><div class="who">${esc(c.author)}<small>${esc(c.time)}</small></div><q data-cgo="${c.id}" title="Mostra al text">${esc(c.quote)}</q>`+
+    (c.editing?`<textarea class="cmta" id="cta-${c.id}" rows="2" placeholder="Escriu el comentari…">${esc(c.text)}</textarea><div class="acts"><button class="btn" data-cma="save" data-id="${c.id}">Desa</button><button class="btn ghost" data-cma="cancel" data-id="${c.id}">Cancel·la</button></div>`
+    :`<div class="ctext">${esc(c.text)}</div>${c.replies.map(r=>`<div class="reply"><b>${esc(r.a)}</b> ${esc(r.t)}</div>`).join('')}<textarea class="cmta" id="rep-${c.id}" data-rep="${c.id}" rows="1" placeholder="Respon i prem Enter"></textarea><div class="acts"><button class="btn ghost" data-cma="resolve" data-id="${c.id}">${ic('check')}Resol</button></div>`)+`</div>`).join('')
+    :`<div class="card"><div class="snip">Cap comentari obert. Selecciona text i prem la bombolla de la barra flotant.</div></div>`;
+  if(done)h+=`<div class="sect" style="margin-top:14px"><span>Resolts</span><span>${done}</span></div>`;
+  return h+`<div class="disclaim">Els comentaris es guarden a part del text, en un fitxer al costat del document, i no surten a l'exportació tret que ho triïs.</div>`; }
+function updateCmBadge(){const n=state.comments.filter(c=>c.doc===state.current&&!c.resolved).length; $('#cmBadge').textContent=n||'';}
+function unwrapComment(id){ flushPages(); editor.querySelectorAll(`.cm[data-c="${id}"]`).forEach(sp=>sp.replaceWith(...sp.childNodes)); touched(); }
+function addComment(){ const s=getSelection(); if(!s.rangeCount||s.isCollapsed)return; const r=s.getRangeAt(0);
+  const blk=n=>(n.nodeType===3?n.parentElement:n).closest('p,li,h2,h3,blockquote,td,th');
+  if(blk(r.startContainer)!==blk(r.endContainer)){toast('Per comentar, selecciona text dins d\'un sol paràgraf'); return;}
+  const id='c'+(++uid), sp=document.createElement('span'); sp.className='cm'; sp.dataset.c=id; sp.appendChild(r.extractContents()); r.insertNode(sp); s.removeAllRanges(); seltool.hidden=true;
+  state.comments.push({id,doc:state.current,author:'Tu',time:'Ara',quote:sp.textContent,text:'',editing:true,replies:[],resolved:false});
+  if(pagesEl.contains(sp)){clearTimeout(pT); syncFromPages(); touched(true);} else touched();
+  state.ctx='comments'; renderCtx(); setTimeout(()=>$(`#cta-${id}`)?.focus(),30); }
+$('#ctxBody').addEventListener('click',e=>{
+  const va=e.target.closest('[data-va]'); if(va){ const a=va.dataset.va;
+    if(a==='cmp'){state.verCmp=+va.dataset.i; renderCtx(); $('#ctxBody').scrollTop=0;}
+    if(a==='close'){state.verCmp=null; renderCtx();}
+    if(a==='restore'){const v=verList()[state.verCmp]; toast(`Simulació: es restauraria la versió de ${v.t.toLowerCase()}, i l'actual quedaria a l'historial`);}
+    if(a==='name'){const v=$('#verName').value.trim(); if(!v){$('#verName').focus(); return;} (state.named[state.current]=state.named[state.current]||[]).unshift({t:'Avui '+nowTime(),k:'Versió anomenada',name:v}); renderCtx(); toast(`Versió «${v}» desada`);}
+    return; }
+  const go=e.target.closest('[data-cgo]'); if(go){const root=state.view==='page'?pagesEl:editor; const sp=root.querySelector(`.cm[data-c="${go.dataset.cgo}"]`); if(sp){const r=document.createRange(); r.selectNodeContents(sp); scrollToRange(r,()=>flashRange(r));} return;}
+  const cma=e.target.closest('[data-cma]'); if(cma){ const c=state.comments.find(x=>x.id===cma.dataset.id); const a=cma.dataset.cma;
+    if(a==='save'){const v=$(`#cta-${c.id}`).value.trim(); if(!v){state.comments=state.comments.filter(x=>x!==c); unwrapComment(c.id);} else {c.text=v; c.editing=false;}}
+    if(a==='cancel'){ if(!c.text){state.comments=state.comments.filter(x=>x!==c); unwrapComment(c.id);} else c.editing=false; }
+    if(a==='resolve'){c.resolved=true; unwrapComment(c.id); toast('Comentari resolt');}
+    renderCtx(); }
+});
+$('#ctxBody').addEventListener('keydown',e=>{const t=e.target; if(t.dataset&&t.dataset.rep&&e.key==='Enter'&&!e.shiftKey){e.preventDefault(); const v=t.value.trim(); if(!v)return; state.comments.find(x=>x.id===t.dataset.rep).replies.push({a:'Tu',t:v}); renderCtx();}});
+
+$('#pageBtn').onclick=()=>setCtx('page'); $('#verBtn').onclick=()=>setCtx('versions'); $('#cmBtn').onclick=()=>setCtx('comments');
+
+/* ---------- Inici ---------- */
+state.ctx=innerWidth>980?'page':null;
+fillFolderSelect(); renderTree(); openDoc('d9'); renderNotes(); runSearch(); setMode('docs');
+document.fonts&&document.fonts.ready.then(()=>{if(state.view==='page')paginate();});
+</script>
