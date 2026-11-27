@@ -144,7 +144,23 @@ async function httpError(p: Provider, res: Response): Promise<AiError> {
   if (res.status === 401 || (res.status === 400 && /api key/i.test(detail))) return new AiError("auth", "La clau de l'API no és vàlida. Revisa-la a la pestanya IA.");
   if (res.status === 403) return new AiError("auth", "Aquesta clau no té permís per fer servir el model.");
   if (res.status === 404) return new AiError("other", `${name} no troba el model «${currentModel(p)}». Tria'n un altre a la pestanya IA.`);
-  if (res.status === 429) return new AiError("rate", /quota|billing|credit/i.test(detail) ? `S'ha acabat el saldo o la quota del compte de ${name}.` : "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
+  if (res.status === 429) {
+    if (p === "openai" && /quota|billing|credit/i.test(detail))
+      return new AiError(
+        "rate",
+        "El compte d'OpenAI no té saldo per a l'API. Compte: l'API és de pagament a part de la subscripció de ChatGPT (Plus no la inclou). Pots afegir crèdit a platform.openai.com, a «Billing».",
+      );
+    if (p === "gemini" && /quota|free.?tier|limit/i.test(detail)) {
+      const m = currentModel(p);
+      return new AiError(
+        "rate",
+        /pro|preview|exp/i.test(m) || !/flash/.test(m)
+          ? `El model «${m}» no té quota disponible al teu compte de Google (els models més nous o «pro» sovint no en tenen de gratuïta). Tria un model «flash» al selector Model, a sota.`
+          : `S'ha acabat la quota d'avui del compte de Google per a «${m}». Espera una estona, prova un altre model o activa la facturació a aistudio.google.com.`,
+      );
+    }
+    return new AiError("rate", /quota|billing|credit/i.test(detail) ? `S'ha acabat el saldo o la quota del compte de ${name}.` : "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
+  }
   return new AiError("other", `El servei de ${name} ha tornat un error (${res.status})${detail ? `: ${detail.slice(0, 160)}` : ""}.`);
 }
 
@@ -181,8 +197,11 @@ export async function listModels(p: Provider): Promise<string[]> {
     .filter((m) => m.supportedGenerationMethods?.includes("generateContent") && /^models\/gemini-/.test(m.name) && !/(embedding|image|tts|audio|live|vision|aqa|learnlm|-\d{3}$)/.test(m.name))
     .map((m) => m.name.replace(/^models\//, ""));
   const ver = (id: string) => parseFloat(/gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] ?? "0");
-  const rank = (id: string) => (/pro/.test(id) ? 0 : /flash-lite|lite/.test(id) ? 2 : 1) + (/(preview|exp)/.test(id) ? 0.5 : 0);
-  return ok.sort((a, b) => ver(b) - ver(a) || rank(a) - rank(b) || a.localeCompare(b));
+  // Primer els models estables amb nom normal («gemini-X-flash», «gemini-X-pro»): els de prova o amb nom en clau
+  // sovint no tenen quota gratuïta. I «flash» abans que «pro», perquè la quota gratuïta de «flash» és molt més gran.
+  const stable = (id: string) => /^gemini-\d+(\.\d+)?-(pro|flash|flash-lite)(-\d{3})?$/.test(id);
+  const rank = (id: string) => (/flash-lite|lite/.test(id) ? 1 : /flash/.test(id) ? 0 : /pro/.test(id) ? 0.5 : 2);
+  return ok.sort((a, b) => Number(stable(b)) - Number(stable(a)) || ver(b) - ver(a) || rank(a) - rank(b) || a.localeCompare(b));
 }
 
 /** El model triat o, si encara no n'hi ha cap, el primer de la llista (i es recorda). */

@@ -42,3 +42,14 @@ describe("Importar Word", () => {
     expect(placeImages("![a](inkfold-img:1)\n![b](inkfold-img:2)", ["adjunts/imatge 1.png", ""])).toBe("![a](adjunts/imatge%201.png)\n![b](inkfold-img:2)");
   });
 });
+
+describe("Portada de Word", () => {
+  it("conserva l'alineació, l'espai buit de la portada i el salt de pàgina", async () => {
+    const r = await docxToMarkdown(buf("portada.docx"));
+    expect(r.markdown).toContain("::: align=center\nGrau en Enginyeria Informàtica\n:::");
+    expect(r.markdown).toContain("::: align=right\nAutor: Albert Mora Costillo\n:::");
+    expect(r.markdown).toMatch(/&nbsp;/);
+    expect(r.markdown).toMatch(/Curs Acadèmic: 2026-2027\n:::\n\n---pagebreak---\n\n# Introducció/);
+    expect(r.markdown).toContain("::: align=justify\nUn text justificat del cos.\n:::");
+  });
+});

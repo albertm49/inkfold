@@ -2,6 +2,7 @@
 // mammoth en treu l'HTML (títols, paràgrafs, negreta i cursiva, llistes, taules, enllaços, imatges i
 // notes al peu) i turndown el passa a Markdown, amb unes regles pròpies per a les taules i les notes.
 // L'original no es toca: el .md es crea al costat.
+import JSZip from "jszip";
 import mammoth from "mammoth";
 import TurndownService from "turndown";
 
@@ -19,9 +20,91 @@ const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "
 
 const cellText = (s: string) => s.replace(/\n+/g, " ").replace(/\|/g, "\\|").trim();
 
-export function htmlToMarkdown(html: string): { markdown: string; title: string | null } {
+/** El que mammoth no conserva i llegim directament del document.xml: alineació i salts de pàgina de cada paràgraf. */
+export type ParaLayout = { text: string; align: "center" | "right" | "justify" | "left" | null; breakBefore: boolean; breakAfter: boolean; image: boolean };
+
+const norm = (t: string) => t.replace(/\s+/g, " ").trim();
+
+/** Paràgrafs de primer nivell del cos del document (els de dins de les taules no), en ordre. */
+export async function readLayout(buf: ArrayBuffer): Promise<ParaLayout[]> {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const xml = await zip.file("word/document.xml")?.async("string");
+    if (!xml) return [];
+    const d = new DOMParser().parseFromString(xml, "application/xml");
+    const body = d.getElementsByTagName("w:body")[0];
+    if (!body) return [];
+    const out: ParaLayout[] = [];
+    const kids = (el: Element) => [...el.children];
+    const attr = (el: Element | undefined, n: string) => el?.getAttribute("w:" + n) ?? el?.getAttribute(n) ?? null;
+    const walk = (el: Element) => {
+      for (const c of kids(el)) {
+        if (c.tagName === "w:sdt") {
+          const content = kids(c).find((x) => x.tagName === "w:sdtContent");
+          if (content) walk(content);
+        } else if (c.tagName === "w:p") {
+          const pPr = kids(c).find((x) => x.tagName === "w:pPr");
+          const jc = attr(pPr ? kids(pPr).find((x) => x.tagName === "w:jc") : undefined, "val");
+          const ind = pPr ? kids(pPr).find((x) => x.tagName === "w:ind") : undefined;
+          const indLeft = parseInt(attr(ind, "left") ?? attr(ind, "start") ?? "0", 10) || 0;
+          let align: ParaLayout["align"] = jc === "center" ? "center" : jc === "right" || jc === "end" ? "right" : jc === "both" || jc === "distribute" ? "justify" : jc === "left" || jc === "start" ? "left" : null;
+          // Un bloc molt sagnat (com l'autor i el tutor d'una portada) es veu a la dreta del full.
+          if (!align && indLeft >= 3500) align = "right";
+          let text = "";
+          let seenText = false;
+          let breakBefore = !!(pPr && kids(pPr).some((x) => x.tagName === "w:pageBreakBefore" && attr(x, "val") !== "0" && attr(x, "val") !== "false"));
+          let breakAfter = !!(pPr && kids(pPr).some((x) => x.tagName === "w:sectPr"));
+          for (const n of c.getElementsByTagName("*")) {
+            if (n.tagName === "w:t") {
+              text += n.textContent ?? "";
+              if ((n.textContent ?? "").trim()) seenText = true;
+            } else if (n.tagName === "w:tab") text += " ";
+            else if (n.tagName === "w:br" && attr(n, "type") === "page") {
+              if (seenText) breakAfter = true;
+              else breakBefore = true;
+            }
+          }
+          out.push({ text: norm(text), align, breakBefore, breakAfter, image: c.getElementsByTagName("w:drawing").length > 0 || c.getElementsByTagName("w:pict").length > 0 });
+        }
+      }
+    };
+    walk(body);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markdown: string; title: string | null } {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   const body = doc.body;
+
+  // Alineació, salts de pàgina i línies buides (com les que fan servir les portades per espaiar):
+  // s'aparella cada paràgraf de l'HTML amb el seu del document.xml pel text, en ordre.
+  if (layout.length) {
+    let cur = 0;
+    const blocks = [...body.children].filter((el) => /^(P|H[1-6])$/.test(el.tagName));
+    for (const el of blocks) {
+      const t = norm(el.textContent ?? "");
+      const img = !!el.querySelector("img");
+      let k = -1;
+      for (let i = cur; i < Math.min(layout.length, cur + 60); i++) {
+        const L = layout[i];
+        if (L.text === t || (t.length > 12 && L.text.startsWith(t.slice(0, 40))) || (img && !t && L.image)) {
+          k = i;
+          break;
+        }
+      }
+      if (k < 0) continue;
+      cur = k + 1;
+      const L = layout[k];
+      if (L.align && L.align !== "left") el.setAttribute("data-align", L.align);
+      if (img && L.align) el.querySelectorAll("img").forEach((i) => i.setAttribute("data-align", L.align!));
+      if (L.breakBefore) el.before(Object.assign(doc.createElement("p"), { textContent: "INKFOLDPAGEBREAK" }));
+      if (L.breakAfter) el.after(Object.assign(doc.createElement("p"), { textContent: "INKFOLDPAGEBREAK" }));
+    }
+  }
+  for (const el of [...body.querySelectorAll(":scope > p")]) if (!el.textContent?.trim() && !el.querySelector("img")) el.textContent = "INKFOLDEMPTY";
 
   // El títol del document (estil «Títol» de Word) va al títol d'Inkfold, no dins del text.
   let title: string | null = null;
@@ -72,6 +155,14 @@ export function htmlToMarkdown(html: string): { markdown: string; title: string 
   for (const a of [...body.querySelectorAll("a[id]:not([href])")]) a.replaceWith(...a.childNodes);
 
   let md = td.turndown(body.innerHTML);
+  // Salts de pàgina; les línies buides just abans d'un salt (que a Word omplien el full) fora, i mai més de 8 seguides.
+  md = md.replace(/^INKFOLDPAGEBREAK$/gm, "---pagebreak---");
+  md = md.replace(/(?:^INKFOLDEMPTY\n+)+(?=---pagebreak---)/gm, "");
+  md = md.replace(/---pagebreak---\n+(?:INKFOLDEMPTY(?:\n+|$))+/g, "---pagebreak---\n\n");
+  md = md.replace(/(?:^INKFOLDEMPTY\n+){9,}/gm, "INKFOLDEMPTY\n\n".repeat(8));
+  md = md.replace(/^(?:INKFOLDEMPTY\n+)+/, "").replace(/(?:\n+INKFOLDEMPTY)+\s*$/, "");
+  md = md.replace(/^INKFOLDEMPTY$/gm, "&nbsp;");
+  md = md.replace(/(?:---pagebreak---\n+){2,}/g, "---pagebreak---\n\n").replace(/^---pagebreak---\n+/, "");
   md = md.replace(/^INKFOLDTOCMARKER$/m, "::: toc\n:::");
   md = md.replace(/INKFOLDFNREF(\d+)END/g, "[^$1]");
   // Massa línies buides seguides (paràgrafs buits de Word).
@@ -92,6 +183,17 @@ function makeTurndown() {
       const n = Math.max(...cells.map((r) => r.length), 1);
       const line = (r: string[]) => `| ${Array.from({ length: n }, (_, i) => r[i] || " ").join(" | ")} |`;
       return `\n\n${line(cells[0])}\n| ${Array.from({ length: n }, () => "---").join(" | ")} |\n${cells.slice(1).map(line).join("\n")}\n\n`;
+    },
+  });
+  // Paràgrafs i títols alineats (centrats a la portada, per exemple): bloc `::: align=…` d'Inkfold.
+  td.addRule("aligned", {
+    filter: (node) => /^(P|H[1-6])$/.test(node.nodeName) && !!(node as HTMLElement).getAttribute("data-align") && !(node as HTMLElement).querySelector("img"),
+    replacement: (content, node) => {
+      const el = node as HTMLElement;
+      const c = content.trim();
+      if (!c) return "";
+      const md = /^H[1-6]$/.test(el.nodeName) ? `${"#".repeat(+el.nodeName[1])} ${c}` : c;
+      return `\n\n::: align=${el.getAttribute("data-align")}\n${md}\n:::\n\n`;
     },
   });
   // Subratllat i ratllat: el subratllat no és Markdown; es deixa el text. El ratllat, amb ~~.
@@ -116,7 +218,10 @@ function makeTurndown() {
     replacement: (_c, node) => {
       const el = node as HTMLImageElement;
       const alt = (el.getAttribute("alt") || "").replace(/[[\]\\\n]/g, " ").trim();
-      return `\n\n![${alt}](${el.getAttribute("src") || ""})\n\n`;
+      // Alineació del paràgraf de Word (a Inkfold, una imatge va centrada si no es diu res).
+      const al = el.getAttribute("data-align");
+      const title = al === "right" ? ' "dreta"' : al === "left" ? ' "esquerra"' : "";
+      return `\n\n![${alt}](${el.getAttribute("src") || ""}${title})\n\n`;
     },
   });
   return td;
@@ -129,6 +234,7 @@ export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
     // Al navegador (l'app) mammoth llegeix `arrayBuffer`; a Node (les proves), `buffer`.
     { arrayBuffer: buf, buffer: buf } as unknown as { arrayBuffer: ArrayBuffer },
     {
+      ignoreEmptyParagraphs: false,
       styleMap: ["p[style-name='Title'] => h1.doc-title:fresh", "p[style-name='Títol'] => h1.doc-title:fresh", "p[style-name='Subtitle'] => h2:fresh", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Intense Quote'] => blockquote > p:fresh", "r[style-name='Strong'] => strong"],
       convertImage: mammoth.images.imgElement(async (img) => {
         const data = await img.read("base64");
@@ -139,7 +245,7 @@ export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
       }),
     },
   );
-  const { markdown, title } = htmlToMarkdown(result.value);
+  const { markdown, title } = htmlToMarkdown(result.value, await readLayout(buf));
   const warnings = result.messages.filter((m) => m.type === "warning").map((m) => m.message);
   return { markdown, title, images, warnings };
 }
