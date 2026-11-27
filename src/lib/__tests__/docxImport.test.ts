@@ -46,7 +46,9 @@ describe("Importar Word", () => {
 describe("Portada de Word", () => {
   it("conserva l'alineació, l'espai buit de la portada i el salt de pàgina", async () => {
     const r = await docxToMarkdown(buf("portada.docx"));
-    expect(r.markdown).toContain("::: align=center\nGrau en Enginyeria Informàtica\n:::");
+    // Mides: 13 pt i 16 pt sobre una lletra normal d'11 pt (docx fa servir 11 pt per defecte).
+    expect(r.markdown).toContain('::: align=center\n<span style="font-size:1.2em">Grau en Enginyeria Informàtica</span>\n:::');
+    expect(r.markdown).toContain('<span style="font-size:1.45em">Tryvo: planificació col·laborativa de viatges</span>');
     expect(r.markdown).toContain("::: align=right\nAutor: Albert Mora Costillo\n:::");
     expect(r.markdown).toMatch(/&nbsp;/);
     expect(r.markdown).toMatch(/Curs Acadèmic: 2026-2027\n:::\n\n---pagebreak---\n\n# Introducció/);

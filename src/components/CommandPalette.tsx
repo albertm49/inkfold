@@ -69,6 +69,8 @@ export function CommandPalette() {
           },
         },
         { id: "color", label: "Color del text i ressaltat…", group: "Text", icon: "type", run: () => s.setInspector("format") },
+        ...([[0.8, "petita"], [1.25, "gran"], [1.6, "molt gran"], [2.2, "enorme"]] as const).map(([v, l]) => ({ id: `fs-${v}`, label: `Mida del text: ${l}`, group: "Text", icon: "type", run: () => ch().setFontSize(v).run() })),
+        { id: "fs-1", label: "Mida del text: normal", group: "Text", icon: "type", run: () => ch().unsetFontSize().run() },
         { id: "uncolor", label: "Treu el color i el ressaltat de la selecció", group: "Text", icon: "x", run: () => ch().unsetTextColor().unsetHighlight().run() },
         { id: "a-left", label: "Alinea a l'esquerra", group: "Text", hint: "⌘⇧L", icon: "alignLeft", run: () => ch().setTextAlign("left").run() },
         { id: "a-center", label: "Centra el text", group: "Text", hint: "⌘⇧E", icon: "alignCenter", run: () => ch().setTextAlign("center").run() },

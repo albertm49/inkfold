@@ -16,6 +16,10 @@ declare module "@tiptap/core" {
       setHighlight: (color: string) => ReturnType;
       unsetHighlight: () => ReturnType;
     };
+    fontSize: {
+      setFontSize: (em: number) => ReturnType;
+      unsetFontSize: () => ReturnType;
+    };
   }
 }
 
@@ -162,3 +166,84 @@ export const DEFAULT_HIGHLIGHT = "#f3de9c";
 export const TEXT_COLORS = ["#2c2721", "#47705f", "#5f7896", "#8a6e93", "#b06c62", "#b5873a", "#a8322d"];
 /** Ressaltats clars, perquè el text de sobre sempre es llegeixi. */
 export const HIGHLIGHTS = ["#f3de9c", "#dce7df", "#f3d9d1", "#dbe4ef", "#e9dff0"];
+
+/* ---------- Mida del text ---------- */
+// La mida va en «em», en proporció a la lletra del document: si a la pestanya Pàgina passes de 11 a 12 pt,
+// el text gran es fa gran en proporció. Al Markdown: <span style="font-size:1.4em">text</span>.
+
+/** Mides que es poden triar (en proporció a la lletra del document). */
+export const FONT_SIZES: [number, string][] = [
+  [0.8, "Petita"],
+  [1.25, "Gran"],
+  [1.6, "Molt gran"],
+  [2.2, "Enorme"],
+];
+
+/** «1.4em», «140%» o «14pt» (respecte d'una base) → proporció entre 0,5 i 4, arrodonida a 0,05. */
+export function toEm(v: string | null | undefined, basePt = 11.5): number | null {
+  const m = /^\s*([\d.]+)\s*(em|rem|%|pt|px)?\s*$/i.exec(v ?? "");
+  if (!m) return null;
+  let n = parseFloat(m[1]);
+  const u = (m[2] || "em").toLowerCase();
+  if (u === "%") n /= 100;
+  else if (u === "pt") n /= basePt;
+  else if (u === "px") n /= (basePt * 96) / 72;
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const r = Math.round(Math.min(4, Math.max(0.5, n)) * 20) / 20;
+  return r === 1 ? null : r;
+}
+
+export const FontSize = Mark.create({
+  name: "fontSize",
+  priority: 1090,
+
+  addAttributes() {
+    return { size: { default: null } };
+  },
+
+  parseHTML() {
+    return [
+      {
+        tag: "span[style]",
+        getAttrs: (el) => {
+          const v = toEm((el as HTMLElement).style.fontSize);
+          return v ? { size: v } : false;
+        },
+      },
+    ];
+  },
+
+  renderHTML({ mark }) {
+    return ["span", { "data-fs": String(mark.attrs.size), style: `font-size:${mark.attrs.size}em` }, 0];
+  },
+
+  markdownTokenizer: {
+    name: "fontSize",
+    level: "inline" as const,
+    start: (src: string) => src.search(/<span\s+style\s*=\s*"\s*font-size/i),
+    tokenize: (src: string, _t: MarkdownToken[], lexer: { inlineTokens: (s: string) => MarkdownToken[] }) => {
+      const m = /^<span\s+style\s*=\s*"\s*font-size\s*:\s*([^";]+?)\s*;?\s*"\s*>/i.exec(src);
+      if (!m) return undefined;
+      const size = toEm(m[1]);
+      if (!size) return undefined;
+      const end = matchClose(src, m[0].length, "span");
+      if (end < 0) return undefined;
+      return { type: "fontSize", raw: src.slice(0, end + 7), size, tokens: lexer.inlineTokens(src.slice(m[0].length, end)) } as never;
+    },
+  },
+  parseMarkdown: (token, h) => h.applyMark("fontSize", h.parseInline((token as MarkdownToken & { tokens?: MarkdownToken[] }).tokens || []), { size: (token as MarkdownToken & { size?: number }).size }),
+  renderMarkdown: (node, h) => `<span style="font-size:${node.attrs?.size}em">${h.renderChildren(node)}</span>`,
+
+  addCommands() {
+    return {
+      setFontSize:
+        (em) =>
+        ({ commands }) =>
+          em && em !== 1 ? commands.setMark(this.name, { size: Math.round(em * 20) / 20 }) : commands.unsetMark(this.name, { extendEmptyMarkRange: true }),
+      unsetFontSize:
+        () =>
+        ({ commands }) =>
+          commands.unsetMark(this.name, { extendEmptyMarkRange: true }),
+    };
+  },
+});

@@ -1,7 +1,7 @@
 // Color i ressaltat del text seleccionat. El mateix control surt a la barra flotant i a la pestanya Format.
 import type { Editor as TEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
-import { HIGHLIGHTS, TEXT_COLORS } from "../editor/color";
+import { FONT_SIZES, HIGHLIGHTS, TEXT_COLORS } from "../editor/color";
 import { ColorField, useRecentColors } from "./PagePanel";
 
 export function useSelectionColors(editor: TEditor) {
@@ -10,6 +10,7 @@ export function useSelectionColors(editor: TEditor) {
     selector: ({ editor: e }) => ({
       color: (e.getAttributes("textColor").color as string | undefined) ?? "",
       hl: (e.getAttributes("highlight").color as string | undefined) ?? "",
+      size: Number(e.getAttributes("fontSize").size) || 1,
     }),
   });
 }
@@ -21,6 +22,17 @@ export function SelectionColors({ editor }: { editor: TEditor }) {
   const c = () => editor.chain();
   return (
     <>
+      <div className="pgroup">
+        <span className="plabel">Mida del text</span>
+        <div className="seg sm fs-seg" role="group" aria-label="Mida del text seleccionat">
+          {[[0.8, "Petita"], [1, "Normal"], ...FONT_SIZES.slice(1)].map(([v, l]) => (
+            <button key={v} type="button" className={st.size === v ? "on" : ""} aria-pressed={st.size === v} title={`${l} (${Math.round(Number(v) * 100)} % de la lletra del document)`} onClick={() => c().focus().setFontSize(Number(v)).run()}>
+              {l}
+            </button>
+          ))}
+        </div>
+        {!FONT_SIZES.some(([v]) => v === st.size) && st.size !== 1 && <span className="hint">Mida actual: {Math.round(st.size * 100)} % de la lletra del document.</span>}
+      </div>
       <div className="pgroup">
         <div className="cp-head">
           <span className="plabel">Color del text</span>

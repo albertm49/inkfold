@@ -30,7 +30,7 @@ import { footerText, GAP, headerText, layoutBlocks, MM, pageBox, readPage, slotS
 import { buildPages, exportHtml, mountForPrint, pageVars, type PageSource } from "../lib/print";
 import { PAGE_CSS } from "../lib/pageCss";
 import { ExportDialog, type ExportOpts } from "./ExportDialog";
-import { Highlight, TextColor } from "../editor/color";
+import { FontSize, Highlight, TextColor } from "../editor/color";
 import { SelectionColors } from "./TextColor";
 import { cachedAsset, Image, primeAsset, resolveAsset, setAssetResolver, Signature, type ImgAlign, type SigAttrs } from "../editor/media";
 import { SignatureDialog, type SigResult } from "./SignatureDialog";
@@ -158,6 +158,7 @@ export function Editor() {
       TableKit.configure({ table: { resizable: false } }),
       WikiLink,
       TextColor,
+      FontSize,
       Highlight,
       Image,
       Signature,

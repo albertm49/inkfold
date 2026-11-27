@@ -144,6 +144,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       else if (m.type.name === "code") s.mono = true;
       else if (m.type.name === "textColor" && m.attrs.color) s.color = hex(String(m.attrs.color));
       else if (m.type.name === "highlight" && m.attrs.color) s.shade = hex(String(m.attrs.color));
+      else if (m.type.name === "fontSize" && Number(m.attrs.size)) s.size = Math.round((base.size ?? size) * Number(m.attrs.size));
     }
     return s;
   };

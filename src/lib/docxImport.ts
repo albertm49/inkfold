@@ -21,7 +21,15 @@ const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "
 const cellText = (s: string) => s.replace(/\n+/g, " ").replace(/\|/g, "\\|").trim();
 
 /** El que mammoth no conserva i llegim directament del document.xml: alineació i salts de pàgina de cada paràgraf. */
-export type ParaLayout = { text: string; align: "center" | "right" | "justify" | "left" | null; breakBefore: boolean; breakAfter: boolean; image: boolean };
+export type ParaLayout = {
+  text: string;
+  align: "center" | "right" | "justify" | "left" | null;
+  breakBefore: boolean;
+  breakAfter: boolean;
+  image: boolean;
+  /** Mida de la lletra respecte del text normal del document (1 = igual). */
+  size: number;
+};
 
 const norm = (t: string) => t.replace(/\s+/g, " ").trim();
 
@@ -37,6 +45,33 @@ export async function readLayout(buf: ArrayBuffer): Promise<ParaLayout[]> {
     const out: ParaLayout[] = [];
     const kids = (el: Element) => [...el.children];
     const attr = (el: Element | undefined, n: string) => el?.getAttribute("w:" + n) ?? el?.getAttribute(n) ?? null;
+    const child = (el: Element | undefined, tag: string) => (el ? kids(el).find((x) => x.tagName === tag) : undefined);
+    const szOf = (rPr: Element | undefined) => {
+      const v = parseInt(attr(child(rPr, "w:sz"), "val") ?? "", 10);
+      return Number.isFinite(v) && v > 0 ? v : null;
+    };
+    // Mides dels estils (en mitjos punts), seguint «basat en», i la del text normal.
+    const styleSz = new Map<string, number | null>();
+    const styleBase = new Map<string, string>();
+    let defSz = 22;
+    const stylesXml = await zip.file("word/styles.xml")?.async("string");
+    if (stylesXml) {
+      const sd = new DOMParser().parseFromString(stylesXml, "application/xml");
+      const dd = sd.getElementsByTagName("w:rPrDefault")[0];
+      defSz = szOf(child(dd, "w:rPr")) ?? defSz;
+      for (const st of [...sd.getElementsByTagName("w:style")]) {
+        if (attr(st, "type") !== "paragraph") continue;
+        const id = attr(st, "styleId") ?? "";
+        styleSz.set(id, szOf(child(st, "w:rPr")));
+        const b = attr(child(st, "w:basedOn"), "val");
+        if (b) styleBase.set(id, b);
+      }
+    }
+    const sizeOfStyle = (id: string | null, depth = 0): number | null => {
+      if (!id || depth > 10) return null;
+      return styleSz.get(id) ?? sizeOfStyle(styleBase.get(id) ?? null, depth + 1);
+    };
+    const normal = sizeOfStyle("Normal") ?? defSz;
     const walk = (el: Element) => {
       for (const c of kids(el)) {
         if (c.tagName === "w:sdt") {
@@ -64,7 +99,15 @@ export async function readLayout(buf: ArrayBuffer): Promise<ParaLayout[]> {
               else breakBefore = true;
             }
           }
-          out.push({ text: norm(text), align, breakBefore, breakAfter, image: c.getElementsByTagName("w:drawing").length > 0 || c.getElementsByTagName("w:pict").length > 0 });
+          // La mida més gran del text del paràgraf (format directe), o la del seu estil, o la normal.
+          let sz: number | null = null;
+          for (const r of kids(c).flatMap((x) => (x.tagName === "w:r" ? [x] : x.tagName === "w:hyperlink" ? kids(x).filter((y) => y.tagName === "w:r") : []))) {
+            if (![...r.getElementsByTagName("w:t")].some((t) => (t.textContent ?? "").trim())) continue;
+            const v = szOf(child(r, "w:rPr"));
+            if (v && (!sz || v > sz)) sz = v;
+          }
+          sz ??= szOf(child(pPr, "w:rPr")) ?? sizeOfStyle(attr(child(pPr, "w:pStyle"), "val")) ?? normal;
+          out.push({ text: norm(text), align, breakBefore, breakAfter, image: c.getElementsByTagName("w:drawing").length > 0 || c.getElementsByTagName("w:pict").length > 0, size: sz / normal });
         }
       }
     };
@@ -99,6 +142,13 @@ export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markd
       cur = k + 1;
       const L = layout[k];
       if (L.align && L.align !== "left") el.setAttribute("data-align", L.align);
+      // Text més gran o més petit que el normal (només paràgrafs: els títols ja tenen la seva mida).
+      if (el.tagName === "P" && t && (L.size >= 1.15 || L.size <= 0.87)) {
+        const span = doc.createElement("span");
+        span.setAttribute("data-fs", String(Math.round(Math.min(4, Math.max(0.5, L.size)) * 20) / 20));
+        span.append(...el.childNodes);
+        el.append(span);
+      }
       if (img && L.align) el.querySelectorAll("img").forEach((i) => i.setAttribute("data-align", L.align!));
       if (L.breakBefore) el.before(Object.assign(doc.createElement("p"), { textContent: "INKFOLDPAGEBREAK" }));
       if (L.breakAfter) el.after(Object.assign(doc.createElement("p"), { textContent: "INKFOLDPAGEBREAK" }));
@@ -210,6 +260,10 @@ function makeTurndown() {
       const body = content.replace(/^\n+/, "").replace(/\n+$/, "\n").replace(/\n/gm, `\n${" ".repeat(prefix.length)}`);
       return prefix + body + (node.nextSibling && !/\n$/.test(body) ? "\n" : "");
     },
+  });
+  td.addRule("fontsize", {
+    filter: (node) => node.nodeName === "SPAN" && (node as HTMLElement).hasAttribute("data-fs"),
+    replacement: (c, node) => (c.trim() ? `<span style="font-size:${(node as HTMLElement).getAttribute("data-fs")}em">${c}</span>` : c),
   });
   td.addRule("strike", { filter: ["s", "del"], replacement: (c) => (c.trim() ? `~~${c}~~` : c) });
   // Imatges: la ruta definitiva es posa quan s'han desat.
