@@ -1,31 +1,32 @@
 <p align="center">
-  <img src="src-tauri/icons/inkfold.svg" width="96" alt="Logo de Inkfold">
+  <img src="src-tauri/icons/inkfold.svg" width="96" alt="Inkfold logo">
 </p>
 
 <h1 align="center">Inkfold</h1>
 
-<p align="center">Un procesador de textos de escritorio que guarda tus documentos como archivos Markdown en tu propia carpeta.</p>
+<p align="center">A desktop word processor that keeps your documents as Markdown files in your own folder.</p>
 
 ---
 
-Escribe sin distracciones en la vista **Flujo** o mira el documento paginado, tal como saldrá impreso, en la vista **Página**. Exporta a PDF, Word, HTML o Markdown.
+Write without distractions in **Flow** view, or see the document paginated, exactly as it will print, in **Page** view. Export to PDF, Word, HTML or Markdown.
 
-## Funciones
+## Features
 
-- Editor con tablas, imágenes, firmas, notas al pie, citas y bibliografía, índice automático, columnas y comentarios.
-- Plantillas de página, márgenes, encabezado y pie, y paginación exacta.
-- Historial de versiones de cada documento.
-- IA con Claude: corrige según el idioma, ayuda a redactar y propone un diseño.
-- Tus archivos son `.md` normales: puedes abrirlos con cualquier editor.
+- Editor with tables, images (with text wrapping or placed freely on the page), signatures, footnotes, citations and bibliography (APA, Chicago, numeric; BibTeX and DOI import), automatic table of contents, columns and comments.
+- Page templates, margins, header and footer, newspaper-style columns and exact pagination.
+- Knowledge network: `[[links]]` between documents, backlinks, a library graph and typed properties.
+- Version history for every document.
+- AI with Claude: language-aware proofreading, writing help and design proposals.
+- Your files are plain `.md`: open them with any editor (they work in Obsidian too).
 
-## Cómo arrancarlo
+## Getting started
 
-Necesitas Node 20+ y Rust.
+You need Node 20+ and Rust.
 
 ```bash
 npm install
-npm run tauri dev     # desarrollo
-npm run tauri build   # instalador para Mac o Windows
+npm run tauri dev     # development
+npm run tauri build   # installer for Mac or Windows
 ```
 
-Hecho con Tauri 2, React y Tiptap.
+Built with Tauri 2, React and Tiptap.

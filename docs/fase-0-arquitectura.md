@@ -189,8 +189,8 @@ Coses que el mockup ja ensenya i que s'han de construir, perquè no depenguin de
 |---|---|
 | 0 | Arquitectura, stack i mockups (v1 i v2) ✓ |
 | 1 | Nucli: biblioteca de fitxers, editor ric (vista Flux), notes ràpides, cerca a la carpeta ✓ |
-| 2 | ← **ara** · **Pàgina i exportació:** vista de pàgina editable, estils i plantilles, marges, capçaleres i peus, taules robustes, índex, notes, bibliografia, signatura visual (dibuixada i reutilitzable), imatges, colors amb hex i comptagotes, dues columnes, PDF, Word, Markdown i HTML, versions i comentaris |
-| 3 | Xarxa de coneixement: `[[enllaços]]`, backlinks, graf, propietats |
+| 2 | ✓ **Pàgina i exportació:** vista de pàgina editable, estils i plantilles, marges, capçaleres i peus, taules robustes, índex, notes, bibliografia, signatura visual (dibuixada i reutilitzable), imatges, colors amb hex i comptagotes, dues columnes, PDF, Word, Markdown i HTML, versions i comentaris |
+| 3 | ✓ Xarxa de coneixement: `[[enllaços]]`, backlinks, graf, propietats (27/11/2026; vegeu `docs/ESTAT.md`) |
 | 4 | Correctors i IA amb revisió en *diff*, retoc d'imatges amb IA, cerca semàntica |
 | 5 | Excel i gràfics enllaçats, signatura digital amb certificat, rendiment i dreceres completes |
 
