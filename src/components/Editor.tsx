@@ -26,7 +26,7 @@ import { setListCuts } from "../editor/listblock";
 import { Bibliography, Citation, citedIds, citeItemsOf, setCiteData } from "../editor/citation";
 import { CiteDialog, type CiteResult } from "./CiteDialog";
 import { localStamp } from "./VersionsPanel";
-import { readRefs, type CiteItem } from "../lib/cite";
+import { libraryRefs, readRefs, type CiteItem } from "../lib/cite";
 import { measureBlocks, Pagination, resetSpacerCache, setSpacers, type Shift, type Spacer } from "../editor/pagination";
 import { footerText, GAP, headerText, layoutBlocks, MM, pageBox, readPage, slotShift, spacersFor, type Layout, type PageCfg } from "../lib/page";
 import { buildPages, exportHtml, mountForPrint, pageVars, type PageSource } from "../lib/print";
@@ -2115,6 +2115,7 @@ export function Editor() {
           rawRefs={Array.isArray(front.references) ? (front.references as Record<string, unknown>[]) : []}
           initial={citeDlg.items}
           cited={citedElsewhere(citeDlg.items)}
+          others={libraryRefs(linkIdx?.docs.map((d) => ({ path: d.path, title: d.title, references: d.props.references })) ?? [], loaded, refs)}
           onClose={() => {
             setCiteDlg(null);
             editor?.commands.focus();

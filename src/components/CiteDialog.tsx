@@ -1,7 +1,8 @@
 // Diàleg de citació: tria una o més fonts del document (amb la pàgina, si cal) o n'afegeix una de nova.
-// Les fonts es desen al frontmatter del document (`references:`), en format CSL.
+// Les fonts es desen al frontmatter del document (`references:`), en format CSL. Les fonts dels altres documents
+// de la biblioteca també surten (a part): triar-ne una la copia a aquest document.
 import { useMemo, useState } from "react";
-import { authorsShort, bibEntry, fetchDoi, newRefId, parseBibtex, readRefs, REF_TYPES, toCsl, type CiteItem, type Name, type Ref, type RefType } from "../lib/cite";
+import { authorsShort, bibEntry, fetchDoi, newRefId, parseBibtex, readRefs, refKey, REF_TYPES, toCsl, type CiteItem, type LibraryRef, type Name, type Ref, type RefType } from "../lib/cite";
 import { fold } from "../lib/doc";
 import { t } from "../i18n";
 import { Dialog } from "./Dialog";
@@ -100,6 +101,7 @@ export function CiteDialog({
   rawRefs,
   initial,
   cited,
+  others = [],
   onClose,
   onDone,
   onRemove,
@@ -110,6 +112,8 @@ export function CiteDialog({
   initial: CiteItem[] | null;
   /** Claus citades en altres llocs del document (no es poden eliminar). */
   cited: Set<string>;
+  /** Fonts dels altres documents de la biblioteca (vegeu `libraryRefs`). */
+  others?: LibraryRef[];
   onClose: () => void;
   onDone: (r: CiteResult) => void;
   onRemove?: () => void;
@@ -118,8 +122,8 @@ export function CiteDialog({
   const [raw, setRaw] = useState<Record<string, unknown>[]>(rawRefs);
   const [picked, setPicked] = useState<CiteItem[]>(initial ?? []);
   const [q, setQ] = useState("");
-  // Sense fonts, el formulari s'obre directament.
-  const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length ? null : { id: null, d: emptyDraft });
+  // Sense fonts (ni al document ni a la resta de la biblioteca), el formulari s'obre directament.
+  const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length || others.length ? null : { id: null, d: emptyDraft });
   const changed = raw !== rawRefs;
   /** Importar fonts: per DOI (doi.org) o des d'un fitxer BibTeX (Zotero, Mendeley…). */
   const [imp, setImp] = useState<{ doi: string; bib: string; busy: boolean; msg: string; err: boolean } | null>(null);
@@ -165,6 +169,16 @@ export function CiteDialog({
     if (!f) return list;
     return list.filter((r) => fold(`${r.author.map(nameLine).join(" ")} ${r.year ?? ""} ${r.title} ${r.container ?? ""} ${r.id}`, true, false).includes(f));
   }, [list, q]);
+
+  // Les dels altres documents que encara no s'han afegit a aquest, filtrades per la cerca.
+  const shownOthers = useMemo(() => {
+    const mine = new Set(list.map(refKey));
+    const f = fold(q.trim(), true, false);
+    return others
+      .filter((o) => !mine.has(refKey(o.ref)))
+      .filter((o) => !f || fold(`${o.ref.author.map(nameLine).join(" ")} ${o.ref.year ?? ""} ${o.ref.title} ${o.ref.container ?? ""} ${o.from}`, true, false).includes(f))
+      .slice(0, 50);
+  }, [others, list, q]);
 
   const toggle = (id: string) => setPicked((p) => (p.some((x) => x.id === id) ? p.filter((x) => x.id !== id) : [...p, { id }]));
   const setLoc = (id: string, locator: string) => setPicked((p) => p.map((x) => (x.id === id ? { id, ...(locator ? { locator } : {}) } : x)));
@@ -276,7 +290,7 @@ export function CiteDialog({
               )}
             </div>
             <div className="mfoot-r">
-              {list.length > 0 && (
+              {(list.length > 0 || others.length > 0) && (
                 <button className="btn ghost" onClick={() => setForm(null)}>
                   {t("Torna a la llista")}
                 </button>
@@ -366,8 +380,31 @@ export function CiteDialog({
                 </div>
               );
             })}
-            {!shown.length && <p className="hint">{q.trim() ? t("Cap font no coincideix amb «{q}».", { q }) : t("Encara no hi ha cap font. Afegeix-ne una de nova o importa-la.")}</p>}
+            {!shown.length && <p className="hint">{q.trim() ? t("Cap font no coincideix amb «{q}».", { q }) : others.length ? t("Aquest document encara no té cap font. Tria'n una d'altres documents, afegeix-ne una de nova o importa-la.") : t("Encara no hi ha cap font. Afegeix-ne una de nova o importa-la.")}</p>}
           </div>
+          {shownOthers.length > 0 && (
+            <div className="cite-list cite-others" role="group" aria-labelledby="citeOthers">
+              <span className="plabel" id="citeOthers">
+                {t("Fonts d'altres documents")}
+              </span>
+              {shownOthers.map((o) => (
+                <div key={refKey(o.ref)} className="cite-row">
+                  <button type="button" className="cite-pick" title={t("Afegeix-la a aquest document i cita-la")} onClick={() => addImported([o.raw])}>
+                    <span className="cite-box cite-add" aria-hidden="true">
+                      <Icon name="plus" />
+                    </span>
+                    <span className="cite-txt">
+                      <b>
+                        {authorsShort(o.ref)} · {o.ref.year ?? t("s. d.")}
+                      </b>
+                      <span>{o.ref.title || t("Sense títol")}</span>
+                      <small>{t("A «{doc}»", { doc: o.from })}</small>
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           {picked.length > 0 && (
             <div className="cite-picked">
               <span className="plabel">{t("Pàgina o lloc (opcional)")}</span>

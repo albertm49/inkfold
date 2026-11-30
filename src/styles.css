@@ -607,6 +607,10 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .cite-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 13px; line-height: 1.4; }
 .cite-txt b { font-weight: 600; }
 .cite-txt span { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite-txt small { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite-others { margin-top: 10px; max-height: 180px; }
+.cite-others .plabel { margin: 0 0 2px 2px; }
+.cite-box.cite-add { color: var(--ink-2); border-style: dashed; }
 .cite-edit { flex: none; width: 36px; display: grid; place-items: center; color: var(--ink-3); border-left: 1px solid var(--line); border-radius: 0 9px 9px 0; }
 .cite-edit:hover { color: var(--accent); background: var(--paper); }
 .cite-edit .ic { width: 15px; height: 15px; }

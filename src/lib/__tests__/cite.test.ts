@@ -5,7 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 import { Bibliography, Citation, setCiteData } from "../../editor/citation";
 import { docMarkdown, Footnote, prepareFootnotes } from "../../editor/footnote";
-import { citeLabel, entryMarkdown, entryText, fromCslJson, locatorText, newRefId, parseBibtex, parseCite, readRefs, toCsl, yearSuffixes } from "../cite";
+import { citeLabel, libraryRefs, entryMarkdown, entryText, fromCslJson, locatorText, newRefId, parseBibtex, parseCite, readRefs, toCsl, yearSuffixes } from "../cite";
 
 const RAW = [
   { id: "ferrer2020", type: "book", author: [{ family: "Ferrer", given: "Laia Maria" }], issued: { "date-parts": [[2020]] }, title: "L'atenció lenta", publisher: "Edicions 62" },
@@ -108,6 +108,16 @@ describe("Chicago, lletres i importació", () => {
     expect(entryText(by.get("gencat")!, "vancouver")).toBe("Generalitat de Catalunya. Pla de lectura [Internet]. gencat.cat; s. d. Disponible a: https://gencat.cat/pla");
     const set = readRefs([{ id: "molts", type: "article-journal", author: ["A, Anna", "B, Bet", "C, Cesc", "D, Dani", "E, Eva", "F, Fe", "G, Gil"], issued: 2022, title: "Molts autors.", "container-title": "Rev" }]);
     expect(entryText(set[0], "vancouver")).toBe("A A, B B, C C, D D, E E, F F, et al. Molts autors. Rev. 2022.");
+  });
+  it("fonts d'altres documents, sense repetir-ne", () => {
+    const own = readRefs([RAW[0]]);
+    const docs = [
+      { path: "A.md", title: "A", references: [RAW[0], RAW[1]] },
+      { path: "B.md", title: "B", references: [{ ...RAW[1], id: "altra-clau" }, RAW[3]] },
+      { path: "Jo.md", title: "Jo", references: [RAW[2]] },
+    ];
+    const l = libraryRefs(docs, "Jo.md", own);
+    expect(l.map((x) => [x.ref.id, x.from])).toEqual([["tres", "B"], ["puig2019", "A"]]);
   });
   it("llegeix BibTeX de Zotero", () => {
     const bib = `@article{garcia2018,

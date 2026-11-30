@@ -726,5 +726,21 @@
  "A": {
   "es": "En",
   "en": "In"
+ },
+ "Fonts d'altres documents": {
+  "es": "Fuentes de otros documentos",
+  "en": "Sources from other documents"
+ },
+ "Afegeix-la a aquest document i cita-la": {
+  "es": "Añádela a este documento y cítala",
+  "en": "Add it to this document and cite it"
+ },
+ "A «{doc}»": {
+  "es": "En «{doc}»",
+  "en": "In “{doc}”"
+ },
+ "Aquest document encara no té cap font. Tria'n una d'altres documents, afegeix-ne una de nova o importa-la.": {
+  "es": "Este documento aún no tiene ninguna fuente. Elige una de otros documentos, añade una nueva o impórtala.",
+  "en": "This document has no sources yet. Pick one from other documents, add a new one or import it."
  }
 }

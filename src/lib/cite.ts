@@ -561,3 +561,31 @@ export async function fetchDoi(doi: string, taken: Iterable<string>): Promise<Re
   if (!res.ok) throw new Error(t("doi.org ha respost amb un error ({status}).", { status: res.status }));
   return fromCslJson((await res.json()) as Record<string, unknown>, taken);
 }
+
+/* ---------- Fonts d'altres documents ---------- */
+
+/** Clau per reconèixer la mateixa font en documents diferents: el DOI o, si no en té, autors, any i títol. */
+export function refKey(r: Ref): string {
+  if (r.doi) return "doi:" + r.doi.toLowerCase();
+  const words = (x: string) => fold(x).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return `${words(r.author.map((a) => a.literal ?? a.family ?? "").join(" "))}|${r.year ?? ""}|${words(r.title)}`;
+}
+
+export type LibraryRef = { ref: Ref; raw: Record<string, unknown>; from: string };
+
+/** Les fonts dels altres documents de la biblioteca, sense repetir-ne cap ni les que ja té aquest document.
+ *  Cada document continua tenint les seves fonts al seu frontmatter: triar-ne una la copia al document actual. */
+export function libraryRefs(docs: { path: string; title: string; references: unknown }[], current: string | null, own: Ref[]): LibraryRef[] {
+  const seen = new Set(own.map(refKey));
+  const out: LibraryRef[] = [];
+  for (const d of docs) {
+    if (d.path === current) continue;
+    for (const r of readRefs(d.references)) {
+      const k = refKey(r);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ ref: r, raw: r.raw, from: d.title });
+    }
+  }
+  return out.sort((a, b) => fold(authorsShort(a.ref)).localeCompare(fold(authorsShort(b.ref)), "ca"));
+}
