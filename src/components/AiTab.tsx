@@ -7,6 +7,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
 import { AI_LANGS, AiError, currentModel, keyLooksLike, verifyKey, currentProvider, designDocument, listModels, modelLabel, PROVIDERS, reviewText, setModel, setProvider, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type Provider, type WriteAction } from "../lib/ai";
 import { api, errMsg } from "../lib/api";
+import { LtError, ltReview } from "../lib/langtool";
 import type { PageCfg } from "../lib/page";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
@@ -102,7 +103,17 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
   };
 
   if (hasKey == null) return <p className="hint">Carregant…</p>;
-  if (!hasKey) return <Connect provider={provider} onProvider={choose} onDone={() => setHasKey(true)} />;
+  if (!hasKey)
+    return (
+      <div className="aitab">
+        <h3 className="psec">Revisa sense clau</h3>
+        <p className="hint">L'ortografia i la gramàtica es poden revisar sense cap compte, amb LanguageTool (gratuït; regles de català de Softcatalà). El text s'envia a languagetool.org.</p>
+        <Review editor={editor} engine="lt" />
+        <div className="aisep">
+          <Connect provider={provider} onProvider={choose} onDone={() => setHasKey(true)} />
+        </div>
+      </div>
+    );
   return (
     <div className="aitab">
       <div className="seg sm" role="tablist" aria-label="Què vols fer amb la IA">
@@ -118,7 +129,7 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
           </button>
         ))}
       </div>
-      {mode === "review" && <Review editor={editor} />}
+      {mode === "review" && <Review editor={editor} engine="choose" />}
       {mode === "write" && <Write editor={editor} />}
       {mode === "design" && <Design editor={editor} cfg={cfg} onPage={onPage} title={title} />}
       <ServiceFoot provider={provider} onProvider={choose} onDisconnect={() => void api.aiKeySet("", provider).then(() => setHasKey(false))} />
@@ -288,7 +299,9 @@ export function useBusy() {
 
 /* ---------- Revisa ---------- */
 
-function Review({ editor }: { editor: TEditor }) {
+function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "choose" }) {
+  const [eng, setEng] = useState<"ai" | "lt">(() => (fixed === "lt" ? "lt" : localStorage.getItem("inkfold.ai.reviewEngine") === "lt" ? "lt" : "ai"));
+  const engine = fixed === "lt" ? "lt" : eng;
   const [lang, setLang] = useState<AiLang>(() => (localStorage.getItem("inkfold.ai.lang") as AiLang) || "auto");
   const [style, setStyle] = useState(false);
   const [scope, setScope] = useState<"sel" | "para" | "doc">(editor.state.selection.empty ? "para" : "sel");
@@ -302,7 +315,14 @@ function Review({ editor }: { editor: TEditor }) {
       setError("No hi ha text per revisar aquí.");
       return;
     }
-    const r = await run(() => reviewText(text, lang, style));
+    const r = await run(async () => {
+      if (engine === "ai") return reviewText(text, lang, style);
+      try {
+        return await ltReview(text, lang, style);
+      } catch (e) {
+        throw e instanceof LtError ? new AiError("other", e.message) : e;
+      }
+    });
     if (r) setResult({ language: r.language, edits: r.edits.map((e) => ({ ...e, state: "open" })), range });
   };
 
@@ -335,6 +355,34 @@ function Review({ editor }: { editor: TEditor }) {
   const open = result?.edits.filter((e) => e.state === "open").length ?? 0;
   return (
     <div className="aisec">
+      {fixed === "choose" && (
+        <div className="seg sm" role="radiogroup" aria-label="Amb què es revisa">
+          {(
+            [
+              ["ai", "Amb la IA"],
+              ["lt", "Amb LanguageTool (gratuït)"],
+            ] as const
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={engine === k}
+              className={engine === k ? "on" : ""}
+              onClick={() => {
+                setEng(k);
+                setResult(null);
+                try {
+                  localStorage.setItem("inkfold.ai.reviewEngine", k);
+                } catch {
+                  /* ignorat */
+                }
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="airow">
         <label className="field-l" htmlFor="aiLang">
           Idioma

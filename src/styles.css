@@ -1006,3 +1006,4 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 @media (prefers-reduced-motion: reduce) { .ptr { animation: none !important; } }
 .ctx-body .seg + .hint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
 .presenter.spk-win { position: fixed; }
+.aisep { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 6px; }

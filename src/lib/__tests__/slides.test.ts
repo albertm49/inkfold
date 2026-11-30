@@ -101,3 +101,12 @@ describe("blocs dins de caixes", () => {
     expect(r[2].boxes[0].md).toBe("::: align=right\nsense tancar\n:::");
   });
 });
+
+import { withContext } from "../langtool";
+describe("LanguageTool: context dels canvis", () => {
+  it("amplia l'error amb les paraules del costat", () => {
+    expect(withContext("Avui fa molt calor a casa.", 13, 5, "calor")).toEqual({ original: "molt calor a", replacement: "molt calor a" });
+    expect(withContext("Hola, com estas?", 10, 5, "estàs")).toEqual({ original: "com estas?", replacement: "com estàs?" });
+    expect(withContext("u\ndos", 2, 3, "Dos")).toEqual({ original: "dos", replacement: "Dos" });
+  });
+});

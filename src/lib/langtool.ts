@@ -81,3 +81,69 @@ export function setSpellPrefs(p: { on: boolean; lang: LtLang }) {
 /** Tipus d'error per al color del subratllat: ortografia (vermell) o la resta (gramàtica i estil, ocre). */
 export const isSpelling = (m: LtMatch) =>
   m.rule.issueType === "misspelling" || /MORFOLOGIK|SPELL|HUNSPELL|ACCENT|DIACRITIC/i.test(m.rule.id) || /^(TYPOS|DIACRITICS|CASING)$/i.test(m.rule.category?.id ?? "");
+
+/* ---------- Revisió d'un tros sencer (pestanya IA, sense clau) ---------- */
+
+export type LtEdit = { original: string; replacement: string; kind: "ortografia" | "gramàtica" | "puntuació" | "estil"; reason: string };
+const LANG_NAME: Record<string, string> = { ca: "català", es: "castellà", en: "anglès" };
+
+/** Amplia un error amb la paraula d'abans i la de després, perquè el tros sigui fàcil de trobar (i únic) al text. */
+export function withContext(text: string, off: number, len: number, rep: string): { original: string; replacement: string } {
+  let a = off;
+  let b = off + len;
+  const word = /[\p{L}\p{N}·'’-]/u;
+  // Fins a l'inici de la paraula d'abans (i el que hi ha entremig), sense passar d'un salt de línia.
+  let k = a;
+  while (k > 0 && text[k - 1] !== "\n" && !word.test(text[k - 1])) k--;
+  while (k > 0 && word.test(text[k - 1])) k--;
+  if (a - k <= 30) a = k;
+  let m = b;
+  while (m < text.length && text[m] !== "\n" && !word.test(text[m])) m++;
+  while (m < text.length && word.test(text[m])) m++;
+  if (m - b <= 30) b = m;
+  return { original: text.slice(a, b), replacement: text.slice(a, off) + rep + text.slice(off + len, b) };
+}
+
+/** Revisa amb LanguageTool (gratuït, sense clau) i torna canvis en el mateix format que la IA. */
+export async function ltReview(text: string, lang: "auto" | "ca" | "es" | "en", includeStyle: boolean): Promise<{ language: string; edits: LtEdit[] }> {
+  const lt: LtLang = lang === "ca" ? "ca-ES" : lang === "es" ? "es" : lang === "en" ? "en-US" : "auto";
+  // El servei gratuït accepta uns 20 KB per petició: es parteix per paràgrafs.
+  const chunks: { start: number; text: string }[] = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(text.length, start + 18000);
+    if (end < text.length) {
+      const cut = text.lastIndexOf("\n\n", end);
+      if (cut > start) end = cut;
+    }
+    chunks.push({ start, text: text.slice(start, end) });
+    start = end;
+  }
+  const ignore = ignoredWords();
+  const edits: LtEdit[] = [];
+  let detected = "";
+  for (const c of chunks) {
+    const body = new URLSearchParams({ text: c.text, language: lt, ...(lt === "auto" ? { preferredVariants: "ca-ES,es-ES,en-US" } : {}), level: includeStyle ? "picky" : "default" });
+    let res: Response;
+    try {
+      res = await fetch(ENDPOINT, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" } });
+    } catch {
+      throw new LtError("net", "No hi ha connexió amb LanguageTool.");
+    }
+    if (res.status === 429) throw new LtError("rate", "LanguageTool té un límit de peticions per minut. Torna-ho a provar d'aquí a una estona.");
+    if (!res.ok) throw new LtError("other", `LanguageTool ha tornat un error (${res.status}).`);
+    const j = (await res.json()) as { matches?: LtMatch[]; language?: { detectedLanguage?: { code?: string } } };
+    detected ||= j.language?.detectedLanguage?.code?.slice(0, 2) ?? "";
+    for (const m of j.matches ?? []) {
+      const rep = m.replacements[0]?.value;
+      if (rep == null) continue;
+      const bad = c.text.slice(m.offset, m.offset + m.length);
+      if (ignore.has(bad)) continue;
+      const cat = m.rule.category?.id ?? "";
+      const kind: LtEdit["kind"] = isSpelling(m) ? "ortografia" : /PUNCT|TYPOGRAPHY/i.test(cat) ? "puntuació" : /STYLE|REDUNDANCY|CLARITY/i.test(cat) || m.rule.issueType === "style" ? "estil" : "gramàtica";
+      if (kind === "estil" && !includeStyle) continue;
+      edits.push({ ...withContext(text, c.start + m.offset, m.length, rep), kind, reason: m.message });
+    }
+  }
+  return { language: LANG_NAME[detected] ?? (lang !== "auto" ? LANG_NAME[lang] : "idioma detectat"), edits };
+}
