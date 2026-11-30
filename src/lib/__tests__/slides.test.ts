@@ -69,3 +69,20 @@ describe("presentacions", () => {
     expect(readCfg(null)).toEqual({ theme: "paper", ratio: "16:9" });
   });
 });
+
+import { restoreStructure } from "../slides";
+describe("desfer canvis d'estructura", () => {
+  it("torna l'ordre i els dissenys però conserva el text escrit després", () => {
+    const a = parseSlides("# A\n\n---\n\n## B\n\n::: box x=1 y=1 w=10 h=10\ncaixa\n:::");
+    const snap = a.map((s) => ({ ...s }));
+    // Canvi d'estructura: s'inverteix l'ordre, la B passa a dues columnes i la caixa es mou.
+    let cur = [{ ...a[1], layout: "two" as const, boxes: [{ ...a[1].boxes[0], x: 50 }] }, a[0]];
+    // Després s'escriu text.
+    cur = cur.map((s) => ({ ...s, body: s.body + " nou", boxes: s.boxes.map((b) => ({ ...b, md: "caixa nova" })) }));
+    const r = restoreStructure(snap, cur);
+    expect(r.map((s) => s.title)).toEqual(["A", "B"]);
+    expect(r[1].layout).toBe("content");
+    expect(r[1].boxes[0]).toMatchObject({ x: 1, md: "caixa nova" });
+    expect(r[1].body).toBe(" nou");
+  });
+});

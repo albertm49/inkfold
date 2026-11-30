@@ -5,7 +5,7 @@ import { Placeholder } from "@tiptap/extensions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { api } from "../lib/api";
 import { folderOf, nowIso, parseDoc, serializeDoc, titleFromPath, type Front } from "../lib/doc";
-import { blankSlide, LAYOUTS, layoutOf, newId, parseSlides, readCfg, slideSize, slidesMarkdown, THEMES, type Box, type DeckCfg, type LayoutId, type Slide } from "../lib/slides";
+import { slideMarkdown, restoreStructure, blankSlide, LAYOUTS, layoutOf, newId, parseSlides, readCfg, slideSize, slidesMarkdown, THEMES, type Box, type DeckCfg, type LayoutId, type Slide } from "../lib/slides";
 import { slideExtensions } from "../editor/slideKit";
 import { primeAsset, setAssetResolver, mdSrc } from "../editor/media";
 import { useStore } from "../store";
@@ -69,11 +69,12 @@ function RegionEditor({ md, onChange, placeholder, single, className, style, onF
 
 /* ---------- Caixa lliure (es mou i es canvia de mida) ---------- */
 
-function FreeBoxEdit({ box, scale, W, H, selected, onSelect, onChange, onDelete, onFocus }: { box: Box; scale: number; W: number; H: number; selected: boolean; onSelect: () => void; onChange: (b: Partial<Box>) => void; onDelete: () => void; onFocus: (e: TEditor) => void }) {
+function FreeBoxEdit({ box, scale, W, H, selected, onSelect, onStart, onChange, onDelete, onFocus }: { box: Box; scale: number; W: number; H: number; selected: boolean; onSelect: () => void; onStart: () => void; onChange: (b: Partial<Box>) => void; onDelete: () => void; onFocus: (e: TEditor) => void }) {
   const drag = (e: React.PointerEvent, kind: "move" | "size") => {
     e.preventDefault();
     e.stopPropagation();
     onSelect();
+    onStart();
     const sx = e.clientX;
     const sy = e.clientY;
     const start = { ...box };
@@ -269,7 +270,35 @@ export function SlideEditor() {
     setFront(frontRef.current);
     schedule();
   };
-  const setCfg = (p: Partial<DeckCfg>) => setF({ slides: { ...cfg, ...p } });
+  const setCfg = (p: Partial<DeckCfg>) => setF({ slides: { ...readCfg(frontRef.current.slides), ...p } });
+
+  /* ---------- Desfer i refer (canvis d'estructura) ---------- */
+  type Snap = { slides: Slide[]; front: Front; sel: number };
+  const undoStack = useRef<Snap[]>([]);
+  const redoStack = useRef<Snap[]>([]);
+  const selRef = useRef(0);
+  selRef.current = sel;
+  const snapNow = (): Snap => ({ slides: slidesRef.current, front: frontRef.current, sel: selRef.current });
+  /** Desa l'estat d'abans d'un canvi d'estructura (afegir, moure, esborrar, dissenys, caixes, tema). */
+  const snapshot = () => {
+    undoStack.current.push(snapNow());
+    if (undoStack.current.length > 100) undoStack.current.shift();
+    redoStack.current = [];
+  };
+  const step = (from: React.MutableRefObject<Snap[]>, to: React.MutableRefObject<Snap[]>) => {
+    const snap = from.current.pop();
+    if (!snap) return false;
+    to.current.push(snapNow());
+    const next = restoreStructure(snap.slides, slidesRef.current);
+    frontRef.current = { ...frontRef.current, slides: snap.front.slides };
+    setFront(frontRef.current);
+    update(() => next);
+    setSel(Math.min(snap.sel, next.length - 1));
+    setSelBox(null);
+    return true;
+  };
+  const undo = () => step(undoStack, redoStack) || showToast("No hi ha res més per desfer");
+  const redo = () => step(redoStack, undoStack);
 
   /* ---------- Càrrega ---------- */
   useEffect(() => {
@@ -312,6 +341,8 @@ export function SlideEditor() {
   useEffect(() => {
     setSel(0);
     setSelBox(null);
+    undoStack.current = [];
+    redoStack.current = [];
   }, [current]);
 
   // Canvis de fora (un altre programa ha tocat el fitxer).
@@ -372,6 +403,7 @@ export function SlideEditor() {
     const cur = slidesRef.current[sel];
     const l = layout ?? (cur && cur.layout !== "title" ? cur.layout : "content");
     const n = blankSlide(l);
+    snapshot();
     update((s) => [...s.slice(0, sel + 1), n, ...s.slice(sel + 1)]);
     setSel(sel + 1);
     setSelBox(null);
@@ -379,6 +411,7 @@ export function SlideEditor() {
   const duplicate = (i: number) => {
     const src = slidesRef.current[i];
     const copy: Slide = { ...src, id: newId(), boxes: src.boxes.map((b) => ({ ...b, id: newId() })) };
+    snapshot();
     update((s) => [...s.slice(0, i + 1), copy, ...s.slice(i + 1)]);
     setSel(i + 1);
   };
@@ -388,15 +421,14 @@ export function SlideEditor() {
       showToast("Una presentació ha de tenir com a mínim una diapositiva");
       return;
     }
+    snapshot();
     update((s) => s.filter((_, j) => j !== i));
     setSel(Math.max(0, Math.min(i, before.length - 2)));
-    showToast("Diapositiva esborrada", "Desfés", () => {
-      update(() => before);
-      setSel(i);
-    });
+    showToast("Diapositiva esborrada (⌘Z per desfer)", "Desfés", () => void undo());
   };
   const moveSlide = (from: number, to: number) => {
     if (from === to) return;
+    snapshot();
     update((s) => {
       const a = [...s];
       const [x] = a.splice(from, 1);
@@ -412,6 +444,7 @@ export function SlideEditor() {
   const patchBox = (i: number, id: string, p: Partial<Box>) => update((s) => s.map((x, j) => (j === i ? { ...x, boxes: x.boxes.map((b) => (b.id === id ? { ...b, ...p } : b)) } : x)));
   const addBox = (md = "") => {
     const b: Box = { id: newId(), x: 30, y: 38, w: 40, h: 22, md };
+    snapshot();
     patchSlide(sel, { boxes: [...slide.boxes, b] });
     setSelBox(b.id);
   };
@@ -423,6 +456,7 @@ export function SlideEditor() {
       primeAsset(rel, await api.readAsset(pathRef.current, rel));
       const md = `![](${mdSrc(rel)})`;
       const L = layoutOf(slide.layout);
+      snapshot();
       // Al disseny «Imatge gran» (o si el cos és buit) la imatge va al cos; si no, en una caixa lliure.
       if (L.body && (!slide.body.trim() || slide.layout === "image")) setField(sel, "body", (slide.body.trim() ? slide.body.trim() + "\n\n" : "") + md);
       else if (L.body2 && !slide.body2.trim()) setField(sel, "body2", md);
@@ -455,6 +489,23 @@ export function SlideEditor() {
   useEffect(() => {
     thumbsRef.current?.querySelector(".sthumb.on")?.scrollIntoView({ block: "nearest" });
   }, [sel]);
+
+  // ⌘Z / ⌘⇧Z fora dels quadres de text: desfà o refà els canvis d'estructura (dins d'un quadre, el text).
+  const undoRef = useRef({ undo, redo });
+  undoRef.current = { undo, redo };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+      const a = document.activeElement as HTMLElement | null;
+      if (a && (a.isContentEditable || a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return;
+      if (document.querySelector(".presenter, .palette, [role=dialog]")) return;
+      e.preventDefault();
+      if (e.shiftKey) undoRef.current.redo();
+      else undoRef.current.undo();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
 
   // ⌘⏎ presenta des d'aquí; ⌘⇧⏎ des del principi.
   useEffect(() => {
@@ -493,16 +544,11 @@ export function SlideEditor() {
   const TAB_NAME = { page: "Disseny", ai: "IA", versions: "Versions" } as const;
   /** Canvis de la IA: s'apliquen de cop i es poden desfer. */
   const applyAi = (next: Slide[], c?: Partial<DeckCfg>, msg?: string) => {
-    const before = slidesRef.current;
-    const beforeFront = frontRef.current;
+    snapshot();
     if (c) setCfg(c);
     update(() => next);
     setSel((i) => Math.min(i, next.length - 1));
-    showToast(msg || "Fet", "Desfés", () => {
-      frontRef.current = beforeFront;
-      setFront(beforeFront);
-      update(() => before);
-    });
+    showToast(msg || "Fet", "Desfés", () => void undo());
   };
   const theme = THEMES.find((t) => t.id === cfg.theme) || THEMES[0];
 
@@ -587,7 +633,35 @@ export function SlideEditor() {
       </div>
 
       <div className="slides-body">
-        <div className="sthumbs" ref={thumbsRef} role="listbox" aria-label="Diapositives" tabIndex={0} onKeyDown={onThumbsKey}>
+        <div
+          className="sthumbs"
+          ref={thumbsRef}
+          role="listbox"
+          aria-label="Diapositives"
+          tabIndex={0}
+          onKeyDown={onThumbsKey}
+          // Copiar i enganxar diapositives: viatgen com a Markdown, així també van d'una presentació a una altra.
+          onCopy={(e) => {
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", slideMarkdown(slide));
+            showToast("Diapositiva copiada");
+          }}
+          onCut={(e) => {
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", slideMarkdown(slide));
+            remove(sel);
+          }}
+          onPaste={(e) => {
+            const t = e.clipboardData.getData("text/plain");
+            if (!t.trim()) return;
+            e.preventDefault();
+            const add = parseSlides(t).map((x) => ({ ...x, id: newId(), boxes: x.boxes.map((b) => ({ ...b, id: newId() })) }));
+            snapshot();
+            update((s) => [...s.slice(0, sel + 1), ...add, ...s.slice(sel + 1)]);
+            setSel(sel + add.length);
+            showToast(add.length === 1 ? "Diapositiva enganxada" : `${add.length} diapositives enganxades`);
+          }}
+        >
           {slides.map((s, i) => (
             <div
               key={s.id}
@@ -673,8 +747,10 @@ export function SlideEditor() {
                     H={H}
                     selected={selBox === b.id}
                     onSelect={() => setSelBox(b.id)}
+                    onStart={snapshot}
                     onChange={(p) => patchBox(sel, b.id, p)}
                     onDelete={() => {
+                      snapshot();
                       patchSlide(sel, { boxes: slide.boxes.filter((x) => x.id !== b.id) });
                       setSelBox(null);
                     }}
@@ -747,7 +823,7 @@ export function SlideEditor() {
               <h3 className="psec">Disposició d'aquesta diapositiva</h3>
               <div className="lgrid">
                 {LAYOUTS.map((l) => (
-                  <button key={l.id} className={`lopt ${slide.layout === l.id ? "on" : ""}`} aria-pressed={slide.layout === l.id} onClick={() => patchSlide(sel, { layout: l.id })}>
+                  <button key={l.id} className={`lopt ${slide.layout === l.id ? "on" : ""}`} aria-pressed={slide.layout === l.id} onClick={() => (snapshot(), patchSlide(sel, { layout: l.id }))}>
                     <LayoutThumb id={l.id} />
                     <span>{l.name}</span>
                   </button>
@@ -759,7 +835,7 @@ export function SlideEditor() {
               <h3 className="psec">Tema de la presentació</h3>
               <div className="tgrid2">
                 {THEMES.map((t) => (
-                  <button key={t.id} className={`topt ${cfg.theme === t.id ? "on" : ""}`} aria-pressed={cfg.theme === t.id} onClick={() => setCfg({ theme: t.id })}>
+                  <button key={t.id} className={`topt ${cfg.theme === t.id ? "on" : ""}`} aria-pressed={cfg.theme === t.id} onClick={() => (snapshot(), setCfg({ theme: t.id }))}>
                     <span className="tsw" style={{ background: t.bg, color: t.fg, fontFamily: `var(--x)` }}>
                       <b style={{ color: t.fg }}>Aa</b>
                       <i style={{ background: t.accent }} />
@@ -771,16 +847,16 @@ export function SlideEditor() {
               <h3 className="psec">Fons d'aquesta diapositiva</h3>
               <div className="pgroup">
                 <div className="swrow">
-                  <button className={`sw ${!slide.bg ? "on" : ""}`} title="El del tema" aria-label="Fons del tema" style={{ background: theme.bg }} onClick={() => patchSlide(sel, { bg: undefined })} />
+                  <button className={`sw ${!slide.bg ? "on" : ""}`} title="El del tema" aria-label="Fons del tema" style={{ background: theme.bg }} onClick={() => (snapshot(), patchSlide(sel, { bg: undefined }))} />
                   {[...new Set([theme.accent, "#2C2721", "#FBF8F2", "#47705F", "#5F7896", "#B06C62"])].filter((c) => c !== theme.bg).map((c) => (
-                    <button key={c} className={`sw ${slide.bg === c ? "on" : ""}`} title={c} aria-label={`Fons ${c}`} style={{ background: c }} onClick={() => patchSlide(sel, { bg: c })} />
+                    <button key={c} className={`sw ${slide.bg === c ? "on" : ""}`} title={c} aria-label={`Fons ${c}`} style={{ background: c }} onClick={() => (snapshot(), patchSlide(sel, { bg: c }))} />
                   ))}
                 </div>
               </div>
               <h3 className="psec">Format</h3>
               <div className="seg" role="group" aria-label="Format de la diapositiva">
                 {(["16:9", "4:3"] as const).map((r) => (
-                  <button key={r} className={cfg.ratio === r ? "on" : ""} aria-pressed={cfg.ratio === r} onClick={() => setCfg({ ratio: r })}>
+                  <button key={r} className={cfg.ratio === r ? "on" : ""} aria-pressed={cfg.ratio === r} onClick={() => (snapshot(), setCfg({ ratio: r }))}>
                     {r === "16:9" ? "Panoràmic 16:9" : "Clàssic 4:3"}
                   </button>
                 ))}

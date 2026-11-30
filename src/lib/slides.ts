@@ -233,3 +233,16 @@ export const plain = (md: string) =>
     .replace(/[*_`#>~]/g, "")
     .replace(/^\s*[-+]\s+/gm, "")
     .trim();
+
+/** Desfer un canvi d'estructura: torna l'ordre, les diapositives, els dissenys, els fons i les caixes
+ *  de la còpia `snap`, però conserva el text escrit després a les diapositives i caixes que encara hi són
+ *  (el text té el seu propi desfer, dins de cada quadre). */
+export function restoreStructure(snap: Slide[], current: Slide[]): Slide[] {
+  const now = new Map(current.map((s) => [s.id, s]));
+  return snap.map((s) => {
+    const c = now.get(s.id);
+    if (!c) return s;
+    const boxText = new Map(c.boxes.map((b) => [b.id, b.md]));
+    return { ...s, title: c.title, body: c.body, body2: c.body2, notes: c.notes, boxes: s.boxes.map((b) => (boxText.has(b.id) ? { ...b, md: boxText.get(b.id)! } : b)) };
+  });
+}

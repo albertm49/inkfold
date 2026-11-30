@@ -46,6 +46,8 @@ const GROUPS: [string, [string, string][]][] = [
       ["↑ ↓", "A la llista de miniatures, canvia de diapositiva"],
       ["⌥↑ ⌥↓", "Mou la diapositiva amunt o avall"],
       ["⌘D · ⌫ · ↵", "Duplica · esborra · diapositiva nova (a la llista)"],
+      ["⌘C · ⌘X · ⌘V", "Copia · retalla · enganxa diapositives (a la llista)"],
+      ["⌘Z · ⌘⇧Z", "Desfà · refà (fora del text: diapositives, dissenys i caixes)"],
     ],
   ],
   [
