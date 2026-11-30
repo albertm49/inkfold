@@ -45,6 +45,10 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   const [drop, setDrop] = useState(false);
   const isFolder = node.kind === "folder";
   const isWord = node.kind === "docx";
+  const isPpt = node.kind === "pptx";
+  const office = isWord || isPpt;
+  // Les presentacions d'Inkfold (`kind: slides`) surten amb una icona pròpia.
+  const isDeck = !isFolder && !office && s.links?.docs.find((d) => d.path === node.path)?.props.kind === "slides";
   const open = !s.collapsed.has(node.path);
   const renaming = s.renaming === node.path;
 
@@ -82,16 +86,16 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         }}
         onDragLeave={() => setDrop(false)}
         onDrop={onDrop}
-        onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
-        title={isWord ? "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : undefined}
+        onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : isPpt ? void s.importPptx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
+        title={isWord ? "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : isPpt ? "Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : undefined}
         onDoubleClick={(e) => {
           e.stopPropagation();
-          if (!isWord) useStore.setState({ renaming: node.path });
+          if (!office) useStore.setState({ renaming: node.path });
         }}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === "Enter") (e.currentTarget as HTMLElement).click();
-          if (e.key === "F2" && !isWord) useStore.setState({ renaming: node.path });
+          if (e.key === "F2" && !office) useStore.setState({ renaming: node.path });
           if ((e.key === "Backspace" || e.key === "Delete") && (e.metaKey || e.ctrlKey)) void s.trash(node.path, !isFolder);
         }}
       >
@@ -105,11 +109,12 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         ) : (
           <>
             <span style={{ width: 14 }} />
-            <Icon name={isWord ? "word" : "file"} className={`fi ${isWord ? "fi-word" : ""}`} />
+            <Icon name={isWord ? "word" : isPpt || isDeck ? "slides" : "file"} className={`fi ${isWord ? "fi-word" : ""} ${isPpt ? "fi-ppt" : ""}`} />
           </>
         )}
         {renaming ? <Rename initial={node.name} onDone={finishRename} /> : <span className="name">{node.name}</span>}
         {isWord && !renaming && <span className="word-badge">Word</span>}
+        {isPpt && !renaming && <span className="word-badge ppt-badge">PowerPoint</span>}
         {isFolder && !renaming && <span className="count">{countDocs(node)}</span>}
         {!renaming && (
           <span className="row-acts">
@@ -117,6 +122,9 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
               <>
                 <button className="row-act" title="Document nou aquí" aria-label="Document nou aquí" onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
                   <Icon name="plus" />
+                </button>
+                <button className="row-act" title="Presentació nova aquí" aria-label="Presentació nova aquí" onClick={(e) => (e.stopPropagation(), void s.newSlides(node.path))}>
+                  <Icon name="slides" />
                 </button>
                 <button
                   className="row-act"
@@ -162,8 +170,11 @@ export function Library() {
         <button className="hbtn" title="Carpeta nova" aria-label="Carpeta nova" onClick={() => void s.newFolder(s.selFolder || "")}>
           <Icon name="fplus" />
         </button>
-        <button className="hbtn" title="Obre un document… (⌘O) · Markdown o Word, de qualsevol carpeta" aria-label="Obre un document" onClick={() => void s.openFromDisk()}>
+        <button className="hbtn" title="Obre un document… (⌘O) · Markdown, Word o PowerPoint, de qualsevol carpeta" aria-label="Obre un document" onClick={() => void s.openFromDisk()}>
           <Icon name="open" />
+        </button>
+        <button className="hbtn" title="Presentació nova" aria-label="Presentació nova" onClick={() => void s.newSlides()}>
+          <Icon name="slides" />
         </button>
         <button className="hbtn" title="Document nou (⌘N)" aria-label="Document nou (⌘N)" onClick={() => void s.newDoc()}>
           <Icon name="plus" />

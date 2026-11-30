@@ -1,0 +1,183 @@
+// Exporta una presentació a PowerPoint (.pptx) amb pptxgenjs.
+// Cada zona del disseny i cada caixa lliure és un quadre de text a la mateixa posició;
+// les imatges van com a imatges, i les notes de l'orador, com a notes.
+import type { JSONContent } from "@tiptap/core";
+import PptxGenJS from "pptxgenjs";
+import { resolveAsset } from "../editor/media";
+import { mdToJson } from "../editor/slideKit";
+import { layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "./slides";
+
+type Run = { text: string; options: Record<string, unknown> };
+const hex = (c: string) => c.replace("#", "").toUpperCase().slice(0, 6);
+
+/** Text amb format (negreta, cursiva, llistes, enllaços…) en el format de pptxgenjs. */
+export function toRuns(doc: JSONContent, base: { fontSize: number; heading?: boolean; accent: string; headFont: string }): Run[] {
+  const out: Run[] = [];
+  const inline = (n: JSONContent, para: Record<string, unknown>, extra: Record<string, unknown> = {}) => {
+    const runs: Run[] = [];
+    for (const c of n.content ?? []) {
+      if (c.type === "text") {
+        const o: Record<string, unknown> = { ...para, ...extra };
+        for (const m of c.marks ?? []) {
+          if (m.type === "bold") o.bold = true;
+          else if (m.type === "italic") o.italic = true;
+          else if (m.type === "strike") o.strike = "sngStrike";
+          else if (m.type === "code") o.fontFace = "Menlo";
+          else if (m.type === "link" && m.attrs?.href) o.hyperlink = { url: String(m.attrs.href) };
+          else if (m.type === "textColor" && m.attrs?.color) o.color = hex(String(m.attrs.color));
+          else if (m.type === "highlight") o.highlight = hex(String(m.attrs?.color || "#f3de9c"));
+        }
+        runs.push({ text: c.text ?? "", options: o });
+      } else if (c.type === "hardBreak") runs.push({ text: "", options: { ...para, breakLine: true } });
+    }
+    if (!runs.length) runs.push({ text: "", options: { ...para, ...extra } });
+    runs[runs.length - 1].options.breakLine = true;
+    out.push(...runs);
+  };
+  const block = (n: JSONContent, level: number, list: "ul" | "ol" | null) => {
+    switch (n.type) {
+      case "paragraph":
+        inline(n, list ? { bullet: list === "ol" ? { type: "number" } : { characterCode: "2022" }, indentLevel: level } : base.heading ? { bold: true } : {});
+        break;
+      case "heading":
+        inline(n, { bold: true, fontFace: base.headFont }, { fontSize: Math.round(base.fontSize * (n.attrs?.level === 1 ? 1.5 : n.attrs?.level === 2 ? 1.3 : 1.15)) });
+        break;
+      case "bulletList":
+      case "orderedList":
+        for (const li of n.content ?? []) {
+          let first = true;
+          for (const c of li.content ?? []) {
+            if (c.type === "bulletList" || c.type === "orderedList") block(c, level + 1, null);
+            else if (first) {
+              block(c, level, n.type === "orderedList" ? "ol" : "ul");
+              first = false;
+            } else block(c, level + 1, null);
+          }
+        }
+        break;
+      case "blockquote":
+        for (const c of n.content ?? []) inline(c, { italic: true });
+        break;
+      case "codeBlock":
+        inline(n, { fontFace: "Menlo" });
+        break;
+      case "image":
+      case "horizontalRule":
+        break;
+      default:
+        for (const c of n.content ?? []) block(c, level, list);
+    }
+  };
+  for (const c of doc.content ?? []) block(c, 0, null);
+  // Els paràgrafs buits del final i l'últim salt de línia sobren.
+  while (out.length > 1 && !out[out.length - 1].text && out[out.length - 2].options.breakLine) out.pop();
+  if (out.length) delete out[out.length - 1].options.breakLine;
+  return out;
+}
+
+/** PowerPoint no sempre accepta SVG ni WebP: es passen a PNG. Torna també la mida en px. */
+async function imageData(src: string): Promise<{ data: string; w: number; h: number } | null> {
+  let url: string;
+  try {
+    url = await resolveAsset(src);
+  } catch {
+    return null;
+  }
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  const ok = await new Promise<boolean>((r) => {
+    img.onload = () => r(true);
+    img.onerror = () => r(false);
+    img.src = url;
+  });
+  if (!ok || !img.naturalWidth) return null;
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (/^data:image\/(png|jpe?g|gif);base64,/i.test(url)) return { data: url, w, h };
+  try {
+    const c = document.createElement("canvas");
+    const k = Math.min(1, 2400 / Math.max(w, h));
+    c.width = Math.round(w * k) || 1;
+    c.height = Math.round(h * k) || 1;
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return { data: c.toDataURL("image/png"), w, h };
+  } catch {
+    return null;
+  }
+}
+
+function imagesIn(doc: JSONContent): string[] {
+  const out: string[] = [];
+  const walk = (n: JSONContent) => {
+    if (n.type === "image" && n.attrs?.src) out.push(String(n.attrs.src));
+    n.content?.forEach(walk);
+  };
+  walk(doc);
+  return out;
+}
+const hasText = (doc: JSONContent): boolean => {
+  let t = false;
+  const walk = (n: JSONContent) => {
+    if (n.type === "text" && n.text?.trim()) t = true;
+    n.content?.forEach(walk);
+  };
+  walk(doc);
+  return t;
+};
+
+export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): Promise<string> {
+  const t = themeOf(cfg.theme);
+  const { W, H } = slideSize(cfg.ratio);
+  const IN = 96;
+  const pptx = new PptxGenJS();
+  pptx.defineLayout({ name: "INKFOLD", width: W / IN, height: H / IN });
+  pptx.layout = "INKFOLD";
+  pptx.title = title;
+  pptx.author = "Inkfold";
+
+  const place = async (s: PptxGenJS.Slide, md: string, r: Region, isTitle: boolean) => {
+    const doc = mdToJson(md);
+    const imgs = imagesIn(doc);
+    const text = hasText(doc);
+    let box = { x: (r.x / 100) * (W / IN), y: (r.y / 100) * (H / IN), w: (r.w / 100) * (W / IN), h: (r.h / 100) * (H / IN) };
+    if (text) {
+      const textBox = imgs.length ? { ...box, h: box.h * 0.45 } : box;
+      const fontSize = Math.round(r.size * 0.75);
+      s.addText(toRuns(doc, { fontSize, heading: isTitle, accent: t.accent, headFont: t.head }) as PptxGenJS.TextProps[], {
+        ...textBox,
+        fontFace: isTitle ? t.head : t.body,
+        fontSize,
+        color: hex(isTitle ? t.fg : t.fg),
+        bold: isTitle,
+        align: r.align,
+        valign: r.valign,
+        margin: 0,
+        fit: "shrink",
+        paraSpaceAfter: isTitle ? 0 : Math.round(fontSize * 0.35),
+      });
+      if (imgs.length) box = { ...box, y: box.y + box.h * 0.5, h: box.h * 0.5 };
+    }
+    // Les imatges es reparteixen en fila dins de l'espai que queda i hi caben senceres.
+    const cell = box.w / Math.max(1, imgs.length);
+    for (let k = 0; k < imgs.length; k++) {
+      const d = await imageData(imgs[k]);
+      if (!d) continue;
+      const sc = Math.min(cell / d.w, box.h / d.h);
+      const w = d.w * sc;
+      const h = d.h * sc;
+      s.addImage({ data: d.data.replace(/^data:/, ""), x: box.x + k * cell + (cell - w) / 2, y: box.y + (box.h - h) / 2, w, h });
+    }
+  };
+
+  for (const sl of slides) {
+    const s = pptx.addSlide();
+    s.background = { color: hex(sl.bg || t.bg) };
+    const L = layoutOf(sl.layout);
+    if (L.title && sl.title.trim()) await place(s, sl.title, L.title, true);
+    if (L.body && sl.body.trim()) await place(s, sl.body, L.body, false);
+    if (L.body2 && sl.body2.trim()) await place(s, sl.body2, L.body2, false);
+    for (const b of sl.boxes) if (b.md.trim()) await place(s, b.md, { x: b.x, y: b.y, w: b.w, h: b.h, size: 24, align: "left", valign: "top" }, false);
+    if (sl.notes.trim()) s.addNotes(sl.notes);
+  }
+  return (await pptx.write({ outputType: "base64" })) as string;
+}

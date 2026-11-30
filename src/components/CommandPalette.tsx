@@ -31,10 +31,11 @@ export function CommandPalette() {
   const cmds = useMemo<Cmd[]>(() => {
     const c: Cmd[] = [
       { id: "new", label: "Document nou", group: "Accions", hint: "⌘N", icon: "plus", run: () => void s.newDoc() },
+      { id: "slides", label: "Presentació nova (diapositives)", group: "Accions", icon: "slides", run: () => void s.newSlides() },
       { id: "folder", label: "Carpeta nova", group: "Accions", icon: "fplus", run: () => void s.newFolder() },
       { id: "note", label: "Nota ràpida", group: "Accions", hint: "⌘J", icon: "note", run: () => useStore.setState({ capture: true }) },
       { id: "search", label: "Cerca a la carpeta", group: "Accions", hint: "⌘⇧F", icon: "search", run: () => useStore.setState({ mode: "search", focus: false }) },
-      { id: "open", label: "Obre un document… (Markdown o Word)", group: "Accions", hint: "⌘O", icon: "open", run: () => void s.openFromDisk() },
+      { id: "open", label: "Obre un document… (Markdown, Word o PowerPoint)", group: "Accions", hint: "⌘O", icon: "open", run: () => void s.openFromDisk() },
       { id: "docx", label: "Importa un document de Word (.docx)…", group: "Accions", icon: "word", run: async () => {
           const f = await api.pickDocx();
           if (f) await s.importDocx({ external: f });

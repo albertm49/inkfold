@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
-export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx"; children: TreeNode[] };
+export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx" | "pptx"; children: TreeNode[] };
 export type NoteFile = { path: string; content: string; modified: number };
 export type VaultInfo = { path: string; name: string };
 export type SearchQuery = { folder: string; text: string; mode: "exact" | "any"; ignoreAccents: boolean; caseSensitive: boolean };
@@ -59,7 +59,7 @@ export const api = {
   linkIndex: () => invoke<import("./links").RawDoc[]>("link_index"),
   /** Després de reanomenar: els enllaços al nom antic passen a dir el nou. Torna els documents canviats. */
   rewriteLinks: (old: string, nw: string) => invoke<string[]>("rewrite_links", { old, new: nw }),
-  /** Un .docx de la biblioteca o (amb `external`) de qualsevol lloc, en base64. */
+  /** Un .docx o .pptx de la biblioteca o (amb `external`) de qualsevol lloc, en base64. */
   readDocx: (path: string) => invoke<string>("read_docx", { path }),
   readExternalDocx: (path: string) => invoke<string>("read_external_docx", { path }),
   pickDocx: async () => {
@@ -72,9 +72,10 @@ export const api = {
       multiple: false,
       title: "Obre un document",
       filters: [
-        { name: "Documents (Markdown, Word, text)", extensions: ["md", "markdown", "docx", "txt"] },
+        { name: "Documents (Markdown, Word, PowerPoint, text)", extensions: ["md", "markdown", "docx", "pptx", "txt"] },
         { name: "Markdown", extensions: ["md", "markdown"] },
         { name: "Word", extensions: ["docx"] },
+        { name: "PowerPoint", extensions: ["pptx"] },
       ],
     });
     return typeof r === "string" ? r : null;

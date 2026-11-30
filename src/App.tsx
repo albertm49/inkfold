@@ -4,6 +4,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { Dialog } from "./components/Dialog";
 import { Shortcuts } from "./components/Shortcuts";
 import { Editor } from "./components/Editor";
+import { SlideEditor } from "./components/SlideEditor";
 import { Icon } from "./components/Icon";
 import { Library } from "./components/Library";
 import { NotesPane } from "./components/NotesPane";
@@ -232,7 +233,7 @@ export default function App() {
           </button>
         </div>
       </aside>
-      <Editor />
+      {s.current && s.currentKind === "slides" ? <SlideEditor key="slides" /> : <Editor />}
       {s.mode === "graph" && <GraphView />}
       {s.capture && <Capture />}
       {s.palette && <CommandPalette />}

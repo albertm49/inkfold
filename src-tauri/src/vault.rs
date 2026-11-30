@@ -169,6 +169,9 @@ impl Vault {
                 } else if ft.is_file() && name.to_lowercase().ends_with(".docx") && !name.starts_with("~$") {
                     // Documents de Word: surten a la llista i, en obrir-los, es converteixen en un .md al costat.
                     docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "docx", children: vec![] });
+                } else if ft.is_file() && name.to_lowercase().ends_with(".pptx") && !name.starts_with("~$") {
+                    // Presentacions de PowerPoint: igual, es converteixen en una presentació d'Inkfold al costat.
+                    docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "pptx", children: vec![] });
                 }
             }
             let key = |n: &Node| n.name.to_lowercase();
@@ -183,8 +186,9 @@ impl Vault {
     /// Un document de Word de la biblioteca, en base64 (per convertir-lo a la interfície).
     pub fn read_docx(&self, rel: &str) -> Res<String> {
         use base64::Engine;
-        if !rel.to_lowercase().ends_with(".docx") {
-            return err("Només es poden llegir documents .docx");
+        let low = rel.to_lowercase();
+        if !low.ends_with(".docx") && !low.ends_with(".pptx") {
+            return err("Només es poden llegir documents .docx o .pptx");
         }
         let p = resolve(&self.root, rel)?;
         Ok(base64::engine::general_purpose::STANDARD.encode(fs::read(p)?))

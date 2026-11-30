@@ -211,6 +211,8 @@ let printStyle: HTMLStyleElement | null = null;
 /** Deixa els fulls preparats al document perquè el diàleg d'impressió els trobi. */
 export function mountForPrint(src: PageSource, prebuilt?: HTMLElement) {
   document.querySelectorAll("body > .print-root").forEach((n) => n.remove());
+  // La mida de full d'una presentació impresa abans no ha de manar.
+  document.querySelectorAll("style[data-slide-page]").forEach((n) => n.remove());
   const root = prebuilt ?? buildPages(src);
   document.body.appendChild(root);
   const box = pageBox(src.cfg);

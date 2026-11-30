@@ -1,0 +1,703 @@
+// Editor de presentacions: miniatures a l'esquerra, la diapositiva al centre (editable),
+// les notes de l'orador a sota i el panell de Disseny a la dreta. Es desa com a Markdown (lib/slides.ts).
+import { EditorContent, useEditor, useEditorState, type Editor as TEditor } from "@tiptap/react";
+import { Placeholder } from "@tiptap/extensions";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { api } from "../lib/api";
+import { folderOf, nowIso, parseDoc, serializeDoc, titleFromPath, type Front } from "../lib/doc";
+import { blankSlide, LAYOUTS, layoutOf, newId, parseSlides, readCfg, slideSize, slidesMarkdown, THEMES, type Box, type DeckCfg, type LayoutId, type Slide } from "../lib/slides";
+import { slideExtensions } from "../editor/slideKit";
+import { primeAsset, setAssetResolver, mdSrc } from "../editor/media";
+import { useStore } from "../store";
+import { Icon } from "./Icon";
+import { fitRegion, regionStyle, slideVars, SlideView } from "./SlideView";
+import { Presenter } from "./Presenter";
+
+type SaveState = "saved" | "dirty" | "saving" | "error";
+type Field = "title" | "body" | "body2";
+
+/* ---------- Quadre de text editable ---------- */
+
+function RegionEditor({ md, onChange, placeholder, single, className, style, onFocus, autoFit = true }: { md: string; onChange: (md: string) => void; placeholder: string; single?: boolean; className: string; style?: CSSProperties; onFocus: (e: TEditor) => void; autoFit?: boolean }) {
+  const cb = useRef(onChange);
+  cb.current = onChange;
+  // L'últim Markdown que ha sortit d'aquí: si el de fora és diferent (una imatge inserida, desfer), es recarrega.
+  const last = useRef(md);
+  const wrap = useRef<HTMLDivElement>(null);
+  const fit = () => autoFit && wrap.current && fitRegion(wrap.current);
+  const editor = useEditor({
+    extensions: [...slideExtensions(), Placeholder.configure({ placeholder })],
+    editorProps: {
+      attributes: { spellcheck: "true", lang: "ca", "aria-label": placeholder },
+      handleKeyDown: (_v, e) => {
+        // El títol és d'una sola línia.
+        if (single && e.key === "Enter") return true;
+        return false;
+      },
+    },
+    onCreate: ({ editor: e }) => {
+      e.commands.setContent(md, { emitUpdate: false, contentType: "markdown" });
+      requestAnimationFrame(fit);
+    },
+    onUpdate: ({ editor: e }) => {
+      let out = e.getMarkdown();
+      if (single) out = out.replace(/^#+\s*/, "").replace(/\s*\n+\s*/g, " ");
+      last.current = out.trim();
+      cb.current(last.current);
+      fit();
+    },
+    onFocus: ({ editor: e }) => onFocus(e),
+  });
+  useEffect(() => {
+    if (!editor || md === last.current) return;
+    last.current = md;
+    editor.commands.setContent(md, { emitUpdate: false, contentType: "markdown" });
+    fit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [md, editor]);
+  useLayoutEffect(() => {
+    fit();
+  });
+  return (
+    <div ref={wrap} className={className} style={style}>
+      <EditorContent editor={editor} className="sr-ed" />
+    </div>
+  );
+}
+
+/* ---------- Caixa lliure (es mou i es canvia de mida) ---------- */
+
+function FreeBoxEdit({ box, scale, W, H, selected, onSelect, onChange, onDelete, onFocus }: { box: Box; scale: number; W: number; H: number; selected: boolean; onSelect: () => void; onChange: (b: Partial<Box>) => void; onDelete: () => void; onFocus: (e: TEditor) => void }) {
+  const drag = (e: React.PointerEvent, kind: "move" | "size") => {
+    e.preventDefault();
+    e.stopPropagation();
+    onSelect();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const start = { ...box };
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      const dx = ((ev.clientX - sx) / (W * scale)) * 100;
+      const dy = ((ev.clientY - sy) / (H * scale)) * 100;
+      if (kind === "move") onChange({ x: Math.round((start.x + dx) * 10) / 10, y: Math.round((start.y + dy) * 10) / 10 });
+      else onChange({ w: Math.max(4, Math.round((start.w + dx) * 10) / 10), h: Math.max(4, Math.round((start.h + dy) * 10) / 10) });
+    };
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  };
+  return (
+    <div className={`sbox ${selected ? "on" : ""}`} style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%` }} onPointerDown={onSelect}>
+      <RegionEditor md={box.md} single={false} placeholder="Text de la caixa" className="sr sbox-v" style={{ inset: 0, width: "100%", height: "100%", "--size": "24px" } as CSSProperties} onChange={(md) => onChange({ md })} onFocus={onFocus} />
+      <span className="sbox-grip" title="Arrossega per moure la caixa" onPointerDown={(e) => drag(e, "move")}>
+        <Icon name="grip" />
+      </span>
+      <span className="sbox-size" title="Arrossega per canviar la mida" onPointerDown={(e) => drag(e, "size")} />
+      {selected && (
+        <button className="sbox-del" title="Esborra la caixa" aria-label="Esborra la caixa" onPointerDown={(e) => e.stopPropagation()} onClick={onDelete}>
+          <Icon name="x" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Barra de format del quadre actiu ---------- */
+
+function FormatBar({ editor }: { editor: TEditor | null }) {
+  const st = useEditorState({
+    editor,
+    selector: ({ editor: e }) => (e ? { b: e.isActive("bold"), i: e.isActive("italic"), ul: e.isActive("bulletList"), ol: e.isActive("orderedList") } : null),
+  });
+  const c = () => editor!.chain().focus();
+  const dis = !editor || editor.isDestroyed;
+  return (
+    <div className="sfmt" role="toolbar" aria-label="Format del text">
+      <button className={st?.b ? "on" : ""} disabled={dis} title="Negreta (⌘B)" aria-label="Negreta" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleBold().run()}>
+        <b>B</b>
+      </button>
+      <button className={st?.i ? "on" : ""} disabled={dis} title="Cursiva (⌘I)" aria-label="Cursiva" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleItalic().run()}>
+        <i>I</i>
+      </button>
+      <button className={st?.ul ? "on" : ""} disabled={dis} title="Llista de punts" aria-label="Llista de punts" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleBulletList().run()}>
+        <Icon name="list" />
+      </button>
+      <button className={st?.ol ? "on" : ""} disabled={dis} title="Llista numerada" aria-label="Llista numerada" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleOrderedList().run()}>
+        <Icon name="olist" />
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Miniatura d'un disseny (panell) ---------- */
+
+function LayoutThumb({ id }: { id: LayoutId }) {
+  const L = layoutOf(id);
+  const r = (x: { x: number; y: number; w: number; h: number } | undefined, cls: string) =>
+    x && <i className={cls} style={{ left: `${x.x}%`, top: `${x.y}%`, width: `${x.w}%`, height: `${x.h}%` }} />;
+  return (
+    <span className="lthumb" aria-hidden="true">
+      {r(L.title, "lt-t")}
+      {r(L.body, "lt-b")}
+      {r(L.body2, "lt-b")}
+    </span>
+  );
+}
+
+/* ---------- Editor ---------- */
+
+export function SlideEditor() {
+  const current = useStore((s) => s.current)!;
+  const reloadSeq = useStore((s) => s.reloadSeq);
+  const fail = useStore((s) => s.fail);
+  const showToast = useStore((s) => s.showToast);
+  const inspector = useStore((s) => s.inspector);
+  const setInspector = useStore((s) => s.setInspector);
+  const panel = inspector != null;
+
+  const [front, setFront] = useState<Front>({});
+  const [slides, setSlides] = useState<Slide[]>([]);
+  const [sel, setSel] = useState(0);
+  const [selBox, setSelBox] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [save, setSave] = useState<SaveState>("saved");
+  const [present, setPresent] = useState<number | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [activeEd, setActiveEd] = useState<TEditor | null>(null);
+  const [scale, setScale] = useState(0.5);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+
+  const frontRef = useRef<Front>({});
+  const slidesRef = useRef<Slide[]>([]);
+  const pathRef = useRef<string | null>(null);
+  const lastKey = useRef("");
+  const dirty = useRef(false);
+  const timer = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+  const skipLoad = useRef<string | null>(null);
+
+  const cfg: DeckCfg = useMemo(() => readCfg(front.slides), [front.slides]);
+  const { W, H } = slideSize(cfg.ratio);
+  const slide = slides[Math.min(sel, slides.length - 1)];
+
+  /* ---------- Desar ---------- */
+  const keyOf = (f: Front, s: Slide[]) => JSON.stringify({ ...f, updated: undefined }) + "\n" + slidesMarkdown(s);
+  const doSave = useCallback(async () => {
+    const p = pathRef.current;
+    if (!p) return;
+    window.clearTimeout(timer.current);
+    const key = keyOf(frontRef.current, slidesRef.current);
+    if (key === lastKey.current) {
+      dirty.current = false;
+      setSave("saved");
+      return;
+    }
+    setSave("saving");
+    try {
+      const f = { ...frontRef.current, updated: nowIso() };
+      await api.write(p, serializeDoc(f, slidesMarkdown(slidesRef.current)));
+      lastKey.current = key;
+      dirty.current = false;
+      setSave("saved");
+    } catch (e) {
+      setSave("error");
+      fail(e);
+    }
+  }, [fail]);
+  const schedule = () => {
+    dirty.current = true;
+    setSave("dirty");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void doSave(), 600);
+  };
+
+  useEffect(() => {
+    useStore.setState({
+      flush: async () => {
+        if (dirty.current) await doSave();
+      },
+      editorDirty: () => dirty.current,
+      editor: null,
+    });
+  }, [doSave]);
+  useEffect(() => {
+    const h = () => {
+      if (dirty.current) void doSave();
+    };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [doSave]);
+
+  const update = (fn: (s: Slide[]) => Slide[]) => {
+    const n = fn(slidesRef.current);
+    slidesRef.current = n;
+    setSlides(n);
+    schedule();
+  };
+  const patchSlide = (i: number, p: Partial<Slide>) => update((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const setF = (p: Partial<Front>) => {
+    frontRef.current = { ...frontRef.current, ...p };
+    setFront(frontRef.current);
+    schedule();
+  };
+  const setCfg = (p: Partial<DeckCfg>) => setF({ slides: { ...cfg, ...p } });
+
+  /* ---------- Càrrega ---------- */
+  useEffect(() => {
+    if (skipLoad.current === current) {
+      skipLoad.current = null;
+      pathRef.current = current;
+      setAssetResolver(current, (src) => api.readAsset(current, src));
+      return;
+    }
+    let alive = true;
+    pathRef.current = null;
+    setLoaded(null);
+    api
+      .read(current)
+      .then((src) => {
+        if (!alive) return;
+        const d = parseDoc(src);
+        const f: Front = { ...d.front, title: d.front.title ?? titleFromPath(current) };
+        setAssetResolver(current, (s) => api.readAsset(current, s));
+        const s = parseSlides(d.body);
+        frontRef.current = f;
+        slidesRef.current = s;
+        setFront(f);
+        setSlides(s);
+        setSel((i) => Math.min(i, s.length - 1));
+        lastKey.current = keyOf(f, s);
+        dirty.current = false;
+        pathRef.current = current;
+        setSave("saved");
+        setLoaded(current);
+      })
+      .catch((e) => alive && fail(e));
+    return () => {
+      alive = false;
+    };
+  }, [current, reloadSeq, fail]);
+
+  useEffect(() => {
+    setSel(0);
+    setSelBox(null);
+  }, [current]);
+
+  // Canvis de fora (un altre programa ha tocat el fitxer).
+  useEffect(() => {
+    let un: (() => void) | undefined;
+    void api
+      .onVaultChanged((paths) => {
+        const s = useStore.getState();
+        void s.refreshTree();
+        const p = pathRef.current;
+        if (!p || !(paths.includes(p) || paths.includes(""))) return;
+        if (dirty.current) {
+          s.showToast("Aquesta presentació ha canviat fora d'Inkfold", "Recarrega", () => {
+            dirty.current = false;
+            useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
+          });
+        } else useStore.setState({ reloadSeq: s.reloadSeq + 1 });
+      })
+      .then((u) => (un = u));
+    return () => un?.();
+  }, []);
+
+  /* ---------- Escala de la diapositiva al centre ---------- */
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      setScale(Math.max(0.15, Math.min((r.width - 48) / W, (r.height - 32) / H)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [W, H, loaded]);
+
+  /* ---------- Títol del document (= nom del fitxer) ---------- */
+  const commitTitle = async () => {
+    const p = pathRef.current;
+    const t = String(frontRef.current.title || "").trim();
+    if (!p || !t || titleFromPath(p) === t) return;
+    try {
+      await doSave();
+      const np = await api.rename(p, t);
+      if (np !== p) {
+        skipLoad.current = np;
+        pathRef.current = np;
+        useStore.setState({ current: np });
+        await useStore.getState().refreshTree();
+      }
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  /* ---------- Diapositives ---------- */
+  const addSlide = (layout?: LayoutId) => {
+    const cur = slidesRef.current[sel];
+    const l = layout ?? (cur && cur.layout !== "title" ? cur.layout : "content");
+    const n = blankSlide(l);
+    update((s) => [...s.slice(0, sel + 1), n, ...s.slice(sel + 1)]);
+    setSel(sel + 1);
+    setSelBox(null);
+  };
+  const duplicate = (i: number) => {
+    const src = slidesRef.current[i];
+    const copy: Slide = { ...src, id: newId(), boxes: src.boxes.map((b) => ({ ...b, id: newId() })) };
+    update((s) => [...s.slice(0, i + 1), copy, ...s.slice(i + 1)]);
+    setSel(i + 1);
+  };
+  const remove = (i: number) => {
+    const before = slidesRef.current;
+    if (before.length <= 1) {
+      showToast("Una presentació ha de tenir com a mínim una diapositiva");
+      return;
+    }
+    update((s) => s.filter((_, j) => j !== i));
+    setSel(Math.max(0, Math.min(i, before.length - 2)));
+    showToast("Diapositiva esborrada", "Desfés", () => {
+      update(() => before);
+      setSel(i);
+    });
+  };
+  const moveSlide = (from: number, to: number) => {
+    if (from === to) return;
+    update((s) => {
+      const a = [...s];
+      const [x] = a.splice(from, 1);
+      a.splice(to, 0, x);
+      return a;
+    });
+    setSel(to);
+  };
+  const setField = (i: number, f: Field, md: string) => {
+    if (slidesRef.current[i]?.[f] === md) return;
+    patchSlide(i, { [f]: md } as Partial<Slide>);
+  };
+  const patchBox = (i: number, id: string, p: Partial<Box>) => update((s) => s.map((x, j) => (j === i ? { ...x, boxes: x.boxes.map((b) => (b.id === id ? { ...b, ...p } : b)) } : x)));
+  const addBox = (md = "") => {
+    const b: Box = { id: newId(), x: 30, y: 38, w: 40, h: 22, md };
+    patchSlide(sel, { boxes: [...slide.boxes, b] });
+    setSelBox(b.id);
+  };
+  const insertImage = async () => {
+    try {
+      const file = await api.pickImage();
+      if (!file || !pathRef.current) return;
+      const rel = await api.importAsset(pathRef.current, file);
+      primeAsset(rel, await api.readAsset(pathRef.current, rel));
+      const md = `![](${mdSrc(rel)})`;
+      const L = layoutOf(slide.layout);
+      // Al disseny «Imatge gran» (o si el cos és buit) la imatge va al cos; si no, en una caixa lliure.
+      if (L.body && (!slide.body.trim() || slide.layout === "image")) setField(sel, "body", (slide.body.trim() ? slide.body.trim() + "\n\n" : "") + md);
+      else if (L.body2 && !slide.body2.trim()) setField(sel, "body2", md);
+      else addBox(md);
+      setActiveEd(null);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  /* ---------- Teclat a la llista de miniatures ---------- */
+  const onThumbsKey = (e: React.KeyboardEvent) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const to = Math.max(0, Math.min(slides.length - 1, sel + (e.key === "ArrowDown" ? 1 : -1)));
+      if (e.altKey) moveSlide(sel, to);
+      else setSel(to);
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      remove(sel);
+    } else if (mod && e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      duplicate(sel);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      addSlide();
+    }
+  };
+  useEffect(() => {
+    thumbsRef.current?.querySelector(".sthumb.on")?.scrollIntoView({ block: "nearest" });
+  }, [sel]);
+
+  // ⌘⏎ presenta des d'aquí; ⌘⇧⏎ des del principi.
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && present == null) {
+        e.preventDefault();
+        setPresent(e.shiftKey ? 0 : sel);
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [sel, present]);
+
+  if (!loaded || !slide) return <main className="main" />;
+
+  const folder = folderOf(current);
+  const L = layoutOf(slide.layout);
+  const theme = THEMES.find((t) => t.id === cfg.theme) || THEMES[0];
+
+  const doExport = async (kind: "pptx" | "pdf") => {
+    setExportOpen(false);
+    try {
+      await doSave();
+      const title = String(front.title || titleFromPath(current));
+      if (kind === "pptx") {
+        const { exportPptx } = await import("../lib/pptx");
+        const data = await exportPptx(slidesRef.current, cfg, title);
+        const dest = await api.pickSave("Exporta a PowerPoint", `${title.replace(/[\\/:*?"<>|]/g, "-")}.pptx`, "pptx", "Presentació de PowerPoint");
+        if (!dest) return;
+        await api.exportBinary(dest, data);
+        showToast(`Exportat a PowerPoint: ${slidesRef.current.length} diapositives`);
+      } else {
+        const { printSlides } = await import("../lib/slidePrint");
+        await printSlides(slidesRef.current, cfg);
+        showToast(`PDF preparat: ${slidesRef.current.length} diapositives. Al diàleg, tria «Desa com a PDF».`);
+      }
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  return (
+    <main className={`main slides-main ${panel ? "with-ctx" : ""}`}>
+      <div className="topbar">
+        <div className="crumbs">
+          {folder.split("/").filter(Boolean).map((p, i) => (
+            <span key={i}>
+              {p}{" "}
+              <span className="sep" aria-hidden="true">
+                /
+              </span>
+            </span>
+          ))}
+          <input
+            className="deck-title"
+            aria-label="Títol de la presentació"
+            value={String(front.title ?? "")}
+            placeholder="Sense títol"
+            onChange={(e) => setF({ title: e.target.value })}
+            onBlur={commitTitle}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+        </div>
+        <span className={`saved ${save === "saving" || save === "dirty" ? "busy" : ""} ${save === "error" ? "error" : ""}`} role="status" aria-live="polite">
+          <i />
+          {save === "saved" ? "Desat al disc" : save === "error" ? "Error en desar" : "Desant…"}
+        </span>
+        <button className="tbtn" title="Presenta des d'aquesta diapositiva (⌘⏎)" onClick={() => setPresent(sel)}>
+          <Icon name="play" />
+          <span className="lbl">Presenta</span>
+        </button>
+        <div className="more-wrap">
+          <button className={`tbtn ${exportOpen ? "on" : ""}`} title="Exporta a PowerPoint o PDF" aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen(!exportOpen)}>
+            <Icon name="download" />
+            <span className="lbl">Exporta</span>
+          </button>
+          {exportOpen && (
+            <>
+              <div className="menu-catch" onClick={() => setExportOpen(false)} />
+              <div className="dropmenu" role="menu" aria-label="Exporta">
+                <button role="menuitem" autoFocus onClick={() => void doExport("pptx")}>
+                  <Icon name="slides" />
+                  PowerPoint (.pptx)
+                </button>
+                <button role="menuitem" onClick={() => void doExport("pdf")}>
+                  <Icon name="file" />
+                  PDF (una diapositiva per full)
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        <button className={`tbtn ico ${panel ? "on" : ""}`} title="Panell de disseny (⌘⌥I)" aria-label="Panell de disseny" aria-pressed={panel} onClick={() => setInspector(panel ? null : "page")}>
+          <Icon name="inspector" />
+        </button>
+      </div>
+
+      <div className="slides-body">
+        <div className="sthumbs" ref={thumbsRef} role="listbox" aria-label="Diapositives" tabIndex={0} onKeyDown={onThumbsKey}>
+          {slides.map((s, i) => (
+            <div
+              key={s.id}
+              role="option"
+              aria-selected={i === sel}
+              aria-label={`Diapositiva ${i + 1}${s.title ? `: ${s.title}` : ""}`}
+              className={`sthumb ${i === sel ? "on" : ""} ${dragFrom != null && dragFrom !== i ? "droppable" : ""}`}
+              draggable
+              onDragStart={(e) => {
+                setDragFrom(i);
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(i));
+              }}
+              onDragEnd={() => setDragFrom(null)}
+              onDragOver={(e) => dragFrom != null && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragFrom != null) moveSlide(dragFrom, i);
+                setDragFrom(null);
+              }}
+              onClick={() => {
+                setSel(i);
+                setSelBox(null);
+                thumbsRef.current?.focus();
+              }}
+            >
+              <span className="sthumb-n">{i + 1}</span>
+              <SlideView slide={s} cfg={cfg} scale={150 / W} />
+              <span className="sthumb-acts">
+                <button title="Duplica (⌘D)" aria-label="Duplica la diapositiva" onClick={(e) => (e.stopPropagation(), duplicate(i))}>
+                  <Icon name="copy" />
+                </button>
+                <button title="Esborra (⌫)" aria-label="Esborra la diapositiva" onClick={(e) => (e.stopPropagation(), remove(i))}>
+                  <Icon name="trash" />
+                </button>
+              </span>
+            </div>
+          ))}
+          <button className="sthumb-add" title="Diapositiva nova (⏎ a la llista)" onClick={() => addSlide()}>
+            <Icon name="plus" /> Diapositiva
+          </button>
+        </div>
+
+        <div className="scenter">
+          <div className="stools">
+            <button className="tbtn" onClick={() => addSlide()} title="Diapositiva nova després d'aquesta">
+              <Icon name="plus" />
+              <span className="lbl">Diapositiva</span>
+            </button>
+            <button className="tbtn" onClick={() => addBox()} title="Caixa de text lliure: la pots moure on vulguis">
+              <Icon name="textbox" />
+              <span className="lbl">Caixa de text</span>
+            </button>
+            <button className="tbtn" onClick={() => void insertImage()} title="Imatge">
+              <Icon name="image" />
+              <span className="lbl">Imatge</span>
+            </button>
+            <span className="stools-sep" />
+            <FormatBar editor={activeEd && !activeEd.isDestroyed ? activeEd : null} />
+            <span className="grow" />
+            <span className="scount">
+              {sel + 1} / {slides.length}
+            </span>
+          </div>
+          <div className="sstage" ref={stageRef} onPointerDown={(e) => e.target === e.currentTarget && setSelBox(null)}>
+            <div className="slide-scale editing" style={{ width: W * scale, height: H * scale }}>
+              <div className={`slide l-${slide.layout}`} style={{ ...slideVars(cfg, slide), transform: `scale(${scale})` }} onPointerDown={(e) => e.target === e.currentTarget && setSelBox(null)}>
+                {L.title && (
+                  <RegionEditor key={slide.id + "t"} md={slide.title} single placeholder={slide.layout === "title" ? "Títol de la presentació" : "Títol"} className={`sr sr-title v-${L.title.valign}`} style={regionStyle(L.title)} onChange={(md) => setField(sel, "title", md)} onFocus={(e) => (setActiveEd(e), setSelBox(null))} />
+                )}
+                {L.body && (
+                  <RegionEditor key={slide.id + "b"} md={slide.body} placeholder={slide.layout === "title" ? "Subtítol" : slide.layout === "image" ? "Afegeix una imatge (botó Imatge) o text" : "Text: escriu, o fes una llista amb «- »"} className={`sr sr-body v-${L.body.valign}`} style={regionStyle(L.body)} onChange={(md) => setField(sel, "body", md)} onFocus={(e) => (setActiveEd(e), setSelBox(null))} />
+                )}
+                {L.body2 && (
+                  <RegionEditor key={slide.id + "c"} md={slide.body2} placeholder="Segona columna" className={`sr sr-body v-${L.body2.valign}`} style={regionStyle(L.body2)} onChange={(md) => setField(sel, "body2", md)} onFocus={(e) => (setActiveEd(e), setSelBox(null))} />
+                )}
+                {slide.boxes.map((b) => (
+                  <FreeBoxEdit
+                    key={b.id}
+                    box={b}
+                    scale={scale}
+                    W={W}
+                    H={H}
+                    selected={selBox === b.id}
+                    onSelect={() => setSelBox(b.id)}
+                    onChange={(p) => patchBox(sel, b.id, p)}
+                    onDelete={() => {
+                      patchSlide(sel, { boxes: slide.boxes.filter((x) => x.id !== b.id) });
+                      setSelBox(null);
+                    }}
+                    onFocus={setActiveEd}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="snotes">
+            <label htmlFor="snotes">Notes de l'orador</label>
+            <textarea
+              id="snotes"
+              key={slide.id}
+              defaultValue={slide.notes}
+              placeholder="El que vols dir en aquesta diapositiva (no surt a la presentació)"
+              onChange={(e) => patchSlide(sel, { notes: e.target.value })}
+            />
+          </div>
+        </div>
+
+        {panel && (
+          <aside className="ctx" aria-label="Panell">
+            <div className="ctx-tabs" role="tablist" aria-label="Eines de la presentació">
+              <button role="tab" aria-selected className="ctab on" title="Disseny">
+                <Icon name="slides" />
+                <span className="ctab-l">Disseny</span>
+              </button>
+              <span className="grow" />
+              <button className="hbtn" title="Tanca el panell (⌘⌥I)" aria-label="Tanca el panell (⌘⌥I)" onClick={() => setInspector(null)}>
+                <Icon name="x" />
+              </button>
+            </div>
+            <div className="ctx-body" role="tabpanel" aria-label="Disseny">
+              <h2 className="ctx-h">Disseny</h2>
+              <h3 className="psec">Disposició d'aquesta diapositiva</h3>
+              <div className="lgrid">
+                {LAYOUTS.map((l) => (
+                  <button key={l.id} className={`lopt ${slide.layout === l.id ? "on" : ""}`} aria-pressed={slide.layout === l.id} onClick={() => patchSlide(sel, { layout: l.id })}>
+                    <LayoutThumb id={l.id} />
+                    <span>{l.name}</span>
+                  </button>
+                ))}
+              </div>
+              {(slide.layout === "blank" && (slide.title || slide.body)) || (!L.body2 && slide.body2.trim()) ? (
+                <p className="hint">Aquest disseny no mostra tot el text de la diapositiva, però no es perd: torna a un disseny amb més zones per veure'l.</p>
+              ) : null}
+              <h3 className="psec">Tema de la presentació</h3>
+              <div className="tgrid2">
+                {THEMES.map((t) => (
+                  <button key={t.id} className={`topt ${cfg.theme === t.id ? "on" : ""}`} aria-pressed={cfg.theme === t.id} onClick={() => setCfg({ theme: t.id })}>
+                    <span className="tsw" style={{ background: t.bg, color: t.fg, fontFamily: `var(--x)` }}>
+                      <b style={{ color: t.fg }}>Aa</b>
+                      <i style={{ background: t.accent }} />
+                    </span>
+                    <span>{t.name}</span>
+                  </button>
+                ))}
+              </div>
+              <h3 className="psec">Fons d'aquesta diapositiva</h3>
+              <div className="pgroup">
+                <div className="swrow">
+                  <button className={`sw ${!slide.bg ? "on" : ""}`} title="El del tema" aria-label="Fons del tema" style={{ background: theme.bg }} onClick={() => patchSlide(sel, { bg: undefined })} />
+                  {[...new Set([theme.accent, "#2C2721", "#FBF8F2", "#47705F", "#5F7896", "#B06C62"])].filter((c) => c !== theme.bg).map((c) => (
+                    <button key={c} className={`sw ${slide.bg === c ? "on" : ""}`} title={c} aria-label={`Fons ${c}`} style={{ background: c }} onClick={() => patchSlide(sel, { bg: c })} />
+                  ))}
+                </div>
+              </div>
+              <h3 className="psec">Format</h3>
+              <div className="seg" role="group" aria-label="Format de la diapositiva">
+                {(["16:9", "4:3"] as const).map((r) => (
+                  <button key={r} className={cfg.ratio === r ? "on" : ""} aria-pressed={cfg.ratio === r} onClick={() => setCfg({ ratio: r })}>
+                    {r === "16:9" ? "Panoràmic 16:9" : "Clàssic 4:3"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        )}
+      </div>
+      {present != null && <Presenter slides={slides} cfg={cfg} start={present} onClose={(i) => (setPresent(null), setSel(i))} />}
+    </main>
+  );
+}

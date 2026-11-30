@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { api, errMsg, type NoteFile, type SearchResults, type TreeNode, type VaultInfo } from "./lib/api";
 import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "./lib/doc";
 import { buildIndex, type LinkIndex } from "./lib/links";
+import { SAMPLE_SLIDES } from "./lib/slides";
 import { setSpellPrefs, spellPrefs, type LtLang } from "./lib/langtool";
 
 export type Mode = "docs" | "notes" | "search" | "graph";
@@ -18,6 +19,8 @@ type S = {
   tree: TreeNode[];
   mode: Mode;
   current: string | null;
+  /** Què és el document obert: un document normal o una presentació (`kind: slides`). */
+  currentKind: "doc" | "slides";
   reloadSeq: number;
   focusTitleSeq: number;
   collapsed: Set<string>;
@@ -57,6 +60,8 @@ type S = {
   followLink: (target: string) => Promise<void>;
   /** Converteix un document de Word en un document d'Inkfold (al costat de l'original, que no es toca). */
   importDocx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
+  /** Converteix una presentació de PowerPoint en una presentació d'Inkfold (al costat de l'original, que no es toca). */
+  importPptx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
   /** «Obre un document» (⌘O): tria un .md, .docx o .txt de qualsevol lloc i l'obre (o el porta a la biblioteca). */
   openFromDisk: () => Promise<void>;
   search: SearchState;
@@ -77,6 +82,8 @@ type S = {
   openDoc: (path: string | null, jump?: Omit<Jump, "seq" | "path">) => Promise<void>;
   toggleFolder: (p: string) => void;
   newDoc: (folder?: string) => Promise<void>;
+  /** Presentació nova (diapositives) a la carpeta indicada o a la seleccionada. */
+  newSlides: (folder?: string) => Promise<void>;
   newFolder: (parent?: string) => Promise<void>;
   rename: (path: string, name: string, isDoc: boolean) => Promise<string | null>;
   move: (path: string, dest: string) => Promise<void>;
@@ -91,6 +98,16 @@ type S = {
 const remap = (p: string | null, from: string, to: string) =>
   p == null ? p : p === from ? to : p.startsWith(from + "/") ? to + p.slice(from.length) : p;
 
+/** Mira el frontmatter per saber si és una presentació. */
+async function kindOf(path: string): Promise<"doc" | "slides"> {
+  if (!/\.md$/i.test(path)) return "doc";
+  try {
+    return parseDoc(await api.read(path)).front.kind === "slides" ? "slides" : "doc";
+  } catch {
+    return "doc";
+  }
+}
+
 let toastId = 0;
 let linksTimer: ReturnType<typeof setTimeout> | undefined;
 let linksSeq = 0;
@@ -101,6 +118,7 @@ export const useStore = create<S>((set, get) => ({
   tree: [],
   mode: "docs",
   current: null,
+  currentKind: "doc",
   reloadSeq: 0,
   focusTitleSeq: 0,
   collapsed: new Set(),
@@ -228,15 +246,18 @@ export const useStore = create<S>((set, get) => ({
     const norm = abs.replace(/\\/g, "/");
     const inside = norm.startsWith(root.replace(/\\/g, "/") + "/") ? norm.slice(root.length + 1) : null;
     const isWord = /\.docx$/i.test(abs);
+    const isPpt = /\.pptx$/i.test(abs);
     if (inside && !inside.split("/").some((seg) => seg.startsWith("."))) {
-      // Ja és dins de la biblioteca: s'obre (o es converteix, si és de Word).
+      // Ja és dins de la biblioteca: s'obre (o es converteix, si és de Word o de PowerPoint).
       if (isWord) return get().importDocx({ path: inside });
+      if (isPpt) return get().importPptx({ path: inside });
       if (/\.md$/i.test(inside)) {
         set({ mode: "docs" });
         return get().openDoc(inside);
       }
     }
     if (isWord) return get().importDocx({ external: abs });
+    if (isPpt) return get().importPptx({ external: abs });
     // Un .md o .txt de fora: se'n fa una còpia a la carpeta seleccionada (l'original no es toca).
     try {
       const content = await api.readExternalText(abs);
@@ -309,6 +330,52 @@ export const useStore = create<S>((set, get) => ({
       get().showToast(`No s'ha pogut convertir «${file}»: ${errMsg(e)}`, undefined, undefined, true);
     }
   },
+  importPptx: async (src, opts) => {
+    const inVault = "path" in src;
+    const file = (inVault ? src.path : src.external).split(/[\\/]/).pop() || "Presentació.pptx";
+    const stem = file.replace(/\.pptx$/i, "");
+    const folder = inVault ? folderOf(src.path) : get().selFolder;
+    if (inVault && !opts?.force) {
+      const done = get().links?.docs.find((d) => d.folder === folder && d.props.origen === file);
+      if (done) {
+        await get().openDoc(done.path);
+        set({ mode: "docs" });
+        get().showToast(`Ja l'havies convertida: s'obre «${done.title}»`, "Torna a convertir", () => void get().importPptx(src, { force: true }));
+        return;
+      }
+    }
+    get().showToast(`Convertint «${file}»…`);
+    try {
+      const b64 = inVault ? await api.readDocx(src.path) : await api.readExternalDocx(src.external);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const { pptxToSlides, placeSlideImages } = await import("./lib/pptxImport");
+      const r = await pptxToSlides(bytes.buffer);
+      const title = r.title || stem;
+      await get().flush();
+      const meta = { origen: file, kind: "slides", slides: { theme: "paper", ratio: r.ratio } };
+      const path = await api.createDoc(folder, stem, newDocContent(title, "", meta));
+      const paths: string[] = [];
+      for (const im of r.images) {
+        try {
+          paths.push(await api.saveAsset(path, im.name, im.data));
+        } catch {
+          paths.push("");
+        }
+      }
+      await api.write(path, newDocContent(title, placeSlideImages(r.markdown, paths), meta));
+      const c = new Set(get().collapsed);
+      c.delete(folder);
+      set({ collapsed: c, mode: "docs" });
+      await get().refreshTree();
+      get().refreshLinks(true);
+      await get().openDoc(path);
+      get().showToast(`«${file}» convertida: ${r.slides.length} ${r.slides.length === 1 ? "diapositiva" : "diapositives"}. L'original de PowerPoint no s'ha tocat.`);
+    } catch (e) {
+      get().showToast(`No s'ha pogut convertir «${file}»: ${errMsg(e)}`, undefined, undefined, true);
+    }
+  },
   search: { folder: "", text: "", mode: "exact", accents: true, cs: false },
   results: null,
   searching: false,
@@ -359,8 +426,10 @@ export const useStore = create<S>((set, get) => ({
       set({ jump: j });
       return;
     }
+    const currentKind = path ? await kindOf(path) : "doc";
     set({
       current: path,
+      currentKind,
       jump: j,
       selFolder: path ? folderOf(path) : get().selFolder,
       recentDocs: path ? [path, ...get().recentDocs.filter((p) => p !== path)].slice(0, 8) : get().recentDocs,
@@ -381,6 +450,21 @@ export const useStore = create<S>((set, get) => ({
       await get().refreshTree();
       await get().openDoc(path);
       set({ focusTitleSeq: Date.now(), mode: "docs" });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  newSlides: async (folder) => {
+    const f = folder ?? get().selFolder;
+    try {
+      const title = "Presentació sense títol";
+      const path = await api.createDoc(f, title, newDocContent(title, SAMPLE_SLIDES(title), { kind: "slides", slides: { theme: "paper", ratio: "16:9" } }));
+      const c = new Set(get().collapsed);
+      c.delete(f);
+      set({ collapsed: c });
+      await get().refreshTree();
+      await get().openDoc(path);
+      set({ mode: "docs" });
     } catch (e) {
       get().fail(e);
     }

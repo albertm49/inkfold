@@ -243,13 +243,14 @@ async fn search_folder(st: State<'_, AppState>, query: search::Query) -> CmdResu
 fn read_docx(st: State<AppState>, path: String) -> CmdResult<String> {
     with_vault(&st, |v| v.read_docx(&path))
 }
-/// Un .docx triat al diàleg d'obrir (fora de la biblioteca), en base64.
+/// Un .docx o .pptx triat al diàleg d'obrir (fora de la biblioteca), en base64.
 #[tauri::command]
 fn read_external_docx(path: String) -> CmdResult<String> {
     use base64::Engine;
     let p = PathBuf::from(&path);
-    if !p.is_absolute() || !path.to_lowercase().ends_with(".docx") || !p.is_file() {
-        return Err("Tria un document de Word (.docx)".into());
+    let low = path.to_lowercase();
+    if !p.is_absolute() || !(low.ends_with(".docx") || low.ends_with(".pptx")) || !p.is_file() {
+        return Err("Tria un document de Word (.docx) o una presentació de PowerPoint (.pptx)".into());
     }
     fs::read(&p).map(|b| base64::engine::general_purpose::STANDARD.encode(b)).map_err(|e| e.to_string())
 }
@@ -333,12 +334,12 @@ fn export_file(path: String, content: String) -> CmdResult<()> {
     write_export(&path, &["html", "htm", "md", "markdown"], content.as_bytes())
 }
 
-/// Desa un fitxer exportat binari (Word), que arriba en base64.
+/// Desa un fitxer exportat binari (Word o PowerPoint), que arriba en base64.
 #[tauri::command]
 fn export_binary(path: String, data: String) -> CmdResult<()> {
     use base64::Engine;
     let bytes = base64::engine::general_purpose::STANDARD.decode(data.trim()).map_err(|_| "Les dades del fitxer no són vàlides".to_string())?;
-    write_export(&path, &["docx"], &bytes)
+    write_export(&path, &["docx", "pptx"], &bytes)
 }
 
 /// Comptagotes del sistema: torna el color triat a la pantalla (`#rrggbb`), o res si es cancel·la.
