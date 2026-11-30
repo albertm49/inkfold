@@ -45,7 +45,7 @@ async function rels(zip: JSZip, part: string): Promise<Map<string, { target: str
 /** Escapa el que el Markdown llegiria com a format. */
 const esc = (t: string) => t.replace(/([\\`*_[\]<])/g, "\\$1").replace(/^(\s*)([#>+-]|\d+\.)(\s)/, "$1\\$2$3");
 
-type Para = { text: string; lvl: number; bullet: "none" | "char" | "num" | "inherit" };
+type Para = { text: string; lvl: number; bullet: "none" | "char" | "num" | "inherit"; align?: "center" | "right" | "justify" };
 
 function readParas(txBody: Element | null): Para[] {
   const out: Para[] = [];
@@ -64,6 +64,9 @@ function readParas(txBody: Element | null): Para[] {
         if (core) {
           if (rPr?.getAttribute("i") === "1") core = `*${core}*`;
           if (rPr?.getAttribute("b") === "1") core = `**${core}**`;
+          // Color propi del text (només els colors escrits en hexadecimal; els del tema no).
+          const col = kid(kid(rPr, "a:solidFill"), "a:srgbClr")?.getAttribute("val");
+          if (col && /^[0-9a-f]{6}$/i.test(col)) core = `<span style="color:#${col.toLowerCase()}">${core}</span>`;
           const link = kid(rPr, "a:hlinkClick");
           if (attr(link, "r:id")) core = `[${core}](${"\u0000" + attr(link, "r:id")})`;
         }
@@ -72,7 +75,9 @@ function readParas(txBody: Element | null): Para[] {
       } else if (c.nodeName === "a:br") text += "  \n";
     }
     const bullet = pPr ? (kid(pPr, "a:buNone") ? "none" : kid(pPr, "a:buAutoNum") ? "num" : kid(pPr, "a:buChar") ? "char" : "inherit") : "inherit";
-    out.push({ text: text.replace(/\*\*\*\*/g, "").replace(/\s+$/, ""), lvl: Number(pPr?.getAttribute("lvl") || 0), bullet });
+    const al = pPr?.getAttribute("algn");
+    const align = al === "ctr" ? "center" : al === "r" ? "right" : al === "just" ? "justify" : undefined;
+    out.push({ text: text.replace(/\*\*\*\*/g, "").replace(/\s+$/, ""), lvl: Number(pPr?.getAttribute("lvl") || 0), bullet, align });
   }
   // Treu les línies buides del principi i del final.
   while (out.length && !out[0].text.trim()) out.shift();
@@ -81,7 +86,7 @@ function readParas(txBody: Element | null): Para[] {
 }
 
 /** Paràgrafs → Markdown. `bulletsByDefault`: el cos d'un disseny de PowerPoint fa punts si no es diu el contrari. */
-function parasToMd(ps: Para[], bulletsByDefault: boolean): string {
+function parasToMd(ps: Para[], bulletsByDefault: boolean, alignOk = true): string {
   const lines: string[] = [];
   const many = ps.filter((p) => p.text.trim()).length > 1;
   let prevList = false;
@@ -94,7 +99,8 @@ function parasToMd(ps: Para[], bulletsByDefault: boolean): string {
     const kind = p.bullet === "inherit" ? (bulletsByDefault && many ? "char" : "none") : p.bullet;
     if (kind === "none") {
       if (prevList) lines.push("");
-      lines.push(p.text.trim(), "");
+      if (p.align && alignOk) lines.push(`::: align=${p.align}`, p.text.trim(), ":::", "");
+      else lines.push(p.text.trim(), "");
       prevList = false;
     } else {
       lines.push(`${"   ".repeat(Math.min(p.lvl, 4))}${kind === "num" ? "1." : "-"} ${p.text.trim()}`);
@@ -299,7 +305,7 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
         if (ph?.type !== "body") continue;
         parts.push(
           readParas(kid(sp, "p:txBody"))
-            .map((p) => p.text.replace(/\\([\\`*_[\]<#>+-])/g, "$1").replace(/\*\*|\*/g, ""))
+            .map((p) => p.text.replace(/<[^>]+>/g, "").replace(/\\([\\`*_[\]<#>+-])/g, "$1").replace(/\*\*|\*/g, ""))
             .join("\n")
             .trim(),
         );

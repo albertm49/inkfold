@@ -86,3 +86,18 @@ describe("desfer canvis d'estructura", () => {
     expect(r[1].body).toBe(" nou");
   });
 });
+
+describe("blocs dins de caixes", () => {
+  it("una caixa amb text centrat o un ::: solt no s'empassa les diapositives de després", () => {
+    const s = parseSlides("## A\n\n---\n\n## B\n\n---\n\n## C");
+    s[0].boxes.push({ id: "x", x: 1, y: 1, w: 10, h: 10, md: "::: align=center\nCentrat\n:::" });
+    s[1].body2 = "un\n:::\ndos";
+    s[1].layout = "two";
+    s[2].boxes.push({ id: "y", x: 1, y: 1, w: 10, h: 10, md: "::: align=right\nsense tancar" });
+    const r = parseSlides(slidesMarkdown(s));
+    expect(r.map((x) => x.title)).toEqual(["A", "B", "C"]);
+    expect(r[0].boxes[0].md).toBe("::: align=center\nCentrat\n:::");
+    expect(r[1].body2).toBe("un\n:::\ndos");
+    expect(r[2].boxes[0].md).toBe("::: align=right\nsense tancar\n:::");
+  });
+});

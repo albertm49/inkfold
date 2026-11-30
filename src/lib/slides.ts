@@ -186,6 +186,26 @@ export function parseSlides(body: string): Slide[] {
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** Escapa els `:::` que tancarien un bloc que no s'ha obert (dins d'un bloc, tancarien el bloc de fora). */
+function balance(t: string) {
+  let depth = 0;
+  let fence = false;
+  return t
+    .split("\n")
+    .map((l) => {
+      if (FENCE.test(l)) fence = !fence;
+      if (fence) return l;
+      if (OPEN.test(l)) depth++;
+      else if (CLOSE.test(l)) {
+        if (depth === 0) return "\\" + l;
+        depth--;
+      }
+      return l;
+    })
+    .concat(fence ? ["```"] : [], Array(depth).fill(":::"))
+    .join("\n");
+}
+
 export function slideMarkdown(s: Slide): string {
   const parts: string[] = [];
   const dir: string[] = [];
@@ -205,8 +225,10 @@ export function slideMarkdown(s: Slide): string {
       .join("\n");
   };
   if (s.body.trim()) parts.push(safe(s.body.trim()));
-  if (s.body2.trim()) parts.push(`::: col\n${escapeFree(s.body2.trim())}\n:::`);
-  for (const b of s.boxes) parts.push(`::: box x=${r1(b.x)} y=${r1(b.y)} w=${r1(b.w)} h=${r1(b.h)}\n${escapeFree(b.md.trim())}\n:::`);
+  // El contingut dels blocs va tal qual: els blocs de dins (`::: align=…` … `:::`) queden equilibrats
+  // i es llegeixen comptant la profunditat. Només s'escapa un `:::` solt que no tancaria res.
+  if (s.body2.trim()) parts.push(`::: col\n${balance(s.body2.trim())}\n:::`);
+  for (const b of s.boxes) parts.push(`::: box x=${r1(b.x)} y=${r1(b.y)} w=${r1(b.w)} h=${r1(b.h)}\n${balance(b.md.trim())}\n:::`);
   if (s.notes.trim()) parts.push(`::: notes\n${escapeFree(s.notes.trim())}\n:::`);
   return parts.join("\n\n");
 }

@@ -26,7 +26,7 @@ describe("importar PowerPoint", () => {
     expect(r.images).toHaveLength(1);
     expect(s[4].layout).toBe("blank");
     expect(s[4].bg).toBe("#1F2A37");
-    expect(s[4].boxes.map((b) => b.md)).toEqual(["Text lliure", "| Dia | Lloc |\n| --- | --- |\n| 1 | Ciutadella |"]);
+    expect(s[4].boxes.map((b) => b.md)).toEqual(["Text lliure", '::: align=center\n<span style="color:#b06c62">Centrat</span>\n:::', "| Dia | Lloc |\n| --- | --- |\n| 1 | Ciutadella |"]);
     expect(s[4].boxes[0]).toMatchObject({ x: 7.5, y: 13.3 });
     expect(s[5]).toMatchObject({ layout: "section", title: "Segona part", body: "Pressupost" });
     // El Markdown que en surt es torna a llegir igual.
