@@ -27,7 +27,14 @@ export type LayoutId = "title" | "section" | "content" | "two" | "image" | "blan
 export type Box = { id: string; x: number; y: number; w: number; h: number; md: string };
 export type Slide = { id: string; layout: LayoutId; title: string; body: string; body2: string; notes: string; boxes: Box[]; bg?: string };
 export type Ratio = "16:9" | "4:3";
-export type DeckCfg = { theme: string; ratio: Ratio };
+export type Transition = "none" | "fade" | "slide" | "zoom";
+export const TRANSITIONS: [Transition, string][] = [
+  ["none", "Cap"],
+  ["fade", "Fosa"],
+  ["slide", "Desplaça"],
+  ["zoom", "Apropa"],
+];
+export type DeckCfg = { theme: string; ratio: Ratio; transition: Transition };
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -59,6 +66,10 @@ export const THEMES: Theme[] = [
   { id: "nit", name: "Nit", bg: "#1E2225", fg: "#ECE8E1", accent: "#8FB8A3", muted: "#9AA19D", head: "Instrument Sans", body: "Inter" },
   { id: "tinta", name: "Tinta", bg: "#FFFFFF", fg: "#1A1A1A", accent: "#B06C62", muted: "#6E6A66", head: "Instrument Sans", body: "IBM Plex Sans" },
   { id: "mar", name: "Mar", bg: "#EEF2F6", fg: "#1F2A37", accent: "#5F7896", muted: "#66717E", head: "Source Serif 4", body: "IBM Plex Sans" },
+  { id: "terra", name: "Terra", bg: "#F3E7DA", fg: "#3A2A20", accent: "#B5673A", muted: "#7D6656", head: "Source Serif 4", body: "Inter" },
+  { id: "pissarra", name: "Pissarra", bg: "#2E3B36", fg: "#EEF0EA", accent: "#E3C36B", muted: "#AEB8B1", head: "Literata", body: "IBM Plex Sans" },
+  { id: "tinta-blava", name: "Tinta blava", bg: "#1F2A44", fg: "#F2F4F8", accent: "#7FB2E5", muted: "#A9B4C8", head: "Instrument Sans", body: "Inter" },
+  { id: "lila", name: "Lila", bg: "#F4F0F7", fg: "#2E2433", accent: "#8A6E93", muted: "#6F6475", head: "Literata", body: "Instrument Sans" },
 ];
 export const themeOf = (id: string | undefined) => THEMES.find((t) => t.id === id) || THEMES[0];
 
@@ -82,7 +93,8 @@ export const slideSize = (r: Ratio) => (r === "4:3" ? { W: 960, H: 720 } : { W: 
 
 export function readCfg(raw: unknown): DeckCfg {
   const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  return { theme: themeOf(String(o.theme ?? "")).id, ratio: o.ratio === "4:3" ? "4:3" : "16:9" };
+  const tr = TRANSITIONS.find(([t]) => t === o.transition)?.[0] ?? "none";
+  return { theme: themeOf(String(o.theme ?? "")).id, ratio: o.ratio === "4:3" ? "4:3" : "16:9", transition: tr };
 }
 
 /* ---------- Markdown → diapositives ---------- */

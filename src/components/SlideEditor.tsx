@@ -5,7 +5,7 @@ import { Placeholder } from "@tiptap/extensions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { api } from "../lib/api";
 import { folderOf, nowIso, parseDoc, serializeDoc, titleFromPath, type Front } from "../lib/doc";
-import { slideMarkdown, restoreStructure, blankSlide, LAYOUTS, layoutOf, newId, parseSlides, readCfg, slideSize, slidesMarkdown, THEMES, type Box, type DeckCfg, type LayoutId, type Slide } from "../lib/slides";
+import { TRANSITIONS, slideMarkdown, restoreStructure, blankSlide, LAYOUTS, layoutOf, newId, parseSlides, readCfg, slideSize, slidesMarkdown, THEMES, type Box, type DeckCfg, type LayoutId, type Slide } from "../lib/slides";
 import { slideExtensions } from "../editor/slideKit";
 import { primeAsset, setAssetResolver, mdSrc } from "../editor/media";
 import { useStore } from "../store";
@@ -983,6 +983,15 @@ export function SlideEditor() {
                   </button>
                 ))}
               </div>
+              <h3 className="psec">Transició entre diapositives</h3>
+              <div className="seg" role="group" aria-label="Transició entre diapositives">
+                {TRANSITIONS.map(([t, l]) => (
+                  <button key={t} className={cfg.transition === t ? "on" : ""} aria-pressed={cfg.transition === t} onClick={() => (snapshot(), setCfg({ transition: t }))}>
+                    {l}
+                  </button>
+                ))}
+              </div>
+              <p className="hint">Es veu en presentar i també surt al PowerPoint exportat.</p>
               </>
               )}
             </div>

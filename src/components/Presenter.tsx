@@ -42,13 +42,18 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const go = (d: number) => setI((n) => Math.max(0, Math.min(slides.length - 1, n + d)));
+  // Direcció de l'últim canvi (per a la transició «Desplaça»).
+  const [dir, setDir] = useState(1);
+  const go = (d: number) => {
+    setDir(d < 0 ? -1 : 1);
+    setI((n) => Math.max(0, Math.min(slides.length - 1, n + d)));
+  };
   const onKey = (e: React.KeyboardEvent) => {
     const k = e.key;
     if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) go(1);
     else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) go(-1);
-    else if (k === "Home") setI(0);
-    else if (k === "End") setI(slides.length - 1);
+    else if (k === "Home") (setDir(-1), setI(0));
+    else if (k === "End") (setDir(1), setI(slides.length - 1));
     else if (k.toLowerCase() === "n") setNotes((v) => !v);
     else if (k.toLowerCase() === "s") setSpeaker((v) => !v);
     else if (k === "Escape") onClose(iRef.current);
@@ -113,7 +118,13 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
           </div>
         </>
       ) : (
-        <div className="presenter-slide">{s && <SlideView slide={s} cfg={cfg} scale={scale} />}</div>
+        <div className="presenter-slide">
+          {s && (
+            <div key={s.id + ":" + i} className={`ptr tr-${cfg.transition ?? "none"} ${dir < 0 ? "back" : ""}`}>
+              <SlideView slide={s} cfg={cfg} scale={scale} />
+            </div>
+          )}
+        </div>
       )}
       {bar}
       {!speaker && notes && s?.notes && (

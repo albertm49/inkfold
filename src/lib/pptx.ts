@@ -195,5 +195,28 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
     for (const b of sl.boxes) if (b.md.trim()) await place(s, b.md, { x: b.x, y: b.y, w: b.w, h: b.h, size: 24, align: "left", valign: "top" }, false, fg, muted, false);
     if (sl.notes.trim()) s.addNotes(sl.notes);
   }
-  return (await pptx.write({ outputType: "base64" })) as string;
+  const out = (await pptx.write({ outputType: "base64" })) as string;
+  return cfg.transition && cfg.transition !== "none" ? withTransitions(out, cfg.transition) : out;
+}
+
+const TRANSITION_XML: Record<string, string> = {
+  fade: '<p:transition spd="med"><p:fade/></p:transition>',
+  slide: '<p:transition spd="med"><p:push dir="l"/></p:transition>',
+  zoom: '<p:transition spd="med"><p:zoom/></p:transition>',
+};
+
+/** pptxgenjs no fa transicions: s'afegeixen a l'XML de cada diapositiva (abans de <p:timing>, <p:extLst> o del final). */
+export async function withTransitions(b64: string, kind: string): Promise<string> {
+  const xml = TRANSITION_XML[kind];
+  if (!xml) return b64;
+  const JSZip = (await import("jszip")).default;
+  const zip = await JSZip.loadAsync(b64, { base64: true });
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    let x = await zip.file(name)!.async("string");
+    if (x.includes("<p:transition")) continue;
+    const at = ["<p:timing", "<p:extLst", "</p:sld>"].map((t) => x.indexOf(t)).find((i) => i >= 0)!;
+    x = x.slice(0, at) + xml + x.slice(at);
+    zip.file(name, x);
+  }
+  return zip.generateAsync({ type: "base64", compression: "DEFLATE" });
 }

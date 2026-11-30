@@ -3,10 +3,10 @@
 // de text i les imatges passen a caixes lliures a la mateixa posició. També les notes de l'orador
 // i el color de fons. Es perden les animacions, les transicions, els gràfics i les formes.
 import JSZip from "jszip";
-import { blankSlide, newId, slidesMarkdown, type Box, type LayoutId, type Ratio, type Slide } from "./slides";
+import { THEMES, blankSlide, newId, slidesMarkdown, type Box, type LayoutId, type Ratio, type Slide } from "./slides";
 
 export type PptxImage = { name: string; data: string };
-export type PptxResult = { title: string; ratio: Ratio; markdown: string; images: PptxImage[]; slides: Slide[] };
+export type PptxResult = { title: string; ratio: Ratio; theme: string; markdown: string; images: PptxImage[]; slides: Slide[] };
 
 const xml = (s: string) => new DOMParser().parseFromString(s.replace(/^\s*<\?xml[^>]*\?>/, "").replace(/(\s)r:(id|embed|link)=/g, "$1r-$2="), "application/xml");
 const kids = (el: Element | null | undefined, name: string) => (el ? [...el.children].filter((c) => c.nodeName === name) : []);
@@ -47,7 +47,8 @@ const esc = (t: string) => t.replace(/([\\`*_[\]<])/g, "\\$1").replace(/^(\s*)([
 
 type Para = { text: string; lvl: number; bullet: "none" | "char" | "num" | "inherit"; align?: "center" | "right" | "justify" };
 
-function readParas(txBody: Element | null): Para[] {
+/** `sizeBase`: mida normal (en punts) del quadre; les lletres prou més grans o petites porten la marca de mida. */
+function readParas(txBody: Element | null, sizeBase?: number): Para[] {
   const out: Para[] = [];
   for (const p of kids(txBody, "a:p")) {
     const pPr = kid(p, "a:pPr");
@@ -65,6 +66,11 @@ function readParas(txBody: Element | null): Para[] {
           if (rPr?.getAttribute("i") === "1") core = `*${core}*`;
           if (rPr?.getAttribute("b") === "1") core = `**${core}**`;
           // Color propi del text (només els colors escrits en hexadecimal; els del tema no).
+          const sz = Number(rPr?.getAttribute("sz") || 0) / 100;
+          if (sizeBase && sz) {
+            const em = Math.round(Math.min(4, Math.max(0.5, sz / sizeBase)) * 20) / 20;
+            if (em < 0.85 || em > 1.15) core = `<span style="font-size:${em}em">${core}</span>`;
+          }
           const col = kid(kid(rPr, "a:solidFill"), "a:srgbClr")?.getAttribute("val");
           if (col && /^[0-9a-f]{6}$/i.test(col)) core = `<span style="color:#${col.toLowerCase()}">${core}</span>`;
           const link = kid(rPr, "a:hlinkClick");
@@ -143,11 +149,53 @@ function phXfrm(layouts: Document[], ph: Ph): Xfrm | null {
   return null;
 }
 
-function bgOf(d: Document | null): string | undefined {
+/** Colors del tema de PowerPoint (dk1, lt1, accent1…), per resoldre els `a:schemeClr`. */
+type Scheme = Record<string, string>;
+function readScheme(d: Document | null): Scheme {
+  const out: Scheme = {};
+  const cs = first(d, "a:clrScheme");
+  for (const c of cs ? [...cs.children] : []) {
+    const name = c.nodeName.replace(/^a:/, "");
+    const srgb = kid(c, "a:srgbClr")?.getAttribute("val") || kid(c, "a:sysClr")?.getAttribute("lastClr");
+    if (srgb && /^[0-9a-f]{6}$/i.test(srgb)) out[name] = `#${srgb.toUpperCase()}`;
+  }
+  return out;
+}
+const SCHEME_ALIAS: Record<string, string> = { bg1: "lt1", tx1: "dk1", bg2: "lt2", tx2: "dk2" };
+function colorOf(fill: Element | null, scheme: Scheme): string | undefined {
+  const srgb = kid(fill, "a:srgbClr")?.getAttribute("val");
+  if (srgb && /^[0-9a-f]{6}$/i.test(srgb)) return `#${srgb.toUpperCase()}`;
+  const sc = kid(fill, "a:schemeClr")?.getAttribute("val");
+  return sc ? scheme[SCHEME_ALIAS[sc] ?? sc] : undefined;
+}
+function bgOf(d: Document | null, scheme: Scheme = {}): string | undefined {
   const bg = first(d, "p:bg");
-  const c = first(first(bg, "a:solidFill"), "a:srgbClr");
-  const v = c?.getAttribute("val");
-  return v && /^[0-9a-f]{6}$/i.test(v) ? `#${v.toUpperCase()}` : undefined;
+  if (!bg) return undefined;
+  const fill = first(bg, "a:solidFill");
+  if (fill) return colorOf(fill, scheme);
+  // <p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef>
+  const ref = first(bg, "p:bgRef");
+  return ref ? colorOf(ref, scheme) : undefined;
+}
+
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const dist = (a: string, b: string) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+};
+/** El tema d'Inkfold que s'assembla més al fons i al color d'accent de la presentació. */
+export function closestTheme(bg: string | undefined, accent: string | undefined): string {
+  if (!bg) return THEMES[0].id;
+  let best = THEMES[0].id;
+  let d = Infinity;
+  for (const t of THEMES) {
+    const v = dist(bg, t.bg) * 2 + (accent ? dist(accent, t.accent) : 0);
+    if (v < d) {
+      d = v;
+      best = t.id;
+    }
+  }
+  return best;
 }
 
 const TITLE = new Set(["title", "ctrTitle"]);
@@ -171,6 +219,17 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
 
   const slides: Slide[] = [];
   let docTitle = "";
+  // Tema i fons de la plantilla (de la primera plantilla de diapositives).
+  let scheme: Scheme = {};
+  let deckBg: string | undefined;
+  const firstMaster = [...presRels.values()].find((x) => x.type.endsWith("/slideMaster"))?.target;
+  if (firstMaster && zip.file(firstMaster)) {
+    const mdoc = xml(await zip.file(firstMaster)!.async("string"));
+    const themePart = [...(await rels(zip, firstMaster)).values()].find((x) => x.type.endsWith("/theme"))?.target;
+    if (themePart && zip.file(themePart)) scheme = readScheme(xml(await zip.file(themePart)!.async("string")));
+    deckBg = bgOf(mdoc, scheme) ?? scheme.lt1;
+  }
+  const theme = closestTheme(deckBg, scheme.accent1);
   for (const part of order) {
     const f = zip.file(part);
     if (!f) continue;
@@ -179,7 +238,8 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
     const layoutPart = [...r.values()].find((x) => x.type.endsWith("/slideLayout"))?.target;
     const layoutDocs: Document[] = [];
     let layoutType = "";
-    let bg = bgOf(d);
+    // El fons propi de la diapositiva o del seu disseny; el de la plantilla és el del tema triat.
+    let bg = bgOf(d, scheme);
     if (layoutPart && zip.file(layoutPart)) {
       const ld = xml(await zip.file(layoutPart)!.async("string"));
       layoutDocs.push(ld);
@@ -188,7 +248,7 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
       if (masterPart && zip.file(masterPart)) {
         const md = xml(await zip.file(masterPart)!.async("string"));
         layoutDocs.push(md);
-        bg ??= bgOf(ld) ?? bgOf(md);
+        bg ??= bgOf(ld, scheme);
       }
     }
 
@@ -221,7 +281,8 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
         } else if (c.nodeName === "p:sp") {
           const ph = phOf(c);
           if (ph && SKIP.has(ph.type)) continue;
-          const paras = readParas(kid(c, "p:txBody"));
+          // Als quadres de text que no són del disseny es conserva la mida de la lletra (18 pt = la mida normal d'una caixa).
+          const paras = readParas(kid(c, "p:txBody"), ph ? undefined : 18);
           if (!paras.some((p) => p.text.trim())) continue;
           let xf = readXfrm(kid(c, "p:spPr")) ?? (ph ? phXfrm(layoutDocs, ph) : null);
           if (xf && grp) xf = grp(xf);
@@ -316,9 +377,19 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
     slides.push(s);
   }
   if (!slides.length) throw new Error("La presentació no té cap diapositiva");
+  // Si la majoria de diapositives tenen el mateix fons propi (com les que fa pptxgenjs), aquell és el fons de la presentació.
+  let deckTheme = theme;
+  const counts = new Map<string, number>();
+  for (const sl of slides) if (sl.bg) counts.set(sl.bg, (counts.get(sl.bg) ?? 0) + 1);
+  const [topBg, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  if (topBg && n > slides.length / 2) {
+    deckTheme = closestTheme(topBg, scheme.accent1);
+    for (const sl of slides) if (sl.bg === topBg) delete sl.bg;
+  }
+  for (const sl of slides) if (sl.bg && deckBg && sl.bg === deckBg) delete sl.bg;
   const core = zip.file("docProps/core.xml");
   const coreTitle = core ? first(xml(await core.async("string")), "dc:title")?.textContent?.trim() : "";
-  return { title: coreTitle || docTitle, ratio, images, slides, markdown: slidesMarkdown(slides) };
+  return { title: coreTitle || docTitle, ratio, theme: deckTheme, images, slides, markdown: slidesMarkdown(slides) };
 }
 
 /** Posa les rutes de les imatges desades en lloc de les marques `inkfold-img:n`. */

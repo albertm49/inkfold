@@ -65,8 +65,8 @@ describe("presentacions", () => {
 
   it("un document buit té una portada", () => {
     expect(parseSlides("")).toHaveLength(1);
-    expect(readCfg({ theme: "nit", ratio: "4:3" })).toEqual({ theme: "nit", ratio: "4:3" });
-    expect(readCfg(null)).toEqual({ theme: "paper", ratio: "16:9" });
+    expect(readCfg({ theme: "nit", ratio: "4:3", transition: "fade" })).toEqual({ theme: "nit", ratio: "4:3", transition: "fade" });
+    expect(readCfg(null)).toEqual({ theme: "paper", ratio: "16:9", transition: "none" });
   });
 });
 

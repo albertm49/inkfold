@@ -354,7 +354,7 @@ export const useStore = create<S>((set, get) => ({
       const r = await pptxToSlides(bytes.buffer);
       const title = r.title || stem;
       await get().flush();
-      const meta = { origen: file, kind: "slides", slides: { theme: "paper", ratio: r.ratio } };
+      const meta = { origen: file, kind: "slides", slides: { theme: r.theme, ratio: r.ratio } };
       const path = await api.createDoc(folder, stem, newDocContent(title, "", meta));
       const paths: string[] = [];
       for (const im of r.images) {
