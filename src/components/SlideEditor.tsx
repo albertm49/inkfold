@@ -525,6 +525,47 @@ export function SlideEditor() {
     }
   };
 
+  /** Imatges arrossegades o enganxades: es desen a `adjunts/` i van en una caixa lliure (on s'han deixat anar). */
+  const addImageFiles = async (files: File[], at?: { x: number; y: number }) => {
+    const p = pathRef.current;
+    if (!p) return;
+    const imgs = files.filter((f) => f.type.startsWith("image/"));
+    if (!imgs.length) return;
+    try {
+      const boxes: Box[] = [];
+      for (const [k, f] of imgs.entries()) {
+        const data = await new Promise<string>((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result));
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(f);
+        });
+        const ext = (f.type.split("/")[1] || "png").replace("jpeg", "jpg").replace("svg+xml", "svg");
+        const name = f.name && /\.[a-z0-9]+$/i.test(f.name) ? f.name : `captura.${ext}`;
+        const rel = await api.saveAsset(p, name, data.slice(data.indexOf(",") + 1));
+        primeAsset(rel, data);
+        // Mida de la caixa segons la proporció de la imatge (35 % de l'amplada).
+        const dim = await new Promise<{ w: number; h: number }>((res) => {
+          const im = new Image();
+          im.onload = () => res({ w: im.naturalWidth || 4, h: im.naturalHeight || 3 });
+          im.onerror = () => res({ w: 4, h: 3 });
+          im.src = data;
+        });
+        const w = 35;
+        const h = Math.min(80, (w * (dim.h / dim.w) * W) / H);
+        const x = Math.max(0, Math.min(100 - w, (at?.x ?? 50) - w / 2 + k * 3));
+        const y = Math.max(0, Math.min(100 - h, (at?.y ?? 50) - h / 2 + k * 3));
+        boxes.push({ id: newId(), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, w, h: Math.round(h * 10) / 10, md: `![](${mdSrc(rel)})` });
+      }
+      snapshot();
+      const i = selRef.current;
+      update((s) => s.map((x, j) => (j === i ? { ...x, boxes: [...x.boxes, ...boxes] } : x)));
+      setSelBox(boxes[boxes.length - 1].id);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   /* ---------- Teclat a la llista de miniatures ---------- */
   const onThumbsKey = (e: React.KeyboardEvent) => {
     const mod = e.metaKey || e.ctrlKey;
@@ -784,7 +825,30 @@ export function SlideEditor() {
               {sel + 1} / {slides.length}
             </span>
           </div>
-          <div className="sstage" ref={stageRef} onPointerDown={(e) => e.target === e.currentTarget && setSelBox(null)}>
+          <div
+            className="sstage"
+            ref={stageRef}
+            onPointerDown={(e) => e.target === e.currentTarget && setSelBox(null)}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+            }}
+            onDropCapture={(e) => {
+              const files = [...e.dataTransfer.files];
+              if (!files.length) return;
+              e.preventDefault();
+              e.stopPropagation();
+              const r = stageRef.current?.querySelector(".slide-scale")?.getBoundingClientRect();
+              const at = r ? { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 } : undefined;
+              void addImageFiles(files, at);
+            }}
+            onPasteCapture={(e) => {
+              const files = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+              if (!files.length) return;
+              e.preventDefault();
+              e.stopPropagation();
+              void addImageFiles(files);
+            }}
+          >
             <div className="slide-scale editing" style={{ width: W * scale, height: H * scale }}>
               <div className={`slide l-${slide.layout}`} style={{ ...slideVars(cfg, slide), transform: `scale(${scale})` }} onPointerDown={(e) => e.target === e.currentTarget && setSelBox(null)}>
                 {L.title && (
