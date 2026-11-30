@@ -1489,7 +1489,7 @@ export function Editor() {
   );
 
   return (
-    <main className={`main ${panel ? "with-ctx" : ""}`}>
+    <main id="text" tabIndex={-1} className={`main ${panel ? "with-ctx" : ""}`}>
       <div className="topbar">
         <div className="crumbs">
           {folder.split("/").filter(Boolean).map((p, i) => (

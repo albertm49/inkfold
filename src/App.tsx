@@ -5,6 +5,7 @@ import { Dialog } from "./components/Dialog";
 import { Shortcuts } from "./components/Shortcuts";
 import { Editor } from "./components/Editor";
 import { SlideEditor } from "./components/SlideEditor";
+import { Tooltips } from "./components/Tooltips";
 import { Icon } from "./components/Icon";
 import { Library } from "./components/Library";
 import { NotesPane } from "./components/NotesPane";
@@ -184,16 +185,21 @@ export default function App() {
 
   return (
     <div className={`app ${s.focus ? "focus" : ""} ${s.mode === "graph" ? "graph-mode" : ""}`}>
+      <header className="app-head">
       <a
         href="#text"
         className="skip"
         onClick={(e) => {
           e.preventDefault();
-          useStore.getState().editor?.commands.focus();
+          const st = useStore.getState();
+          if (st.editor) st.editor.commands.focus();
+          else document.querySelector<HTMLElement>(".sthumb-list")?.focus();
         }}
       >
         {t("Salta al text")}
       </a>
+      <h1 className="sr-only">Inkfold</h1>
+      </header>
       <nav className="rail" aria-label={t("Seccions")}>
         <Logo />
         {rail.map(([m, ic, t]) => (
@@ -240,6 +246,7 @@ export default function App() {
       {s.palette && <CommandPalette />}
       {s.shortcuts && <Shortcuts />}
       <Toast />
+      <Tooltips />
     </div>
   );
 }

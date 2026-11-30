@@ -28,6 +28,18 @@ const TABS: [InspectorTab, string, string][] = [
   ["versions", "history", t("Versions")],
 ];
 
+/** Fletxes esquerra/dreta (i Inici/Fi) entre les pestanyes d'un `role="tablist"`: mouen el focus i l'activen. */
+export function tabKeys(e: React.KeyboardEvent<HTMLElement>) {
+  const tabs = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")];
+  const i = tabs.indexOf(document.activeElement as HTMLElement);
+  if (i < 0) return;
+  const j = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+  if (j < 0) return;
+  e.preventDefault();
+  tabs[j].focus();
+  tabs[j].click();
+}
+
 export const ALIGN_UI: [Align, string, string, string][] = [
   ["left", "alignLeft", t("Alinea a l'esquerra"), "⌘⇧L"],
   ["center", "alignCenter", t("Centra"), "⌘⇧E"],
@@ -231,12 +243,14 @@ export function Inspector({
   if (!tab) return null;
   return (
     <aside className="ctx" aria-label={t("Panell")}>
-      <div className="ctx-tabs" role="tablist" aria-label={t("Eines del document")}>
+      <div className="ctx-tabs">
+        <div className="ctx-tablist" role="tablist" aria-label={t("Eines del document")} onKeyDown={tabKeys}>
         {TABS.map(([id, ic, l]) => (
           <button
             key={id}
             role="tab"
             aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1}
             className={`ctab ${tab === id ? "on" : ""}`}
             title={l}
             aria-label={l}
@@ -249,6 +263,7 @@ export function Inspector({
             <span className="ctab-l">{l}</span>
           </button>
         ))}
+        </div>
         <span className="grow" />
         <button className="hbtn" title={t("Tanca el panell (⌘⌥I)")} aria-label={t("Tanca el panell (⌘⌥I)")} onClick={() => setInspector(null)}>
           <Icon name="x" />

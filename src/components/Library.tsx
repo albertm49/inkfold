@@ -169,6 +169,74 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   );
 }
 
+/** Un sol botó «Nou» amb un menú: document, presentació, carpeta i obrir un fitxer de fora. */
+function NewMenu() {
+  const s = useStore();
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+  }, [open]);
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) btn.current?.focus();
+  };
+  const items: [string, string, string | null, () => void][] = [
+    ["plus", t("Document nou"), "⌘N", () => void s.newDoc()],
+    ["slides", t("Presentació nova"), null, () => void s.newSlides()],
+    ["fplus", t("Carpeta nova"), null, () => void s.newFolder(s.selFolder || "")],
+    ["open", t("Obre un document…"), "⌘O", () => void s.openFromDisk()],
+  ];
+  return (
+    <div className="more-wrap">
+      <button ref={btn} className={`newbtn ${open ? "on" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="plus" />
+        {t("Nou")}
+      </button>
+      {open && (
+        <>
+          <div className="menu-catch" onClick={() => close(false)} />
+          <div
+            className="dropmenu newmenu"
+            role="menu"
+            aria-label={t("Nou")}
+            ref={menu}
+            onKeyDown={(e) => {
+              const all = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+              const i = all.indexOf(document.activeElement as HTMLElement);
+              const go = (j: number) => (e.preventDefault(), all[(j + all.length) % all.length]?.focus());
+              if (e.key === "ArrowDown") go(i + 1);
+              else if (e.key === "ArrowUp") go(i - 1);
+              else if (e.key === "Home") go(0);
+              else if (e.key === "End") go(all.length - 1);
+              else if (e.key === "Escape") (e.preventDefault(), close());
+              else if (e.key === "Tab") close(false);
+            }}
+          >
+            {items.map(([ic, label, kbd, run], k) => (
+              <button
+                key={ic}
+                role="menuitem"
+                tabIndex={-1}
+                className={k === 3 ? "sep-before" : ""}
+                onClick={() => {
+                  close(false);
+                  run();
+                }}
+              >
+                <Icon name={ic} />
+                {label}
+                {kbd && <span className="kbd">{kbd}</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Library() {
   const s = useStore();
   const [rootDrop, setRootDrop] = useState(false);
@@ -211,18 +279,7 @@ export function Library() {
     <section className="pane">
       <div className="pane-head">
         <h2>{t("Biblioteca")}</h2>
-        <button className="hbtn" title={t("Carpeta nova")} aria-label={t("Carpeta nova")} onClick={() => void s.newFolder(s.selFolder || "")}>
-          <Icon name="fplus" />
-        </button>
-        <button className="hbtn" title={t("Obre un document… (⌘O) · Markdown, Word o PowerPoint, de qualsevol carpeta")} aria-label={t("Obre un document")} onClick={() => void s.openFromDisk()}>
-          <Icon name="open" />
-        </button>
-        <button className="hbtn" title={t("Presentació nova")} aria-label={t("Presentació nova")} onClick={() => void s.newSlides()}>
-          <Icon name="slides" />
-        </button>
-        <button className="hbtn" title={t("Document nou (⌘N)")} aria-label={t("Document nou (⌘N)")} onClick={() => void s.newDoc()}>
-          <Icon name="plus" />
-        </button>
+        <NewMenu />
       </div>
       <div
         className={`pane-body ${rootDrop ? "drop" : ""}`}

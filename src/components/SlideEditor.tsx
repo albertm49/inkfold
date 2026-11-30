@@ -12,6 +12,7 @@ import { useStore } from "../store";
 import { Icon } from "./Icon";
 import { fitRegion, regionStyle, slideVars, SlideView } from "./SlideView";
 import { Presenter } from "./Presenter";
+import { tabKeys } from "./Inspector";
 import { SlideAiTab } from "./SlideAiTab";
 import { localStamp, VersionsTab } from "./VersionsPanel";
 import { t } from "../i18n";
@@ -677,7 +678,7 @@ export function SlideEditor() {
   doExportRef.current = doExport;
 
   return (
-    <main className={`main slides-main ${panel ? "with-ctx" : ""}`}>
+    <main id="text" tabIndex={-1} className={`main slides-main ${panel ? "with-ctx" : ""}`}>
       <div className="topbar">
         <div className="crumbs">
           {folder.split("/").filter(Boolean).map((p, i) => (
@@ -733,10 +734,12 @@ export function SlideEditor() {
       </div>
 
       <div className="slides-body">
+        <div className="sthumbs">
         <div
-          className="sthumbs"
+          className="sthumb-list"
           ref={thumbsRef}
           role="listbox"
+          aria-activedescendant={slide ? `sthumb-${slide.id}` : undefined}
           aria-label={t("Diapositives")}
           tabIndex={0}
           onKeyDown={onThumbsKey}
@@ -763,8 +766,9 @@ export function SlideEditor() {
           }}
         >
           {slides.map((s, i) => (
+            <div key={s.id} className="sthumb-wrap" role="none">
             <div
-              key={s.id}
+              id={`sthumb-${s.id}`}
               role="option"
               aria-selected={i === sel}
               aria-label={s.title ? t("Diapositiva {n}: {title}", { n: i + 1, title: s.title }) : t("Diapositiva {n}", { n: i + 1 })}
@@ -790,16 +794,19 @@ export function SlideEditor() {
             >
               <span className="sthumb-n">{i + 1}</span>
               <SlideView slide={s} cfg={cfg} scale={150 / W} />
-              <span className="sthumb-acts">
-                <button title={t("Duplica (⌘D)")} aria-label={t("Duplica la diapositiva")} onClick={(e) => (e.stopPropagation(), duplicate(i))}>
+            </div>
+              {/* Fora de l'opció: amb el teclat es fa amb ⌘D i ⌫. */}
+              <span className="sthumb-acts" aria-hidden="true">
+                <button tabIndex={-1} title={t("Duplica (⌘D)")} aria-label={t("Duplica la diapositiva")} onClick={(e) => (e.stopPropagation(), duplicate(i))}>
                   <Icon name="copy" />
                 </button>
-                <button title={t("Esborra (⌫)")} aria-label={t("Esborra la diapositiva")} onClick={(e) => (e.stopPropagation(), remove(i))}>
+                <button tabIndex={-1} title={t("Esborra (⌫)")} aria-label={t("Esborra la diapositiva")} onClick={(e) => (e.stopPropagation(), remove(i))}>
                   <Icon name="trash" />
                 </button>
               </span>
             </div>
           ))}
+        </div>
           <button className="sthumb-add" title={t("Diapositiva nova (⏎ a la llista)")} onClick={() => addSlide()}>
             <Icon name="plus" /> {t("Diapositiva")}
           </button>
@@ -897,7 +904,8 @@ export function SlideEditor() {
 
         {panel && (
           <aside className="ctx" aria-label={t("Panell")}>
-            <div className="ctx-tabs" role="tablist" aria-label={t("Eines de la presentació")}>
+            <div className="ctx-tabs">
+              <div className="ctx-tablist" role="tablist" aria-label={t("Eines de la presentació")} onKeyDown={tabKeys}>
               {(
                 [
                   ["page", "slides", t("Disseny")],
@@ -905,11 +913,12 @@ export function SlideEditor() {
                   ["versions", "history", t("Versions")],
                 ] as const
               ).map(([t, ic, l]) => (
-                <button key={t} role="tab" aria-selected={tab === t} className={`ctab ${tab === t ? "on" : ""}`} title={l} aria-label={l} onClick={() => setInspector(t)}>
+                <button key={t} role="tab" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} className={`ctab ${tab === t ? "on" : ""}`} title={l} aria-label={l} onClick={() => setInspector(t)}>
                   <Icon name={ic} />
                   <span className="ctab-l">{l}</span>
                 </button>
               ))}
+              </div>
               <span className="grow" />
               <button className="hbtn" title={t("Tanca el panell (⌘⌥I)")} aria-label={t("Tanca el panell (⌘⌥I)")} onClick={() => setInspector(null)}>
                 <Icon name="x" />

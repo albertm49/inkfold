@@ -14,5 +14,17 @@
  "Esborra|dibuix": {
   "es": "Borrar",
   "en": "Clear"
+ },
+ "Nou": {
+  "es": "Nuevo",
+  "en": "New"
+ },
+ "Document nou": {
+  "es": "Documento nuevo",
+  "en": "New document"
+ },
+ "Obre un document…": {
+  "es": "Abrir un documento…",
+  "en": "Open a document…"
  }
 }
