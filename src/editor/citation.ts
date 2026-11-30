@@ -8,7 +8,7 @@ import { Node, type Editor, type MarkdownToken } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { bibEntry, bibOrder, citeLabel, citeToMarkdown, entryMarkdown, parseCite, yearSuffixes, type CiteItem, type CiteStyle, type Ref } from "../lib/cite";
+import { bibEntry, bibOrder, isNumeric, citeLabel, citeToMarkdown, entryMarkdown, parseCite, yearSuffixes, type CiteItem, type CiteStyle, type Ref } from "../lib/cite";
 import { t } from "../i18n";
 import { applyCuts, registerList, renderLists, type ListView } from "./listblock";
 
@@ -20,7 +20,7 @@ let style: CiteStyle = "apa";
 /** Lletres a, b… per a fonts del mateix autor i any (només en els estils d'autor i any). */
 let suffixes = new Map<string, string>();
 /** Entrada de la bibliografia amb l'estil i la lletra que toquen. */
-export const entryOf = (r: Ref) => bibEntry(r, style, style === "num" ? "" : (suffixes.get(r.id) ?? ""));
+export const entryOf = (r: Ref) => bibEntry(r, style, isNumeric(style) ? "" : (suffixes.get(r.id) ?? ""));
 
 const labelKey = new PluginKey<DecorationSet>("citeLabels");
 
@@ -178,7 +178,7 @@ export const Bibliography = Node.create({
           const sig = JSON.stringify([style, list.map((r) => [r.id, entryOf(r)])]);
           if (dom.dataset.sig === sig) return;
           dom.dataset.sig = sig;
-          dom.classList.toggle("num", style === "num");
+          dom.classList.toggle("num", isNumeric(style));
           const title = document.createElement("div");
           title.className = "qbib-title";
           title.textContent = t("Bibliografia");
@@ -198,7 +198,7 @@ export const Bibliography = Node.create({
               const inner = document.createElement("div");
               inner.className = "qbib-in";
               li.appendChild(inner);
-              if (style === "num") {
+              if (isNumeric(style)) {
                 const n = document.createElement("span");
                 n.className = "qbib-n";
                 n.textContent = `[${k + 1}]`;
@@ -250,7 +250,7 @@ export const Bibliography = Node.create({
   renderMarkdown: () => {
     const list = mdDoc ? bibRefs(mdDoc) : [];
     if (!list.length) return "::: bibliography\n:::";
-    const lines = list.map((r, k) => (style === "num" ? `${k + 1}. ${entryMarkdown(r, style)}` : `- ${entryMarkdown(r, style, suffixes.get(r.id) ?? "")}`));
+    const lines = list.map((r, k) => (isNumeric(style) ? `${k + 1}. ${entryMarkdown(r, style)}` : `- ${entryMarkdown(r, style, suffixes.get(r.id) ?? "")}`));
     return `::: bibliography\n${lines.join("\n")}\n:::`;
   },
 });

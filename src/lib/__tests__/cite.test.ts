@@ -100,6 +100,15 @@ describe("Chicago, lletres i importació", () => {
     expect(citeLabel([{ id: "puig2019", locator: "47" }], by, "chicago", new Map()).text).toBe("(Puig i Soler 2019, 47)");
     expect(entryText(by.get("puig2019")!, "chicago")).toBe("Puig, Marc i Anna Soler. 2019. «Ritmes de lectura». Revista de Psicologia 12 (3): 45-60. https://doi.org/10.1/abc.");
   });
+  it("cita i entrades en estil Vancouver", () => {
+    const num = new Map([["puig2019", 1]]);
+    expect(citeLabel([{ id: "puig2019", locator: "47" }], by, "vancouver", num).text).toBe("[1, p. 47]");
+    expect(entryText(by.get("puig2019")!, "vancouver")).toBe("Puig M, Soler A. Ritmes de lectura. Revista de Psicologia. 2019;12(3):45-60. doi:10.1/abc");
+    expect(entryText(by.get("ferrer2020")!, "vancouver")).toBe("Ferrer LM. L'atenció lenta. Edicions 62; 2020.");
+    expect(entryText(by.get("gencat")!, "vancouver")).toBe("Generalitat de Catalunya. Pla de lectura [Internet]. gencat.cat; s. d. Disponible a: https://gencat.cat/pla");
+    const set = readRefs([{ id: "molts", type: "article-journal", author: ["A, Anna", "B, Bet", "C, Cesc", "D, Dani", "E, Eva", "F, Fe", "G, Gil"], issued: 2022, title: "Molts autors.", "container-title": "Rev" }]);
+    expect(entryText(set[0], "vancouver")).toBe("A A, B B, C C, D D, E E, F F, et al. Molts autors. Rev. 2022.");
+  });
   it("llegeix BibTeX de Zotero", () => {
     const bib = `@article{garcia2018,
   title = {La {\\'e}poca dels {M}ercats},

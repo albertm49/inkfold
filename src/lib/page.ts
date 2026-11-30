@@ -39,7 +39,7 @@ export type PageCfg = {
   hcolor: string;
   hnum: boolean;
   /** Estil de les cites bibliogràfiques: autor i any (APA), numèric o Chicago (autor i any, sense coma). */
-  cite: "apa" | "num" | "chicago";
+  cite: "apa" | "num" | "chicago" | "vancouver";
   /** Columnes de diari: el text passa sol d'una columna a la següent i al full següent. */
   cols: number;
   /** Espai entre columnes, en mm. */
@@ -109,7 +109,7 @@ export function readPage(raw: unknown): PageCfg {
     hfont: FONTS[str(r.hfont, "")] ? (r.hfont as string) : base.hfont,
     hcolor: normHex(r.hcolor) ?? base.hcolor,
     hnum: bool(r.hnum, base.hnum),
-    cite: r.cite === "num" || r.cite === "apa" || r.cite === "chicago" ? r.cite : base.cite,
+    cite: r.cite === "num" || r.cite === "apa" || r.cite === "chicago" || r.cite === "vancouver" ? r.cite : base.cite,
     cols: Math.round(num(r.cols, 1, 3, base.cols)),
     cgap: num(r.cgap, 2, 20, base.cgap),
   };

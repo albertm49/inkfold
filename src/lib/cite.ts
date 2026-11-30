@@ -6,8 +6,10 @@
 
 import { t } from "../i18n";
 
-export type CiteStyle = "apa" | "num" | "chicago";
-export const CITE_STYLES: Record<CiteStyle, string> = { apa: t("Autor i any (APA)"), chicago: t("Autor i any (Chicago)"), num: t("Numèric [1]") };
+export type CiteStyle = "apa" | "num" | "chicago" | "vancouver";
+export const CITE_STYLES: Record<CiteStyle, string> = { apa: t("Autor i any (APA)"), chicago: t("Autor i any (Chicago)"), num: t("Numèric [1]"), vancouver: t("Vancouver [1]") };
+/** Estils amb números al text ([1]) i la bibliografia per ordre de primera cita. */
+export const isNumeric = (st: CiteStyle) => st === "num" || st === "vancouver";
 
 export type RefType = "book" | "article-journal" | "chapter" | "webpage" | "report" | "thesis" | "document";
 export const REF_TYPES: Record<RefType, string> = {
@@ -199,7 +201,7 @@ export function authorsShort(r: Ref) {
 export function bibOrder(cited: string[], refs: Ref[], style: CiteStyle): string[] {
   const known = new Map(refs.map((r) => [r.id, r]));
   const uniq = [...new Set(cited)].filter((id) => known.has(id));
-  if (style === "num") return uniq;
+  if (isNumeric(style)) return uniq;
   const key = (id: string) => {
     const r = known.get(id)!;
     return `${fold(r.author.length ? r.author.map(famOf).join(" ") : r.title)} ${r.year ?? 9999}`;
@@ -210,7 +212,7 @@ export function bibOrder(cited: string[], refs: Ref[], style: CiteStyle): string
 /** Text de la cita al text: «(Ferrer, 2020, p. 23)» o «[1, p. 23]». `num` dona el número de cada font. */
 export function citeLabel(items: CiteItem[], refs: Map<string, Ref>, style: CiteStyle, num: Map<string, number>, suf?: Map<string, string>): { text: string; missing: string[] } {
   const missing = items.filter((i) => !refs.has(i.id)).map((i) => i.id);
-  if (style === "num") {
+  if (isNumeric(style)) {
     const parts = items.map((i) => {
       const n = num.get(i.id);
       const l = locatorText(i.locator);
@@ -315,10 +317,52 @@ function chicagoEntry(r: Ref, suf: string): Seg[] {
   return out;
 }
 
+/** Autors en estil Vancouver: «Ferrer L, Garcia-Puig JM»; més de sis, els sis primers i «et al.». */
+function vancouverAuthors(a: Name[]) {
+  const ini = (g?: string) => (g ?? "").split(/[\s-]+/).filter(Boolean).map((p) => p[0].toUpperCase()).join("");
+  const one = (n: Name) => (n.literal ? n.literal : n.given ? `${n.family} ${ini(n.given)}` : n.family!);
+  const list = a.map(one);
+  return list.length > 6 ? `${list.slice(0, 6).join(", ")}, et al` : list.join(", ");
+}
+
+/** Entrada en estil Vancouver (ICMJE / NLM), adaptat al català: sense cursives, l'any després de l'editorial. */
+function vancouverEntry(r: Ref): Seg[] {
+  const parts: string[] = [];
+  const title = (r.title || t("Sense títol")).replace(/[.]$/, "");
+  const year = r.year ? String(r.year) : t("s. d.");
+  const pages = r.page?.replace(/\s*[-–]\s*/, "-");
+  const pub = [r.place, r.publisher].filter(Boolean).join(": ");
+  if (r.author.length) parts.push(endDot(vancouverAuthors(r.author)));
+  if (r.type === "article-journal") {
+    parts.push(endDot(title));
+    // Revista. Any;volum(número):pàgines.
+    let src = `${r.container ? r.container.replace(/[.]$/, "") + ". " : ""}${year}`;
+    if (r.volume) src += `;${r.volume}`;
+    if (r.issue) src += `(${r.issue})`;
+    if (pages) src += `:${pages}`;
+    parts.push(endDot(src));
+  } else if (r.type === "chapter") {
+    parts.push(endDot(title));
+    parts.push(`${t("A")}: ${endDot(r.container ?? "")}`.replace(/: \.$/, ":"));
+    parts.push(endDot(`${pub ? pub + "; " : ""}${year}`) + (pages ? ` p. ${pages}.` : ""));
+  } else if (r.type === "webpage") {
+    parts.push(`${title} [${t("Internet")}].`);
+    const site = r.container || r.publisher;
+    parts.push(endDot(`${site ? site + "; " : ""}${year}`));
+  } else {
+    parts.push(r.type === "thesis" ? `${title} [${t("tesi")}].` : endDot(title));
+    parts.push(endDot(`${pub ? pub + "; " : ""}${year}`));
+  }
+  if (r.doi) parts.push(`doi:${r.doi}`);
+  else if (r.url) parts.push(`${t("Disponible a")}: ${r.url}`);
+  return [{ t: parts.join(" ") }];
+}
+
 /** Entrada en estil APA 7 (adaptat al català: «i» entre autors, «s. d.» sense data), o Chicago si es demana.
  *  `suf` és la lletra que distingeix fonts del mateix autor i any. */
 export function bibEntry(r: Ref, style: CiteStyle = "apa", suf = ""): Seg[] {
   if (style === "chicago") return chicagoEntry(r, suf);
+  if (style === "vancouver") return vancouverEntry(r);
   const out: Seg[] = [];
   const add = (t: string, i = false) => t && out.push({ t, i });
   const year = `(${r.year ?? "s. d."}${style === "apa" ? suf : ""}).`;

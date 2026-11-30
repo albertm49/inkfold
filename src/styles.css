@@ -267,7 +267,7 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .pg-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #B3A794; float: left; height: 0; pointer-events: none; }
 .pg-content .ProseMirror-selectednode { outline: 2px solid #47705F; outline-offset: 2px; }
 .pg-spacer { position: relative; user-select: none; }
-.pb-mark { position: absolute; left: 0; right: 0; top: 6px; display: flex; align-items: center; gap: 8px; font-family: var(--f-ui); font-size: 11px; line-height: 1; color: #6F6457; font-style: normal; }
+.pb-mark { position: absolute; left: 0; right: 0; top: 6px; display: flex; align-items: center; gap: 8px; font-family: var(--f-ui); font-size: 12px; line-height: 1; color: #6F6457; font-style: normal; }
 .pb-mark::before { content: ''; flex: 1; border-top: 1px dashed #CDBFA8; }
 .pb-mark button { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; color: #6F6457; font-size: 15px; }
 .pb-mark button:hover { background: #F3D9D1; color: #8A3B2B; }

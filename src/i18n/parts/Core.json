@@ -706,5 +706,25 @@
  " i amb altres models": {
   "es": " y con otros modelos",
   "en": " and with other models"
+ },
+ "Vancouver [1]": {
+  "es": "Vancouver [1]",
+  "en": "Vancouver [1]"
+ },
+ "Internet": {
+  "es": "Internet",
+  "en": "Internet"
+ },
+ "tesi": {
+  "es": "tesis",
+  "en": "thesis"
+ },
+ "Disponible a": {
+  "es": "Disponible en",
+  "en": "Available from"
+ },
+ "A": {
+  "es": "En",
+  "en": "In"
  }
 }

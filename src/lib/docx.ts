@@ -40,6 +40,7 @@ import {
 } from "docx";
 import type { Node as PMNode, Mark } from "@tiptap/pm/model";
 import { bibRefs, citeStyleNow, citeTexts, entryOf } from "../editor/citation";
+import { isNumeric } from "./cite";
 import { tocEntries } from "../editor/toc";
 import { locale, t } from "../i18n";
 import { pageBox, type PageCfg } from "./page";
@@ -402,7 +403,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       children.push(new TableOfContents(t("Índex"), { hyperlink: true, headingStyleRange: `1-${levels}`, cachedEntries: entries, beginDirty: true }));
     } else if (ty === "bibliography") {
       const refs = bibRefs(doc);
-      const numbered = citeStyleNow() === "num";
+      const numbered = isNumeric(citeStyleNow());
       children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun(t("Bibliografia"))] }));
       refs.forEach((r, k) => {
         const segs = entryOf(r).map((s) => new TextRun({ text: s.t, italics: s.i }));
