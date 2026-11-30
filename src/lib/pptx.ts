@@ -5,7 +5,7 @@ import type { JSONContent } from "@tiptap/core";
 import PptxGenJS from "pptxgenjs";
 import { resolveAsset } from "../editor/media";
 import { mdToJson } from "../editor/slideKit";
-import { layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "./slides";
+import { inkFor, layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "./slides";
 
 type Run = { text: string; options: Record<string, unknown> };
 const hex = (c: string) => c.replace("#", "").toUpperCase().slice(0, 6);
@@ -135,11 +135,23 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
   pptx.title = title;
   pptx.author = "Inkfold";
 
-  const place = async (s: PptxGenJS.Slide, md: string, r: Region, isTitle: boolean) => {
+  const place = async (s: PptxGenJS.Slide, md: string, r: Region, isTitle: boolean, fg: string, muted: string, subtle: boolean) => {
     const doc = mdToJson(md);
     const imgs = imagesIn(doc);
     const text = hasText(doc);
     let box = { x: (r.x / 100) * (W / IN), y: (r.y / 100) * (H / IN), w: (r.w / 100) * (W / IN), h: (r.h / 100) * (H / IN) };
+    // Una taula sola: taula de PowerPoint.
+    const tables = (doc.content ?? []).filter((n) => n.type === "table");
+    if (tables.length && tables.length === (doc.content ?? []).filter((n) => n.type !== "paragraph" || n.content?.length).length) {
+      const cellText = (n: JSONContent): string => (n.type === "text" ? n.text ?? "" : (n.content ?? []).map(cellText).join(n.type === "tableCell" || n.type === "tableHeader" ? "" : " "));
+      for (const tb of tables) {
+        const rows = (tb.content ?? []).map((row) =>
+          (row.content ?? []).map((c) => ({ text: cellText(c).trim(), options: { bold: c.type === "tableHeader", fill: c.type === "tableHeader" ? { color: hex(t.accent) } : undefined, color: c.type === "tableHeader" ? hex(t.bg) : hex(fg) } })),
+        );
+        s.addTable(rows as PptxGenJS.TableRow[], { ...box, fontFace: t.body, fontSize: Math.round(r.size * 0.6), border: { type: "solid", pt: 0.75, color: hex(muted) }, valign: "middle" });
+      }
+      return;
+    }
     if (text) {
       const textBox = imgs.length ? { ...box, h: box.h * 0.45 } : box;
       const fontSize = Math.round(r.size * 0.75);
@@ -147,7 +159,7 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
         ...textBox,
         fontFace: isTitle ? t.head : t.body,
         fontSize,
-        color: hex(isTitle ? t.fg : t.fg),
+        color: hex(subtle ? muted : fg),
         bold: isTitle,
         align: r.align,
         valign: r.valign,
@@ -173,10 +185,13 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
     const s = pptx.addSlide();
     s.background = { color: hex(sl.bg || t.bg) };
     const L = layoutOf(sl.layout);
-    if (L.title && sl.title.trim()) await place(s, sl.title, L.title, true);
-    if (L.body && sl.body.trim()) await place(s, sl.body, L.body, false);
-    if (L.body2 && sl.body2.trim()) await place(s, sl.body2, L.body2, false);
-    for (const b of sl.boxes) if (b.md.trim()) await place(s, b.md, { x: b.x, y: b.y, w: b.w, h: b.h, size: 24, align: "left", valign: "top" }, false);
+    const { fg, muted } = inkFor(t, sl.bg);
+    // A la portada i als apartats, el subtítol va en un to més suau (com a la pantalla).
+    const soft = sl.layout === "title" || sl.layout === "section";
+    if (L.title && sl.title.trim()) await place(s, sl.title, L.title, true, fg, muted, false);
+    if (L.body && sl.body.trim()) await place(s, sl.body, L.body, false, fg, muted, soft);
+    if (L.body2 && sl.body2.trim()) await place(s, sl.body2, L.body2, false, fg, muted, false);
+    for (const b of sl.boxes) if (b.md.trim()) await place(s, b.md, { x: b.x, y: b.y, w: b.w, h: b.h, size: 24, align: "left", valign: "top" }, false, fg, muted, false);
     if (sl.notes.trim()) s.addNotes(sl.notes);
   }
   return (await pptx.write({ outputType: "base64" })) as string;

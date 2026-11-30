@@ -62,6 +62,21 @@ export const THEMES: Theme[] = [
 ];
 export const themeOf = (id: string | undefined) => THEMES.find((t) => t.id === id) || THEMES[0];
 
+const lum = (hex: string) => {
+  const h = hex.replace("#", "");
+  const f = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6);
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** Colors del text d'una diapositiva: els del tema, o clars/foscos si el fons propi no hi lliga. */
+export function inkFor(t: Theme, bg?: string): { fg: string; muted: string } {
+  if (!bg) return { fg: t.fg, muted: t.muted };
+  const dark = lum(bg) < 0.45;
+  if (dark === lum(t.fg) > 0.5) return { fg: t.fg, muted: t.muted };
+  return dark ? { fg: "#F7F3EA", muted: "#D9D3C8" } : { fg: "#2C2721", muted: "#6F6457" };
+}
+
 /** Mida lògica de la diapositiva (px): tot es dibuixa així i s'escala. */
 export const slideSize = (r: Ratio) => (r === "4:3" ? { W: 960, H: 720 } : { W: 1280, H: 720 });
 

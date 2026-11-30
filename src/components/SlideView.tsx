@@ -2,20 +2,21 @@
 // Es dibuixa a mida lògica (1.280 × 720 o 960 × 720) i s'escala amb `transform`.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FONTS } from "../lib/page";
-import { layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "../lib/slides";
+import { inkFor, layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "../lib/slides";
 import { mdToHtml } from "../editor/slideKit";
 import { resolveAsset } from "../editor/media";
 
 export function slideVars(cfg: DeckCfg, s: Slide): CSSProperties {
   const t = themeOf(cfg.theme);
   const { W, H } = slideSize(cfg.ratio);
+  const ink = inkFor(t, s.bg);
   return {
     width: W,
     height: H,
     "--s-bg": s.bg || t.bg,
-    "--s-fg": t.fg,
+    "--s-fg": ink.fg,
     "--s-accent": t.accent,
-    "--s-muted": t.muted,
+    "--s-muted": ink.muted,
     "--s-head": FONTS[t.head] || FONTS.Literata,
     "--s-body": FONTS[t.body] || FONTS.Inter,
   } as CSSProperties;
