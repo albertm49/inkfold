@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { fold } from "../lib/doc";
 import type { TreeNode } from "../lib/api";
 import { api } from "../lib/api";
+import { currentLang, LANGS, setLang, t } from "../i18n";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -43,6 +44,17 @@ export function CommandPalette() {
       { id: "lib", label: "Mostra la biblioteca", group: "Accions", icon: "files", run: () => s.setMode("docs") },
       { id: "graph", label: "Graf de la biblioteca", group: "Accions", hint: "⌘⇧G", icon: "graph", run: () => useStore.setState({ mode: "graph", focus: false }) },
       { id: "keys", label: "Dreceres de teclat", group: "Ajuda", icon: "keyboard", run: () => useStore.setState({ shortcuts: true }) },
+      ...LANGS.filter(([l]) => l !== currentLang()).map(([l, name]) => ({
+        id: `lang-${l}`,
+        label: `${t("Idioma de la interfície")}: ${name}`,
+        group: "Aparença",
+        icon: "type",
+        run: () =>
+          void s.flush().then(() => {
+            setLang(l);
+            location.reload();
+          }),
+      })),
       { id: "theme", label: "Canvia entre tema clar i fosc", group: "Aparença", icon: "moon", run: () => s.toggleTheme() },
       { id: "focus", label: s.focus ? "Surt del mode enfocament" : "Mode enfocament", group: "Aparença", hint: "⌘.", icon: "focus", run: () => useStore.setState({ focus: !s.focus }) },
     ];

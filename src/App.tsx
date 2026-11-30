@@ -13,6 +13,7 @@ import { GraphPane, GraphView } from "./components/GraphPane";
 import { Welcome } from "./components/Welcome";
 import { api } from "./lib/api";
 import { currentTheme, useStore, type Mode } from "./store";
+import { t } from "./i18n";
 
 const THEME_KEY = "inkfold.theme";
 
@@ -49,16 +50,16 @@ function Capture() {
   const [v, setV] = useState("");
   const close = () => useStore.setState({ capture: false });
   return (
-    <Dialog className="capture" label="Nota ràpida" onClose={close}>
+    <Dialog className="capture" label={t("Nota ràpida")} onClose={close}>
         <div className="lbl">
-          <span>Nota ràpida</span>
-          <span>Enter desa · Esc tanca</span>
+          <span>{t("Nota ràpida")}</span>
+          <span>{t("Enter desa · Esc tanca")}</span>
         </div>
         <textarea
           autoFocus
           rows={2}
           value={v}
-          placeholder="Què tens al cap?"
+          placeholder={t("Què tens al cap?")}
           onChange={(e) => setV(e.target.value)}
           onKeyDown={async (e) => {
             if (e.key === "Escape") close();
@@ -66,7 +67,7 @@ function Capture() {
               e.preventDefault();
               if (await addNote(v)) {
                 close();
-                showToast("Desada a Notes ràpides", "Mostra", () => useStore.setState({ mode: "notes" }));
+                showToast(t("Desada a Notes ràpides"), t("Mostra"), () => useStore.setState({ mode: "notes" }));
               }
             }
           }}
@@ -95,7 +96,7 @@ export default function App() {
       firstFocus.current = false;
       return;
     }
-    if (focusOn) useStore.getState().showToast("Mode enfocament · Esc o ⌘. per sortir");
+    if (focusOn) useStore.getState().showToast(t("Mode enfocament · Esc o ⌘. per sortir"));
   }, [focusOn]);
 
   // Obre automàticament l'última biblioteca.
@@ -152,7 +153,7 @@ export default function App() {
         useStore.setState({ focus: !st.focus });
       } else if (mod && k === "s") {
         e.preventDefault();
-        void st.flush().then(() => st.showToast("Desat"));
+        void st.flush().then(() => st.showToast(t("Desat")));
       } else if (k === "escape" && st.focus && !st.capture) {
         useStore.setState({ focus: false });
       }
@@ -175,10 +176,10 @@ export default function App() {
     );
 
   const rail: [Mode, string, string][] = [
-    ["docs", "files", "Biblioteca"],
-    ["notes", "note", "Notes ràpides (⌘J)"],
-    ["search", "search", "Cerca a la carpeta (⌘⇧F)"],
-    ["graph", "graph", "Graf de la biblioteca (⌘⇧G)"],
+    ["docs", "files", t("Biblioteca")],
+    ["notes", "note", t("Notes ràpides (⌘J)")],
+    ["search", "search", t("Cerca a la carpeta (⌘⇧F)")],
+    ["graph", "graph", t("Graf de la biblioteca (⌘⇧G)")],
   ];
 
   return (
@@ -191,9 +192,9 @@ export default function App() {
           useStore.getState().editor?.commands.focus();
         }}
       >
-        Salta al text
+        {t("Salta al text")}
       </a>
-      <nav className="rail" aria-label="Seccions">
+      <nav className="rail" aria-label={t("Seccions")}>
         <Logo />
         {rail.map(([m, ic, t]) => (
           <button
@@ -212,10 +213,10 @@ export default function App() {
           </button>
         ))}
         <div className="grow" />
-        <button className="rbtn" title="Totes les ordres (⌘K)" aria-label="Totes les ordres" onClick={() => useStore.setState({ palette: true })}>
+        <button className="rbtn" title={t("Totes les ordres (⌘K)")} aria-label={t("Totes les ordres")} onClick={() => useStore.setState({ palette: true })}>
           <Icon name="command" />
         </button>
-        <button className="rbtn" title={s.theme === "dark" ? "Passa al tema clar" : "Passa al tema fosc"} aria-label={s.theme === "dark" ? "Passa al tema clar" : "Passa al tema fosc"} onClick={toggleTheme}>
+        <button className="rbtn" title={s.theme === "dark" ? t("Passa al tema clar") : t("Passa al tema fosc")} aria-label={s.theme === "dark" ? t("Passa al tema clar") : t("Passa al tema fosc")} onClick={toggleTheme}>
           <Icon name={s.theme === "dark" ? "sun" : "moon"} />
         </button>
       </nav>
@@ -228,7 +229,7 @@ export default function App() {
           <span className="vname" title={s.vault.path}>
             {s.vault.name}
           </span>
-          <button className="hbtn" title="Canvia de biblioteca" aria-label="Canvia de biblioteca" onClick={() => void s.closeVault()}>
+          <button className="hbtn" title={t("Canvia de biblioteca")} aria-label={t("Canvia de biblioteca")} onClick={() => void s.closeVault()}>
             <Icon name="swap" />
           </button>
         </div>

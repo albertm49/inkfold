@@ -16,8 +16,10 @@ import "./styles.css";
 import App from "./App";
 import { SpeakerWindow } from "./components/SpeakerWindow";
 import { injectPageCss } from "./lib/pageCss";
+import { currentLang } from "./i18n";
 
 injectPageCss();
+document.documentElement.lang = currentLang();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
