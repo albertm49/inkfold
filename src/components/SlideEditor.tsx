@@ -13,6 +13,7 @@ import { Icon } from "./Icon";
 import { fitRegion, regionStyle, slideVars, SlideView } from "./SlideView";
 import { Presenter } from "./Presenter";
 import { SlideAiTab } from "./SlideAiTab";
+import { localStamp, VersionsTab } from "./VersionsPanel";
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
 type Field = "title" | "body" | "body2";
@@ -189,6 +190,15 @@ export function SlideEditor() {
   const slide = slides[Math.min(sel, slides.length - 1)];
 
   /* ---------- Desar ---------- */
+  // Versions automàtiques, com als documents: la presentació tal com era en obrir-la i un cop cada deu minuts.
+  const openedSrc = useRef<string | null>(null);
+  const lastAuto = useRef(0);
+  const [versionSeq, setVersionSeq] = useState(0);
+  const autoVersion = (path: string, content: string) =>
+    void api
+      .saveVersion(path, content, "", localStamp())
+      .then((v) => v && setVersionSeq((n) => n + 1))
+      .catch(() => {});
   const keyOf = (f: Front, s: Slide[]) => JSON.stringify({ ...f, updated: undefined }) + "\n" + slidesMarkdown(s);
   const doSave = useCallback(async () => {
     const p = pathRef.current;
@@ -203,7 +213,18 @@ export function SlideEditor() {
     setSave("saving");
     try {
       const f = { ...frontRef.current, updated: nowIso() };
-      await api.write(p, serializeDoc(f, slidesMarkdown(slidesRef.current)));
+      if (openedSrc.current != null) {
+        autoVersion(p, openedSrc.current);
+        openedSrc.current = null;
+        lastAuto.current = Date.now();
+      }
+      const out = serializeDoc(f, slidesMarkdown(slidesRef.current));
+      await api.write(p, out);
+      useStore.getState().refreshLinks();
+      if (Date.now() - lastAuto.current > 10 * 60 * 1000) {
+        autoVersion(p, out);
+        lastAuto.current = Date.now();
+      }
       lastKey.current = key;
       dirty.current = false;
       setSave("saved");
@@ -265,6 +286,8 @@ export function SlideEditor() {
       .read(current)
       .then((src) => {
         if (!alive) return;
+        openedSrc.current = src;
+        lastAuto.current = Date.now();
         const d = parseDoc(src);
         const f: Front = { ...d.front, title: d.front.title ?? titleFromPath(current) };
         setAssetResolver(current, (s) => api.readAsset(current, s));
@@ -466,7 +489,8 @@ export function SlideEditor() {
 
   const folder = folderOf(current);
   const L = layoutOf(slide.layout);
-  const tab = inspector === "ai" ? "ai" : "page";
+  const tab = inspector === "ai" || inspector === "versions" ? inspector : "page";
+  const TAB_NAME = { page: "Disseny", ai: "IA", versions: "Versions" } as const;
   /** Canvis de la IA: s'apliquen de cop i es poden desfer. */
   const applyAi = (next: Slide[], c?: Partial<DeckCfg>, msg?: string) => {
     const before = slidesRef.current;
@@ -679,6 +703,7 @@ export function SlideEditor() {
                 [
                   ["page", "slides", "Disseny"],
                   ["ai", "sparkle", "IA"],
+                  ["versions", "history", "Versions"],
                 ] as const
               ).map(([t, ic, l]) => (
                 <button key={t} role="tab" aria-selected={tab === t} className={`ctab ${tab === t ? "on" : ""}`} title={l} aria-label={l} onClick={() => setInspector(t)}>
@@ -691,9 +716,31 @@ export function SlideEditor() {
                 <Icon name="x" />
               </button>
             </div>
-            <div className="ctx-body" role="tabpanel" aria-label={tab === "ai" ? "IA" : "Disseny"}>
-              <h2 className="ctx-h">{tab === "ai" ? "IA" : "Disseny"}</h2>
-              {tab === "ai" ? (
+            <div className="ctx-body" role="tabpanel" aria-label={TAB_NAME[tab]}>
+              <h2 className="ctx-h">{TAB_NAME[tab]}</h2>
+              {tab === "versions" ? (
+                <VersionsTab
+                  ctx={{
+                    path: loaded,
+                    seq: versionSeq,
+                    current: () => serializeDoc(frontRef.current, slidesMarkdown(slidesRef.current)),
+                    restore: async (content) => {
+                      const p = pathRef.current;
+                      if (!p) return;
+                      try {
+                        await doSave();
+                        await api.saveVersion(p, serializeDoc(frontRef.current, slidesMarkdown(slidesRef.current)), "Abans de restaurar", localStamp());
+                        await api.write(p, content);
+                        dirty.current = false;
+                        useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
+                        showToast("Versió restaurada. L'estat d'abans s'ha desat com a «Abans de restaurar».");
+                      } catch (e) {
+                        fail(e);
+                      }
+                    },
+                  }}
+                />
+              ) : tab === "ai" ? (
                 <SlideAiTab slides={slides} cfg={cfg} title={String(front.title || titleFromPath(current))} onApply={applyAi} />
               ) : (
               <>
