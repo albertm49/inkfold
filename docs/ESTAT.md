@@ -1,6 +1,6 @@
 # Inkfold · On som (actualitzat el 27/11/2026, final de la 3a sessió)
 
-**Resum de la 3a sessió:** Fases 2 i 3 acabades; obrir documents de Word; IA amb Claude, ChatGPT o Gemini; mida del text; corrector mentre escrius (LanguageTool). Tot pujat a GitHub (`main`). Res d'això s'ha provat encara a l'app real de Tauri, només al banc de proves. **Per on seguir:** secció «Per on seguir», al final de les tasques pendents.
+**Resum de la 3a sessió:** Fases 2 i 3 acabades; obrir documents de Word; IA amb Claude, ChatGPT o Gemini; mida del text; corrector mentre escrius (LanguageTool). Tot pujat a GitHub (`main`). Res d'això s'ha provat encara a l'app real de Tauri, només al banc de proves. **Per on seguir:** secció «Per on seguir», al final de les tasques pendents. **Novetat (30/11/2026):** l'usuari vol poder fer presentacions (PowerPoint): és la propera funció gran.
 
 Document de traspàs entre sessions. Llegeix-lo primer, i després `PRODUCT.md` i `docs/fase-0-arquitectura.md` (seccions 9 a 14).
 
@@ -100,7 +100,7 @@ Pestanya **IA** del panell (`src/components/AiTab.tsx`, `src/lib/ai.ts`), també
 1. Provar a l'app real el que diu la tasca 1, sobretot el TFG en Word, i arreglar el que surti.
 2. Que la pestanya IA també pugui revisar sense cap clau, amb LanguageTool (ara només el corrector mentre escrius el fa servir).
 3. Word: quadres de text i colors a la importació; fonts compartides entre documents a les citacions.
-4. Una de les idees de la tasca 5: **diapositives** o **idioma de la interfície** (cal que l'usuari triï). Google Drive, després.
+4. **Diapositives (presentacions tipus PowerPoint): l'usuari les ha demanat (30/11/2026), van primer de les idees de la tasca 5.** Abans de començar cal proposar-li el format de fitxer (per exemple, un `.md` amb diapositives separades per `---` i blocs per a la disposició, que respecti la regla «Markdown com a font de veritat») i com es veurà l'editor (llista de miniatures a l'esquerra, diapositiva al centre, dissenys o plantilles, mode presentació a pantalla completa). Que es puguin **exportar a PowerPoint (.pptx)** i a PDF, i amb dissenys suggerits per la IA (ja previst a `PRODUCT.md` i a la secció 12 de l'arquitectura). Després, l'idioma de la interfície i Google Drive.
 5. Restes d'UI/UX (tasca 2) i el comptagotes a Windows (tasca 4).
 
 ## Pendent de comprovar a l'app d'escriptori real
