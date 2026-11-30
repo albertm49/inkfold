@@ -13,6 +13,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 ## Features
 
 - Opens Word documents (.docx) by converting them to Markdown next to the original.
+- Presentations: slides with layouts, free text and image boxes, themes, speaker notes and a fullscreen present mode. Export to PowerPoint (.pptx) and PDF, and open .pptx files (converted to Markdown next to the original).
 - Editor with tables, images (with text wrapping or placed freely on the page), signatures, footnotes, citations and bibliography (APA, Chicago, numeric; BibTeX and DOI import), automatic table of contents, columns and comments.
 - Page templates, margins, header and footer, newspaper-style columns and exact pagination.
 - Knowledge network: `[[links]]` between documents, backlinks, a library graph and typed properties.
