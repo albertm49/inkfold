@@ -7,6 +7,11 @@ import { resolveAsset } from "../editor/media";
 import { mdToJson } from "../editor/slideKit";
 import { inkFor, layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "./slides";
 
+/** Les tipografies d'Inkfold van dins de l'app, no a l'ordinador: al PowerPoint es posen les equivalents
+ *  que hi ha a tots els Mac i Windows (amb serifa → Georgia; sense → Arial), perquè es vegi igual a tot arreu. */
+export const SAFE_FONT: Record<string, string> = { Literata: "Georgia", "Source Serif 4": "Georgia", Inter: "Arial", "IBM Plex Sans": "Arial", "Instrument Sans": "Arial" };
+const safe = (f: string) => SAFE_FONT[f] ?? f;
+
 type Run = { text: string; options: Record<string, unknown> };
 const hex = (c: string) => c.replace("#", "").toUpperCase().slice(0, 6);
 
@@ -22,7 +27,7 @@ export function toRuns(doc: JSONContent, base: { fontSize: number; heading?: boo
           if (m.type === "bold") o.bold = true;
           else if (m.type === "italic") o.italic = true;
           else if (m.type === "strike") o.strike = "sngStrike";
-          else if (m.type === "code") o.fontFace = "Menlo";
+          else if (m.type === "code") o.fontFace = "Courier New";
           else if (m.type === "link" && m.attrs?.href) o.hyperlink = { url: String(m.attrs.href) };
           else if (m.type === "textColor" && m.attrs?.color) o.color = hex(String(m.attrs.color));
           else if (m.type === "highlight") o.highlight = hex(String(m.attrs?.color || "#f3de9c"));
@@ -60,7 +65,7 @@ export function toRuns(doc: JSONContent, base: { fontSize: number; heading?: boo
         for (const c of n.content ?? []) inline(c, { italic: true });
         break;
       case "codeBlock":
-        inline(n, { fontFace: "Menlo" });
+        inline(n, { fontFace: "Courier New" });
         break;
       case "image":
       case "horizontalRule":
@@ -149,16 +154,16 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
         const rows = (tb.content ?? []).map((row) =>
           (row.content ?? []).map((c) => ({ text: cellText(c).trim(), options: { bold: c.type === "tableHeader", fill: c.type === "tableHeader" ? { color: hex(t.accent) } : undefined, color: c.type === "tableHeader" ? hex(t.bg) : hex(fg) } })),
         );
-        s.addTable(rows as PptxGenJS.TableRow[], { ...box, fontFace: t.body, fontSize: Math.round(r.size * 0.6), border: { type: "solid", pt: 0.75, color: hex(muted) }, valign: "middle" });
+        s.addTable(rows as PptxGenJS.TableRow[], { ...box, fontFace: safe(t.body), fontSize: Math.round(r.size * 0.6), border: { type: "solid", pt: 0.75, color: hex(muted) }, valign: "middle" });
       }
       return;
     }
     if (text) {
       const textBox = imgs.length ? { ...box, h: box.h * 0.45 } : box;
       const fontSize = Math.round(r.size * 0.75);
-      s.addText(toRuns(doc, { fontSize, heading: isTitle, accent: t.accent, headFont: t.head }) as PptxGenJS.TextProps[], {
+      s.addText(toRuns(doc, { fontSize, heading: isTitle, accent: t.accent, headFont: safe(t.head) }) as PptxGenJS.TextProps[], {
         ...textBox,
-        fontFace: isTitle ? t.head : t.body,
+        fontFace: safe(isTitle ? t.head : t.body),
         fontSize,
         color: hex(subtle ? muted : fg),
         bold: isTitle,
