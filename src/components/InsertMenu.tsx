@@ -94,9 +94,10 @@ export function parseSlash(text: string): { query: string; size: TableSize | nul
   return { query: m[1], size: { cols: clamp(nums[0], 20), rows: clamp(nums[1] ?? 3, 60) } };
 }
 
-export function filterItems(query: string, size: TableSize | null) {
+/** `inline`: el «/» s'ha escrit a mitja línia; només hi caben els elements que van dins del text (cita, nota…). */
+export function filterItems(query: string, size: TableSize | null, inline = false) {
   const q = fold(query, true, false);
-  const list = INSERT_ITEMS.filter((b) => !q || fold(`${b.label} ${b.ca ?? ""} ${b.keys}`, true, false).split(/\s+/).some((w) => w.startsWith(q)) || fold(b.label, true, false).includes(q) || (!!b.ca && fold(b.ca, true, false).includes(q)));
+  const list = (inline ? INSERT_ITEMS.filter((b) => b.inline) : INSERT_ITEMS).filter((b) => !q || fold(`${b.label} ${b.ca ?? ""} ${b.keys}`, true, false).split(/\s+/).some((w) => w.startsWith(q)) || fold(b.label, true, false).includes(q) || (!!b.ca && fold(b.ca, true, false).includes(q)));
   // Amb una mida escrita, només té sentit la taula.
   return size ? list.filter((b) => b.id === "taula") : list;
 }

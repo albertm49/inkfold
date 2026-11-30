@@ -68,7 +68,7 @@ const Flash = Extension.create({
 });
 
 /* ---------- Menú «/» ---------- */
-type Slash = { from: number; query: string; size: TableSize | null; idx: number; x: number; y: number; top: number } | null;
+type Slash = { from: number; query: string; size: TableSize | null; inline?: boolean; idx: number; x: number; y: number; top: number } | null;
 /** Llista de documents que surt en escriure «[[». */
 type LinkQ = { from: number; query: string; idx: number; x: number; y: number; top: number } | null;
 type LinkOpt = { target: string; title: string; path: string | null };
@@ -100,6 +100,7 @@ export function Editor() {
   const timer = useRef<number>(0);
   const skipLoad = useRef<string | null>(null);
   const slashRef = useRef<Slash>(null);
+  const slashDismissed = useRef(-1);
   const [linkQ, setLinkQ] = useState<LinkQ>(null);
   const linkQRef = useRef<LinkQ>(null);
   linkQRef.current = linkQ;
@@ -201,7 +202,7 @@ export function Editor() {
         }
         const sl = slashRef.current;
         if (!sl) return false;
-        const items = filterItems(sl.query, sl.size);
+        const items = filterItems(sl.query, sl.size, sl.inline);
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           if (items.length) setSlash({ ...sl, idx: (sl.idx + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length });
           return true;
@@ -214,6 +215,8 @@ export function Editor() {
           return false;
         }
         if (e.key === "Escape") {
+          // A mitja línia, el «/» es queda com a text i el menú no torna a sortir per a aquest «/».
+          if (sl.inline) slashDismissed.current = sl.from;
           setSlash(null);
           return true;
         }
@@ -309,6 +312,19 @@ export function Editor() {
         const c = ed.view.coordsAtPos($from.pos);
         const prev = slashRef.current;
         setSlash({ from: $from.start(), query: m.query, size: m.size, idx: prev && prev.query === m.query ? prev.idx : 0, x: c.left, y: c.bottom, top: c.top });
+        return;
+      }
+    }
+    // «/» a mitja línia (després d'un espai): només els elements que van dins del text, com la cita o la nota.
+    // Si no en coincideix cap, no surt res (així «km /h» o una ruta no molesten).
+    if (empty && par.isTextblock && par.type.name !== "codeBlock" && $from.parentOffset > 0) {
+      const before = par.textBetween(0, $from.parentOffset, undefined, "\ufffc");
+      const m = /(?:^|[\s\ufffc(«"“])\/([\p{L}\d]{0,20})$/u.exec(before);
+      const from = m ? $from.pos - m[1].length - 1 : -1;
+      if (m && from !== slashDismissed.current && filterItems(m[1], null, true).length) {
+        const c = ed.view.coordsAtPos($from.pos);
+        const prev = slashRef.current;
+        setSlash({ from, query: m[1], size: null, inline: true, idx: prev && prev.query === m[1] ? prev.idx : 0, x: c.left, y: c.bottom, top: c.top });
         return;
       }
     }
@@ -1436,7 +1452,7 @@ export function Editor() {
   const folder = folderOf(current);
   const status = String(front.status || "idea");
   const tags = Array.isArray(front.tags) ? front.tags.map(String) : [];
-  const items = slash ? filterItems(slash.query, slash.size) : [];
+  const items = slash ? filterItems(slash.query, slash.size, slash.inline) : [];
 
   const paged = view === "page";
   const maxFreePage = editor ? Math.max(0, ...freeBoxes(editor).map((b) => b.page)) : 0;
