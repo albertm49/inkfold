@@ -1051,3 +1051,8 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .newmenu .sep-before::before { content: ""; position: absolute; left: 6px; right: 6px; top: -3px; border-top: 1px solid var(--line); }
 .app-head { display: contents; }
 #text:focus { outline: none; }
+/* Moviment reduït: els menús i diàlegs apareixen amb una fosa curta (sense desplaçar-se) i la càrrega no parpelleja. */
+@media (prefers-reduced-motion: reduce) {
+  .modal, .palette, .capture, .ipanel, .dropmenu, .menu, .fnpop { animation-name: fade-in; }
+  .thumbs.loading { animation: none; }
+}
