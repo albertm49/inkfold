@@ -75,7 +75,13 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
       <div
         className={`row ${isFolder ? "folder" : "doc"} ${!isFolder && s.current === node.path ? "active" : ""} ${isFolder && s.selFolder === node.path ? "sel" : ""} ${drop ? "drop" : ""}`}
         style={{ ["--d" as string]: depth }}
-        tabIndex={0}
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-expanded={isFolder ? open : undefined}
+        aria-selected={isFolder ? s.selFolder === node.path : s.current === node.path}
+        data-path={node.path}
+        // Un sol element de la llista entra a l'ordre del tabulador (vegeu `onTreeKey`).
+        tabIndex={-1}
         draggable={!renaming}
         onDragStart={onDragStart}
         onDragOver={(e) => {
@@ -95,6 +101,8 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === "Enter") (e.currentTarget as HTMLElement).click();
+          else if (e.key === "ArrowRight" && isFolder && !open) (e.preventDefault(), e.stopPropagation(), s.toggleFolder(node.path));
+          else if (e.key === "ArrowLeft" && isFolder && open) (e.preventDefault(), e.stopPropagation(), s.toggleFolder(node.path));
           if (e.key === "F2" && !office) useStore.setState({ renaming: node.path });
           if ((e.key === "Backspace" || e.key === "Delete") && (e.metaKey || e.ctrlKey)) void s.trash(node.path, !isFolder);
         }}
@@ -120,14 +128,14 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
           <span className="row-acts">
             {isFolder && (
               <>
-                <button className="row-act" title="Document nou aquí" aria-label="Document nou aquí" onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
+                <button className="row-act" tabIndex={-1} title="Document nou aquí" aria-label="Document nou aquí" onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
                   <Icon name="plus" />
                 </button>
-                <button className="row-act" title="Presentació nova aquí" aria-label="Presentació nova aquí" onClick={(e) => (e.stopPropagation(), void s.newSlides(node.path))}>
+                <button className="row-act" tabIndex={-1} title="Presentació nova aquí" aria-label="Presentació nova aquí" onClick={(e) => (e.stopPropagation(), void s.newSlides(node.path))}>
                   <Icon name="slides" />
                 </button>
                 <button
-                  className="row-act"
+                  className="row-act" tabIndex={-1}
                   title="Cerca en aquesta carpeta" aria-label="Cerca en aquesta carpeta"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -139,14 +147,14 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
                 </button>
               </>
             )}
-            <button className="row-act danger" title="Envia a la paperera (⌘⌫)" aria-label="Envia a la paperera (⌘⌫)" onClick={(e) => (e.stopPropagation(), void s.trash(node.path, !isFolder))}>
+            <button className="row-act danger" tabIndex={-1} title="Envia a la paperera (⌘⌫)" aria-label="Envia a la paperera (⌘⌫)" onClick={(e) => (e.stopPropagation(), void s.trash(node.path, !isFolder))}>
               <Icon name="trash" />
             </button>
           </span>
         )}
       </div>
       {isFolder && open && (
-        <div>
+        <div role="group">
           {node.children.length ? (
             node.children.map((c) => <Row key={c.path} node={c} depth={depth + 1} />)
           ) : (
@@ -163,6 +171,41 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
 export function Library() {
   const s = useStore();
   const [rootDrop, setRootDrop] = useState(false);
+  // Arbre amb el teclat (com el Finder): un sol element de la llista és al tabulador, i les fletxes hi naveguen.
+  const treeRef = useRef<HTMLDivElement>(null);
+  const roving = useRef<string | null>(null);
+  const rows = () => [...(treeRef.current?.querySelectorAll<HTMLElement>("[role=treeitem]") ?? [])];
+  useEffect(() => {
+    const all = rows();
+    if (!all.length) return;
+    const want = all.find((r) => r.dataset.path === roving.current) ?? all.find((r) => r.dataset.path === s.current) ?? all.find((r) => r.dataset.path === s.selFolder) ?? all[0];
+    for (const r of all) r.tabIndex = r === want ? 0 : -1;
+  });
+  const onTreeFocus = (e: React.FocusEvent) => {
+    const r = (e.target as HTMLElement).closest<HTMLElement>("[role=treeitem]");
+    if (!r) return;
+    roving.current = r.dataset.path ?? null;
+    for (const x of rows()) x.tabIndex = x === r ? 0 : -1;
+  };
+  const onTreeKey = (e: React.KeyboardEvent) => {
+    const cur = (e.target as HTMLElement).closest<HTMLElement>("[role=treeitem]");
+    if (!cur || e.target !== cur) return;
+    const all = rows();
+    const i = all.indexOf(cur);
+    let to: HTMLElement | undefined;
+    if (e.key === "ArrowDown") to = all[i + 1];
+    else if (e.key === "ArrowUp") to = all[i - 1];
+    else if (e.key === "Home") to = all[0];
+    else if (e.key === "End") to = all[all.length - 1];
+    else if (e.key === "ArrowRight" && cur.getAttribute("aria-expanded") === "true") to = all[i + 1];
+    else if (e.key === "ArrowLeft" && cur.getAttribute("aria-expanded") !== "true") {
+      // A la carpeta que el conté.
+      const group = cur.parentElement?.closest("[role=group]");
+      to = (group?.previousElementSibling as HTMLElement | null) ?? undefined;
+    } else return;
+    e.preventDefault();
+    to?.focus();
+  };
   return (
     <section className="pane">
       <div className="pane-head">
@@ -182,6 +225,11 @@ export function Library() {
       </div>
       <div
         className={`pane-body ${rootDrop ? "drop" : ""}`}
+        role="tree"
+        aria-label="Documents de la biblioteca"
+        ref={treeRef}
+        onKeyDown={onTreeKey}
+        onFocus={onTreeFocus}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DRAG)) {
             e.preventDefault();
