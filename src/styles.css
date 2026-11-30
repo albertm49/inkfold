@@ -972,3 +972,7 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .slide .sr th, .slide .sr td { border: 1px solid color-mix(in srgb, var(--s-fg) 25%, transparent); padding: .3em .5em; text-align: left; vertical-align: top; }
 .slide .sr th { background: var(--s-accent); color: var(--s-bg); font-weight: 600; }
 .slide .sr th p, .slide .sr td p { margin: 0; }
+.sai-list { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.sai-list .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-left: 6px; }
+.sai-n { min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.airow input[type="range"] { flex: 1; accent-color: var(--accent); }

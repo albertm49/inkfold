@@ -127,7 +127,7 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
 }
 
 /** Peu del panell: quin servei i quin model es fan servir, i com canviar-los. */
-function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: Provider; onProvider: (p: Provider) => void; onDisconnect: () => void }) {
+export function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: Provider; onProvider: (p: Provider) => void; onDisconnect: () => void }) {
   const P = PROVIDERS[provider];
   const [models, setModels] = useState<string[] | null>(null);
   const [model, setM] = useState(() => currentModel(provider));
@@ -202,7 +202,7 @@ function ProviderPicker({ value, onChange }: { value: Provider; onChange: (p: Pr
   );
 }
 
-function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvider: (p: Provider) => void; onDone: () => void }) {
+export function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvider: (p: Provider) => void; onDone: () => void }) {
   const [key, setKey] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -268,7 +268,7 @@ function Connect({ provider, onProvider, onDone }: { provider: Provider; onProvi
   );
 }
 
-function useBusy() {
+export function useBusy() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async <T,>(fn: () => Promise<T>): Promise<T | null> => {

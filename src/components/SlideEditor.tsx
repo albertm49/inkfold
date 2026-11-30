@@ -12,6 +12,7 @@ import { useStore } from "../store";
 import { Icon } from "./Icon";
 import { fitRegion, regionStyle, slideVars, SlideView } from "./SlideView";
 import { Presenter } from "./Presenter";
+import { SlideAiTab } from "./SlideAiTab";
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
 type Field = "title" | "body" | "body2";
@@ -444,10 +445,41 @@ export function SlideEditor() {
     return () => window.removeEventListener("keydown", h);
   }, [sel, present]);
 
+  // Ordres de ⌘K: es criden amb esdeveniments i fan servir les funcions d'aquest render.
+  const cmdRef = useRef<Record<string, (d?: unknown) => void>>({});
+  cmdRef.current = {
+    "inkfold:present": (d) => setPresent(d === "start" ? 0 : sel),
+    "inkfold:slide-add": () => addSlide(),
+    "inkfold:slide-box": () => addBox(),
+    "inkfold:slide-image": () => void insertImage(),
+    "inkfold:slide-export": (d) => void doExportRef.current?.(d === "pdf" ? "pdf" : "pptx"),
+  };
+  const doExportRef = useRef<((k: "pptx" | "pdf") => Promise<void>) | null>(null);
+  useEffect(() => {
+    const names = Object.keys(cmdRef.current);
+    const h = (e: Event) => cmdRef.current[e.type]?.((e as CustomEvent).detail);
+    names.forEach((n) => window.addEventListener(n, h));
+    return () => names.forEach((n) => window.removeEventListener(n, h));
+  }, []);
+
   if (!loaded || !slide) return <main className="main" />;
 
   const folder = folderOf(current);
   const L = layoutOf(slide.layout);
+  const tab = inspector === "ai" ? "ai" : "page";
+  /** Canvis de la IA: s'apliquen de cop i es poden desfer. */
+  const applyAi = (next: Slide[], c?: Partial<DeckCfg>, msg?: string) => {
+    const before = slidesRef.current;
+    const beforeFront = frontRef.current;
+    if (c) setCfg(c);
+    update(() => next);
+    setSel((i) => Math.min(i, next.length - 1));
+    showToast(msg || "Fet", "Desfés", () => {
+      frontRef.current = beforeFront;
+      setFront(beforeFront);
+      update(() => before);
+    });
+  };
   const theme = THEMES.find((t) => t.id === cfg.theme) || THEMES[0];
 
   const doExport = async (kind: "pptx" | "pdf") => {
@@ -471,6 +503,8 @@ export function SlideEditor() {
       fail(e);
     }
   };
+
+  doExportRef.current = doExport;
 
   return (
     <main className={`main slides-main ${panel ? "with-ctx" : ""}`}>
@@ -641,17 +675,28 @@ export function SlideEditor() {
         {panel && (
           <aside className="ctx" aria-label="Panell">
             <div className="ctx-tabs" role="tablist" aria-label="Eines de la presentació">
-              <button role="tab" aria-selected className="ctab on" title="Disseny">
-                <Icon name="slides" />
-                <span className="ctab-l">Disseny</span>
-              </button>
+              {(
+                [
+                  ["page", "slides", "Disseny"],
+                  ["ai", "sparkle", "IA"],
+                ] as const
+              ).map(([t, ic, l]) => (
+                <button key={t} role="tab" aria-selected={tab === t} className={`ctab ${tab === t ? "on" : ""}`} title={l} aria-label={l} onClick={() => setInspector(t)}>
+                  <Icon name={ic} />
+                  <span className="ctab-l">{l}</span>
+                </button>
+              ))}
               <span className="grow" />
               <button className="hbtn" title="Tanca el panell (⌘⌥I)" aria-label="Tanca el panell (⌘⌥I)" onClick={() => setInspector(null)}>
                 <Icon name="x" />
               </button>
             </div>
-            <div className="ctx-body" role="tabpanel" aria-label="Disseny">
-              <h2 className="ctx-h">Disseny</h2>
+            <div className="ctx-body" role="tabpanel" aria-label={tab === "ai" ? "IA" : "Disseny"}>
+              <h2 className="ctx-h">{tab === "ai" ? "IA" : "Disseny"}</h2>
+              {tab === "ai" ? (
+                <SlideAiTab slides={slides} cfg={cfg} title={String(front.title || titleFromPath(current))} onApply={applyAi} />
+              ) : (
+              <>
               <h3 className="psec">Disposició d'aquesta diapositiva</h3>
               <div className="lgrid">
                 {LAYOUTS.map((l) => (
@@ -693,6 +738,8 @@ export function SlideEditor() {
                   </button>
                 ))}
               </div>
+              </>
+              )}
             </div>
           </aside>
         )}

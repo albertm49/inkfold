@@ -15,7 +15,7 @@ const GROUPS: [string, [string, string][]][] = [
       ["⌘J", "Nota ràpida des de qualsevol lloc"],
       ["⌘⇧F", "Cerca a la carpeta"],
       ["⌘⇧G", "Graf de la biblioteca"],
-      ["⌘O", "Obre un document (Markdown o Word)"],
+      ["⌘O", "Obre un document (Markdown, Word o PowerPoint)"],
       ["[[", "Enllaça a un altre document"],
       ["⌘S", "Desa ara (es desa sol igualment)"],
       ["⌘.", "Mode enfocament"],
@@ -34,6 +34,18 @@ const GROUPS: [string, [string, string][]][] = [
       ["⌘B · ⌘I", "Negreta · cursiva"],
       ["⌘⇧L · ⌘⇧E · ⌘⇧R · ⌘⇧J", "Alinea: esquerra · centre · dreta · justificat"],
       ["Tab", "Dins d'una taula, cel·la següent (a l'última, fila nova)"],
+    ],
+  ],
+  [
+    "Presentacions",
+    [
+      ["⌘↵ · ⌘⇧↵", "Presenta des d'aquí · des del principi"],
+      ["→ · espai · clic", "Diapositiva següent (presentant)"],
+      ["←", "Diapositiva anterior (presentant)"],
+      ["N · Esc", "Notes de l'orador · surt (presentant)"],
+      ["↑ ↓", "A la llista de miniatures, canvia de diapositiva"],
+      ["⌥↑ ⌥↓", "Mou la diapositiva amunt o avall"],
+      ["⌘D · ⌫ · ↵", "Duplica · esborra · diapositiva nova (a la llista)"],
     ],
   ],
   [

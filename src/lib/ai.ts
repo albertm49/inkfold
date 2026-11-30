@@ -519,3 +519,88 @@ export async function designDocument(o: { title: string; outline: string; sample
     throw explain(e);
   }
 }
+
+/* ---------- Presentacions ---------- */
+
+/** Crida amb sortida estructurada (esquema zod) a qualsevol dels tres serveis. */
+async function structured<T>(system: string, user: string, schema: z.ZodType<T>, name: string, maxTokens = 16000): Promise<T> {
+  const p = currentProvider();
+  try {
+    let d: T | null;
+    if (p === "claude") {
+      const c = await getClient();
+      const r = await c.beta.messages.parse({
+        model: AI_MODEL,
+        max_tokens: maxTokens,
+        ...FALLBACK,
+        system,
+        messages: [{ role: "user", content: user }],
+        output_config: { format: betaZodOutputFormat(schema as never) },
+      });
+      if (r.stop_reason === "refusal") throw refused();
+      d = r.parsed_output as T | null;
+    } else d = await restStructured(p, system, user, schema, name);
+    if (!d) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+    return d;
+  } catch (e) {
+    throw explain(e);
+  }
+}
+
+const LAYOUT_IDS = ["title", "section", "content", "two", "image", "blank"] as const;
+const LAYOUT_HELP =
+  "Layouts: title (cover: big centered title + subtitle), section (section divider: big title + short line), content (title + body text or bullets), " +
+  "two (title + two columns: body and body2), image (title + one big image in the body), blank (only free boxes).";
+
+const SlideDesignSchema = z.object({
+  theme: z.string().describe("Theme id from the allowed list"),
+  slides: z.array(z.object({ index: z.number().describe("0-based slide index"), layout: z.enum(LAYOUT_IDS), background: z.string().describe("Empty for the theme background, or #rrggbb for an accent slide (use sparingly)") })),
+  explanation: z.string().describe("Two or three sentences in Catalan, second person, explaining the choices"),
+});
+export type SlideDesign = { theme: string; slides: { index: number; layout: (typeof LAYOUT_IDS)[number]; bg?: string }[]; explanation: string };
+
+/** Proposa un tema per a la presentació i la disposició de cada diapositiva. */
+export async function designSlides(o: { title: string; themes: { id: string; name: string; bg: string; fg: string; accent: string }[]; slides: { layout: string; title: string; body: string; body2: string; images: number }[]; wish?: string }): Promise<SlideDesign> {
+  const system =
+    "You are a presentation designer. Given a slide deck, choose the theme that best suits its subject and audience, and the best layout for each slide. " +
+    LAYOUT_HELP +
+    " The first slide is usually the cover; use section for slides that only introduce a new part; use two when a slide compares two things or has text plus an image; use image when a slide is mostly one picture. " +
+    "Never choose a layout that would hide text the slide has (blank hides title and body; only two shows body2). Keep colors calm; at most one or two accent backgrounds, readable with the theme's text. Explain briefly in Catalan.";
+  const user =
+    `Themes: ${JSON.stringify(o.themes)}\n` +
+    (o.wish ? `The author wants: ${o.wish}\n` : "") +
+    `\n<title>${o.title}</title>\n<slides>\n${JSON.stringify(o.slides.map((s, i) => ({ index: i, ...s, body: s.body.slice(0, 600), body2: s.body2.slice(0, 300) }))).slice(0, 30000)}\n</slides>`;
+  const d = await structured(system, user, SlideDesignSchema, "slide_design");
+  return {
+    theme: o.themes.some((t) => t.id === d.theme) ? d.theme : o.themes[0].id,
+    slides: d.slides.filter((s) => Number.isInteger(s.index) && s.index >= 0 && s.index < o.slides.length).map((s) => ({ index: s.index, layout: s.layout, bg: /^#[0-9a-f]{6}$/i.test(s.background.trim()) ? s.background.trim().toUpperCase() : undefined })),
+    explanation: d.explanation,
+  };
+}
+
+const DraftSchema = z.object({
+  slides: z.array(
+    z.object({
+      layout: z.enum(LAYOUT_IDS),
+      title: z.string().describe("Short slide title, plain text"),
+      body: z.string().describe("Markdown: short bullets (- ) or one or two short sentences; for title/section layouts a subtitle line"),
+      body2: z.string().describe("Markdown for the second column (layout two only), else empty"),
+      notes: z.string().describe("Speaker notes: what to say, 1-4 sentences"),
+    }),
+  ),
+});
+export type DraftSlide = z.infer<typeof DraftSchema>["slides"][number];
+
+/** Escriu diapositives a partir d'un tema o d'un text (un document, uns apunts…). */
+export async function draftSlides(o: { topic: string; source?: string; count: number; lang: string }): Promise<DraftSlide[]> {
+  const system =
+    "You write clear, well-structured slide decks. " +
+    LAYOUT_HELP +
+    " Do not use the image layout (there are no images yet). Start with a cover slide; use section slides to separate parts in longer decks; keep slides short " +
+    "(a title and at most 5 brief bullets, no full paragraphs); put the detail in the speaker notes. Write everything in " +
+    o.lang +
+    ". If a source text is given, base the slides on it faithfully and do not invent facts.";
+  const user = `Write about ${Math.max(3, Math.min(30, o.count))} slides.\n<topic>${o.topic}</topic>` + (o.source ? `\n<source>\n${o.source.slice(0, 60000)}\n</source>` : "");
+  const d = await structured(system, user, DraftSchema, "slides", 16000);
+  return d.slides.map((s) => ({ ...s, layout: s.layout === "image" ? "content" : s.layout }));
+}

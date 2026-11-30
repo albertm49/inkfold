@@ -46,6 +46,20 @@ export function CommandPalette() {
       { id: "theme", label: "Canvia entre tema clar i fosc", group: "Aparença", icon: "moon", run: () => s.toggleTheme() },
       { id: "focus", label: s.focus ? "Surt del mode enfocament" : "Mode enfocament", group: "Aparença", hint: "⌘.", icon: "focus", run: () => useStore.setState({ focus: !s.focus }) },
     ];
+    if (s.current && s.currentKind === "slides") {
+      const ev = (name: string, detail?: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
+      c.push(
+        { id: "s-present", label: "Presenta des d'aquesta diapositiva", group: "Presentació", hint: "⌘⏎", icon: "play", run: () => ev("inkfold:present", "here") },
+        { id: "s-present0", label: "Presenta des del principi", group: "Presentació", hint: "⌘⇧⏎", icon: "play", run: () => ev("inkfold:present", "start") },
+        { id: "s-add", label: "Diapositiva nova", group: "Presentació", icon: "plus", run: () => ev("inkfold:slide-add") },
+        { id: "s-box", label: "Caixa de text lliure", group: "Presentació", icon: "textbox", run: () => ev("inkfold:slide-box") },
+        { id: "s-img", label: "Imatge a la diapositiva", group: "Presentació", icon: "image", run: () => ev("inkfold:slide-image") },
+        { id: "s-pptx", label: "Exporta a PowerPoint (.pptx)", group: "Presentació", icon: "download", run: () => ev("inkfold:slide-export", "pptx") },
+        { id: "s-pdf", label: "Exporta a PDF", group: "Presentació", icon: "download", run: () => ev("inkfold:slide-export", "pdf") },
+        { id: "s-design", label: "Panell: Disseny de la presentació", group: "Presentació", icon: "slides", run: () => s.setInspector("page") },
+        { id: "s-ai", label: "IA: proposa un disseny o escriu diapositives", group: "IA", icon: "sparkle", run: () => s.setInspector("ai") },
+      );
+    }
     if (inDoc && ed) {
       const ch = () => ed.chain().focus();
       c.push(
