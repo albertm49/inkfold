@@ -7,6 +7,7 @@
 // No ocupa lloc al flux del text: a la vista de pàgina es dibuixa a sobre del full,
 // i a la vista Flux es veu com una fitxa petita.
 import { Node, type MarkdownToken } from "@tiptap/core";
+import { t } from "../i18n";
 
 /** `src`: imatge lliure (en lloc de text). Al fitxer, el bloc conté la imatge en Markdown: `![alt](adjunts/foto.png)`. */
 export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string };
@@ -91,7 +92,7 @@ export const FreeBox = Node.create({
     const a = node.attrs as FreeBoxAttrs;
     return [
       "aside",
-      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": `${a.src ? "Imatge lliure" : "Nota lliure"} · full ${a.page}` },
+      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": a.src ? t("Imatge lliure · full {n}", { n: a.page }) : t("Nota lliure · full {n}", { n: a.page }) },
       a.src ? a.alt || a.src.split("/").pop() || "" : a.text || "(buida)",
     ];
   },

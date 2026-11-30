@@ -4,6 +4,7 @@
 // i el color de fons. Es perden les animacions, les transicions, els gràfics i les formes.
 import JSZip from "jszip";
 import { THEMES, blankSlide, newId, slidesMarkdown, type Box, type LayoutId, type Ratio, type Slide } from "./slides";
+import { t } from "../i18n";
 
 export type PptxImage = { name: string; data: string };
 export type PptxResult = { title: string; ratio: Ratio; theme: string; markdown: string; images: PptxImage[]; slides: Slide[] };
@@ -376,7 +377,7 @@ export async function pptxToSlides(buf: ArrayBuffer): Promise<PptxResult> {
     if (!docTitle && s.title) docTitle = s.title.replace(/[*\\]/g, "");
     slides.push(s);
   }
-  if (!slides.length) throw new Error("La presentació no té cap diapositiva");
+  if (!slides.length) throw new Error(t("La presentació no té cap diapositiva"));
   // Si la majoria de diapositives tenen el mateix fons propi (com les que fa pptxgenjs), aquell és el fons de la presentació.
   let deckTheme = theme;
   const counts = new Map<string, number>();

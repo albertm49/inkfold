@@ -1,0 +1,1006 @@
+{
+ "Text de la caixa": {
+  "es": "Texto del cuadro",
+  "en": "Text box"
+ },
+ "Arrossega per moure la caixa": {
+  "es": "Arrastra para mover el cuadro",
+  "en": "Drag to move the box"
+ },
+ "Arrossega per canviar la mida": {
+  "es": "Arrastra para cambiar el tamaño",
+  "en": "Drag to resize"
+ },
+ "Esborra la caixa": {
+  "es": "Borrar el cuadro",
+  "en": "Delete the box"
+ },
+ "Format del text": {
+  "es": "Formato del texto",
+  "en": "Text formatting"
+ },
+ "Negreta (⌘B)": {
+  "es": "Negrita (⌘B)",
+  "en": "Bold (⌘B)"
+ },
+ "Negreta": {
+  "es": "Negrita",
+  "en": "Bold"
+ },
+ "Cursiva (⌘I)": {
+  "es": "Cursiva (⌘I)",
+  "en": "Italic (⌘I)"
+ },
+ "Cursiva": {
+  "es": "Cursiva",
+  "en": "Italic"
+ },
+ "Lletra més petita": {
+  "es": "Letra más pequeña",
+  "en": "Smaller text"
+ },
+ "Lletra més gran": {
+  "es": "Letra más grande",
+  "en": "Larger text"
+ },
+ "Color del text": {
+  "es": "Color del texto",
+  "en": "Text color"
+ },
+ "El del tema": {
+  "es": "El del tema",
+  "en": "Theme default"
+ },
+ "Color del tema": {
+  "es": "Color del tema",
+  "en": "Theme color"
+ },
+ "Color {c}": {
+  "es": "Color {c}",
+  "en": "Color {c}"
+ },
+ "Alinea a l'esquerra": {
+  "es": "Alinear a la izquierda",
+  "en": "Align left"
+ },
+ "Centra": {
+  "es": "Centrar",
+  "en": "Center"
+ },
+ "Alinea a la dreta": {
+  "es": "Alinear a la derecha",
+  "en": "Align right"
+ },
+ "Llista de punts": {
+  "es": "Lista con viñetas",
+  "en": "Bulleted list"
+ },
+ "Llista numerada": {
+  "es": "Lista numerada",
+  "en": "Numbered list"
+ },
+ "No hi ha res més per desfer": {
+  "es": "No hay nada más que deshacer",
+  "en": "Nothing more to undo"
+ },
+ "Aquesta presentació ha canviat fora d'Inkfold": {
+  "es": "Esta presentación ha cambiado fuera de Inkfold",
+  "en": "This presentation changed outside Inkfold"
+ },
+ "Recarrega": {
+  "es": "Recargar",
+  "en": "Reload"
+ },
+ "Una presentació ha de tenir com a mínim una diapositiva": {
+  "es": "Una presentación debe tener al menos una diapositiva",
+  "en": "A presentation needs at least one slide"
+ },
+ "Diapositiva esborrada (⌘Z per desfer)": {
+  "es": "Diapositiva borrada (⌘Z para deshacer)",
+  "en": "Slide deleted (⌘Z to undo)"
+ },
+ "Desfés": {
+  "es": "Deshacer",
+  "en": "Undo"
+ },
+ "Disseny": {
+  "es": "Diseño",
+  "en": "Design"
+ },
+ "IA": {
+  "es": "IA",
+  "en": "AI"
+ },
+ "Versions": {
+  "es": "Versiones",
+  "en": "Versions"
+ },
+ "Fet": {
+  "es": "Hecho",
+  "en": "Done"
+ },
+ "Exporta a PowerPoint": {
+  "es": "Exportar a PowerPoint",
+  "en": "Export to PowerPoint"
+ },
+ "Presentació de PowerPoint": {
+  "es": "Presentación de PowerPoint",
+  "en": "PowerPoint presentation"
+ },
+ "Exportat a PowerPoint: {n} diapositives": {
+  "es": "Exportado a PowerPoint: {n} diapositivas",
+  "en": "Exported to PowerPoint: {n} slides"
+ },
+ "PDF preparat: {n} diapositives. Al diàleg, tria «Desa com a PDF».": {
+  "es": "PDF preparado: {n} diapositivas. En el diálogo, elige «Guardar como PDF».",
+  "en": "PDF ready: {n} slides. In the dialog, choose “Save as PDF”."
+ },
+ "Títol de la presentació": {
+  "es": "Título de la presentación",
+  "en": "Presentation title"
+ },
+ "Sense títol": {
+  "es": "Sin título",
+  "en": "Untitled"
+ },
+ "Desat al disc": {
+  "es": "Guardado en el disco",
+  "en": "Saved to disk"
+ },
+ "Error en desar": {
+  "es": "Error al guardar",
+  "en": "Error saving"
+ },
+ "Desant…": {
+  "es": "Guardando…",
+  "en": "Saving…"
+ },
+ "Presenta des d'aquesta diapositiva (⌘⏎)": {
+  "es": "Presentar desde esta diapositiva (⌘⏎)",
+  "en": "Present from this slide (⌘⏎)"
+ },
+ "Presenta": {
+  "es": "Presentar",
+  "en": "Present"
+ },
+ "Exporta a PowerPoint o PDF": {
+  "es": "Exportar a PowerPoint o PDF",
+  "en": "Export to PowerPoint or PDF"
+ },
+ "Exporta": {
+  "es": "Exportar",
+  "en": "Export"
+ },
+ "PDF (una diapositiva per full)": {
+  "es": "PDF (una diapositiva por hoja)",
+  "en": "PDF (one slide per page)"
+ },
+ "Panell de disseny (⌘⌥I)": {
+  "es": "Panel de diseño (⌘⌥I)",
+  "en": "Design panel (⌘⌥I)"
+ },
+ "Panell de disseny": {
+  "es": "Panel de diseño",
+  "en": "Design panel"
+ },
+ "Diapositives": {
+  "es": "Diapositivas",
+  "en": "Slides"
+ },
+ "Diapositiva copiada": {
+  "es": "Diapositiva copiada",
+  "en": "Slide copied"
+ },
+ "Diapositiva enganxada": {
+  "es": "Diapositiva pegada",
+  "en": "Slide pasted"
+ },
+ "{n} diapositives enganxades": {
+  "es": "{n} diapositivas pegadas",
+  "en": "{n} slides pasted"
+ },
+ "Diapositiva {n}: {title}": {
+  "es": "Diapositiva {n}: {title}",
+  "en": "Slide {n}: {title}"
+ },
+ "Diapositiva {n}": {
+  "es": "Diapositiva {n}",
+  "en": "Slide {n}"
+ },
+ "Duplica (⌘D)": {
+  "es": "Duplicar (⌘D)",
+  "en": "Duplicate (⌘D)"
+ },
+ "Duplica la diapositiva": {
+  "es": "Duplicar la diapositiva",
+  "en": "Duplicate slide"
+ },
+ "Esborra (⌫)": {
+  "es": "Borrar (⌫)",
+  "en": "Delete (⌫)"
+ },
+ "Esborra la diapositiva": {
+  "es": "Borrar la diapositiva",
+  "en": "Delete slide"
+ },
+ "Diapositiva nova (⏎ a la llista)": {
+  "es": "Nueva diapositiva (⏎ en la lista)",
+  "en": "New slide (⏎ in the list)"
+ },
+ "Diapositiva": {
+  "es": "Diapositiva",
+  "en": "Slide"
+ },
+ "Diapositiva nova després d'aquesta": {
+  "es": "Nueva diapositiva después de esta",
+  "en": "New slide after this one"
+ },
+ "Caixa de text lliure: la pots moure on vulguis": {
+  "es": "Cuadro de texto libre: puedes moverlo donde quieras",
+  "en": "Free text box: move it anywhere you like"
+ },
+ "Caixa de text": {
+  "es": "Cuadro de texto",
+  "en": "Text box"
+ },
+ "Imatge": {
+  "es": "Imagen",
+  "en": "Image"
+ },
+ "Títol": {
+  "es": "Título",
+  "en": "Heading"
+ },
+ "Subtítol": {
+  "es": "Subtítulo",
+  "en": "Subheading"
+ },
+ "Afegeix una imatge (botó Imatge) o text": {
+  "es": "Añade una imagen (botón Imagen) o texto",
+  "en": "Add an image (Image button) or text"
+ },
+ "Text: escriu, o fes una llista amb «- »": {
+  "es": "Texto: escribe, o haz una lista con «- »",
+  "en": "Text: type, or start a list with “- ”"
+ },
+ "Segona columna": {
+  "es": "Segunda columna",
+  "en": "Second column"
+ },
+ "Notes de l'orador": {
+  "es": "Notas del orador",
+  "en": "Speaker notes"
+ },
+ "El que vols dir en aquesta diapositiva (no surt a la presentació)": {
+  "es": "Lo que quieres decir en esta diapositiva (no sale en la presentación)",
+  "en": "What you want to say on this slide (not shown in the presentation)"
+ },
+ "Panell": {
+  "es": "Panel",
+  "en": "Panel"
+ },
+ "Eines de la presentació": {
+  "es": "Herramientas de la presentación",
+  "en": "Presentation tools"
+ },
+ "Tanca el panell (⌘⌥I)": {
+  "es": "Cerrar el panel (⌘⌥I)",
+  "en": "Close panel (⌘⌥I)"
+ },
+ "Abans de restaurar": {
+  "es": "Antes de restaurar",
+  "en": "Before restoring"
+ },
+ "Versió restaurada. L'estat d'abans s'ha desat com a «Abans de restaurar».": {
+  "es": "Versión restaurada. El estado anterior se ha guardado como «Antes de restaurar».",
+  "en": "Version restored. The previous state was saved as “Before restoring”."
+ },
+ "Disposició d'aquesta diapositiva": {
+  "es": "Disposición de esta diapositiva",
+  "en": "Layout of this slide"
+ },
+ "Aquest disseny no mostra tot el text de la diapositiva, però no es perd: torna a un disseny amb més zones per veure'l.": {
+  "es": "Este diseño no muestra todo el texto de la diapositiva, pero no se pierde: vuelve a un diseño con más zonas para verlo.",
+  "en": "This layout doesn't show all of the slide's text, but nothing is lost: switch back to a layout with more areas to see it."
+ },
+ "Tema de la presentació": {
+  "es": "Tema de la presentación",
+  "en": "Presentation theme"
+ },
+ "Fons d'aquesta diapositiva": {
+  "es": "Fondo de esta diapositiva",
+  "en": "Background of this slide"
+ },
+ "Fons del tema": {
+  "es": "Fondo del tema",
+  "en": "Theme background"
+ },
+ "Fons {c}": {
+  "es": "Fondo {c}",
+  "en": "Background {c}"
+ },
+ "Format": {
+  "es": "Formato",
+  "en": "Format"
+ },
+ "Format de la diapositiva": {
+  "es": "Formato de la diapositiva",
+  "en": "Slide format"
+ },
+ "Panoràmic 16:9": {
+  "es": "Panorámico 16:9",
+  "en": "Widescreen 16:9"
+ },
+ "Clàssic 4:3": {
+  "es": "Clásico 4:3",
+  "en": "Standard 4:3"
+ },
+ "Transició entre diapositives": {
+  "es": "Transición entre diapositivas",
+  "en": "Slide transition"
+ },
+ "Es veu en presentar i també surt al PowerPoint exportat.": {
+  "es": "Se ve al presentar y también aparece en el PowerPoint exportado.",
+  "en": "Shown when presenting and included in the exported PowerPoint."
+ },
+ "Carregant…": {
+  "es": "Cargando…",
+  "en": "Loading…"
+ },
+ "Què vols fer amb la IA": {
+  "es": "Qué quieres hacer con la IA",
+  "en": "What do you want to do with AI"
+ },
+ "Escriu diapositives": {
+  "es": "Escribir diapositivas",
+  "en": "Write slides"
+ },
+ "Disseny de la IA aplicat": {
+  "es": "Diseño de la IA aplicado",
+  "en": "AI design applied"
+ },
+ "La IA llegeix el text de cada diapositiva i tria el tema de la presentació i la disposició de cada diapositiva (portada, apartat, dues columnes…). No canvia el text.": {
+  "es": "La IA lee el texto de cada diapositiva y elige el tema de la presentación y la disposición de cada diapositiva (portada, sección, dos columnas…). No cambia el texto.",
+  "en": "The AI reads the text of each slide and picks the presentation theme and the layout of each slide (title, section, two columns…). It doesn't change the text."
+ },
+ "Si vols, digues com la vols: «sòbria», «per a una classe», «fosca»…": {
+  "es": "Si quieres, di cómo la quieres: «sobria», «para una clase», «oscura»…",
+  "en": "If you like, say how you want it: “sober”, “for a class”, “dark”…"
+ },
+ "Dissenyant…": {
+  "es": "Diseñando…",
+  "en": "Designing…"
+ },
+ "Proposa'n un altre": {
+  "es": "Proponer otro",
+  "en": "Suggest another"
+ },
+ "Proposa un disseny": {
+  "es": "Proponer un diseño",
+  "en": "Suggest a design"
+ },
+ "Tema:": {
+  "es": "Tema:",
+  "en": "Theme:"
+ },
+ "(el mateix d'ara)": {
+  "es": "(el mismo que ahora)",
+  "en": "(same as now)"
+ },
+ "Diapositiva {n}:": {
+  "es": "Diapositiva {n}:",
+  "en": "Slide {n}:"
+ },
+ "amb un fons propi": {
+  "es": "con un fondo propio",
+  "en": "with its own background"
+ },
+ "amb el fons del tema": {
+  "es": "con el fondo del tema",
+  "en": "with the theme background"
+ },
+ "I {n} més": {
+  "es": "Y {n} más",
+  "en": "And {n} more"
+ },
+ "Les disposicions ja són les que proposa.": {
+  "es": "Las disposiciones ya son las que propone.",
+  "en": "The layouts already match its suggestion."
+ },
+ "Aplica": {
+  "es": "Aplicar",
+  "en": "Apply"
+ },
+ "Descarta": {
+  "es": "Descartar",
+  "en": "Discard"
+ },
+ "Català": {
+  "es": "Catalán",
+  "en": "Catalan"
+ },
+ "Castellà": {
+  "es": "Castellano",
+  "en": "Spanish"
+ },
+ "Anglès": {
+  "es": "Inglés",
+  "en": "English"
+ },
+ "Escriu de què ha de parlar o tria un document.": {
+  "es": "Escribe de qué debe tratar o elige un documento.",
+  "en": "Say what it should be about or choose a document."
+ },
+ "{n} diapositives noves": {
+  "es": "{n} diapositivas nuevas",
+  "en": "{n} new slides"
+ },
+ "La IA escriu les diapositives (títol, punts i notes de l'orador) a partir d'un tema o d'un document teu. Després les pots canviar com vulguis.": {
+  "es": "La IA escribe las diapositivas (título, puntos y notas del orador) a partir de un tema o de un documento tuyo. Después puedes cambiarlas como quieras.",
+  "en": "The AI writes the slides (title, bullet points and speaker notes) from a topic or one of your documents. You can change them however you like afterwards."
+ },
+ "De què ha de parlar? Per exemple: «La Revolució Industrial, per a alumnes de 4t d'ESO»": {
+  "es": "¿De qué debe tratar? Por ejemplo: «La Revolución Industrial, para alumnos de 4.º de ESO»",
+  "en": "What should it be about? For example: “The Industrial Revolution, for 15-year-old students”"
+ },
+ "A partir de": {
+  "es": "A partir de",
+  "en": "Based on"
+ },
+ "Document de la biblioteca": {
+  "es": "Documento de la biblioteca",
+  "en": "Library document"
+ },
+ "Cap document (només el tema)": {
+  "es": "Ningún documento (solo el tema)",
+  "en": "No document (topic only)"
+ },
+ "Idioma": {
+  "es": "Idioma",
+  "en": "Language"
+ },
+ "Quantes": {
+  "es": "Cuántas",
+  "en": "How many"
+ },
+ "Nombre de diapositives": {
+  "es": "Número de diapositivas",
+  "en": "Number of slides"
+ },
+ "On van les diapositives noves": {
+  "es": "Dónde van las diapositivas nuevas",
+  "en": "Where the new slides go"
+ },
+ "Afegeix-les al final": {
+  "es": "Añadirlas al final",
+  "en": "Add them at the end"
+ },
+ "Substitueix-les totes": {
+  "es": "Sustituirlas todas",
+  "en": "Replace all slides"
+ },
+ "Escrivint… (pot trigar un minut)": {
+  "es": "Escribiendo… (puede tardar un minuto)",
+  "en": "Writing… (may take a minute)"
+ },
+ "Escriu les diapositives": {
+  "es": "Escribir las diapositivas",
+  "en": "Write the slides"
+ },
+ "Anterior": {
+  "es": "Anterior",
+  "en": "Previous"
+ },
+ "Següent": {
+  "es": "Siguiente",
+  "en": "Next"
+ },
+ "Notes (N)": {
+  "es": "Notas (N)",
+  "en": "Notes (N)"
+ },
+ "Vista de l'orador (S)": {
+  "es": "Vista del orador (S)",
+  "en": "Speaker view (S)"
+ },
+ "Per a una segona pantalla: la presentació aquí, i les notes i el temps en una altra finestra": {
+  "es": "Para una segunda pantalla: la presentación aquí, y las notas y el tiempo en otra ventana",
+  "en": "For a second screen: the presentation here, and the notes and timer in another window"
+ },
+ "En una altra finestra": {
+  "es": "En otra ventana",
+  "en": "In another window"
+ },
+ "Surt (Esc)": {
+  "es": "Salir (Esc)",
+  "en": "Exit (Esc)"
+ },
+ "Vista de l'orador": {
+  "es": "Vista del orador",
+  "en": "Speaker view"
+ },
+ "Presentació": {
+  "es": "Presentación",
+  "en": "Presentation"
+ },
+ "Torna a zero": {
+  "es": "Volver a cero",
+  "en": "Reset"
+ },
+ "És l'última diapositiva": {
+  "es": "Es la última diapositiva",
+  "en": "This is the last slide"
+ },
+ "Notes": {
+  "es": "Notas",
+  "en": "Notes"
+ },
+ "Aquesta diapositiva no té notes.": {
+  "es": "Esta diapositiva no tiene notas.",
+  "en": "This slide has no notes."
+ },
+ "Esperant la presentació…": {
+  "es": "Esperando la presentación…",
+  "en": "Waiting for the presentation…"
+ },
+ "Acaba la presentació (Esc)": {
+  "es": "Terminar la presentación (Esc)",
+  "en": "End presentation (Esc)"
+ },
+ "General": {
+  "es": "General",
+  "en": "General"
+ },
+ "Totes les ordres i documents": {
+  "es": "Todos los comandos y documentos",
+  "en": "All commands and documents"
+ },
+ "Document nou": {
+  "es": "Documento nuevo",
+  "en": "New document"
+ },
+ "Nota ràpida des de qualsevol lloc": {
+  "es": "Nota rápida desde cualquier lugar",
+  "en": "Quick note from anywhere"
+ },
+ "Cerca a la carpeta": {
+  "es": "Buscar en la carpeta",
+  "en": "Search the folder"
+ },
+ "Graf de la biblioteca": {
+  "es": "Grafo de la biblioteca",
+  "en": "Library graph"
+ },
+ "Obre un document (Markdown, Word o PowerPoint)": {
+  "es": "Abrir un documento (Markdown, Word o PowerPoint)",
+  "en": "Open a document (Markdown, Word or PowerPoint)"
+ },
+ "Enllaça a un altre document": {
+  "es": "Enlazar a otro documento",
+  "en": "Link to another document"
+ },
+ "Desa ara (es desa sol igualment)": {
+  "es": "Guardar ahora (se guarda solo igualmente)",
+  "en": "Save now (it saves automatically anyway)"
+ },
+ "Mode enfocament": {
+  "es": "Modo concentración",
+  "en": "Focus mode"
+ },
+ "Mostra o amaga el panell de format i pàgina": {
+  "es": "Mostrar u ocultar el panel de formato y página",
+  "en": "Show or hide the format and page panel"
+ },
+ "Exporta (PDF, HTML, Markdown)": {
+  "es": "Exportar (PDF, HTML, Markdown)",
+  "en": "Export (PDF, HTML, Markdown)"
+ },
+ "Escriure": {
+  "es": "Escribir",
+  "en": "Writing"
+ },
+ "Insereix un bloc (a l'inici d'una línia buida)": {
+  "es": "Insertar un bloque (al principio de una línea vacía)",
+  "en": "Insert a block (at the start of an empty line)"
+ },
+ "Taula de 3 columnes i 4 files": {
+  "es": "Tabla de 3 columnas y 4 filas",
+  "en": "Table with 3 columns and 4 rows"
+ },
+ "Salt de pàgina": {
+  "es": "Salto de página",
+  "en": "Page break"
+ },
+ "Nota al peu on hi ha el cursor": {
+  "es": "Nota al pie donde está el cursor",
+  "en": "Footnote at the cursor"
+ },
+ "Amb una imatge copiada, l'enganxa (també pots arrossegar-la)": {
+  "es": "Con una imagen copiada, la pega (también puedes arrastrarla)",
+  "en": "Pastes a copied image (you can also drag it in)"
+ },
+ "Negreta · cursiva": {
+  "es": "Negrita · cursiva",
+  "en": "Bold · italic"
+ },
+ "Alinea: esquerra · centre · dreta · justificat": {
+  "es": "Alinear: izquierda · centro · derecha · justificado",
+  "en": "Align: left · center · right · justified"
+ },
+ "Dins d'una taula, cel·la següent (a l'última, fila nova)": {
+  "es": "Dentro de una tabla, celda siguiente (en la última, fila nueva)",
+  "en": "In a table, next cell (in the last one, new row)"
+ },
+ "Presentacions": {
+  "es": "Presentaciones",
+  "en": "Presentations"
+ },
+ "Presenta des d'aquí · des del principi": {
+  "es": "Presentar desde aquí · desde el principio",
+  "en": "Present from here · from the start"
+ },
+ "→ · espai · clic": {
+  "es": "→ · espacio · clic",
+  "en": "→ · space · click"
+ },
+ "Diapositiva següent (presentant)": {
+  "es": "Diapositiva siguiente (presentando)",
+  "en": "Next slide (presenting)"
+ },
+ "Diapositiva anterior (presentant)": {
+  "es": "Diapositiva anterior (presentando)",
+  "en": "Previous slide (presenting)"
+ },
+ "Notes · vista de l'orador (diapositiva següent, notes i temps) · surt (presentant)": {
+  "es": "Notas · vista del orador (diapositiva siguiente, notas y tiempo) · salir (presentando)",
+  "en": "Notes · speaker view (next slide, notes and timer) · exit (presenting)"
+ },
+ "A la llista de miniatures, canvia de diapositiva": {
+  "es": "En la lista de miniaturas, cambiar de diapositiva",
+  "en": "In the thumbnail list, move between slides"
+ },
+ "Mou la diapositiva amunt o avall": {
+  "es": "Mover la diapositiva arriba o abajo",
+  "en": "Move the slide up or down"
+ },
+ "Duplica · esborra · diapositiva nova (a la llista)": {
+  "es": "Duplicar · borrar · nueva diapositiva (en la lista)",
+  "en": "Duplicate · delete · new slide (in the list)"
+ },
+ "Copia · retalla · enganxa diapositives (a la llista)": {
+  "es": "Copiar · cortar · pegar diapositivas (en la lista)",
+  "en": "Copy · cut · paste slides (in the list)"
+ },
+ "Desfà · refà (fora del text: diapositives, dissenys i caixes)": {
+  "es": "Deshacer · rehacer (fuera del texto: diapositivas, diseños y cuadros)",
+  "en": "Undo · redo (outside the text: slides, layouts and boxes)"
+ },
+ "Vista Pàgina": {
+  "es": "Vista Página",
+  "en": "Page view"
+ },
+ "Doble clic": {
+  "es": "Doble clic",
+  "en": "Double-click"
+ },
+ "A un espai buit del full: escriu-hi una nota lliure": {
+  "es": "En un espacio vacío de la hoja: escribe una nota libre",
+  "en": "On an empty spot on the page: write a free note there"
+ },
+ "Surt de la nota lliure o tanca un diàleg": {
+  "es": "Salir de la nota libre o cerrar un diálogo",
+  "en": "Leave the free note or close a dialog"
+ },
+ "Tanca": {
+  "es": "Cerrar",
+  "en": "Close"
+ },
+ "Dreceres de teclat": {
+  "es": "Atajos de teclado",
+  "en": "Keyboard shortcuts"
+ },
+ "Presentació nova (diapositives)": {
+  "es": "Presentación nueva (diapositivas)",
+  "en": "New presentation (slides)"
+ },
+ "Carpeta nova": {
+  "es": "Carpeta nueva",
+  "en": "New folder"
+ },
+ "Nota ràpida": {
+  "es": "Nota rápida",
+  "en": "Quick note"
+ },
+ "Obre un document… (Markdown, Word o PowerPoint)": {
+  "es": "Abrir un documento… (Markdown, Word o PowerPoint)",
+  "en": "Open a document… (Markdown, Word or PowerPoint)"
+ },
+ "Importa un document de Word (.docx)…": {
+  "es": "Importar un documento de Word (.docx)…",
+  "en": "Import a Word document (.docx)…"
+ },
+ "Mostra la biblioteca": {
+  "es": "Mostrar la biblioteca",
+  "en": "Show the library"
+ },
+ "Canvia entre tema clar i fosc": {
+  "es": "Cambiar entre tema claro y oscuro",
+  "en": "Switch between light and dark theme"
+ },
+ "Surt del mode enfocament": {
+  "es": "Salir del modo concentración",
+  "en": "Exit focus mode"
+ },
+ "Presenta des d'aquesta diapositiva": {
+  "es": "Presentar desde esta diapositiva",
+  "en": "Present from this slide"
+ },
+ "Presenta des del principi": {
+  "es": "Presentar desde el principio",
+  "en": "Present from the start"
+ },
+ "Diapositiva nova": {
+  "es": "Nueva diapositiva",
+  "en": "New slide"
+ },
+ "Caixa de text lliure": {
+  "es": "Cuadro de texto libre",
+  "en": "Free text box"
+ },
+ "Imatge a la diapositiva": {
+  "es": "Imagen en la diapositiva",
+  "en": "Image on the slide"
+ },
+ "Exporta a PowerPoint (.pptx)": {
+  "es": "Exportar a PowerPoint (.pptx)",
+  "en": "Export to PowerPoint (.pptx)"
+ },
+ "Exporta a PDF": {
+  "es": "Exportar a PDF",
+  "en": "Export to PDF"
+ },
+ "Panell: Disseny de la presentació": {
+  "es": "Panel: Diseño de la presentación",
+  "en": "Panel: Presentation design"
+ },
+ "IA: proposa un disseny o escriu diapositives": {
+  "es": "IA: proponer un diseño o escribir diapositivas",
+  "en": "AI: suggest a design or write slides"
+ },
+ "Vista Flux": {
+  "es": "Vista Flujo",
+  "en": "Flow view"
+ },
+ "Exporta a PDF, Word, HTML o Markdown": {
+  "es": "Exportar a PDF, Word, HTML o Markdown",
+  "en": "Export to PDF, Word, HTML or Markdown"
+ },
+ "Panell: Format": {
+  "es": "Panel: Formato",
+  "en": "Panel: Format"
+ },
+ "IA: revisa l'ortografia i la gramàtica": {
+  "es": "IA: revisar la ortografía y la gramática",
+  "en": "AI: check spelling and grammar"
+ },
+ "IA: ajuda'm a redactar (millora, reescriu, resumeix…)": {
+  "es": "IA: ayúdame a redactar (mejorar, reescribir, resumir…)",
+  "en": "AI: help me write (improve, rewrite, summarize…)"
+ },
+ "IA: proposa un disseny per al document": {
+  "es": "IA: proponer un diseño para el documento",
+  "en": "AI: suggest a design for the document"
+ },
+ "Panell: Connexions (qui enllaça aquest document)": {
+  "es": "Panel: Conexiones (quién enlaza este documento)",
+  "en": "Panel: Connections (what links to this document)"
+ },
+ "Panell: Propietats del document": {
+  "es": "Panel: Propiedades del documento",
+  "en": "Panel: Document properties"
+ },
+ "Panell: Comentaris": {
+  "es": "Panel: Comentarios",
+  "en": "Panel: Comments"
+ },
+ "Panell: Versions (historial)": {
+  "es": "Panel: Versiones (historial)",
+  "en": "Panel: Versions (history)"
+ },
+ "Panell: Pàgina i estils": {
+  "es": "Panel: Página y estilos",
+  "en": "Panel: Page and styles"
+ },
+ "Color del text i ressaltat…": {
+  "es": "Color del texto y resaltado…",
+  "en": "Text color and highlight…"
+ },
+ "Mida del text: petita": {
+  "es": "Tamaño del texto: pequeño",
+  "en": "Text size: small"
+ },
+ "Mida del text: gran": {
+  "es": "Tamaño del texto: grande",
+  "en": "Text size: large"
+ },
+ "Mida del text: molt gran": {
+  "es": "Tamaño del texto: muy grande",
+  "en": "Text size: very large"
+ },
+ "Mida del text: enorme": {
+  "es": "Tamaño del texto: enorme",
+  "en": "Text size: huge"
+ },
+ "Mida del text: normal": {
+  "es": "Tamaño del texto: normal",
+  "en": "Text size: normal"
+ },
+ "Treu el color i el ressaltat de la selecció": {
+  "es": "Quitar el color y el resaltado de la selección",
+  "en": "Remove color and highlight from the selection"
+ },
+ "Centra el text": {
+  "es": "Centrar el texto",
+  "en": "Center text"
+ },
+ "Justifica el text": {
+  "es": "Justificar el texto",
+  "en": "Justify text"
+ },
+ "Insereix: {x}": {
+  "es": "Insertar: {x}",
+  "en": "Insert: {x}"
+ },
+ "Afegeix una nota lliure en aquest full": {
+  "es": "Añadir una nota libre en esta hoja",
+  "en": "Add a free note on this page"
+ },
+ "Arrel": {
+  "es": "Raíz",
+  "en": "Root"
+ },
+ "Paleta d'ordres": {
+  "es": "Paleta de comandos",
+  "en": "Command palette"
+ },
+ "Cerca una ordre o un document": {
+  "es": "Busca un comando o un documento",
+  "en": "Search for a command or document"
+ },
+ "Què vols fer? Escriu una ordre o el nom d'un document": {
+  "es": "¿Qué quieres hacer? Escribe un comando o el nombre de un documento",
+  "en": "What do you want to do? Type a command or a document name"
+ },
+ "Cap ordre ni document coincideix amb «{q}».": {
+  "es": "Ningún comando ni documento coincide con «{q}».",
+  "en": "No command or document matches “{q}”."
+ },
+ "Cap": {
+  "es": "Ninguna",
+  "en": "None"
+ },
+ "Fosa": {
+  "es": "Fundido",
+  "en": "Fade"
+ },
+ "Desplaça": {
+  "es": "Desplazar",
+  "en": "Slide"
+ },
+ "Apropa": {
+  "es": "Acercar",
+  "en": "Zoom in"
+ },
+ "Portada": {
+  "es": "Portada",
+  "en": "Title"
+ },
+ "Apartat": {
+  "es": "Sección",
+  "en": "Section"
+ },
+ "Títol i text": {
+  "es": "Título y texto",
+  "en": "Title and text"
+ },
+ "Dues columnes": {
+  "es": "Dos columnas",
+  "en": "Two columns"
+ },
+ "Imatge gran": {
+  "es": "Imagen grande",
+  "en": "Large image"
+ },
+ "En blanc": {
+  "es": "En blanco",
+  "en": "Blank"
+ },
+ "Paper": {
+  "es": "Papel",
+  "en": "Paper"
+ },
+ "Verd": {
+  "es": "Verde",
+  "en": "Green"
+ },
+ "Nit": {
+  "es": "Noche",
+  "en": "Night"
+ },
+ "Tinta": {
+  "es": "Tinta",
+  "en": "Ink"
+ },
+ "Mar": {
+  "es": "Mar",
+  "en": "Sea"
+ },
+ "Terra": {
+  "es": "Tierra",
+  "en": "Earth"
+ },
+ "Pissarra": {
+  "es": "Pizarra",
+  "en": "Chalkboard"
+ },
+ "Tinta blava": {
+  "es": "Tinta azul",
+  "en": "Blue ink"
+ },
+ "Lila": {
+  "es": "Lila",
+  "en": "Lilac"
+ },
+ "Subtítol o nom de l'autor": {
+  "es": "Subtítulo o nombre del autor",
+  "en": "Subtitle or author name"
+ },
+ "Primer punt": {
+  "es": "Primer punto",
+  "en": "First point"
+ },
+ "Una idea": {
+  "es": "Una idea",
+  "en": "An idea"
+ },
+ "Una altra idea": {
+  "es": "Otra idea",
+  "en": "Another idea"
+ },
+ "La presentació no té cap diapositiva": {
+  "es": "La presentación no tiene ninguna diapositiva",
+  "en": "The presentation has no slides"
+ },
+ "Accions": {
+  "es": "Acciones",
+  "en": "Actions"
+ },
+ "Document": {
+  "es": "Documento",
+  "en": "Document"
+ },
+ "Text": {
+  "es": "Texto",
+  "en": "Text"
+ },
+ "Ajuda": {
+  "es": "Ayuda",
+  "en": "Help"
+ },
+ "Aparença": {
+  "es": "Apariencia",
+  "en": "Appearance"
+ },
+ "Insereix": {
+  "es": "Insertar",
+  "en": "Insert"
+ },
+ "Recents": {
+  "es": "Recientes",
+  "en": "Recent"
+ },
+ "Documents": {
+  "es": "Documentos",
+  "en": "Documents"
+ }
+}

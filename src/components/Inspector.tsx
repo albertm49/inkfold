@@ -3,6 +3,7 @@
 import type { Editor as TEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { columnAlign, setColumnAlign, type Align } from "../editor/align";
+import { t } from "../i18n";
 import type { PageCfg } from "../lib/page";
 import { useStore, type InspectorTab } from "../store";
 import { Icon } from "./Icon";
@@ -18,20 +19,20 @@ import { PropsTab } from "./PropsTab";
 import type { Front } from "../lib/doc";
 
 const TABS: [InspectorTab, string, string][] = [
-  ["format", "type", "Format"],
-  ["page", "page", "Pàgina"],
-  ["ai", "sparkle", "IA"],
-  ["links", "graph", "Connexions"],
-  ["props", "props", "Propietats"],
-  ["comments", "comment", "Comentaris"],
-  ["versions", "history", "Versions"],
+  ["format", "type", t("Format")],
+  ["page", "page", t("Pàgina")],
+  ["ai", "sparkle", t("IA")],
+  ["links", "graph", t("Connexions")],
+  ["props", "props", t("Propietats")],
+  ["comments", "comment", t("Comentaris")],
+  ["versions", "history", t("Versions")],
 ];
 
 export const ALIGN_UI: [Align, string, string, string][] = [
-  ["left", "alignLeft", "Alinea a l'esquerra", "⌘⇧L"],
-  ["center", "alignCenter", "Centra", "⌘⇧E"],
-  ["right", "alignRight", "Alinea a la dreta", "⌘⇧R"],
-  ["justify", "alignJustify", "Justifica", "⌘⇧J"],
+  ["left", "alignLeft", t("Alinea a l'esquerra"), "⌘⇧L"],
+  ["center", "alignCenter", t("Centra"), "⌘⇧E"],
+  ["right", "alignRight", t("Alinea a la dreta"), "⌘⇧R"],
+  ["justify", "alignJustify", t("Justifica"), "⌘⇧J"],
 ];
 
 /** Alineació del bloc on hi ha el cursor (els blocs de dins de llistes no en tenen). */
@@ -89,13 +90,13 @@ function FormatTab({ editor }: { editor: TEditor }) {
 
   return (
     <div className="pset">
-      <h3 className="psec">{st.table ? "Aquesta taula" : "Aquest bloc"}</h3>
+      <h3 className="psec">{st.table ? t("Aquesta taula") : t("Aquest bloc")}</h3>
       <div className="pgroup">
         <span className="plabel" id="lblAlign">
-          {st.colAlign ? "Alineació de la columna" : "Alineació"}
+          {st.colAlign ? t("Alineació de la columna") : t("Alineació")}
         </span>
         <div className="seg sm icons" role="group" aria-labelledby="lblAlign">
-          {ALIGN_UI.filter(([a]) => !st.colAlign || a !== "justify").map(([a, ic, t, k]) => {
+          {ALIGN_UI.filter(([a]) => !st.colAlign || a !== "justify").map(([a, ic, lbl, k]) => {
             const cur = st.colAlign ?? st.align;
             return (
               <button
@@ -103,8 +104,8 @@ function FormatTab({ editor }: { editor: TEditor }) {
                 type="button"
                 className={cur === a ? "on" : ""}
                 disabled={!cur}
-                title={st.colAlign ? t : `${t} (${k})`}
-                aria-label={t}
+                title={st.colAlign ? lbl : `${lbl} (${k})`}
+                aria-label={lbl}
                 aria-pressed={cur === a}
                 onClick={() => (st.colAlign ? setColumnAlign(editor, a) : c().setTextAlign(a).run())}
               >
@@ -113,13 +114,13 @@ function FormatTab({ editor }: { editor: TEditor }) {
             );
           })}
         </div>
-        {!st.align && !st.colAlign && <span className="hint">Dins de llistes, cites i codi, el text segueix l'alineació del bloc.</span>}
+        {!st.align && !st.colAlign && <span className="hint">{t("Dins de llistes, cites i codi, el text segueix l'alineació del bloc.")}</span>}
       </div>
 
       {!st.table && (
       <div className="pgroup">
-        <span className="plabel">Tipus de bloc</span>
-        <div className="blist" role="radiogroup" aria-label="Tipus de bloc">
+        <span className="plabel">{t("Tipus de bloc")}</span>
+        <div className="blist" role="radiogroup" aria-label={t("Tipus de bloc")}>
           {blocks.map(([id, run]) => (
             <button key={id} type="button" role="radio" aria-checked={st.block === id} className={`bopt b-${id} ${st.block === id ? "on" : ""}`} onClick={run}>
               {itemById(id).label}
@@ -131,48 +132,48 @@ function FormatTab({ editor }: { editor: TEditor }) {
 
       {st.table && (
         <div className="pgroup">
-          <span className="plabel">Files i columnes</span>
+          <span className="plabel">{t("Files i columnes")}</span>
           <div className="tgrid">
             <button type="button" className="btn ghost" onClick={() => c().addRowBefore().run()}>
-              Fila a sobre
+              {t("Fila a sobre")}
             </button>
             <button type="button" className="btn ghost" onClick={() => c().addRowAfter().run()}>
-              Fila a sota
+              {t("Fila a sota")}
             </button>
             <button type="button" className="btn ghost" onClick={() => c().addColumnBefore().run()}>
-              Columna a l'esquerra
+              {t("Columna a l'esquerra")}
             </button>
             <button type="button" className="btn ghost" onClick={() => c().addColumnAfter().run()}>
-              Columna a la dreta
+              {t("Columna a la dreta")}
             </button>
             <button type="button" className="btn ghost" onClick={() => c().deleteRow().run()}>
-              Treu la fila
+              {t("Treu la fila")}
             </button>
             <button type="button" className="btn ghost" onClick={() => c().deleteColumn().run()}>
-              Treu la columna
+              {t("Treu la columna")}
             </button>
           </div>
           <label className="chk">
-            <input type="checkbox" checked={editor.isActive("table") && hasHeaderRow(editor)} onChange={() => c().toggleHeaderRow().run()} /> La primera fila és la capçalera (es repeteix a cada full)
+            <input type="checkbox" checked={editor.isActive("table") && hasHeaderRow(editor)} onChange={() => c().toggleHeaderRow().run()} /> {t("La primera fila és la capçalera (es repeteix a cada full)")}
           </label>
           <button type="button" className="btn ghost danger" onClick={() => c().deleteTable().run()}>
-            Elimina la taula
+            {t("Elimina la taula")}
           </button>
         </div>
       )}
 
-      <h3 className="psec">El text seleccionat</h3>
+      <h3 className="psec">{t("El text seleccionat")}</h3>
       <div className="pgroup">
-        <span className="plabel" id="lblMarks">Estil (pots combinar-los)</span>
+        <span className="plabel" id="lblMarks">{t("Estil (pots combinar-los)")}</span>
         <div className="toggles" role="group" aria-labelledby="lblMarks">
-          <button type="button" className={st.bold ? "on" : ""} aria-pressed={st.bold} title="Negreta (⌘B)" aria-label="Negreta (⌘B)" onClick={() => c().toggleBold().run()}>
-            <b>Negreta</b>
+          <button type="button" className={st.bold ? "on" : ""} aria-pressed={st.bold} title={t("Negreta (⌘B)")} aria-label={t("Negreta (⌘B)")} onClick={() => c().toggleBold().run()}>
+            <b>{t("Negreta")}</b>
           </button>
-          <button type="button" className={st.italic ? "on" : ""} aria-pressed={st.italic} title="Cursiva (⌘I)" aria-label="Cursiva (⌘I)" onClick={() => c().toggleItalic().run()}>
-            <i>Cursiva</i>
+          <button type="button" className={st.italic ? "on" : ""} aria-pressed={st.italic} title={t("Cursiva (⌘I)")} aria-label={t("Cursiva (⌘I)")} onClick={() => c().toggleItalic().run()}>
+            <i>{t("Cursiva")}</i>
           </button>
-          <button type="button" className={st.strike ? "on" : ""} aria-pressed={st.strike} title="Ratllat" aria-label="Ratllat" onClick={() => c().toggleStrike().run()}>
-            <s>Ratllat</s>
+          <button type="button" className={st.strike ? "on" : ""} aria-pressed={st.strike} title={t("Ratllat")} aria-label={t("Ratllat")} onClick={() => c().toggleStrike().run()}>
+            <s>{t("Ratllat")}</s>
           </button>
         </div>
       </div>
@@ -181,17 +182,26 @@ function FormatTab({ editor }: { editor: TEditor }) {
 
       <SpellSettings />
 
-      <h3 className="psec">Notes lliures</h3>
+      <h3 className="psec">{t("Notes lliures")}</h3>
       <details className="pgroup howto">
-        <summary className="plabel">Com funcionen</summary>
+        <summary className="plabel">{t("Com funcionen")}</summary>
         <p className="hint">
-          A la vista Pàgina, fes <b>doble clic</b> a qualsevol espai buit del full, marges inclosos, i escriu-hi. La nota queda ancorada al full: si el text de sota es mou, ella es queda on l'has posada.
+          {(() => {
+            const [a, b] = t("A la vista Pàgina, fes {b} a qualsevol espai buit del full, marges inclosos, i escriu-hi. La nota queda ancorada al full: si el text de sota es mou, ella es queda on l'has posada.").split("{b}");
+            return (
+              <>
+                {a}
+                <b>{t("doble clic")}</b>
+                {b}
+              </>
+            );
+          })()}
         </p>
         <div className="howto-acts">
           <button type="button" className="btn ghost" onClick={() => useStore.getState().freeNoteHere?.()}>
-            Afegeix una nota en aquest full
+            {t("Afegeix una nota en aquest full")}
           </button>
-          {view === "page" && <span className="hint">{st.notes === 0 ? "Cap nota encara." : st.notes === 1 ? "1 nota en aquest document." : `${st.notes} notes en aquest document.`}</span>}
+          {view === "page" && <span className="hint">{st.notes === 0 ? t("Cap nota encara.") : st.notes === 1 ? t("1 nota en aquest document.") : t("{n} notes en aquest document.", { n: st.notes })}</span>}
         </div>
       </details>
     </div>
@@ -220,19 +230,19 @@ export function Inspector({
   const setView = useStore((s) => s.setView);
   if (!tab) return null;
   return (
-    <aside className="ctx" aria-label="Panell">
-      <div className="ctx-tabs" role="tablist" aria-label="Eines del document">
-        {TABS.map(([t, ic, l]) => (
+    <aside className="ctx" aria-label={t("Panell")}>
+      <div className="ctx-tabs" role="tablist" aria-label={t("Eines del document")}>
+        {TABS.map(([id, ic, l]) => (
           <button
-            key={t}
+            key={id}
             role="tab"
-            aria-selected={tab === t}
-            className={`ctab ${tab === t ? "on" : ""}`}
+            aria-selected={tab === id}
+            className={`ctab ${tab === id ? "on" : ""}`}
             title={l}
             aria-label={l}
             onClick={() => {
-              setInspector(t);
-              if (t === "page") setView("page");
+              setInspector(id);
+              if (id === "page") setView("page");
             }}
           >
             <Icon name={ic} />
@@ -240,12 +250,12 @@ export function Inspector({
           </button>
         ))}
         <span className="grow" />
-        <button className="hbtn" title="Tanca el panell (⌘⌥I)" aria-label="Tanca el panell (⌘⌥I)" onClick={() => setInspector(null)}>
+        <button className="hbtn" title={t("Tanca el panell (⌘⌥I)")} aria-label={t("Tanca el panell (⌘⌥I)")} onClick={() => setInspector(null)}>
           <Icon name="x" />
         </button>
       </div>
-      <div className="ctx-body" role="tabpanel" aria-label={TABS.find(([t]) => t === tab)?.[2]}>
-        <h2 className="ctx-h">{TABS.find(([t]) => t === tab)?.[2]}</h2>
+      <div className="ctx-body" role="tabpanel" aria-label={TABS.find(([id]) => id === tab)?.[2]}>
+        <h2 className="ctx-h">{TABS.find(([id]) => id === tab)?.[2]}</h2>
         {tab === "format" && editor && <FormatTab editor={editor} />}
         {tab === "page" && <PageSettings cfg={cfg} onChange={onPage} />}
         {tab === "versions" && <VersionsTab ctx={versions} />}
@@ -264,23 +274,23 @@ function SpellSettings() {
   const setSpell = useStore((s) => s.setSpell);
   return (
     <>
-      <h3 className="psec">Corrector</h3>
+      <h3 className="psec">{t("Corrector")}</h3>
       <div className="pgroup">
         <label className="chk">
-          <input type="checkbox" checked={spell.on} onChange={(e) => setSpell({ on: e.target.checked })} /> Subratlla les errades mentre escric
+          <input type="checkbox" checked={spell.on} onChange={(e) => setSpell({ on: e.target.checked })} /> {t("Subratlla les errades mentre escric")}
         </label>
         {spell.on && (
-          <select value={spell.lang} aria-label="Idioma del corrector" onChange={(e) => setSpell({ lang: e.target.value as LtLang })}>
+          <select value={spell.lang} aria-label={t("Idioma del corrector")} onChange={(e) => setSpell({ lang: e.target.value as LtLang })}>
             {(Object.keys(LT_LANGS) as LtLang[]).map((l) => (
               <option key={l} value={l}>
-                {LT_LANGS[l]}
+                {t(LT_LANGS[l])}
               </option>
             ))}
           </select>
         )}
         <span className="hint">
-          Fa servir LanguageTool (amb les regles de català de Softcatalà): en vermell, l'ortografia; en ocre, la gramàtica i l'estil. Fes clic a una paraula subratllada per veure'n les propostes.
-          {spell.on ? " El text es revisa al servei gratuït de languagetool.org: surt de l'ordinador." : " Si l'actives, el text es revisa al servei gratuït de languagetool.org."}
+          {t("Fa servir LanguageTool (amb les regles de català de Softcatalà): en vermell, l'ortografia; en ocre, la gramàtica i l'estil. Fes clic a una paraula subratllada per veure'n les propostes.")}
+          {spell.on ? " " + t("El text es revisa al servei gratuït de languagetool.org: surt de l'ordinador.") : " " + t("Si l'actives, el text es revisa al servei gratuït de languagetool.org.")}
         </span>
       </div>
     </>

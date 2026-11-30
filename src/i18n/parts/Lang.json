@@ -1,3 +1,18 @@
 {
-  "Idioma de la interfície": { "es": "Idioma de la interfaz", "en": "Interface language" }
+ "Idioma de la interfície": {
+  "es": "Idioma de la interfaz",
+  "en": "Interface language"
+ },
+ "Títol|font": {
+  "es": "Título",
+  "en": "Title"
+ },
+ "Títol|diapositiva": {
+  "es": "Título",
+  "en": "Title"
+ },
+ "Esborra|dibuix": {
+  "es": "Borrar",
+  "en": "Clear"
+ }
 }

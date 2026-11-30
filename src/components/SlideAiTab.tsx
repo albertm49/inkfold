@@ -10,6 +10,7 @@ import { useStore } from "../store";
 import { Connect, ServiceFoot, useBusy } from "./AiTab";
 import { Icon } from "./Icon";
 import { setProvider, type Provider } from "../lib/ai";
+import { t } from "../i18n";
 
 type Props = { slides: Slide[]; cfg: DeckCfg; title: string; onApply: (slides: Slide[], cfg?: Partial<DeckCfg>, msg?: string) => void };
 
@@ -28,16 +29,16 @@ export function SlideAiTab(p: Props) {
     setProvider(x);
     setProv(x);
   };
-  if (hasKey == null) return <p className="hint">Carregant…</p>;
+  if (hasKey == null) return <p className="hint">{t("Carregant…")}</p>;
   if (!hasKey) return <Connect provider={provider} onProvider={choose} onDone={() => setHasKey(true)} />;
   return (
     <div className="aitab">
-      <div className="seg sm" role="tablist" aria-label="Què vols fer amb la IA">
+      <div className="seg sm" role="tablist" aria-label={t("Què vols fer amb la IA")}>
         <button role="tab" aria-selected={mode === "design"} className={mode === "design" ? "on" : ""} onClick={() => setMode("design")}>
-          Disseny
+          {t("Disseny")}
         </button>
         <button role="tab" aria-selected={mode === "draft"} className={mode === "draft" ? "on" : ""} onClick={() => setMode("draft")}>
-          Escriu diapositives
+          {t("Escriu diapositives")}
         </button>
       </div>
       {mode === "design" ? <DesignDeck {...p} /> : <Draft {...p} />}
@@ -71,15 +72,15 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
       const c = prop.slides.find((x) => x.index === i);
       return c ? { ...s, layout: c.layout, bg: c.bg } : s;
     });
-    onApply(next, { theme: prop.theme }, "Disseny de la IA aplicat");
+    onApply(next, { theme: prop.theme }, t("Disseny de la IA aplicat"));
     setProp(null);
   };
   return (
     <div className="aisec">
-      <p className="hint">La IA llegeix el text de cada diapositiva i tria el tema de la presentació i la disposició de cada diapositiva (portada, apartat, dues columnes…). No canvia el text.</p>
-      <textarea rows={2} value={wish} placeholder="Si vols, digues com la vols: «sòbria», «per a una classe», «fosca»…" onChange={(e) => setWish(e.target.value)} />
+      <p className="hint">{t("La IA llegeix el text de cada diapositiva i tria el tema de la presentació i la disposició de cada diapositiva (portada, apartat, dues columnes…). No canvia el text.")}</p>
+      <textarea rows={2} value={wish} placeholder={t("Si vols, digues com la vols: «sòbria», «per a una classe», «fosca»…")} onChange={(e) => setWish(e.target.value)} />
       <button className="btn aigo" disabled={busy} onClick={() => void go()}>
-        <Icon name="sparkle" /> {busy ? "Dissenyant…" : prop ? "Proposa'n un altre" : "Proposa un disseny"}
+        <Icon name="sparkle" /> {busy ? t("Dissenyant…") : prop ? t("Proposa'n un altre") : t("Proposa un disseny")}
       </button>
       {error && <p className="hint err">{error}</p>}
       {prop && !busy && (
@@ -87,25 +88,25 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
           <p className="aiwhy">{prop.explanation}</p>
           <ul className="sai-list">
             <li>
-              Tema: <b>{theme?.name}</b>
+              {t("Tema:")} <b>{theme?.name}</b>
               {theme && <span className="sw" style={{ background: theme.bg }} />}
-              {prop.theme === cfg.theme && " (el mateix d'ara)"}
+              {prop.theme === cfg.theme && " " + t("(el mateix d'ara)")}
             </li>
             {changes.slice(0, 8).map((c) => (
               <li key={c.index}>
-                Diapositiva {c.index + 1}: {slides[c.index].layout === c.layout ? <>{layoutName(c.layout)}, {c.bg ? "amb un fons propi" : "amb el fons del tema"}</> : <>{layoutName(slides[c.index].layout)} → <b>{layoutName(c.layout)}</b></>}
-                {c.bg && <span className="sw" style={{ background: c.bg }} title={`Fons ${c.bg}`} />}
+                {t("Diapositiva {n}:", { n: c.index + 1 })} {slides[c.index].layout === c.layout ? <>{layoutName(c.layout)}, {c.bg ? t("amb un fons propi") : t("amb el fons del tema")}</> : <>{layoutName(slides[c.index].layout)} → <b>{layoutName(c.layout)}</b></>}
+                {c.bg && <span className="sw" style={{ background: c.bg }} title={t("Fons {c}", { c: c.bg })} />}
               </li>
             ))}
-            {changes.length > 8 && <li>I {changes.length - 8} més</li>}
-            {!changes.length && <li>Les disposicions ja són les que proposa.</li>}
+            {changes.length > 8 && <li>{t("I {n} més", { n: changes.length - 8 })}</li>}
+            {!changes.length && <li>{t("Les disposicions ja són les que proposa.")}</li>}
           </ul>
           <div className="aiacts">
             <button className="btn" onClick={apply}>
-              <Icon name="check" /> Aplica
+              <Icon name="check" /> {t("Aplica")}
             </button>
             <button className="btn ghost" onClick={() => setProp(null)}>
-              Descarta
+              {t("Descarta")}
             </button>
           </div>
         </div>
@@ -115,9 +116,9 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
 }
 
 const LANGS: [string, string][] = [
-  ["català", "Català"],
-  ["castellano (Spanish)", "Castellà"],
-  ["English", "Anglès"],
+  ["català", t("Català")],
+  ["castellano (Spanish)", t("Castellà")],
+  ["English", t("Anglès")],
 ];
 
 function Draft({ slides, onApply }: Props) {
@@ -133,7 +134,7 @@ function Draft({ slides, onApply }: Props) {
 
   const go = async () => {
     if (!topic.trim() && !src) {
-      setError("Escriu de què ha de parlar o tria un document.");
+      setError(t("Escriu de què ha de parlar o tria un document."));
       return;
     }
     const r = await run(async () => {
@@ -147,17 +148,17 @@ function Draft({ slides, onApply }: Props) {
     });
     if (!r?.length) return;
     const made: Slide[] = r.map((d) => ({ ...blankSlide(d.layout), title: d.title.trim(), body: d.body.trim(), body2: d.layout === "two" ? d.body2.trim() : "", notes: d.notes.trim() }));
-    onApply(where === "replace" ? made : [...slides, ...made], undefined, `${made.length} diapositives noves`);
+    onApply(where === "replace" ? made : [...slides, ...made], undefined, t("{n} diapositives noves", { n: made.length }));
   };
 
   return (
     <div className="aisec">
-      <p className="hint">La IA escriu les diapositives (títol, punts i notes de l'orador) a partir d'un tema o d'un document teu. Després les pots canviar com vulguis.</p>
-      <textarea rows={3} value={topic} placeholder="De què ha de parlar? Per exemple: «La Revolució Industrial, per a alumnes de 4t d'ESO»" onChange={(e) => setTopic(e.target.value)} />
+      <p className="hint">{t("La IA escriu les diapositives (títol, punts i notes de l'orador) a partir d'un tema o d'un document teu. Després les pots canviar com vulguis.")}</p>
+      <textarea rows={3} value={topic} placeholder={t("De què ha de parlar? Per exemple: «La Revolució Industrial, per a alumnes de 4t d'ESO»")} onChange={(e) => setTopic(e.target.value)} />
       <label className="airow">
-        <span className="field-l">A partir de</span>
-        <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Document de la biblioteca">
-          <option value="">Cap document (només el tema)</option>
+        <span className="field-l">{t("A partir de")}</span>
+        <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label={t("Document de la biblioteca")}>
+          <option value="">{t("Cap document (només el tema)")}</option>
           {docs.map((d) => (
             <option key={d.path} value={d.path}>
               {d.title}
@@ -166,7 +167,7 @@ function Draft({ slides, onApply }: Props) {
         </select>
       </label>
       <label className="airow">
-        <span className="field-l">Idioma</span>
+        <span className="field-l">{t("Idioma")}</span>
         <select value={lang} onChange={(e) => setLang(e.target.value)}>
           {LANGS.map(([v, l]) => (
             <option key={v} value={v}>
@@ -176,20 +177,20 @@ function Draft({ slides, onApply }: Props) {
         </select>
       </label>
       <label className="airow">
-        <span className="field-l">Quantes</span>
-        <input type="range" min={3} max={20} value={count} onChange={(e) => setCount(+e.target.value)} aria-label="Nombre de diapositives" />
+        <span className="field-l">{t("Quantes")}</span>
+        <input type="range" min={3} max={20} value={count} onChange={(e) => setCount(+e.target.value)} aria-label={t("Nombre de diapositives")} />
         <span className="sai-n">{count}</span>
       </label>
-      <div className="seg sm" role="radiogroup" aria-label="On van les diapositives noves">
+      <div className="seg sm" role="radiogroup" aria-label={t("On van les diapositives noves")}>
         <button role="radio" aria-checked={where === "end"} className={where === "end" ? "on" : ""} onClick={() => setWhere("end")}>
-          Afegeix-les al final
+          {t("Afegeix-les al final")}
         </button>
         <button role="radio" aria-checked={where === "replace"} className={where === "replace" ? "on" : ""} onClick={() => setWhere("replace")}>
-          Substitueix-les totes
+          {t("Substitueix-les totes")}
         </button>
       </div>
       <button className="btn aigo" disabled={busy} onClick={() => void go()}>
-        <Icon name="sparkle" /> {busy ? "Escrivint… (pot trigar un minut)" : "Escriu les diapositives"}
+        <Icon name="sparkle" /> {busy ? t("Escrivint… (pot trigar un minut)") : t("Escriu les diapositives")}
       </button>
       {error && <p className="hint err">{error}</p>}
     </div>

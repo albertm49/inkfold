@@ -6,11 +6,14 @@ import { fold } from "../lib/doc";
 import { useStore } from "../store";
 import { insertFootnote } from "../editor/footnote";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 export type TableSize = { cols: number; rows: number };
 export type InsertItem = {
   id: string;
   label: string;
+  /** El nom en català: la cerca del menú «/» també el troba en qualsevol idioma. */
+  ca?: string;
   hint: string;
   icon: string;
   group: "Text" | "Pàgina";
@@ -23,32 +26,32 @@ export type InsertItem = {
 export const DEFAULT_TABLE: TableSize = { cols: 3, rows: 3 };
 
 export const INSERT_ITEMS: InsertItem[] = [
-  { id: "p", label: "Text", hint: "Paràgraf normal", icon: "paragraph", group: "Text", keys: "text paragraf", run: (e) => e.chain().focus().setParagraph().run() },
-  { id: "h1", label: "Títol gran", hint: "Encapçalament principal", icon: "h1", group: "Text", keys: "titol gran h1", run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
-  { id: "h2", label: "Títol", hint: "Secció", icon: "h2", group: "Text", keys: "titol seccio h2", run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
-  { id: "h3", label: "Subtítol", hint: "Subsecció", icon: "h3", group: "Text", keys: "subtitol subseccio h3", run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
-  { id: "ul", label: "Llista", hint: "Punts", icon: "list", group: "Text", keys: "llista punts ul", run: (e) => e.chain().focus().toggleBulletList().run() },
-  { id: "ol", label: "Llista numerada", hint: "Passos ordenats", icon: "olist", group: "Text", keys: "llista numerada passos ol", run: (e) => e.chain().focus().toggleOrderedList().run() },
-  { id: "quote", label: "Cita", hint: "Text destacat", icon: "quote", group: "Text", keys: "cita quote", run: (e) => e.chain().focus().toggleBlockquote().run() },
-  { id: "fn", label: "Nota al peu", hint: "Al peu del full, numerada sola · ⌘⌥F", icon: "footnote", group: "Text", keys: "nota peu footnote referencia", inline: true, run: (e) => void insertFootnote(e) },
-  { id: "cite", label: "Citació", hint: "Cita una font; surt a la bibliografia", icon: "cite", group: "Text", keys: "citacio referencia font autor apa cita bibliografica", inline: true, run: () => useStore.getState().insertMedia?.("cite") },
-  { id: "link", label: "Enllaç a un document", hint: "Escriu [[ i tria'n un de la biblioteca", icon: "link", group: "Text", keys: "enllac document wiki link backlink", inline: true, run: (e) => e.chain().focus().insertContent("[[").run() },
-  { id: "code", label: "Bloc de codi", hint: "Monoespaiat", icon: "code", group: "Text", keys: "codi code", run: (e) => e.chain().focus().toggleCodeBlock().run() },
+  { id: "p", label: t("Text"), ca: "Text", hint: t("Paràgraf normal"), icon: "paragraph", group: "Text", keys: "text paragraf", run: (e) => e.chain().focus().setParagraph().run() },
+  { id: "h1", label: t("Títol gran"), ca: "Títol gran", hint: t("Encapçalament principal"), icon: "h1", group: "Text", keys: "titol gran h1", run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
+  { id: "h2", label: t("Títol"), ca: "Títol", hint: t("Secció"), icon: "h2", group: "Text", keys: "titol seccio h2", run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
+  { id: "h3", label: t("Subtítol"), ca: "Subtítol", hint: t("Subsecció"), icon: "h3", group: "Text", keys: "subtitol subseccio h3", run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
+  { id: "ul", label: t("Llista"), ca: "Llista", hint: t("Punts"), icon: "list", group: "Text", keys: "llista punts ul", run: (e) => e.chain().focus().toggleBulletList().run() },
+  { id: "ol", label: t("Llista numerada"), ca: "Llista numerada", hint: t("Passos ordenats"), icon: "olist", group: "Text", keys: "llista numerada passos ol", run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { id: "quote", label: t("Cita"), ca: "Cita", hint: t("Text destacat"), icon: "quote", group: "Text", keys: "cita quote", run: (e) => e.chain().focus().toggleBlockquote().run() },
+  { id: "fn", label: t("Nota al peu"), ca: "Nota al peu", hint: t("Al peu del full, numerada sola · ⌘⌥F"), icon: "footnote", group: "Text", keys: "nota peu footnote referencia", inline: true, run: (e) => void insertFootnote(e) },
+  { id: "cite", label: t("Citació"), ca: "Citació", hint: t("Cita una font; surt a la bibliografia"), icon: "cite", group: "Text", keys: "citacio referencia font autor apa cita bibliografica", inline: true, run: () => useStore.getState().insertMedia?.("cite") },
+  { id: "link", label: t("Enllaç a un document"), ca: "Enllaç a un document", hint: t("Escriu [[ i tria'n un de la biblioteca"), icon: "link", group: "Text", keys: "enllac document wiki link backlink", inline: true, run: (e) => e.chain().focus().insertContent("[[").run() },
+  { id: "code", label: t("Bloc de codi"), ca: "Bloc de codi", hint: t("Monoespaiat"), icon: "code", group: "Text", keys: "codi code", run: (e) => e.chain().focus().toggleCodeBlock().run() },
   {
     id: "taula",
-    label: "Taula",
-    hint: "Escriu «/taula 3 4» per a 3 columnes i 4 files",
+    label: t("Taula"), ca: "Taula",
+    hint: t("Escriu «/taula 3 4» per a 3 columnes i 4 files"),
     icon: "table",
     group: "Pàgina",
     keys: "taula table",
     run: (e, size = DEFAULT_TABLE) => e.chain().focus().insertTable({ cols: size.cols, rows: size.rows, withHeaderRow: true }).run(),
   },
-  { id: "img", label: "Imatge", hint: "Des d'un fitxer; també pots enganxar-la o arrossegar-la", icon: "image", group: "Pàgina", keys: "imatge foto image figura", run: () => useStore.getState().insertMedia?.("image") },
-  { id: "sig", label: "Signatura", hint: "Dibuixada, d'una imatge o desada", icon: "signature", group: "Pàgina", keys: "signatura firma signar", run: () => useStore.getState().insertMedia?.("signature") },
+  { id: "img", label: t("Imatge"), ca: "Imatge", hint: t("Des d'un fitxer; també pots enganxar-la o arrossegar-la"), icon: "image", group: "Pàgina", keys: "imatge foto image figura", run: () => useStore.getState().insertMedia?.("image") },
+  { id: "sig", label: t("Signatura"), ca: "Signatura", hint: t("Dibuixada, d'una imatge o desada"), icon: "signature", group: "Pàgina", keys: "signatura firma signar", run: () => useStore.getState().insertMedia?.("signature") },
   {
     id: "toc",
-    label: "Índex",
-    hint: "Llista dels títols amb la pàgina de cadascun; s'actualitza sol",
+    label: t("Índex"), ca: "Índex",
+    hint: t("Llista dels títols amb la pàgina de cadascun; s'actualitza sol"),
     icon: "toc",
     group: "Pàgina",
     keys: "index sumari continguts toc",
@@ -56,16 +59,16 @@ export const INSERT_ITEMS: InsertItem[] = [
   },
   {
     id: "bib",
-    label: "Bibliografia",
-    hint: "Les fonts citades, ordenades i amb format",
+    label: t("Bibliografia"), ca: "Bibliografia",
+    hint: t("Les fonts citades, ordenades i amb format"),
     icon: "bib",
     group: "Pàgina",
     keys: "bibliografia referencies fonts",
     run: (e) => e.chain().focus().insertContent([{ type: "bibliography" }, { type: "paragraph" }]).run(),
   },
-  { id: "cols", label: "Columnes", hint: "Dues columnes de text, una al costat de l'altra", icon: "columns", group: "Pàgina", keys: "columnes dues costat columns", run: (e) => e.chain().focus().insertColumns(2).run() },
-  { id: "hr", label: "Separador", hint: "Línia de pausa", icon: "hr", group: "Pàgina", keys: "separador linia hr", run: (e) => e.chain().focus().setHorizontalRule().run() },
-  { id: "salt", label: "Salt de pàgina", hint: "Comença un full nou · ⌘↵", icon: "pagebreak", group: "Pàgina", keys: "salt pagina full", run: (e) => e.chain().focus().setPageBreak().run() },
+  { id: "cols", label: t("Columnes"), ca: "Columnes", hint: t("Dues columnes de text, una al costat de l'altra"), icon: "columns", group: "Pàgina", keys: "columnes dues costat columns", run: (e) => e.chain().focus().insertColumns(2).run() },
+  { id: "hr", label: t("Separador"), ca: "Separador", hint: t("Línia de pausa"), icon: "hr", group: "Pàgina", keys: "separador linia hr", run: (e) => e.chain().focus().setHorizontalRule().run() },
+  { id: "salt", label: t("Salt de pàgina"), ca: "Salt de pàgina", hint: t("Comença un full nou · ⌘↵"), icon: "pagebreak", group: "Pàgina", keys: "salt pagina full", run: (e) => e.chain().focus().setPageBreak().run() },
 ];
 
 export const itemById = (id: string) => INSERT_ITEMS.find((i) => i.id === id)!;
@@ -93,12 +96,13 @@ export function parseSlash(text: string): { query: string; size: TableSize | nul
 
 export function filterItems(query: string, size: TableSize | null) {
   const q = fold(query, true, false);
-  const list = INSERT_ITEMS.filter((b) => !q || fold(`${b.label} ${b.keys}`, true, false).split(/\s+/).some((w) => w.startsWith(q)) || fold(b.label, true, false).includes(q));
+  const list = INSERT_ITEMS.filter((b) => !q || fold(`${b.label} ${b.ca ?? ""} ${b.keys}`, true, false).split(/\s+/).some((w) => w.startsWith(q)) || fold(b.label, true, false).includes(q) || (!!b.ca && fold(b.ca, true, false).includes(q)));
   // Amb una mida escrita, només té sentit la taula.
   return size ? list.filter((b) => b.id === "taula") : list;
 }
 
-export const sizeLabel = (s: TableSize) => `${s.cols} ${s.cols === 1 ? "columna" : "columnes"} × ${s.rows} ${s.rows === 1 ? "fila" : "files"}`;
+export const sizeLabel = (s: TableSize) =>
+  `${s.cols === 1 ? t("1 columna") : t("{n} columnes", { n: s.cols })} × ${s.rows === 1 ? t("1 fila") : t("{n} files", { n: s.rows })}`;
 
 /** Graella per triar la mida de la taula passant-hi el ratolí (com al Word).
  *  Amb el teclat és una sola parada: les fletxes canvien la mida i Enter la insereix. */
@@ -112,7 +116,7 @@ export function TablePicker({ onPick, max = { cols: 8, rows: 8 } }: { onPick: (s
         className="tpick-grid"
         role="button"
         tabIndex={0}
-        aria-label={`Taula de ${sizeLabel(hover)}`}
+        aria-label={t("Taula de {size}", { size: sizeLabel(hover) })}
         aria-describedby="tpick-help"
         style={{ gridTemplateColumns: `repeat(${max.cols}, 18px)` }}
         onMouseLeave={() => setHover(DEFAULT_TABLE)}
@@ -145,7 +149,7 @@ export function TablePicker({ onPick, max = { cols: 8, rows: 8 } }: { onPick: (s
         {sizeLabel(hover)}
       </span>
       <span id="tpick-help" hidden>
-        Fes servir les fletxes per canviar la mida i Enter per inserir-la.
+        {t("Fes servir les fletxes per canviar la mida i Enter per inserir-la.")}
       </span>
     </div>
   );
@@ -161,15 +165,15 @@ export function InsertPanel({ onInsert }: { onInsert: (item: InsertItem, size?: 
     </button>
   );
   return (
-    <div className="ipanel" role="dialog" aria-label="Insereix un bloc">
-      <div className="ip-sec">Text</div>
+    <div className="ipanel" role="dialog" aria-label={t("Insereix un bloc")}>
+      <div className="ip-sec">{t("Text")}</div>
       <div className="ip-grid">{INSERT_ITEMS.filter((i) => i.group === "Text").map(tile)}</div>
-      <div className="ip-sec">Taula</div>
+      <div className="ip-sec">{t("Taula")}</div>
       <TablePicker onPick={(s) => onInsert(table, s)} />
-      <div className="ip-sec">Pàgina</div>
+      <div className="ip-sec">{t("Pàgina")}</div>
       <div className="ip-grid">{INSERT_ITEMS.filter((i) => i.group === "Pàgina" && i.id !== "taula").map(tile)}</div>
       <p className="ip-tip">
-        També pots escriure <kbd className="kbd">/</kbd> a qualsevol línia buida.
+        {t("També pots escriure")} <kbd className="kbd">/</kbd> {t("a qualsevol línia buida.")}
       </p>
     </div>
   );

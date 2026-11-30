@@ -4,6 +4,7 @@ import { diffWordsWithSpace } from "diff";
 import { useEffect, useMemo, useState } from "react";
 import { api, errMsg, type VersionInfo } from "../lib/api";
 import { parseDoc } from "../lib/doc";
+import { locale, t } from "../i18n";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -30,9 +31,9 @@ function dayLabel(ts: string) {
   const today = new Date();
   const y = new Date(today);
   y.setDate(today.getDate() - 1);
-  if (dayKey(ts) === localStamp(today).slice(0, 10)) return "Avui";
-  if (dayKey(ts) === localStamp(y).slice(0, 10)) return "Ahir";
-  return d.toLocaleDateString("ca", { day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+  if (dayKey(ts) === localStamp(today).slice(0, 10)) return t("Avui");
+  if (dayKey(ts) === localStamp(y).slice(0, 10)) return t("Ahir");
+  return d.toLocaleDateString(locale(), { day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
 }
 const timeOf = (ts: string) => ts.slice(11, 16);
 
@@ -57,18 +58,18 @@ export function VersionsTab({ ctx }: { ctx: VersionsCtx }) {
 
   const saveNamed = async () => {
     if (!ctx.path || naming == null) return;
-    const name = naming.trim() || "Versió desada";
+    const name = naming.trim() || t("Versió desada");
     try {
       await api.saveVersion(ctx.path, ctx.current(), name, localStamp());
       setNaming(null);
       setReload((r) => r + 1);
-      showToast(`Versió desada: «${name}»`);
+      showToast(t("Versió desada: «{name}»", { name }));
     } catch (e) {
-      showToast(`No s'ha pogut desar la versió: ${errMsg(e)}`, undefined, undefined, true);
+      showToast(t("No s'ha pogut desar la versió: {err}", { err: errMsg(e) }), undefined, undefined, true);
     }
   };
 
-  if (!ctx.path) return <p className="hint">Obre un document per veure'n les versions.</p>;
+  if (!ctx.path) return <p className="hint">{t("Obre un document per veure'n les versions.")}</p>;
 
   const groups: [string, VersionInfo[]][] = [];
   for (const v of list ?? []) {
@@ -82,7 +83,7 @@ export function VersionsTab({ ctx }: { ctx: VersionsCtx }) {
     <div className="vtab">
       {naming == null ? (
         <button className="btn ghost vsave" onClick={() => setNaming("")}>
-          <Icon name="plus" /> Desa una versió amb nom
+          <Icon name="plus" /> {t("Desa una versió amb nom")}
         </button>
       ) : (
         <form
@@ -92,17 +93,17 @@ export function VersionsTab({ ctx }: { ctx: VersionsCtx }) {
             void saveNamed();
           }}
         >
-          <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} placeholder="Per exemple: «Enviada a revisió»" aria-label="Nom de la versió" onKeyDown={(e) => e.key === "Escape" && setNaming(null)} />
+          <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} placeholder={t("Per exemple: «Enviada a revisió»")} aria-label={t("Nom de la versió")} onKeyDown={(e) => e.key === "Escape" && setNaming(null)} />
           <button className="btn" type="submit">
-            Desa
+            {t("Desa")}
           </button>
         </form>
       )}
-      <p className="hint">Inkfold en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.</p>
+      <p className="hint">{t("Inkfold en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.")}</p>
       {list == null ? (
-        <p className="hint">Carregant…</p>
+        <p className="hint">{t("Carregant…")}</p>
       ) : !list.length ? (
-        <p className="vempty">Encara no hi ha cap versió d'aquest document. La primera es farà quan hi facis un canvi.</p>
+        <p className="vempty">{t("Encara no hi ha cap versió d'aquest document. La primera es farà quan hi facis un canvi.")}</p>
       ) : (
         groups.map(([k, vs]) => (
           <div key={k} className="vgroup">
@@ -110,7 +111,7 @@ export function VersionsTab({ ctx }: { ctx: VersionsCtx }) {
             {vs.map((v) => (
               <button key={v.id} className={`vrow ${v.auto ? "" : "named"}`} onClick={() => setOpen(v)}>
                 <span className="vtime">{timeOf(v.ts)}</span>
-                <span className="vlabel">{v.auto ? "Desat automàtic" : v.name}</span>
+                <span className="vlabel">{v.auto ? t("Desat automàtic") : v.name}</span>
                 <Icon name="chev" />
               </button>
             ))}
@@ -148,7 +149,7 @@ function VersionDialog({ path, v, current, onClose, onDeleted, onRestore }: { pa
       .readVersion(path, v.id)
       .then(setContent)
       .catch((e) => {
-        showToast(`No s'ha pogut llegir la versió: ${errMsg(e)}`, undefined, undefined, true);
+        showToast(t("No s'ha pogut llegir la versió: {err}", { err: errMsg(e) }), undefined, undefined, true);
         onClose();
       });
   }, [path, v.id, showToast, onClose]);
@@ -165,27 +166,27 @@ function VersionDialog({ path, v, current, onClose, onDeleted, onRestore }: { pa
 
   return (
     <Dialog className="modal verdlg" labelledBy="verTitle" onClose={onClose}>
-      <button className="xbtn" title="Tanca" aria-label="Tanca" onClick={onClose}>
+      <button className="xbtn" title={t("Tanca")} aria-label={t("Tanca")} onClick={onClose}>
         <Icon name="x" />
       </button>
-      <h2 id="verTitle">{v.auto ? "Desat automàtic" : v.name}</h2>
+      <h2 id="verTitle">{v.auto ? t("Desat automàtic") : v.name}</h2>
       <p className="muted">{label}</p>
-      <div className="seg sm vmode" role="tablist" aria-label="Com la vols veure">
+      <div className="seg sm vmode" role="tablist" aria-label={t("Com la vols veure")}>
         <button role="tab" aria-selected={mode === "diff"} className={mode === "diff" ? "on" : ""} onClick={() => setMode("diff")}>
-          Canvis fins ara
+          {t("Canvis fins ara")}
         </button>
         <button role="tab" aria-selected={mode === "text"} className={mode === "text" ? "on" : ""} onClick={() => setMode("text")}>
-          Text d'aquesta versió
+          {t("Text d'aquesta versió")}
         </button>
       </div>
-      {mode === "diff" && <p className="hint vlegend">En verd, el que s'ha afegit després d'aquesta versió; en vermell ratllat, el que s'ha tret.</p>}
-      <div className="vview" tabIndex={0} aria-label={mode === "diff" ? "Canvis" : "Text de la versió"}>
+      {mode === "diff" && <p className="hint vlegend">{t("En verd, el que s'ha afegit després d'aquesta versió; en vermell ratllat, el que s'ha tret.")}</p>}
+      <div className="vview" tabIndex={0} aria-label={mode === "diff" ? t("Canvis") : t("Text de la versió")}>
         {content == null || parts == null ? (
-          <span className="hint">Carregant…</span>
+          <span className="hint">{t("Carregant…")}</span>
         ) : mode === "text" ? (
           parseDoc(content).body
         ) : same ? (
-          <span className="hint">Aquesta versió és igual que el document actual.</span>
+          <span className="hint">{t("Aquesta versió és igual que el document actual.")}</span>
         ) : (
           parts.map((p, i) => (p.added ? <ins key={i}>{p.value}</ins> : p.removed ? <del key={i}>{p.value}</del> : <span key={i}>{p.value}</span>))
         )}
@@ -198,18 +199,18 @@ function VersionDialog({ path, v, current, onClose, onDeleted, onRestore }: { pa
               await api.deleteVersion(path, v.id);
               onDeleted();
             } catch (e) {
-              showToast(`No s'ha pogut eliminar: ${errMsg(e)}`, undefined, undefined, true);
+              showToast(t("No s'ha pogut eliminar: {err}", { err: errMsg(e) }), undefined, undefined, true);
             }
           }}
         >
-          Elimina la versió
+          {t("Elimina la versió")}
         </button>
         <div className="mfoot-r">
           <button className="btn ghost" onClick={onClose}>
-            Tanca
+            {t("Tanca")}
           </button>
           <button className="btn" disabled={content == null || same} onClick={() => content != null && void onRestore(content)}>
-            Restaura aquesta versió
+            {t("Restaura aquesta versió")}
           </button>
         </div>
       </div>

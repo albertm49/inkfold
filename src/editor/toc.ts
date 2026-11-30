@@ -8,6 +8,7 @@
 // Els números de pàgina els posa la vista Pàgina després de paginar (`setTocPages`). A Flux no n'hi ha.
 import { Node, type Editor, type MarkdownToken } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { t } from "../i18n";
 import { applyCuts, registerList, renderLists, type ListView } from "./listblock";
 
 export type TocEntry = { level: number; text: string; pos: number; index: number; /** Número que li posa «Numera els títols» (1., 1.1); buit als H1. */ num: string };
@@ -105,7 +106,7 @@ export const Toc = Node.create({
       dom.className = "qtoc";
       dom.dataset.toc = "";
       dom.contentEditable = "false";
-      dom.setAttribute("aria-label", "Índex");
+      dom.setAttribute("aria-label", t("Índex"));
       const view: ListView = {
         dom,
         getPos: () => (typeof getPos === "function" ? getPos() : undefined),
@@ -121,20 +122,20 @@ export const Toc = Node.create({
           dom.classList.toggle("paged", !!pageOf);
           const title = document.createElement("div");
           title.className = "qtoc-title";
-          title.textContent = "Índex";
+          title.textContent = t("Índex");
           // Quins nivells de títol hi surten (no ocupa lloc: va a la dreta, i només es veu en passar-hi el ratolí).
           const ctl = document.createElement("span");
           ctl.className = "qtoc-ctl";
           ctl.setAttribute("role", "group");
-          ctl.setAttribute("aria-label", "Nivells de títol de l'índex");
+          ctl.setAttribute("aria-label", t("Nivells de títol de l'índex"));
           const lab = document.createElement("span");
-          lab.textContent = "Nivells";
+          lab.textContent = t("Nivells");
           ctl.appendChild(lab);
           for (const n of [1, 2, 3]) {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.textContent = n === 1 ? "1" : `1–${n}`;
-            btn.title = n === 1 ? "Només els títols de nivell 1" : `Títols de nivell 1 a ${n}`;
+            btn.title = n === 1 ? t("Només els títols de nivell 1") : t("Títols de nivell 1 a {n}", { n });
             btn.setAttribute("aria-pressed", String(levels === n));
             if (levels === n) btn.className = "on";
             btn.addEventListener("mousedown", (ev) => ev.preventDefault());
@@ -157,18 +158,18 @@ export const Toc = Node.create({
             const a = document.createElement("a");
             a.className = "qtoc-a";
             a.href = `#sec-${e.index}`;
-            const t = document.createElement("span");
-            t.className = "qtoc-t";
-            t.textContent = e.text;
-            if (e.num) t.dataset.num = e.num;
+            const tx = document.createElement("span");
+            tx.className = "qtoc-t";
+            tx.textContent = e.text;
+            if (e.num) tx.dataset.num = e.num;
             const dots = document.createElement("span");
             dots.className = "qtoc-dots";
             dots.setAttribute("aria-hidden", "true");
             const p = document.createElement("span");
             p.className = "qtoc-p";
             if (pageOf) p.textContent = String((pageOf[e.index] ?? 0) + 1);
-            a.append(t, dots, p);
-            a.title = pageOf ? `Ves a «${e.text}» (pàgina ${p.textContent})` : `Ves a «${e.text}»`;
+            a.append(tx, dots, p);
+            a.title = pageOf ? t("Ves a «{title}» (pàgina {p})", { title: e.text, p: p.textContent ?? "" }) : t("Ves a «{title}»", { title: e.text });
             // Un clic porta al títol, sense seleccionar l'índex.
             a.addEventListener("mousedown", (ev) => ev.preventDefault());
             a.addEventListener("click", (ev) => {
@@ -185,7 +186,7 @@ export const Toc = Node.create({
           if (!list.length) {
             const empty = document.createElement("p");
             empty.className = "qtoc-empty";
-            empty.textContent = "Encara no hi ha cap títol. Els títols que escriguis sortiran aquí, amb la pàgina on comencen.";
+            empty.textContent = t("Encara no hi ha cap títol. Els títols que escriguis sortiran aquí, amb la pàgina on comencen.");
             dom.replaceChildren(title, empty);
           } else dom.replaceChildren(title, ol);
           applyCuts(view);

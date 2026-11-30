@@ -42,6 +42,7 @@ import { AlignBlock, AlignedHeading, AlignedParagraph, columnAlign, setColumnAli
 import { FreeBox, newFreeId } from "../editor/freebox";
 import { ALIGN_UI, currentAlign, Inspector } from "./Inspector";
 import { addFree, FreeLayer, freeBoxes, pointToPage } from "./FreeLayer";
+import { locale, t } from "../i18n";
 
 /* ---------- Ressaltat temporal (per als salts des de la cerca) ---------- */
 const flashKey = new PluginKey<DecorationSet>("flash");
@@ -176,11 +177,11 @@ export function Editor() {
       Bibliography,
       Pagination,
       Markdown,
-      Placeholder.configure({ placeholder: "Escriu, o prem / per inserir un bloc" }),
+      Placeholder.configure({ placeholder: t("Escriu, o prem / per inserir un bloc") }),
       Flash,
     ],
     editorProps: {
-      attributes: { spellcheck: "true", lang: "ca", class: "pm", "aria-label": "Text del document", "aria-multiline": "true" },
+      attributes: { spellcheck: "true", lang: "ca", class: "pm", "aria-label": t("Text del document"), "aria-multiline": "true" },
       handleKeyDown: (_view, e) => {
         const lq = linkQRef.current;
         if (lq) {
@@ -506,7 +507,7 @@ export function Editor() {
     if (!hasBib) {
       const end = editor.state.doc.content.size;
       editor.chain().insertContentAt(end, [{ type: "bibliography" }, { type: "paragraph" }]).run();
-      showToast("He afegit la bibliografia al final del document");
+      showToast(t("He afegit la bibliografia al final del document"));
     }
   };
   /** Claus citades al document, sense comptar-hi la cita que s'edita. */
@@ -572,7 +573,7 @@ export function Editor() {
         primeAsset(src, data);
         insertBlock({ type: "image", attrs: { src, alt: "" } }, at);
       } catch (e) {
-        showToast(`No s'ha pogut afegir la imatge: ${errMsg(e)}`, undefined, undefined, true);
+        showToast(t("No s'ha pogut afegir la imatge: {error}", { error: errMsg(e) }), undefined, undefined, true);
       }
     }
   };
@@ -595,7 +596,7 @@ export function Editor() {
           insertBlock({ type: "image", attrs: { src, alt: name } });
         }
       } catch (e) {
-        showToast(`No s'ha pogut afegir la imatge: ${errMsg(e)}`, undefined, undefined, true);
+        showToast(t("No s'ha pogut afegir la imatge: {error}", { error: errMsg(e) }), undefined, undefined, true);
       }
     },
     [editor, insertBlock, showToast],
@@ -612,15 +613,15 @@ export function Editor() {
         const slug = (r.name || "signatura").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         src = await api.saveAsset(doc, `signatura-${slug || "signatura"}.png`, r.png);
         primeAsset(src, `data:image/png;base64,${r.png}`);
-        if (r.save) await api.saveSignature(r.name, r.role, r.place, r.png).catch(() => showToast("La signatura s'ha posat al document, però no s'ha pogut desar a la llista"));
+        if (r.save) await api.saveSignature(r.name, r.role, r.place, r.png).catch(() => showToast(t("La signatura s'ha posat al document, però no s'ha pogut desar a la llista")));
       }
       const attrs = { ...(dlg.attrs ?? { width: 40, align: "left" }), src, name: r.name, role: r.role, place: r.place, date: r.date };
       if (dlg.pos != null) {
         editor.chain().focus().command(({ tr }) => (tr.setNodeMarkup(dlg.pos!, undefined, attrs), true)).run();
       } else insertBlock({ type: "signature", attrs });
-      if (r.save) showToast("Signatura afegida i desada per a altres documents");
+      if (r.save) showToast(t("Signatura afegida i desada per a altres documents"));
     } catch (e) {
-      showToast(`No s'ha pogut afegir la signatura: ${errMsg(e)}`, undefined, undefined, true);
+      showToast(t("No s'ha pogut afegir la signatura: {error}", { error: errMsg(e) }), undefined, undefined, true);
     }
   };
 
@@ -673,7 +674,7 @@ export function Editor() {
       const tr = editor.state.tr.delete(pos, pos + node.nodeSize);
       tr.insert(tr.doc.content.size, editor.schema.nodes.freeBox.create({ id: newFreeId(), page, x, y, w, text: "", src: node.attrs.src, alt: node.attrs.alt }));
       editor.view.dispatch(tr);
-      showToast("La imatge ara és lliure: arrossega-la on vulguis del full", "Desfés", () => editor.commands.undo());
+      showToast(t("La imatge ara és lliure: arrossega-la on vulguis del full"), t("Desfés"), () => editor.commands.undo());
     };
     if (viewRef.current !== "page") {
       setView("page");
@@ -747,7 +748,7 @@ export function Editor() {
     } catch {
       return;
     }
-    showToast("Fes doble clic a qualsevol espai buit del full per escriure-hi");
+    showToast(t("Fes doble clic a qualsevol espai buit del full per escriure-hi"));
   }, [view, loaded, exporting, showToast]);
 
   // Enllaços [[…]]: un clic hi porta; l'índex de la biblioteca diu quins existeixen.
@@ -852,7 +853,7 @@ export function Editor() {
           return true;
         })
         .run();
-      showToast("Salt de pàgina eliminat", "Desfés", () => editor.commands.undo());
+      showToast(t("Salt de pàgina eliminat"), t("Desfés"), () => editor.commands.undo());
     },
     [editor, showToast],
   );
@@ -1086,7 +1087,7 @@ export function Editor() {
     if (!editor || !path) return null;
     const layout = paginate();
     if (!layout) return null;
-    const title = (frontRef.current.title || titleFromPath(path)).trim() || "Sense títol";
+    const title = (frontRef.current.title || titleFromPath(path)).trim() || t("Sense títol");
     const dom = editor.view.dom as HTMLElement;
     const els = [...dom.children].filter((c) => !c.classList.contains("pg-spacer") && !c.classList.contains("ProseMirror-gapcursor")) as HTMLElement[];
     const blocks: (HTMLElement | null)[] = [];
@@ -1121,20 +1122,20 @@ export function Editor() {
     const path = pathRef.current;
     if (!editor || !path) return;
     await useStore.getState().flush();
-    const title = (frontRef.current.title || titleFromPath(path)).trim() || "Sense títol";
+    const title = (frontRef.current.title || titleFromPath(path)).trim() || t("Sense títol");
     const safe = title.replace(/[\\/:*?"<>|]/g, "-");
     try {
       if (o.format === "md") {
         setExporting(false);
-        const dest = await api.pickSave("Exporta a Markdown", `${safe}.md`, "md", "Markdown");
+        const dest = await api.pickSave(t("Exporta a Markdown"), `${safe}.md`, "md", "Markdown");
         if (!dest) return;
         await api.exportFile(dest, serializeDoc(frontRef.current, docMarkdown(editor)));
-        showToast("Exportat a Markdown");
+        showToast(t("Exportat a Markdown"));
         return;
       }
       if (o.format === "docx") {
         setExporting(false);
-        const dest = await api.pickSave("Exporta a Word", `${safe}.docx`, "docx", "Document de Word");
+        const dest = await api.pickSave(t("Exporta a Word"), `${safe}.docx`, "docx", t("Document de Word"));
         if (!dest) return;
         // La biblioteca de Word és gran: es carrega només quan cal.
         const { buildDocx } = await import("../lib/docx");
@@ -1147,27 +1148,27 @@ export function Editor() {
           resolve: resolveAsset,
         });
         await api.exportBinary(dest, data);
-        showToast("Exportat a Word. Si Word et pregunta si vols actualitzar els camps, digues que sí: així l'índex queda amb les pàgines de Word.");
+        showToast(t("Exportat a Word. Si Word et pregunta si vols actualitzar els camps, digues que sí: així l'índex queda amb les pàgines de Word."));
         return;
       }
       await document.fonts?.ready;
       const built = exportSource(o);
       setExporting(false);
-      if (!built) throw new Error("No s'ha pogut preparar la vista de pàgina");
+      if (!built) throw new Error(t("No s'ha pogut preparar la vista de pàgina"));
       const n = built.src.layout.pages / pageBox(built.src.cfg).cols;
-      const what = `${n} ${n === 1 ? "pàgina" : "pàgines"} ${built.src.cfg.size}`;
+      const what = n === 1 ? t("{n} pàgina {size}", { n, size: built.src.cfg.size }) : t("{n} pàgines {size}", { n, size: built.src.cfg.size });
       if (o.format === "pdf") {
         mountForPrint(built.src, built.root);
         await frames(2);
         if (/Mac/i.test(navigator.userAgent)) await api.printPage();
         else window.print();
-        showToast(`PDF preparat: ${what}. Al diàleg, tria «Desa com a PDF».`);
+        showToast(t("PDF preparat: {what}. Al diàleg, tria «Desa com a PDF».", { what }));
       } else {
         const html = await exportHtml(built.src, PAGE_CSS, built.root);
-        const dest = await api.pickSave("Exporta a HTML", `${safe}.html`, "html", "Pàgina web");
+        const dest = await api.pickSave(t("Exporta a HTML"), `${safe}.html`, "html", t("Pàgina web"));
         if (!dest) return;
         await api.exportFile(dest, html);
-        showToast(`Exportat a HTML: ${what}`);
+        showToast(t("Exportat a HTML: {what}", { what }));
       }
     } catch (e) {
       fail(e);
@@ -1245,7 +1246,7 @@ export function Editor() {
       setSave("saved");
     } catch (e) {
       setSave("error");
-      useStore.getState().showToast(`No s'ha pogut desar: ${errMsg(e)}. Els canvis continuen aquí.`, "Torna-ho a provar", () => void doSaveRef.current(), true);
+      useStore.getState().showToast(t("No s'ha pogut desar: {error}. Els canvis continuen aquí.", { error: errMsg(e) }), t("Torna-ho a provar"), () => void doSaveRef.current(), true);
     }
   }, [editor, fail, keyOf]);
 
@@ -1350,7 +1351,7 @@ export function Editor() {
         const p = pathRef.current;
         if (!p || !(paths.includes(p) || paths.includes(""))) return;
         if (dirty.current) {
-          s.showToast("Aquest document ha canviat fora de Inkfold", "Recarrega", () => {
+          s.showToast(t("Aquest document ha canviat fora de Inkfold"), t("Recarrega"), () => {
             dirty.current = false;
             useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
           });
@@ -1425,8 +1426,8 @@ export function Editor() {
     return (
       <div className="main">
         <div className="empty" style={{ margin: "auto" }}>
-          <b>Cap document obert</b>
-          Tria'n un a la barra lateral o crea'n un de nou amb ⌘N.
+          <b>{t("Cap document obert")}</b>
+          {t("Tria'n un a la barra lateral o crea'n un de nou amb ⌘N.")}
         </div>
       </div>
     );
@@ -1471,10 +1472,10 @@ export function Editor() {
     <textarea
       ref={titleRef}
       className={paged ? "ptitle" : "doc-title"}
-      aria-label="Títol del document"
+      aria-label={t("Títol del document")}
       rows={1}
       value={front.title ?? ""}
-      placeholder="Sense títol"
+      placeholder={t("Sense títol")}
       spellCheck={false}
       onChange={(e) => setF({ title: e.target.value.replace(/\n/g, " ") })}
       onBlur={commitTitle}
@@ -1503,25 +1504,25 @@ export function Editor() {
         </div>
         <span className={`saved ${save === "saving" || save === "dirty" ? "busy" : ""} ${save === "error" ? "error" : ""}`} role="status" aria-live="polite">
           <i />
-          {save === "saved" ? "Desat al disc" : save === "error" ? "Error en desar" : "Desant…"}
+          {save === "saved" ? t("Desat al disc") : save === "error" ? t("Error en desar") : t("Desant…")}
         </span>
-        <div className="vseg" role="group" aria-label="Vista">
-          <button className={!paged ? "on" : ""} aria-pressed={!paged} title="Escriptura contínua, sense pàgines" onClick={() => setView("flow")}>
-            Flux
+        <div className="vseg" role="group" aria-label={t("Vista")}>
+          <button className={!paged ? "on" : ""} aria-pressed={!paged} title={t("Escriptura contínua, sense pàgines")} onClick={() => setView("flow")}>
+            {t("Flux")}
           </button>
-          <button className={paged ? "on" : ""} aria-pressed={paged} title="Vista de pàgina, tal com sortirà al PDF" onClick={() => setView("page")}>
-            Pàgina
+          <button className={paged ? "on" : ""} aria-pressed={paged} title={t("Vista de pàgina, tal com sortirà al PDF")} onClick={() => setView("page")}>
+            {t("Pàgina")}
           </button>
         </div>
-        <button className="tbtn" title="Exporta a PDF, HTML o Markdown (⌘P)" aria-label="Exporta a PDF, HTML o Markdown (⌘P)" onClick={() => setExporting(true)}>
+        <button className="tbtn" title={t("Exporta a PDF, HTML o Markdown (⌘P)")} aria-label={t("Exporta a PDF, HTML o Markdown (⌘P)")} onClick={() => setExporting(true)}>
           <Icon name="download" />
-          <span className="lbl">Exporta</span>
+          <span className="lbl">{t("Exporta")}</span>
         </button>
-        <button className={`tbtn ico ${panel ? "on" : ""}`} title="Panell de format i pàgina (⌘⌥I)" aria-label="Panell de format i pàgina" aria-pressed={panel} onClick={() => setInspector(panel ? null : "format")}>
+        <button className={`tbtn ico ${panel ? "on" : ""}`} title={t("Panell de format i pàgina (⌘⌥I)")} aria-label={t("Panell de format i pàgina")} aria-pressed={panel} onClick={() => setInspector(panel ? null : "format")}>
           <Icon name="inspector" />
         </button>
         <div className="more-wrap">
-          <button ref={moreBtn} className={`tbtn ico ${moreOpen ? "on" : ""}`} title="Més opcions" aria-label="Més opcions" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
+          <button ref={moreBtn} className={`tbtn ico ${moreOpen ? "on" : ""}`} title={t("Més opcions")} aria-label={t("Més opcions")} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
             <Icon name="more" />
           </button>
           {moreOpen && (
@@ -1530,7 +1531,7 @@ export function Editor() {
               <div
                 className="dropmenu"
                 role="menu"
-                aria-label="Més opcions"
+                aria-label={t("Més opcions")}
                 ref={moreMenu}
                 onClick={() => setMoreOpen(false)}
                 onKeyDown={(e) => {
@@ -1552,17 +1553,17 @@ export function Editor() {
                 }}
               >
                 <div className="dm-info">
-                  {words.toLocaleString("ca")} {words === 1 ? "paraula" : "paraules"} · {Math.max(1, Math.round(words / 200))} min de lectura
-                  {paged && ` · ${sheets} ${sheets === 1 ? "pàgina" : "pàgines"}`}
+                  {words === 1 ? t("{n} paraula", { n: words.toLocaleString(locale()) }) : t("{n} paraules", { n: words.toLocaleString(locale()) })} · {t("{n} min de lectura", { n: Math.max(1, Math.round(words / 200)) })}
+                  {paged && ` · ${sheets === 1 ? t("{n} pàgina", { n: sheets }) : t("{n} pàgines", { n: sheets })}`}
                 </div>
                 <button role="menuitem" tabIndex={-1} onClick={() => useStore.setState({ focus: !focus })}>
                   <Icon name="focus" />
-                  {focus ? "Surt del mode enfocament" : "Mode enfocament"}
+                  {focus ? t("Surt del mode enfocament") : t("Mode enfocament")}
                   <span className="kbd">⌘.</span>
                 </button>
                 <button role="menuitem" tabIndex={-1} onClick={() => useStore.setState({ shortcuts: true })}>
                   <Icon name="keyboard" />
-                  Dreceres de teclat
+                  {t("Dreceres de teclat")}
                 </button>
               </div>
             </>
@@ -1584,12 +1585,12 @@ export function Editor() {
                   return (
                     <div key={i} className="pg sheet" style={{ top: i * (box.H + GAP), width: box.W, height: box.H }} aria-hidden="true">
                       {(h || !(cfg.firstNoHeader && i === 0)) && (
-                        <div className={`pg-head pg-hf ${h ? "" : "empty"}`} style={{ top: box.m.t * 0.42, left: box.m.l, right: box.m.r }} title="Fes clic per editar la capçalera" onMouseDown={(e) => e.preventDefault()} onClick={() => editHF("header")}>
-                          <span>{h || "Afegeix una capçalera"}</span>
+                        <div className={`pg-head pg-hf ${h ? "" : "empty"}`} style={{ top: box.m.t * 0.42, left: box.m.l, right: box.m.r }} title={t("Fes clic per editar la capçalera")} onMouseDown={(e) => e.preventDefault()} onClick={() => editHF("header")}>
+                          <span>{h || t("Afegeix una capçalera")}</span>
                         </div>
                       )}
-                      <div className={`pg-foot pg-hf ${f ? "" : "empty"}`} style={{ bottom: box.m.b * 0.38, left: box.m.l, right: box.m.r }} title="Fes clic per editar el peu de pàgina" onMouseDown={(e) => e.preventDefault()} onClick={() => editHF("footer")}>
-                        <span>{f || "Afegeix un peu de pàgina"}</span>
+                      <div className={`pg-foot pg-hf ${f ? "" : "empty"}`} style={{ bottom: box.m.b * 0.38, left: box.m.l, right: box.m.r }} title={t("Fes clic per editar el peu de pàgina")} onMouseDown={(e) => e.preventDefault()} onClick={() => editHF("footer")}>
+                        <span>{f || t("Afegeix un peu de pàgina")}</span>
                       </div>
                       {cfg.guides && <div className="pg-guide" style={{ top: box.m.t, left: box.m.l, right: box.m.r, bottom: box.m.b }} />}
                       {Array.from({ length: box.cols }, (_, c) => {
@@ -1617,31 +1618,31 @@ export function Editor() {
                 {!paged && (
             <div className="props">
               <span className="prop">
-                <span className="k">Estat</span>
+                <span className="k">{t("Estat")}</span>
                 <button
                   className="pill"
-                  title="Clic per canviar" aria-label={`Estat: ${status}. Clic per canviar`}
+                  title={t("Clic per canviar")} aria-label={t("Estat: {status}. Clic per canviar", { status: t(status) })}
                   onClick={() => {
                     const i = STATUSES.indexOf(status as (typeof STATUSES)[number]);
                     setF({ status: STATUSES[(i + 1) % STATUSES.length] });
                   }}
                 >
                   <span className="d" style={{ background: `var(${statusColor(status)})` }} />
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  {t(status).charAt(0).toUpperCase() + t(status).slice(1)}
                 </button>
               </span>
               <span className="prop">
-                <span className="k">Etiquetes</span>
-                {tags.map((t) => (
-                  <span className="tag" key={t}>
-                    #{t}
-                    <button title={`Treu #${t}`} aria-label={`Treu #${t}`} onClick={() => setF({ tags: tags.filter((x) => x !== t) })}>
+                <span className="k">{t("Etiquetes")}</span>
+                {tags.map((tg) => (
+                  <span className="tag" key={tg}>
+                    #{tg}
+                    <button title={t("Treu #{tag}", { tag: tg })} aria-label={t("Treu #{tag}", { tag: tg })} onClick={() => setF({ tags: tags.filter((x) => x !== tg) })}>
                       ×
                     </button>
                   </span>
                 ))}
                 {tagInput == null ? (
-                  <button className="tag-add" title="Afegeix etiqueta" aria-label="Afegeix etiqueta" onClick={() => setTagInput("")}>
+                  <button className="tag-add" title={t("Afegeix etiqueta")} aria-label={t("Afegeix etiqueta")} onClick={() => setTagInput("")}>
                     <Icon name="plus" />
                   </button>
                 ) : (
@@ -1649,7 +1650,7 @@ export function Editor() {
                     className="tag-input"
                     autoFocus
                     value={tagInput}
-                    placeholder="etiqueta"
+                    placeholder={t("etiqueta")}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -1664,20 +1665,20 @@ export function Editor() {
                 )}
               </span>
               <span className="prop">
-                <span className="k">Carpeta</span>
-                {folder || "Arrel"}
+                <span className="k">{t("Carpeta")}</span>
+                {folder || t("Arrel")}
               </span>
               {(() => {
                 const extra = customProps(front).length;
                 const back = loaded && linkIdx ? new Set(linkIdx.backlinks(loaded).map((e) => e.from)).size : 0;
                 return (
                   <>
-                    <button className="prop prop-more" title="Totes les propietats del document" onClick={() => setInspector("props")}>
-                      {extra ? `${extra} ${extra === 1 ? "propietat" : "propietats"} més` : "Propietats"}
+                    <button className="prop prop-more" title={t("Totes les propietats del document")} onClick={() => setInspector("props")}>
+                      {extra ? (extra === 1 ? t("{n} propietat més", { n: extra }) : t("{n} propietats més", { n: extra })) : t("Propietats")}
                     </button>
                     {back > 0 && (
-                      <button className="prop prop-more" title="Documents que enllacen aquest" onClick={() => setInspector("links")}>
-                        <Icon name="graph" /> {back} {back === 1 ? "enllaç" : "enllaços"} cap aquí
+                      <button className="prop prop-more" title={t("Documents que enllacen aquest")} onClick={() => setInspector("links")}>
+                        <Icon name="graph" /> {back === 1 ? t("{n} enllaç cap aquí", { n: back }) : t("{n} enllaços cap aquí", { n: back })}
                       </button>
                     )}
                   </>
@@ -1699,19 +1700,19 @@ export function Editor() {
           </div>
         </div>
         {paged && (
-          <div className="zoombar" role="group" aria-label="Zoom">
+          <div className="zoombar" role="group" aria-label={t("Zoom")}>
             <span className="zp">
-              {sheets} {sheets === 1 ? "pàgina" : "pàgines"}
+              {sheets === 1 ? t("{n} pàgina", { n: sheets }) : t("{n} pàgines", { n: sheets })}
             </span>
-            <button title="Allunya" aria-label="Allunya" onClick={() => setZoom(Math.max(0.3, z - 0.1))}>
+            <button title={t("Allunya")} aria-label={t("Allunya")} onClick={() => setZoom(Math.max(0.3, z - 0.1))}>
               −
             </button>
             <span>{Math.round(z * 100)}%</span>
-            <button title="Apropa" aria-label="Apropa" onClick={() => setZoom(Math.min(2, z + 0.1))}>
+            <button title={t("Apropa")} aria-label={t("Apropa")} onClick={() => setZoom(Math.min(2, z + 0.1))}>
               +
             </button>
-            <button className={zoom === "fit" ? "on" : ""} title="Ajusta a l'amplada" aria-label="Ajusta a l'amplada" onClick={() => setZoom("fit")}>
-              Ajusta
+            <button className={zoom === "fit" ? "on" : ""} title={t("Ajusta a l'amplada")} aria-label={t("Ajusta a l'amplada")} onClick={() => setZoom("fit")}>
+              {t("Ajusta")}
             </button>
           </div>
         )}
@@ -1720,7 +1721,7 @@ export function Editor() {
           editor={editor}
           front={front}
           onFront={setF}
-          title={(front.title || "").trim() || "Sense títol"}
+          title={(front.title || "").trim() || t("Sense títol")}
           cfg={cfg}
           onPage={(c) => setF({ page: c })}
           versions={{
@@ -1732,11 +1733,11 @@ export function Editor() {
               if (!editor || !path) return;
               try {
                 await useStore.getState().flush();
-                await api.saveVersion(path, serializeDoc(frontRef.current, docMarkdown(editor)), "Abans de restaurar", localStamp());
+                await api.saveVersion(path, serializeDoc(frontRef.current, docMarkdown(editor)), t("Abans de restaurar"), localStamp());
                 await api.write(path, content);
                 dirty.current = false;
                 useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
-                showToast("Versió restaurada. L'estat d'abans s'ha desat com a «Abans de restaurar».");
+                showToast(t("Versió restaurada. L'estat d'abans s'ha desat com a «{label}».", { label: t("Abans de restaurar") }));
               } catch (e) {
                 fail(e);
               }
@@ -1759,7 +1760,7 @@ export function Editor() {
             <div
               className="colorpop pset"
               role="dialog"
-              aria-label="Color i ressaltat del text"
+              aria-label={t("Color i ressaltat del text")}
               onMouseDown={(e) => !(e.target instanceof HTMLInputElement) && e.preventDefault()}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
@@ -1779,29 +1780,29 @@ export function Editor() {
                   editor.commands.focus();
                 }}
               >
-                Fet
+                {t("Fet")}
               </button>
             </div>
           ) : (
-          <div className="seltool" role="toolbar" aria-label="Format del text seleccionat" onMouseDown={(e) => linkEdit == null && e.preventDefault()}>
+          <div className="seltool" role="toolbar" aria-label={t("Format del text seleccionat")} onMouseDown={(e) => linkEdit == null && e.preventDefault()}>
             {linkEdit == null ? (
               <>
-                <button className={editor.isActive("bold") ? "on" : ""} title="Negreta ⌘B" aria-label="Negreta ⌘B" onClick={() => editor.chain().focus().toggleBold().run()}>
+                <button className={editor.isActive("bold") ? "on" : ""} title={t("Negreta ⌘B")} aria-label={t("Negreta ⌘B")} onClick={() => editor.chain().focus().toggleBold().run()}>
                   <b>B</b>
                 </button>
-                <button className={editor.isActive("italic") ? "on" : ""} title="Cursiva ⌘I" aria-label="Cursiva ⌘I" onClick={() => editor.chain().focus().toggleItalic().run()}>
+                <button className={editor.isActive("italic") ? "on" : ""} title={t("Cursiva ⌘I")} aria-label={t("Cursiva ⌘I")} onClick={() => editor.chain().focus().toggleItalic().run()}>
                   <i style={{ fontFamily: "var(--f-text)" }}>I</i>
                 </button>
-                <button className={editor.isActive("strike") ? "on" : ""} title="Ratllat" aria-label="Ratllat" onClick={() => editor.chain().focus().toggleStrike().run()}>
+                <button className={editor.isActive("strike") ? "on" : ""} title={t("Ratllat")} aria-label={t("Ratllat")} onClick={() => editor.chain().focus().toggleStrike().run()}>
                   <s>S</s>
                 </button>
-                <button className={editor.isActive("code") ? "on" : ""} title="Codi" aria-label="Codi" style={{ fontFamily: "var(--f-mono)", fontSize: 12 }} onClick={() => editor.chain().focus().toggleCode().run()}>
+                <button className={editor.isActive("code") ? "on" : ""} title={t("Codi")} aria-label={t("Codi")} style={{ fontFamily: "var(--f-mono)", fontSize: 12 }} onClick={() => editor.chain().focus().toggleCode().run()}>
                   {"</>"}
                 </button>
                 <button
                   className={`colorbtn ${editor.isActive("textColor") || editor.isActive("highlight") ? "on" : ""}`}
-                  title="Color del text i ressaltat"
-                  aria-label="Color del text i ressaltat"
+                  title={t("Color del text i ressaltat")}
+                  aria-label={t("Color del text i ressaltat")}
                   aria-haspopup="dialog"
                   onClick={() => setColorOpen(true)}
                 >
@@ -1822,25 +1823,25 @@ export function Editor() {
                 })}
                 <span className="vr" />
                 {(currentAlign(editor) || columnAlign(editor)) &&
-                  ALIGN_UI.filter(([a]) => !columnAlign(editor) || a !== "justify").map(([a, ic, t, k]) => {
+                  ALIGN_UI.filter(([a]) => !columnAlign(editor) || a !== "justify").map(([a, ic, lb, k]) => {
                     const col = columnAlign(editor);
                     const cur = col ?? currentAlign(editor);
                     return (
-                      <button key={a} className={cur === a ? "on" : ""} title={col ? `${t} (columna)` : `${t} (${k})`} aria-label={t} aria-pressed={cur === a} onClick={() => (col ? setColumnAlign(editor, a) : editor.chain().focus().setTextAlign(a).run())}>
+                      <button key={a} className={cur === a ? "on" : ""} title={col ? t("{label} (columna)", { label: lb }) : `${lb} (${k})`} aria-label={lb} aria-pressed={cur === a} onClick={() => (col ? setColumnAlign(editor, a) : editor.chain().focus().setTextAlign(a).run())}>
                         <Icon name={ic} />
                       </button>
                     );
                   })}
                 {(currentAlign(editor) || columnAlign(editor)) && <span className="vr" />}
-                <button className={editor.isActive("link") ? "on" : ""} title="Enllaç web" aria-label="Enllaç web" onClick={() => setLinkEdit((editor.getAttributes("link").href as string) || "")}>
+                <button className={editor.isActive("link") ? "on" : ""} title={t("Enllaç web")} aria-label={t("Enllaç web")} onClick={() => setLinkEdit((editor.getAttributes("link").href as string) || "")}>
                   <Icon name="link" />
                 </button>
-                <button title="Comenta (⌘⌥M)" aria-label="Comenta el text seleccionat" onClick={startComment}>
+                <button title={t("Comenta (⌘⌥M)")} aria-label={t("Comenta el text seleccionat")} onClick={startComment}>
                   <Icon name="comment" />
                 </button>
                 <button
-                  title="IA: millora, reescriu o revisa"
-                  aria-label="Treballa el text seleccionat amb la IA"
+                  title={t("IA: millora, reescriu o revisa")}
+                  aria-label={t("Treballa el text seleccionat amb la IA")}
                   onClick={() => useStore.setState({ inspector: "ai", aiMode: "write" })}
                 >
                   <Icon name="sparkle" />
@@ -1850,7 +1851,7 @@ export function Editor() {
               <input
                 autoFocus
                 value={linkEdit}
-                placeholder="https://… (buit per treure l'enllaç)"
+                placeholder={t("https://… (buit per treure l'enllaç)")}
                 style={{ width: 260, height: 30, border: 0, borderRadius: 7, padding: "0 8px", background: "var(--sheet)", color: "var(--ink)", outline: "none" }}
                 onChange={(e) => setLinkEdit(e.target.value)}
                 onKeyDown={(e) => {
@@ -1881,17 +1882,17 @@ export function Editor() {
           shouldShow={menus.table.shouldShow}
           getReferencedVirtualElement={menus.table.anchor}
         >
-          <div className="seltool" role="toolbar" aria-label="Accions de la taula" onMouseDown={(e) => e.preventDefault()}>
+          <div className="seltool" role="toolbar" aria-label={t("Accions de la taula")} onMouseDown={(e) => e.preventDefault()}>
             {(
               [
-                ["rowAbove", "Fila a sobre", () => editor.chain().focus().addRowBefore().run()],
-                ["rowBelow", "Fila a sota", () => editor.chain().focus().addRowAfter().run()],
-                ["colLeft", "Columna a l'esquerra", () => editor.chain().focus().addColumnBefore().run()],
-                ["colRight", "Columna a la dreta", () => editor.chain().focus().addColumnAfter().run()],
+                ["rowAbove", t("Fila a sobre"), () => editor.chain().focus().addRowBefore().run()],
+                ["rowBelow", t("Fila a sota"), () => editor.chain().focus().addRowAfter().run()],
+                ["colLeft", t("Columna a l'esquerra"), () => editor.chain().focus().addColumnBefore().run()],
+                ["colRight", t("Columna a la dreta"), () => editor.chain().focus().addColumnAfter().run()],
                 null,
-                ["rowDel", "Treu la fila", () => editor.chain().focus().deleteRow().run()],
-                ["colDel", "Treu la columna", () => editor.chain().focus().deleteColumn().run()],
-                ["trash", "Elimina la taula", () => editor.chain().focus().deleteTable().run()],
+                ["rowDel", t("Treu la fila"), () => editor.chain().focus().deleteRow().run()],
+                ["colDel", t("Treu la columna"), () => editor.chain().focus().deleteColumn().run()],
+                ["trash", t("Elimina la taula"), () => editor.chain().focus().deleteTable().run()],
               ] as ([string, string, () => void] | null)[]
             ).map((b, i) =>
               b ? (
@@ -1926,8 +1927,8 @@ export function Editor() {
                     autoFocus
                     className="media-alt"
                     value={altEdit}
-                    aria-label="Text alternatiu de la imatge"
-                    placeholder="Què hi surt? (per a qui no la pot veure)"
+                    aria-label={t("Text alternatiu de la imatge")}
+                    placeholder={t("Què hi surt? (per a qui no la pot veure)")}
                     onChange={(e) => setAltEdit(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -1944,9 +1945,9 @@ export function Editor() {
                 </div>
               );
             return (
-              <div className="seltool" role="toolbar" aria-label={isImg ? "Accions de la imatge" : "Accions de la signatura"} onMouseDown={(e) => e.preventDefault()}>
-                {ALIGN_UI.filter(([al]) => al !== "justify").map(([al, ic, t]) => (
-                  <button key={al} className={a.align === al ? "on" : ""} title={t} aria-label={t} aria-pressed={a.align === al} onClick={() => setMediaAttrs({ align: al, ...(al === "center" ? { wrap: false } : null) })}>
+              <div className="seltool" role="toolbar" aria-label={isImg ? t("Accions de la imatge") : t("Accions de la signatura")} onMouseDown={(e) => e.preventDefault()}>
+                {ALIGN_UI.filter(([al]) => al !== "justify").map(([al, ic, lb]) => (
+                  <button key={al} className={a.align === al ? "on" : ""} title={lb} aria-label={lb} aria-pressed={a.align === al} onClick={() => setMediaAttrs({ align: al, ...(al === "center" ? { wrap: false } : null) })}>
                     <Icon name={ic} />
                   </button>
                 ))}
@@ -1954,8 +1955,8 @@ export function Editor() {
                   <button
                     className={(a as { wrap?: boolean }).wrap ? "on" : ""}
                     aria-pressed={!!(a as { wrap?: boolean }).wrap}
-                    title="Text al voltant: la imatge queda a un costat i el text l'envolta"
-                    aria-label="Text al voltant"
+                    title={t("Text al voltant: la imatge queda a un costat i el text l'envolta")}
+                    aria-label={t("Text al voltant")}
                     onClick={() => {
                       const on = !(a as { wrap?: boolean }).wrap;
                       // Al centre no hi pot haver text al voltant: va a l'esquerra. Ocupant tota l'amplada tampoc.
@@ -1966,14 +1967,14 @@ export function Editor() {
                   </button>
                 )}
                 {isImg && (
-                  <button title="Imatge lliure: posa-la on vulguis del full, davant del text" aria-label="Imatge lliure al full" onClick={() => toFreeImage(m.pos)}>
+                  <button title={t("Imatge lliure: posa-la on vulguis del full, davant del text")} aria-label={t("Imatge lliure al full")} onClick={() => toFreeImage(m.pos)}>
                     <Icon name="freeImg" />
                   </button>
                 )}
                 <span className="vr" />
-                <div className="wseg" role="group" aria-label="Amplada">
+                <div className="wseg" role="group" aria-label={t("Amplada")}>
                   {(isImg ? [25, 50, 75, 100] : [25, 40, 60]).map((v) => (
-                    <button key={v} className={w === v ? "on" : ""} aria-pressed={w === v} title={`Amplada: ${v}% del text`} aria-label={`Amplada ${v}%`} onClick={() => setMediaAttrs({ width: isImg && v === 100 ? null : v })}>
+                    <button key={v} className={w === v ? "on" : ""} aria-pressed={w === v} title={t("Amplada: {v}% del text", { v })} aria-label={t("Amplada {v}%", { v })} onClick={() => setMediaAttrs({ width: isImg && v === 100 ? null : v })}>
                       {v}%
                     </button>
                   ))}
@@ -1981,17 +1982,17 @@ export function Editor() {
                 <span className="vr" />
                 {isImg ? (
                   <>
-                    <button className={a.alt ? "on" : ""} title="Text alternatiu (per als lectors de pantalla)" aria-label="Text alternatiu" onClick={() => setAltEdit(a.alt || "")}>
+                    <button className={a.alt ? "on" : ""} title={t("Text alternatiu (per als lectors de pantalla)")} aria-label={t("Text alternatiu")} onClick={() => setAltEdit(a.alt || "")}>
                       <Icon name="alt" />
                     </button>
-                    <button title="Substitueix la imatge" aria-label="Substitueix la imatge" onClick={() => void pickImage(m.pos)}>
+                    <button title={t("Substitueix la imatge")} aria-label={t("Substitueix la imatge")} onClick={() => void pickImage(m.pos)}>
                       <Icon name="replace" />
                     </button>
                   </>
                 ) : (
                   <button
-                    title="Edita la signatura"
-                    aria-label="Edita la signatura"
+                    title={t("Edita la signatura")}
+                    aria-label={t("Edita la signatura")}
                     onClick={async () => {
                       const at = m.node.attrs as unknown as SigAttrs;
                       const data = await resolveAsset(at.src).catch(() => null);
@@ -2001,7 +2002,7 @@ export function Editor() {
                     <Icon name="pencil" />
                   </button>
                 )}
-                <button className="danger" title="Elimina" aria-label={isImg ? "Elimina la imatge" : "Elimina la signatura"} onClick={() => editor.chain().focus().deleteSelection().run()}>
+                <button className="danger" title={t("Elimina")} aria-label={isImg ? t("Elimina la imatge") : t("Elimina la signatura")} onClick={() => editor.chain().focus().deleteSelection().run()}>
                   <Icon name="trash" />
                 </button>
               </div>
@@ -2012,16 +2013,16 @@ export function Editor() {
       {cmEdit && (
         <>
           <div className="menu-catch" onMouseDown={() => closeComment(true)} />
-          <div className="fnpop cmpop" role="dialog" aria-label="Comentari" style={{ left: cmEdit.x, top: Math.min(cmEdit.y, window.innerHeight - 190) }}>
+          <div className="fnpop cmpop" role="dialog" aria-label={t("Comentari")} style={{ left: cmEdit.x, top: Math.min(cmEdit.y, window.innerHeight - 190) }}>
             <label className="plabel" htmlFor="cmText">
-              Comentari
+              {t("Comentari")}
             </label>
             <textarea
               id="cmText"
               autoFocus
               rows={3}
               value={cmEdit.text}
-              placeholder="Què vols apuntar d'aquest tros?"
+              placeholder={t("Què vols apuntar d'aquest tros?")}
               onChange={(e) => setCmEdit({ ...cmEdit, text: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -2043,15 +2044,15 @@ export function Editor() {
                   onClick={() => {
                     const c = cmEdit;
                     setCmEdit(null);
-                    if (editor && removeComment(editor, c.id)) showToast("Comentari resolt", "Desfés", () => editor.commands.undo());
+                    if (editor && removeComment(editor, c.id)) showToast(t("Comentari resolt"), t("Desfés"), () => editor.commands.undo());
                   }}
                 >
-                  Resol
+                  {t("Resol")}
                 </button>
               )}
-              <span className="hint">Enter desa</span>
+              <span className="hint">{t("Enter desa")}</span>
               <button type="button" className="btn" onClick={() => closeComment(true)}>
-                Fet
+                {t("Fet")}
               </button>
             </div>
           </div>
@@ -2061,16 +2062,16 @@ export function Editor() {
       {fnEdit && (
         <>
           <div className="menu-catch" onMouseDown={() => closeFn(true)} />
-          <div className="fnpop" role="dialog" aria-label="Nota al peu" style={{ left: fnEdit.x, top: Math.min(fnEdit.y, window.innerHeight - 190) }}>
+          <div className="fnpop" role="dialog" aria-label={t("Nota al peu")} style={{ left: fnEdit.x, top: Math.min(fnEdit.y, window.innerHeight - 190) }}>
             <label className="plabel" htmlFor="fnText">
-              Nota al peu
+              {t("Nota al peu")}
             </label>
             <textarea
               id="fnText"
               autoFocus
               rows={3}
               value={fnEdit.text}
-              placeholder="El text que sortirà al peu del full"
+              placeholder={t("El text que sortirà al peu del full")}
               onChange={(e) => setFnEdit({ ...fnEdit, text: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -2094,15 +2095,15 @@ export function Editor() {
                   const n = editor?.state.doc.nodeAt(f.pos);
                   if (editor && n?.type.name === "footnote") {
                     editor.chain().focus().command(({ tr }) => (tr.delete(f.pos, f.pos + n.nodeSize), true)).run();
-                    showToast("Nota treta", "Desfés", () => editor.commands.undo());
+                    showToast(t("Nota treta"), t("Desfés"), () => editor.commands.undo());
                   }
                 }}
               >
-                Treu la nota
+                {t("Treu la nota")}
               </button>
-              <span className="hint">Enter desa</span>
+              <span className="hint">{t("Enter desa")}</span>
               <button type="button" className="btn" onClick={() => closeFn(true)}>
-                Fet
+                {t("Fet")}
               </button>
             </div>
           </div>
@@ -2136,8 +2137,8 @@ export function Editor() {
           type="button"
           className={`plus-handle ${plus.empty ? "empty" : ""} ${insertAt ? "open" : ""}`}
           style={{ left: plus.x, top: plus.y }}
-          title="Insereix: títol, llista, taula, salt de pàgina…"
-          aria-label="Insereix un bloc"
+          title={t("Insereix: títol, llista, taula, salt de pàgina…")}
+          aria-label={t("Insereix un bloc")}
           aria-haspopup="dialog"
           aria-expanded={insertAt != null}
           onMouseDown={(e) => e.preventDefault()}
@@ -2162,16 +2163,16 @@ export function Editor() {
       {spellPop && (
         <>
           <div className="menu-catch" onMouseDown={() => setSpellPop(null)} />
-          <div className="menu spellmenu" role="menu" aria-label="Propostes del corrector" style={{ left: Math.min(spellPop.x, window.innerWidth - 300), top: Math.min(spellPop.y + 14, window.innerHeight - 260) }} onMouseDown={(e) => e.preventDefault()}>
+          <div className="menu spellmenu" role="menu" aria-label={t("Propostes del corrector")} style={{ left: Math.min(spellPop.x, window.innerWidth - 300), top: Math.min(spellPop.y + 14, window.innerHeight - 260) }} onMouseDown={(e) => e.preventDefault()}>
             <div className="mh sp-msg">{spellPop.hit.match.message}</div>
             {spellPop.hit.match.replacements.slice(0, 6).map((r) => (
               <button key={r.value} role="menuitem" onClick={() => fixSpell(r.value)}>
-                <span className="sp-rep">{r.value || "(treu-ho)"}</span>
+                <span className="sp-rep">{r.value || t("(treu-ho)")}</span>
               </button>
             ))}
-            {!spellPop.hit.match.replacements.length && <div className="sp-none">Cap proposta.</div>}
+            {!spellPop.hit.match.replacements.length && <div className="sp-none">{t("Cap proposta.")}</div>}
             <button role="menuitem" className="sp-ign" onClick={() => fixSpell(null)}>
-              Ignora «{editor?.state.doc.textBetween(spellPop.hit.from, spellPop.hit.to)}» a tots els documents
+              {t("Ignora «{word}» a tots els documents", { word: editor?.state.doc.textBetween(spellPop.hit.from, spellPop.hit.to) ?? "" })}
             </button>
           </div>
         </>
@@ -2181,19 +2182,19 @@ export function Editor() {
         <div
           className="menu linkmenu"
           role="listbox"
-          aria-label="Enllaça a un document"
+          aria-label={t("Enllaça a un document")}
           style={{ left: Math.min(linkQ.x, window.innerWidth - 300), top: linkQ.y + 6 + Math.min(330, 34 + linkOpts.length * 46) > window.innerHeight - 8 ? Math.max(8, linkQ.top - Math.min(330, 34 + linkOpts.length * 46) - 6) : linkQ.y + 6 }}
           onMouseDown={(e) => e.preventDefault()}
         >
-          <div className="mh">Enllaça a un document</div>
+          <div className="mh">{t("Enllaça a un document")}</div>
           {linkOpts.map((o, i) => (
             <button key={o.path ?? "new:" + o.target} role="option" aria-selected={i === linkQ.idx} className={i === linkQ.idx ? "on" : ""} onClick={() => pickLink(o)} onMouseEnter={() => setLinkQ({ ...linkQ, idx: i })}>
               <span className="gl">
                 <Icon name={o.path ? "file" : "plus"} />
               </span>
               <span>
-                {o.path ? o.title : `Crea «${o.title}»`}
-                <small className="lk-path">{o.path ? (o.path.includes("/") ? o.path.slice(0, o.path.lastIndexOf("/")) : "Arrel") : "Un enllaç a un document que encara no existeix: es crearà quan hi facis clic"}</small>
+                {o.path ? o.title : t("Crea «{title}»", { title: o.title })}
+                <small className="lk-path">{o.path ? (o.path.includes("/") ? o.path.slice(0, o.path.lastIndexOf("/")) : t("Arrel")) : t("Un enllaç a un document que encara no existeix: es crearà quan hi facis clic")}</small>
               </span>
             </button>
           ))}
@@ -2202,15 +2203,15 @@ export function Editor() {
 
       {slash && (
         <div className="menu" style={{ left: Math.min(slash.x, window.innerWidth - 272), top: slashTop(slash, items.length) }} onMouseDown={(e) => e.preventDefault()}>
-          <div className="mh">{items.length ? "Insereix un bloc" : "Cap coincidència"}</div>
+          <div className="mh">{items.length ? t("Insereix un bloc") : t("Cap coincidència")}</div>
           {items.map((b, i) => (
             <button key={b.id} className={i === slash.idx ? "on" : ""} onClick={() => choose(b)} onMouseEnter={() => setSlash({ ...slash, idx: i })}>
               <span className="gl">
                 <Icon name={b.icon} />
               </span>
               <span>
-                {b.id === "taula" && slash.size ? `Taula de ${slash.size.cols} × ${slash.size.rows}` : b.label}
-                <small>{b.id === "taula" && slash.size ? `${sizeLabel(slash.size)}; la primera fila és la capçalera` : b.hint}</small>
+                {b.id === "taula" && slash.size ? t("Taula de {cols} × {rows}", { cols: slash.size.cols, rows: slash.size.rows }) : b.label}
+                <small>{b.id === "taula" && slash.size ? t("{size}; la primera fila és la capçalera", { size: sizeLabel(slash.size) }) : b.hint}</small>
               </span>
             </button>
           ))}
@@ -2228,16 +2229,16 @@ function FlowNotes({ editor }: { editor: TEditor }) {
   const notes = useEditorState({ editor, selector: ({ editor: e }) => footnotesOf(e.state.doc) });
   if (!notes.length) return null;
   return (
-    <section className="flow-notes" aria-label="Notes al peu">
-      <h2>Notes</h2>
+    <section className="flow-notes" aria-label={t("Notes al peu")}>
+      <h2>{t("Notes")}</h2>
       <ol>
         {notes.map((n, k) => (
           <li key={k}>
             <button
               type="button"
               className="fn-jump"
-              title="Ves a la crida"
-              aria-label={`Nota ${k + 1}: ves a la crida`}
+              title={t("Ves a la crida")}
+              aria-label={t("Nota {n}: ves a la crida", { n: k + 1 })}
               onClick={() => {
                 editor.chain().focus().setNodeSelection(n.pos).scrollIntoView().run();
               }}
@@ -2247,8 +2248,8 @@ function FlowNotes({ editor }: { editor: TEditor }) {
             <textarea
               rows={1}
               value={n.text}
-              aria-label={`Text de la nota ${k + 1}`}
-              placeholder="Nota buida"
+              aria-label={t("Text de la nota {n}", { n: k + 1 })}
+              placeholder={t("Nota buida")}
               onChange={(e) => {
                 const text = e.target.value.replace(/\n/g, " ");
                 editor.chain().command(({ tr }) => (tr.setNodeMarkup(n.pos, undefined, { text }), true)).run();

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CUSTOM, FONTS, HEAD_SWATCHES, normHex, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
 import { api, errMsg } from "../lib/api";
 import { CITE_STYLES, type CiteStyle } from "../lib/cite";
+import { t } from "../i18n";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
 
@@ -62,11 +63,11 @@ export function ColorField({ label, value, swatches, recent, onPick, onRecent }:
       if (n) {
         onPick(n);
         onRecent(n);
-        showToast(`Color agafat: ${n.toUpperCase()}`);
+        showToast(t("Color agafat: {c}", { c: n.toUpperCase() }));
       }
     } catch (e) {
       // Cancel·lar (Esc) no és un error.
-      if (!(e instanceof DOMException && e.name === "AbortError")) showToast(`No s'ha pogut obrir el comptagotes: ${errMsg(e)}`, undefined, undefined, true);
+      if (!(e instanceof DOMException && e.name === "AbortError")) showToast(t("No s'ha pogut obrir el comptagotes: {err}", { err: errMsg(e) }), undefined, undefined, true);
     }
   };
 
@@ -79,19 +80,19 @@ export function ColorField({ label, value, swatches, recent, onPick, onRecent }:
       <div className="swrow">{swatches.map(sw)}</div>
       {recent.length > 0 && (
         <div className="swrow recents">
-          <span className="hint">Recents</span>
+          <span className="hint">{t("Recents")}</span>
           {recent.map(sw)}
         </div>
       )}
       <details className="custom-color" open={value && !swatches.includes(value) && !recent.includes(value) ? true : undefined}>
-        <summary>Color personalitzat…</summary>
+        <summary>{t("Color personalitzat…")}</summary>
       <div className="swrow">
         <input
           ref={picker}
           type="color"
           value={value || "#2c2721"}
-          title="Obre el selector de color"
-          aria-label={`${label}: selector`}
+          title={t("Obre el selector de color")}
+          aria-label={t("{label}: selector", { label })}
           onChange={(e) => onPick(e.target.value)}
           onBlur={(e) => onRecent(e.target.value)}
         />
@@ -101,7 +102,7 @@ export function ColorField({ label, value, swatches, recent, onPick, onRecent }:
           value={hex}
           maxLength={7}
           spellCheck={false}
-          aria-label={`${label} en hexadecimal`}
+          aria-label={t("{label} en hexadecimal", { label })}
           aria-invalid={bad}
           onFocus={() => setEditing(true)}
           onChange={(e) => {
@@ -118,12 +119,12 @@ export function ColorField({ label, value, swatches, recent, onPick, onRecent }:
           }}
         />
         {CAN_EYEDROP && (
-          <button type="button" className="eyed" title="Comptagotes: agafa un color de qualsevol lloc de la pantalla" aria-label="Comptagotes" onClick={eyedrop}>
+          <button type="button" className="eyed" title={t("Comptagotes: agafa un color de qualsevol lloc de la pantalla")} aria-label={t("Comptagotes")} onClick={eyedrop}>
             <Icon name="eyedrop" />
           </button>
         )}
       </div>
-      {bad && <span className="hint err">Escriu sis xifres hexadecimals, p. ex. #47705F</span>}
+      {bad && <span className="hint err">{t("Escriu sis xifres hexadecimals, p. ex. #47705F")}</span>}
       </details>
     </>
   );
@@ -131,11 +132,11 @@ export function ColorField({ label, value, swatches, recent, onPick, onRecent }:
 
 /** Resum en paraules del que aplica la plantilla actual. */
 function describe(c: PageCfg) {
-  const parts = [`${c.size} ${c.orient === "v" ? "vertical" : "horitzontal"}`, `${c.font} ${String(c.pt).replace(".", ",")} pt`];
-  if (c.hfont !== c.font) parts.push(`títols en ${c.hfont}`);
-  if (c.hnum) parts.push("títols numerats");
+  const parts = [`${t(c.size)} ${c.orient === "v" ? t("vertical") : t("horitzontal")}`, `${c.font} ${String(c.pt).replace(".", ",")} pt`];
+  if (c.hfont !== c.font) parts.push(t("títols en {font}", { font: c.hfont }));
+  if (c.hnum) parts.push(t("títols numerats"));
   const f = c.footer.trim();
-  parts.push(f ? `peu «${f.replace(/\{(pàgina|n)\}/g, "n").replace(/\{(total|N)\}/g, "N").replace(/\{(títol|title)\}/g, "títol")}»` : "sense peu");
+  parts.push(f ? t("peu «{f}»", { f: f.replace(/\{(pàgina|n)\}/g, "n").replace(/\{(total|N)\}/g, "N").replace(/\{(títol|title)\}/g, t("títol")) }) : t("sense peu"));
   return parts.join(" · ");
 }
 
@@ -234,42 +235,42 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
       <div className="pset">
         <div className="pgroup lead">
           <span className="plabel" id="lblTpl">
-            Plantilla
+            {t("Plantilla")}
           </span>
           <div className="tpl-cards" role="radiogroup" aria-labelledby="lblTpl">
-            {Object.entries(TEMPLATES).map(([name, t]) => (
+            {Object.entries(TEMPLATES).map(([name, tp]) => (
               <button
                 key={name}
                 type="button"
                 role="radio"
                 aria-checked={cfg.tpl === name}
                 className={`tpl-card ${cfg.tpl === name ? "on" : ""}`}
-                onClick={() => onChange({ ...structuredClone(t), tpl: name })}
+                onClick={() => onChange({ ...structuredClone(tp), tpl: name })}
               >
-                <TplThumb t={t} />
-                <span>{name}</span>
+                <TplThumb t={tp} />
+                <span>{t(name)}</span>
               </button>
             ))}
           </div>
           <span className="hint">
-            {cfg.tpl === CUSTOM ? <b>Personalitzada · </b> : null}
+            {cfg.tpl === CUSTOM ? <b>{t("Personalitzada")} · </b> : null}
             {describe(cfg)}
           </span>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Mida i orientació</span>
+          <span className="plabel">{t("Mida i orientació")}</span>
           <div className="two">
-            {seg("size", (["A4", "Carta", "A5"] as SizeName[]).map((s) => [s, s]))}
+            {seg("size", (["A4", "Carta", "A5"] as SizeName[]).map((s) => [s, t(s)]))}
             {seg("orient", [
-              ["v", "Vertical"],
-              ["h", "Horitzontal"],
+              ["v", t("Vertical")],
+              ["h", t("Horitzontal")],
             ])}
           </div>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Marges en mil·límetres</span>
+          <span className="plabel">{t("Marges en mil·límetres")}</span>
           <div className="seg sm">
             {(
               [
@@ -279,60 +280,60 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
               ] as const
             ).map(([n, v]) => (
               <button key={n} type="button" className={preset === v ? "on" : ""} onClick={() => set({ m: { t: v, b: v, l: v, r: v } })}>
-                {n}
+                {t(n)}
               </button>
             ))}
           </div>
           <div className="mgrid">
             {(
               [
-                ["t", "Superior"],
-                ["b", "Inferior"],
-                ["l", "Esquerre"],
-                ["r", "Dret"],
+                ["t", t("Superior"), t("Marge superior")],
+                ["b", t("Inferior"), t("Marge inferior")],
+                ["l", t("Esquerre"), t("Marge esquerre")],
+                ["r", t("Dret"), t("Marge dret")],
               ] as const
-            ).map(([k, n]) => (
+            ).map(([k, n, al]) => (
               <label key={k}>
                 {n}
-                <NumField value={cfg.m[k]} min={5} max={60} step={1} label={`Marge ${n.toLowerCase()}`} onValid={(v) => margin(k, String(v))} />
+                <NumField value={cfg.m[k]} min={5} max={60} step={1} label={al} onValid={(v) => margin(k, String(v))} />
               </label>
             ))}
           </div>
           <label className="chk">
-            <input type="checkbox" checked={cfg.guides} onChange={(e) => set({ guides: e.target.checked })} /> Mostra la guia dels marges
+            <input type="checkbox" checked={cfg.guides} onChange={(e) => set({ guides: e.target.checked })} /> {t("Mostra la guia dels marges")}
           </label>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Columnes del text</span>
-          <div className="seg sm" role="group" aria-label="Columnes del text">
+          <span className="plabel">{t("Columnes del text")}</span>
+          <div className="seg sm" role="group" aria-label={t("Columnes del text")}>
             {[1, 2, 3].map((n) => (
               <button key={n} type="button" className={cfg.cols === n ? "on" : ""} aria-pressed={cfg.cols === n} onClick={() => set({ cols: n })}>
-                {n === 1 ? "Una" : n === 2 ? "Dues" : "Tres"}
+                {n === 1 ? t("Una") : n === 2 ? t("Dues") : t("Tres")}
               </button>
             ))}
           </div>
           {cfg.cols > 1 && (
             <label className="chk">
-              Espai entre columnes
-              <NumField value={cfg.cgap} min={2} max={20} step={1} label="Espai entre columnes en mil·límetres" onValid={(v) => set({ cgap: v })} />
+              {t("Espai entre columnes")}
+              <NumField value={cfg.cgap} min={2} max={20} step={1} label={t("Espai entre columnes en mil·límetres")} onValid={(v) => set({ cgap: v })} />
               mm
             </label>
           )}
-          <span className="hint">{cfg.cols > 1 ? "Com un diari: quan una columna s'omple, el text continua a la següent i després al full següent." : "Per posar només un tros a dues columnes, insereix el bloc «Columnes» des del +."}</span>
+          <span className="hint">{cfg.cols > 1 ? t("Com un diari: quan una columna s'omple, el text continua a la següent i després al full següent.") : t("Per posar només un tros a dues columnes, insereix el bloc «Columnes» des del +.")}</span>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Capçalera i peu</span>
+          <span className="plabel">{t("Capçalera i peu")}</span>
           <label className="field-l" htmlFor="pHead">
-            Capçalera
+            {t("Capçalera")}
           </label>
-          <input id="pHead" ref={headRef} type="text" spellCheck={false} value={cfg.header} placeholder="Buida: sense capçalera" onFocus={() => setLastField("header")} onChange={(e) => set({ header: e.target.value })} />
+          <input id="pHead" ref={headRef} type="text" spellCheck={false} value={cfg.header} placeholder={t("Buida: sense capçalera")} onFocus={() => setLastField("header")} onChange={(e) => set({ header: e.target.value })} />
           <label className="field-l" htmlFor="pFoot">
-            Peu de pàgina
+            {t("Peu de pàgina")}
           </label>
-          <input id="pFoot" ref={footRef} type="text" spellCheck={false} value={cfg.footer} placeholder="Buit: sense peu" onFocus={() => setLastField("footer")} onChange={(e) => set({ footer: e.target.value })} />
-          <div className="chips" role="group" aria-label={`Afegeix a ${lastField === "header" ? "la capçalera" : "el peu"}`}>
+          <input id="pFoot" ref={footRef} type="text" spellCheck={false} value={cfg.footer} placeholder={t("Buit: sense peu")} onFocus={() => setLastField("footer")} onChange={(e) => set({ footer: e.target.value })} />
+          <div className="chips" role="group" aria-label={lastField === "header" ? t("Afegeix a la capçalera") : t("Afegeix al peu")}>
             {(
               [
                 [TOKENS.page, "Número de pàgina"],
@@ -342,61 +343,61 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
             ).map(([tok, l]) => (
               <button key={tok} type="button" className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => addToken(tok)}>
                 <Icon name="plus" />
-                {l}
+                {t(l)}
               </button>
             ))}
           </div>
-          <span className="hint">S'afegeix {lastField === "header" ? "a la capçalera" : "al peu"} (el camp on eres per última vegada).</span>
+          <span className="hint">{lastField === "header" ? t("S'afegeix a la capçalera (el camp on eres per última vegada).") : t("S'afegeix al peu (el camp on eres per última vegada).")}</span>
           <label className="chk">
-            <input type="checkbox" checked={cfg.firstNoHeader} onChange={(e) => set({ firstNoHeader: e.target.checked })} /> Sense capçalera a la primera pàgina
+            <input type="checkbox" checked={cfg.firstNoHeader} onChange={(e) => set({ firstNoHeader: e.target.checked })} /> {t("Sense capçalera a la primera pàgina")}
           </label>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Text</span>
-          <select value={cfg.font} aria-label="Tipografia del text" onChange={(e) => set({ font: e.target.value })}>
+          <span className="plabel">{t("Text")}</span>
+          <select value={cfg.font} aria-label={t("Tipografia del text")} onChange={(e) => set({ font: e.target.value })}>
             {fontOpts}
           </select>
           <div className="two">
             <label className="chk">
-              Mida
-              <NumField value={cfg.pt} min={8} max={16} step={0.5} label="Mida del text en punts" onValid={(v) => set({ pt: v })} />
+              {t("Mida")}
+              <NumField value={cfg.pt} min={8} max={16} step={0.5} label={t("Mida del text en punts")} onValid={(v) => set({ pt: v })} />
               pt
             </label>
-            <select value={String(cfg.lh)} aria-label="Interlineat" onChange={(e) => set({ lh: parseFloat(e.target.value) })}>
+            <select value={String(cfg.lh)} aria-label={t("Interlineat")} onChange={(e) => set({ lh: parseFloat(e.target.value) })}>
               {[...new Set([1.15, 1.3, 1.45, 1.5, 1.55, 1.8, 2, cfg.lh])].sort((a, b) => a - b).map((v) => (
                 <option key={v} value={String(v)}>
-                  Interlineat {String(v).replace(".", ",")}
+                  {t("Interlineat {v}", { v: String(v).replace(".", ",") })}
                 </option>
               ))}
             </select>
           </div>
-          <ColorField label="Color del text" value={cfg.color} swatches={TEXT_SWATCHES} recent={recent} onPick={(c) => set({ color: c })} onRecent={addRecent} />
+          <ColorField label={t("Color del text")} value={cfg.color} swatches={TEXT_SWATCHES} recent={recent} onPick={(c) => set({ color: c })} onRecent={addRecent} />
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Títols</span>
-          <select value={cfg.hfont} aria-label="Tipografia dels títols" onChange={(e) => set({ hfont: e.target.value })}>
+          <span className="plabel">{t("Títols")}</span>
+          <select value={cfg.hfont} aria-label={t("Tipografia dels títols")} onChange={(e) => set({ hfont: e.target.value })}>
             {fontOpts}
           </select>
-          <ColorField label="Color dels títols" value={cfg.hcolor} swatches={HEAD_SWATCHES} recent={recent} onPick={(c) => set({ hcolor: c })} onRecent={addRecent} />
+          <ColorField label={t("Color dels títols")} value={cfg.hcolor} swatches={HEAD_SWATCHES} recent={recent} onPick={(c) => set({ hcolor: c })} onRecent={addRecent} />
           <label className="chk">
-            <input type="checkbox" checked={cfg.hnum} onChange={(e) => set({ hnum: e.target.checked })} /> Numera els títols (1, 1.1…)
+            <input type="checkbox" checked={cfg.hnum} onChange={(e) => set({ hnum: e.target.checked })} /> {t("Numera els títols (1, 1.1…)")}
           </label>
         </div>
 
         <div className="pgroup">
-          <span className="plabel">Cites</span>
-          <select value={cfg.cite} aria-label="Estil de les cites" onChange={(e) => onChange({ ...cfg, cite: e.target.value as PageCfg["cite"] })}>
+          <span className="plabel">{t("Cites")}</span>
+          <select value={cfg.cite} aria-label={t("Estil de les cites")} onChange={(e) => onChange({ ...cfg, cite: e.target.value as PageCfg["cite"] })}>
             {(Object.keys(CITE_STYLES) as CiteStyle[]).map((k) => (
               <option key={k} value={k}>
-                {CITE_STYLES[k]}
+                {t(CITE_STYLES[k])}
               </option>
             ))}
           </select>
         </div>
 
-        <p className="disclaim">Aquests estils són del document i es guarden a les seves metadades. Es veuen a la vista de pàgina i surten iguals al PDF. La vista Flux és per escriure sense pensar en el format.</p>
+        <p className="disclaim">{t("Aquests estils són del document i es guarden a les seves metadades. Es veuen a la vista de pàgina i surten iguals al PDF. La vista Flux és per escriure sense pensar en el format.")}</p>
       </div>
   );
 }

@@ -1,0 +1,678 @@
+{
+ "Document nou: «{title}»": {
+  "es": "Documento nuevo: «{title}»",
+  "en": "New document: “{title}”"
+ },
+ "Desfés": {
+  "es": "Deshacer",
+  "en": "Undo"
+ },
+ "«{file}» copiat a {folder} de la biblioteca. L'original no s'ha tocat.": {
+  "es": "«{file}» copiado en {folder} de la biblioteca. El original no se ha modificado.",
+  "en": "“{file}” copied to {folder} in the library. The original was not touched."
+ },
+ "«{file}» copiat a l'arrel de la biblioteca. L'original no s'ha tocat.": {
+  "es": "«{file}» copiado en la raíz de la biblioteca. El original no se ha modificado.",
+  "en": "“{file}” copied to the root of the library. The original was not touched."
+ },
+ "Ja l'havies convertit: s'obre «{title}»": {
+  "es": "Ya lo habías convertido: se abre «{title}»",
+  "en": "You already converted it: opening “{title}”"
+ },
+ "Torna a convertir": {
+  "es": "Convertir de nuevo",
+  "en": "Convert again"
+ },
+ "Convertint «{file}»…": {
+  "es": "Convirtiendo «{file}»…",
+  "en": "Converting “{file}”…"
+ },
+ "«{file}» convertit. L'original de Word no s'ha tocat.": {
+  "es": "«{file}» convertido. El original de Word no se ha modificado.",
+  "en": "“{file}” converted. The original Word file was not touched."
+ },
+ "«{file}» convertit amb 1 imatge. L'original de Word no s'ha tocat.": {
+  "es": "«{file}» convertido con 1 imagen. El original de Word no se ha modificado.",
+  "en": "“{file}” converted with 1 image. The original Word file was not touched."
+ },
+ "«{file}» convertit amb {n} imatges. L'original de Word no s'ha tocat.": {
+  "es": "«{file}» convertido con {n} imágenes. El original de Word no se ha modificado.",
+  "en": "“{file}” converted with {n} images. The original Word file was not touched."
+ },
+ "No s'ha pogut convertir «{file}»: {err}": {
+  "es": "No se ha podido convertir «{file}»: {err}",
+  "en": "Couldn't convert “{file}”: {err}"
+ },
+ "Ja l'havies convertida: s'obre «{title}»": {
+  "es": "Ya la habías convertido: se abre «{title}»",
+  "en": "You already converted it: opening “{title}”"
+ },
+ "«{file}» convertida: 1 diapositiva. L'original de PowerPoint no s'ha tocat.": {
+  "es": "«{file}» convertida: 1 diapositiva. El original de PowerPoint no se ha modificado.",
+  "en": "“{file}” converted: 1 slide. The original PowerPoint file was not touched."
+ },
+ "«{file}» convertida: {n} diapositives. L'original de PowerPoint no s'ha tocat.": {
+  "es": "«{file}» convertida: {n} diapositivas. El original de PowerPoint no se ha modificado.",
+  "en": "“{file}” converted: {n} slides. The original PowerPoint file was not touched."
+ },
+ "S'han actualitzat els enllaços d'1 document": {
+  "es": "Se han actualizado los enlaces de 1 documento",
+  "en": "Updated the links in 1 document"
+ },
+ "S'han actualitzat els enllaços de {n} documents": {
+  "es": "Se han actualizado los enlaces de {n} documentos",
+  "en": "Updated the links in {n} documents"
+ },
+ "«{name}» mogut a {dest}": {
+  "es": "«{name}» movido a {dest}",
+  "en": "“{name}” moved to {dest}"
+ },
+ "«{name}» mogut a l'arrel": {
+  "es": "«{name}» movido a la raíz",
+  "en": "“{name}” moved to the root"
+ },
+ "Document de Word a la paperera": {
+  "es": "Documento de Word en la papelera",
+  "en": "Word document moved to the trash"
+ },
+ "Document a la paperera": {
+  "es": "Documento en la papelera",
+  "en": "Document moved to the trash"
+ },
+ "Carpeta a la paperera": {
+  "es": "Carpeta en la papelera",
+  "en": "Folder moved to the trash"
+ },
+ "Nota esborrada": {
+  "es": "Nota eliminada",
+  "en": "Note deleted"
+ },
+ "Nota convertida en document a Entrada": {
+  "es": "Nota convertida en documento en Entrada",
+  "en": "Note turned into a document in Entrada"
+ },
+ "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)": {
+  "es": "Documento de Word: haz clic para abrirlo en Inkfold (se crea una copia .md al lado; el original no se modifica)",
+  "en": "Word document: click to open it in Inkfold (a .md copy is made next to it; the original is not touched)"
+ },
+ "Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)": {
+  "es": "Presentación de PowerPoint: haz clic para abrirla en Inkfold (se crea una copia .md al lado; el original no se modifica)",
+  "en": "PowerPoint presentation: click to open it in Inkfold (a .md copy is made next to it; the original is not touched)"
+ },
+ "Document nou aquí": {
+  "es": "Documento nuevo aquí",
+  "en": "New document here"
+ },
+ "Presentació nova aquí": {
+  "es": "Presentación nueva aquí",
+  "en": "New presentation here"
+ },
+ "Cerca en aquesta carpeta": {
+  "es": "Buscar en esta carpeta",
+  "en": "Search this folder"
+ },
+ "Envia a la paperera (⌘⌫)": {
+  "es": "Mover a la papelera (⌘⌫)",
+  "en": "Move to trash (⌘⌫)"
+ },
+ "Buida. Arrossega-hi documents.": {
+  "es": "Vacía. Arrastra documentos aquí.",
+  "en": "Empty. Drag documents here."
+ },
+ "Biblioteca": {
+  "es": "Biblioteca",
+  "en": "Library"
+ },
+ "Carpeta nova": {
+  "es": "Carpeta nueva",
+  "en": "New folder"
+ },
+ "Obre un document… (⌘O) · Markdown, Word o PowerPoint, de qualsevol carpeta": {
+  "es": "Abrir un documento… (⌘O) · Markdown, Word o PowerPoint, de cualquier carpeta",
+  "en": "Open a document… (⌘O) · Markdown, Word or PowerPoint, from any folder"
+ },
+ "Obre un document": {
+  "es": "Abrir un documento",
+  "en": "Open a document"
+ },
+ "Presentació nova": {
+  "es": "Presentación nueva",
+  "en": "New presentation"
+ },
+ "Document nou (⌘N)": {
+  "es": "Documento nuevo (⌘N)",
+  "en": "New document (⌘N)"
+ },
+ "Documents de la biblioteca": {
+  "es": "Documentos de la biblioteca",
+  "en": "Library documents"
+ },
+ "La biblioteca és buida": {
+  "es": "La biblioteca está vacía",
+  "en": "The library is empty"
+ },
+ "Crea el primer document amb el botó + de dalt.": {
+  "es": "Crea el primer documento con el botón + de arriba.",
+  "en": "Create your first document with the + button above."
+ },
+ "Deixa-hi un document per moure'l a l'arrel": {
+  "es": "Suelta aquí un documento para moverlo a la raíz",
+  "en": "Drop a document here to move it to the root"
+ },
+ "Avui": {
+  "es": "Hoy",
+  "en": "Today"
+ },
+ "Ahir": {
+  "es": "Ayer",
+  "en": "Yesterday"
+ },
+ "Notes ràpides": {
+  "es": "Notas rápidas",
+  "en": "Quick notes"
+ },
+ "Apunta una idea abans que se t'escapi…": {
+  "es": "Apunta una idea antes de que se te escape…",
+  "en": "Jot down an idea before it slips away…"
+ },
+ "Enter desa · Maj+Enter salta de línia": {
+  "es": "Intro guarda · Mayús+Intro salta de línea",
+  "en": "Enter saves · Shift+Enter for a new line"
+ },
+ "Desa": {
+  "es": "Guardar",
+  "en": "Save"
+ },
+ "Cap nota pendent": {
+  "es": "Ninguna nota pendiente",
+  "en": "No pending notes"
+ },
+ "Prem ⌘J des de qualsevol lloc per apuntar una idea sense sortir del que fas.": {
+  "es": "Pulsa ⌘J desde cualquier sitio para apuntar una idea sin dejar lo que estás haciendo.",
+  "en": "Press ⌘J from anywhere to jot down an idea without leaving what you're doing."
+ },
+ "Converteix en document": {
+  "es": "Convertir en documento",
+  "en": "Turn into a document"
+ },
+ "Esborra": {
+  "es": "Borrar",
+  "en": "Delete"
+ },
+ "tota la biblioteca": {
+  "es": "toda la biblioteca",
+  "en": "the whole library"
+ },
+ "Cerca a la carpeta": {
+  "es": "Buscar en la carpeta",
+  "en": "Search the folder"
+ },
+ "Carpeta": {
+  "es": "Carpeta",
+  "en": "Folder"
+ },
+ "Tota la biblioteca": {
+  "es": "Toda la biblioteca",
+  "en": "Whole library"
+ },
+ "Frase o paraules…": {
+  "es": "Frase o palabras…",
+  "en": "Phrase or words…"
+ },
+ "Frase exacta": {
+  "es": "Frase exacta",
+  "en": "Exact phrase"
+ },
+ "Qualsevol paraula": {
+  "es": "Cualquier palabra",
+  "en": "Any word"
+ },
+ "Ignora accents": {
+  "es": "Ignorar acentos",
+  "en": "Ignore accents"
+ },
+ "Distingeix majúscules": {
+  "es": "Distinguir mayúsculas",
+  "en": "Match case"
+ },
+ "coincidència a": {
+  "es": "coincidencia en",
+  "en": "match in"
+ },
+ "coincidències a": {
+  "es": "coincidencias en",
+  "en": "matches in"
+ },
+ "document": {
+  "es": "documento",
+  "en": "document"
+ },
+ "documents": {
+  "es": "documentos",
+  "en": "documents"
+ },
+ "Cerca en una carpeta concreta": {
+  "es": "Busca en una carpeta concreta",
+  "en": "Search a specific folder"
+ },
+ "Tria la carpeta i escriu una frase. Veuràs cada aparició amb el seu context; un clic et porta al fragment.": {
+  "es": "Elige la carpeta y escribe una frase. Verás cada aparición con su contexto; un clic te lleva al fragmento.",
+  "en": "Pick the folder and type a phrase. You'll see every occurrence in context; one click takes you there."
+ },
+ "Cap resultat a {scope}": {
+  "es": "Ningún resultado en {scope}",
+  "en": "No results in {scope}"
+ },
+ "Prova «Qualsevol paraula» o tria una carpeta més àmplia.": {
+  "es": "Prueba «Cualquier palabra» o elige una carpeta más amplia.",
+  "en": "Try “Any word” or pick a broader folder."
+ },
+ "títol": {
+  "es": "título",
+  "en": "title"
+ },
+ "Arrel": {
+  "es": "Raíz",
+  "en": "Root"
+ },
+ "i {n} més en aquest document": {
+  "es": "y {n} más en este documento",
+  "en": "and {n} more in this document"
+ },
+ "Graf": {
+  "es": "Grafo",
+  "en": "Graph"
+ },
+ "Ressalta": {
+  "es": "Resaltar",
+  "en": "Highlight"
+ },
+ "Busca un document al graf": {
+  "es": "Busca un documento en el grafo",
+  "en": "Find a document in the graph"
+ },
+ "Etiqueta": {
+  "es": "Etiqueta",
+  "en": "Tag"
+ },
+ "Totes": {
+  "es": "Todas",
+  "en": "All"
+ },
+ "Documents sense enllaços ({n})": {
+  "es": "Documentos sin enlaces ({n})",
+  "en": "Documents without links ({n})"
+ },
+ "Enllaços a documents que encara no existeixen": {
+  "es": "Enlaces a documentos que aún no existen",
+  "en": "Links to documents that don't exist yet"
+ },
+ "{n} documents · {l} enllaços": {
+  "es": "{n} documentos · {l} enlaces",
+  "en": "{n} documents · {l} links"
+ },
+ "Més connectats": {
+  "es": "Más conectados",
+  "en": "Most connected"
+ },
+ "Graf de la biblioteca": {
+  "es": "Grafo de la biblioteca",
+  "en": "Library graph"
+ },
+ "Arrossega per moure't · roda o pessic per apropar · clic per obrir": {
+  "es": "Arrastra para moverte · rueda o pellizco para acercar · clic para abrir",
+  "en": "Drag to move around · scroll or pinch to zoom · click to open"
+ },
+ "Torna al document": {
+  "es": "Volver al documento",
+  "en": "Back to the document"
+ },
+ "Graf de la biblioteca: {n} documents i {l} enllaços": {
+  "es": "Grafo de la biblioteca: {n} documentos y {l} enlaces",
+  "en": "Library graph: {n} documents and {l} links"
+ },
+ "Llegint els enllaços de la biblioteca…": {
+  "es": "Leyendo los enlaces de la biblioteca…",
+  "en": "Reading the library's links…"
+ },
+ "{label} (encara no existeix)": {
+  "es": "{label} (aún no existe)",
+  "en": "{label} (doesn't exist yet)"
+ },
+ "Zoom del graf": {
+  "es": "Zoom del grafo",
+  "en": "Graph zoom"
+ },
+ "Apropa": {
+  "es": "Acercar",
+  "en": "Zoom in"
+ },
+ "Allunya": {
+  "es": "Alejar",
+  "en": "Zoom out"
+ },
+ "Ajusta-ho tot a la vista": {
+  "es": "Ajustar todo a la vista",
+  "en": "Fit everything in view"
+ },
+ "Aquest document encara no té enllaços. Escriu [[ per enllaçar-ne un.": {
+  "es": "Este documento aún no tiene enlaces. Escribe [[ para enlazar uno.",
+  "en": "This document has no links yet. Type [[ to link one."
+ },
+ "Encara no hi ha enllaços entre documents. Escriu [[ en un document per enllaçar-ne un altre.": {
+  "es": "Aún no hay enlaces entre documentos. Escribe [[ en un documento para enlazar otro.",
+  "en": "There are no links between documents yet. Type [[ in a document to link another one."
+ },
+ "Tria la carpeta de la teva biblioteca": {
+  "es": "Elige la carpeta de tu biblioteca",
+  "en": "Choose your library folder"
+ },
+ "On vols crear la biblioteca d'exemple?": {
+  "es": "¿Dónde quieres crear la biblioteca de ejemplo?",
+  "en": "Where do you want to create the sample library?"
+ },
+ "Benvinguda a Inkfold": {
+  "es": "Te damos la bienvenida a Inkfold",
+  "en": "Welcome to Inkfold"
+ },
+ "Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.": {
+  "es": "Inkfold trabaja con una carpeta normal de tu ordenador. Cada documento es un archivo Markdown que puedes abrir con cualquier otro programa, copiar o sincronizar como quieras.",
+  "en": "Inkfold works with an ordinary folder on your computer. Every document is a Markdown file you can open with any other app, copy or sync however you like."
+ },
+ "Obre una carpeta": {
+  "es": "Abrir una carpeta",
+  "en": "Open a folder"
+ },
+ "Creant…": {
+  "es": "Creando…",
+  "en": "Creating…"
+ },
+ "Crea una biblioteca d'exemple": {
+  "es": "Crear una biblioteca de ejemplo",
+  "en": "Create a sample library"
+ },
+ "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.": {
+  "es": "La biblioteca de ejemplo se crea dentro de una carpeta nueva llamada «Biblioteca Inkfold», con unos cuantos documentos y notas para probar el editor, las notas rápidas y la búsqueda.",
+  "en": "The sample library is created inside a new folder called “Biblioteca Inkfold”, with a few documents and notes to try out the editor, quick notes and search."
+ },
+ "Idioma": {
+  "es": "Idioma",
+  "en": "Language"
+ },
+ "Text": {
+  "es": "Texto",
+  "en": "Text"
+ },
+ "Paràgraf normal": {
+  "es": "Párrafo normal",
+  "en": "Normal paragraph"
+ },
+ "Títol gran": {
+  "es": "Título grande",
+  "en": "Large heading"
+ },
+ "Encapçalament principal": {
+  "es": "Encabezado principal",
+  "en": "Main heading"
+ },
+ "Títol": {
+  "es": "Título",
+  "en": "Heading"
+ },
+ "Secció": {
+  "es": "Sección",
+  "en": "Section"
+ },
+ "Subtítol": {
+  "es": "Subtítulo",
+  "en": "Subheading"
+ },
+ "Subsecció": {
+  "es": "Subsección",
+  "en": "Subsection"
+ },
+ "Llista": {
+  "es": "Lista",
+  "en": "List"
+ },
+ "Punts": {
+  "es": "Viñetas",
+  "en": "Bullets"
+ },
+ "Llista numerada": {
+  "es": "Lista numerada",
+  "en": "Numbered list"
+ },
+ "Passos ordenats": {
+  "es": "Pasos ordenados",
+  "en": "Ordered steps"
+ },
+ "Cita": {
+  "es": "Cita",
+  "en": "Quote"
+ },
+ "Text destacat": {
+  "es": "Texto destacado",
+  "en": "Highlighted text"
+ },
+ "Nota al peu": {
+  "es": "Nota al pie",
+  "en": "Footnote"
+ },
+ "Al peu del full, numerada sola · ⌘⌥F": {
+  "es": "Al pie de la página, se numera sola · ⌘⌥F",
+  "en": "At the foot of the page, numbered automatically · ⌘⌥F"
+ },
+ "Citació": {
+  "es": "Cita bibliográfica",
+  "en": "Citation"
+ },
+ "Cita una font; surt a la bibliografia": {
+  "es": "Cita una fuente; aparece en la bibliografía",
+  "en": "Cite a source; it shows up in the bibliography"
+ },
+ "Enllaç a un document": {
+  "es": "Enlace a un documento",
+  "en": "Link to a document"
+ },
+ "Escriu [[ i tria'n un de la biblioteca": {
+  "es": "Escribe [[ y elige uno de la biblioteca",
+  "en": "Type [[ and pick one from the library"
+ },
+ "Bloc de codi": {
+  "es": "Bloque de código",
+  "en": "Code block"
+ },
+ "Monoespaiat": {
+  "es": "Monoespaciado",
+  "en": "Monospaced"
+ },
+ "Taula": {
+  "es": "Tabla",
+  "en": "Table"
+ },
+ "Escriu «/taula 3 4» per a 3 columnes i 4 files": {
+  "es": "Escribe «/tabla 3 4» para 3 columnas y 4 filas",
+  "en": "Type “/table 3 4” for 3 columns and 4 rows"
+ },
+ "Imatge": {
+  "es": "Imagen",
+  "en": "Image"
+ },
+ "Des d'un fitxer; també pots enganxar-la o arrossegar-la": {
+  "es": "Desde un archivo; también puedes pegarla o arrastrarla",
+  "en": "From a file; you can also paste or drag it in"
+ },
+ "Signatura": {
+  "es": "Firma",
+  "en": "Signature"
+ },
+ "Dibuixada, d'una imatge o desada": {
+  "es": "Dibujada, desde una imagen o guardada",
+  "en": "Drawn, from an image or saved"
+ },
+ "Índex": {
+  "es": "Índice",
+  "en": "Table of contents"
+ },
+ "Llista dels títols amb la pàgina de cadascun; s'actualitza sol": {
+  "es": "Lista de los títulos con la página de cada uno; se actualiza solo",
+  "en": "List of headings with each one's page; updates itself"
+ },
+ "Bibliografia": {
+  "es": "Bibliografía",
+  "en": "Bibliography"
+ },
+ "Les fonts citades, ordenades i amb format": {
+  "es": "Las fuentes citadas, ordenadas y con formato",
+  "en": "The cited sources, sorted and formatted"
+ },
+ "Columnes": {
+  "es": "Columnas",
+  "en": "Columns"
+ },
+ "Dues columnes de text, una al costat de l'altra": {
+  "es": "Dos columnas de texto, una al lado de la otra",
+  "en": "Two columns of text, side by side"
+ },
+ "Separador": {
+  "es": "Separador",
+  "en": "Divider"
+ },
+ "Línia de pausa": {
+  "es": "Línea de pausa",
+  "en": "A pause line"
+ },
+ "Salt de pàgina": {
+  "es": "Salto de página",
+  "en": "Page break"
+ },
+ "Comença un full nou · ⌘↵": {
+  "es": "Empieza una página nueva · ⌘↵",
+  "en": "Starts a new page · ⌘↵"
+ },
+ "1 columna": {
+  "es": "1 columna",
+  "en": "1 column"
+ },
+ "{n} columnes": {
+  "es": "{n} columnas",
+  "en": "{n} columns"
+ },
+ "1 fila": {
+  "es": "1 fila",
+  "en": "1 row"
+ },
+ "{n} files": {
+  "es": "{n} filas",
+  "en": "{n} rows"
+ },
+ "Taula de {size}": {
+  "es": "Tabla de {size}",
+  "en": "Table of {size}"
+ },
+ "Fes servir les fletxes per canviar la mida i Enter per inserir-la.": {
+  "es": "Usa las flechas para cambiar el tamaño e Intro para insertarla.",
+  "en": "Use the arrow keys to change the size and Enter to insert it."
+ },
+ "Insereix un bloc": {
+  "es": "Insertar un bloque",
+  "en": "Insert a block"
+ },
+ "Pàgina": {
+  "es": "Página",
+  "en": "Page"
+ },
+ "També pots escriure": {
+  "es": "También puedes escribir",
+  "en": "You can also type"
+ },
+ "a qualsevol línia buida.": {
+  "es": "en cualquier línea vacía.",
+  "en": "on any empty line."
+ },
+ "Arrossega per moure la nota": {
+  "es": "Arrastra para mover la nota",
+  "en": "Drag to move the note"
+ },
+ "Mou la nota": {
+  "es": "Mover la nota",
+  "en": "Move the note"
+ },
+ "Esborra la nota": {
+  "es": "Borrar la nota",
+  "en": "Delete the note"
+ },
+ "Nota lliure esborrada": {
+  "es": "Nota libre borrada",
+  "en": "Free note deleted"
+ },
+ "Escriu aquí": {
+  "es": "Escribe aquí",
+  "en": "Write here"
+ },
+ "Nota lliure del full {n}": {
+  "es": "Nota libre de la página {n}",
+  "en": "Free note on page {n}"
+ },
+ "Arrossega per canviar l'amplada": {
+  "es": "Arrastra para cambiar el ancho",
+  "en": "Drag to change the width"
+ },
+ "Arrossega per moure la imatge": {
+  "es": "Arrastra para mover la imagen",
+  "en": "Drag to move the image"
+ },
+ "Mou la imatge": {
+  "es": "Mover la imagen",
+  "en": "Move the image"
+ },
+ "Torna-la al text (on tens el cursor)": {
+  "es": "Devolverla al texto (donde tienes el cursor)",
+  "en": "Put it back in the text (at the cursor)"
+ },
+ "Torna la imatge al text": {
+  "es": "Devolver la imagen al texto",
+  "en": "Put the image back in the text"
+ },
+ "Esborra la imatge": {
+  "es": "Borrar la imagen",
+  "en": "Delete the image"
+ },
+ "Imatge esborrada": {
+  "es": "Imagen borrada",
+  "en": "Image deleted"
+ },
+ "No es troba la imatge: {src}": {
+  "es": "No se encuentra la imagen: {src}",
+  "en": "Image not found: {src}"
+ },
+ "Arrossega per canviar la mida": {
+  "es": "Arrastra para cambiar el tamaño",
+  "en": "Drag to resize"
+ },
+ "Tria una imatge": {
+  "es": "Elige una imagen",
+  "en": "Choose an image"
+ },
+ "Imatges": {
+  "es": "Imágenes",
+  "en": "Images"
+ },
+ "Tria un document de Word": {
+  "es": "Elige un documento de Word",
+  "en": "Choose a Word document"
+ },
+ "Documents de Word": {
+  "es": "Documentos de Word",
+  "en": "Word documents"
+ },
+ "Documents (Markdown, Word, PowerPoint, text)": {
+  "es": "Documentos (Markdown, Word, PowerPoint, texto)",
+  "en": "Documents (Markdown, Word, PowerPoint, text)"
+ },
+ "Error desconegut": {
+  "es": "Error desconocido",
+  "en": "Unknown error"
+ }
+}

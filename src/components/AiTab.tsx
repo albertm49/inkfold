@@ -7,6 +7,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
 import { AI_LANGS, AiError, currentModel, keyLooksLike, verifyKey, currentProvider, designDocument, listModels, modelLabel, PROVIDERS, reviewText, setModel, setProvider, WRITE_ACTIONS, writeText, type AiEdit, type AiLang, type Provider, type WriteAction } from "../lib/ai";
 import { api, errMsg } from "../lib/api";
+import { t } from "../i18n";
 import { LtError, ltReview } from "../lib/langtool";
 import type { PageCfg } from "../lib/page";
 import { useStore } from "../store";
@@ -31,11 +32,11 @@ function textWithMap(doc: PMNode, from: number, to: number) {
     n.forEach((c, off) => {
       const start = pos + 1 + off;
       if (!c.isText) return; // notes, cites i altres àtoms en línia no s'envien
-      const t = c.text ?? "";
-      for (let i = 0; i < t.length; i++) {
+      const tx = c.text ?? "";
+      for (let i = 0; i < tx.length; i++) {
         const p = start + i;
         if (p < from || p >= to) continue;
-        text += t[i];
+        text += tx[i];
         map.push(p);
       }
     });
@@ -76,7 +77,7 @@ function docOutline(doc: PMNode) {
   return heads.join("\n");
 }
 
-const KIND_LABEL: Record<AiEdit["kind"], string> = { ortografia: "Ortografia", gramàtica: "Gramàtica", puntuació: "Puntuació", estil: "Estil" };
+const KIND_LABEL: Record<AiEdit["kind"], string> = { ortografia: t("Ortografia"), gramàtica: t("Gramàtica"), puntuació: t("Puntuació"), estil: t("Estil") };
 
 /* ---------- Pestanya ---------- */
 
@@ -102,12 +103,12 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
     setProv(p);
   };
 
-  if (hasKey == null) return <p className="hint">Carregant…</p>;
+  if (hasKey == null) return <p className="hint">{t("Carregant…")}</p>;
   if (!hasKey)
     return (
       <div className="aitab">
-        <h3 className="psec">Revisa sense clau</h3>
-        <p className="hint">L'ortografia i la gramàtica es poden revisar sense cap compte, amb LanguageTool (gratuït; regles de català de Softcatalà). El text s'envia a languagetool.org.</p>
+        <h3 className="psec">{t("Revisa sense clau")}</h3>
+        <p className="hint">{t("L'ortografia i la gramàtica es poden revisar sense cap compte, amb LanguageTool (gratuït; regles de català de Softcatalà). El text s'envia a languagetool.org.")}</p>
         <Review editor={editor} engine="lt" />
         <div className="aisep">
           <Connect provider={provider} onProvider={choose} onDone={() => setHasKey(true)} />
@@ -116,12 +117,12 @@ export function AiTab({ editor, cfg, onPage, title }: { editor: TEditor; cfg: Pa
     );
   return (
     <div className="aitab">
-      <div className="seg sm" role="tablist" aria-label="Què vols fer amb la IA">
+      <div className="seg sm" role="tablist" aria-label={t("Què vols fer amb la IA")}>
         {(
           [
-            ["review", "Revisa"],
-            ["write", "Redacta"],
-            ["design", "Disseny"],
+            ["review", t("Revisa")],
+            ["write", t("Redacta")],
+            ["design", t("Disseny")],
           ] as const
         ).map(([m, l]) => (
           <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
@@ -166,11 +167,20 @@ export function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: 
   return (
     <div className="aifoot">
       <p className="hint">
-        Fa servir <b>{P.name}</b> ({provider === "claude" ? modelLabel("claude") : model || "…"}). El text que hi envies surt de l'ordinador cap a {P.company}.
+        {(() => {
+          const [a, b] = t("Fa servir {name} ({model}). El text que hi envies surt de l'ordinador cap a {company}.", { model: provider === "claude" ? modelLabel("claude") : model || "…", company: P.company }).split("{name}");
+          return (
+            <>
+              {a}
+              <b>{P.name}</b>
+              {b}
+            </>
+          );
+        })()}
       </p>
       {provider !== "claude" && models && models.length > 0 && (
         <label className="ai-model">
-          Model
+          {t("Model")}
           <select
             value={model}
             onChange={(e) => {
@@ -181,7 +191,7 @@ export function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: 
             {[...new Set([model, ...models].filter(Boolean))].map((m) => (
               <option key={m} value={m}>
                 {m}
-                {m === models[0] ? " (recomanat)" : ""}
+                {m === models[0] ? ` (${t("recomanat")})` : ""}
               </option>
             ))}
           </select>
@@ -189,11 +199,11 @@ export function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: 
       )}
       <p className="hint">
         <button className="linkbtn" aria-expanded={open} onClick={() => setOpen(!open)}>
-          Canvia de servei
+          {t("Canvia de servei")}
         </button>
         {" · "}
         <button className="linkbtn" onClick={onDisconnect}>
-          Desconnecta {P.name}
+          {t("Desconnecta {name}", { name: P.name })}
         </button>
       </p>
       {open && <ProviderPicker value={provider} onChange={(p) => (onProvider(p), setOpen(false))} />}
@@ -203,7 +213,7 @@ export function ServiceFoot({ provider, onProvider, onDisconnect }: { provider: 
 
 function ProviderPicker({ value, onChange }: { value: Provider; onChange: (p: Provider) => void }) {
   return (
-    <div className="seg sm ai-prov" role="radiogroup" aria-label="Servei d'IA">
+    <div className="seg sm ai-prov" role="radiogroup" aria-label={t("Servei d'IA")}>
       {(Object.keys(PROVIDERS) as Provider[]).map((p) => (
         <button key={p} type="button" role="radio" aria-checked={value === p} className={value === p ? "on" : ""} onClick={() => onChange(p)}>
           {PROVIDERS[p].name}
@@ -226,7 +236,7 @@ export function Connect({ provider, onProvider, onDone }: { provider: Provider; 
         const k = key.trim();
         const other = keyLooksLike(k);
         if (other && other !== provider) {
-          setErr(`Aquesta clau sembla de ${PROVIDERS[other].name}, no de ${P.name}. Tria ${PROVIDERS[other].name} a dalt o enganxa una clau de ${P.name}.`);
+          setErr(t("Aquesta clau sembla de {other}, no de {name}. Tria {other} a dalt o enganxa una clau de {name}.", { other: PROVIDERS[other].name, name: P.name }));
           return;
         }
         setErr(null);
@@ -237,7 +247,7 @@ export function Connect({ provider, onProvider, onDone }: { provider: Provider; 
           const bad = await verifyKey(provider);
           if (bad && bad.kind === "auth") {
             await api.aiKeySet("", provider);
-            setErr(`${P.name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.`);
+            setErr(t("{name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.", { name: P.name }));
             return;
           }
           if (bad && bad.kind === "net") setErr(null);
@@ -251,8 +261,8 @@ export function Connect({ provider, onProvider, onDone }: { provider: Provider; 
       }}
     >
       <Icon name="sparkle" />
-      <h3>Connecta la IA</h3>
-      <p>La IA revisa l'ortografia i la gramàtica en l'idioma del text, t'ajuda a redactar i et proposa un disseny per al document. Funciona amb Claude, ChatGPT o Gemini, amb una clau de l'API teva.</p>
+      <h3>{t("Connecta la IA")}</h3>
+      <p>{t("La IA revisa l'ortografia i la gramàtica en l'idioma del text, t'ajuda a redactar i et proposa un disseny per al document. Funciona amb Claude, ChatGPT o Gemini, amb una clau de l'API teva.")}</p>
       <ProviderPicker
         value={provider}
         onChange={(p) => {
@@ -262,18 +272,25 @@ export function Connect({ provider, onProvider, onDone }: { provider: Provider; 
       />
       <ol>
         <li>
-          Crea una clau de {P.name} a{" "}
-          <button type="button" className="linkbtn" onClick={() => void openUrl(P.keyUrl)}>
-            {P.keyUrlLabel}
-          </button>
-          .
+          {(() => {
+            const [a, b] = t("Crea una clau de {name} a {link}.", { name: P.name }).split("{link}");
+            return (
+              <>
+                {a}
+                <button type="button" className="linkbtn" onClick={() => void openUrl(P.keyUrl)}>
+                  {P.keyUrlLabel}
+                </button>
+                {b}
+              </>
+            );
+          })()}
         </li>
-        <li>Enganxa-la aquí. Es desa al teu ordinador, fora de la biblioteca, i només la fa servir aquest usuari.</li>
+        <li>{t("Enganxa-la aquí. Es desa al teu ordinador, fora de la biblioteca, i només la fa servir aquest usuari.")}</li>
       </ol>
-      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={P.keyHint} aria-label={`Clau de l'API de ${P.name}`} autoComplete="off" spellCheck={false} />
+      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={t(P.keyHint)} aria-label={t("Clau de l'API de {name}", { name: P.name })} autoComplete="off" spellCheck={false} />
       {err && <span className="hint err">{err}</span>}
       <button className="btn" type="submit" disabled={!key.trim() || checking}>
-        {checking ? "Comprovant la clau…" : "Connecta"}
+        {checking ? t("Comprovant la clau…") : t("Connecta")}
       </button>
     </form>
   );
@@ -312,7 +329,7 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
     const range = scopeRange(editor, scope);
     const { text } = textWithMap(editor.state.doc, range.from, range.to);
     if (!text.trim()) {
-      setError("No hi ha text per revisar aquí.");
+      setError(t("No hi ha text per revisar aquí."));
       return;
     }
     const r = await run(async () => {
@@ -356,11 +373,11 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
   return (
     <div className="aisec">
       {fixed === "choose" && (
-        <div className="seg sm" role="radiogroup" aria-label="Amb què es revisa">
+        <div className="seg sm" role="radiogroup" aria-label={t("Amb què es revisa")}>
           {(
             [
-              ["ai", "Amb la IA"],
-              ["lt", "Amb LanguageTool (gratuït)"],
+              ["ai", t("Amb la IA")],
+              ["lt", t("Amb LanguageTool (gratuït)")],
             ] as const
           ).map(([k, l]) => (
             <button
@@ -385,7 +402,7 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
       )}
       <div className="airow">
         <label className="field-l" htmlFor="aiLang">
-          Idioma
+          {t("Idioma")}
         </label>
         <select
           id="aiLang"
@@ -397,17 +414,17 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
         >
           {(Object.keys(AI_LANGS) as AiLang[]).map((l) => (
             <option key={l} value={l}>
-              {AI_LANGS[l]}
+              {t(AI_LANGS[l])}
             </option>
           ))}
         </select>
       </div>
-      <div className="seg sm" role="radiogroup" aria-label="Què vols revisar">
+      <div className="seg sm" role="radiogroup" aria-label={t("Què vols revisar")}>
         {(
           [
-            ["sel", "La selecció"],
-            ["para", "Aquest paràgraf"],
-            ["doc", "Tot"],
+            ["sel", t("La selecció")],
+            ["para", t("Aquest paràgraf")],
+            ["doc", t("Tot")],
           ] as const
         ).map(([s, l]) => (
           <button key={s} role="radio" aria-checked={scope === s} className={scope === s ? "on" : ""} disabled={s === "sel" && editor.state.selection.empty} onClick={() => setScope(s)}>
@@ -416,16 +433,16 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
         ))}
       </div>
       <label className="chk">
-        <input type="checkbox" checked={style} onChange={(e) => setStyle(e.target.checked)} /> Suggereix també millores d'estil
+        <input type="checkbox" checked={style} onChange={(e) => setStyle(e.target.checked)} /> {t("Suggereix també millores d'estil")}
       </label>
       <button className="btn aigo" disabled={busy} onClick={() => void go()}>
-        <Icon name="sparkle" /> {busy ? "Revisant…" : "Revisa"}
+        <Icon name="sparkle" /> {busy ? t("Revisant…") : t("Revisa")}
       </button>
       {error && <p className="hint err">{error}</p>}
       {result && !busy && (
         <div className="aires">
           <p className="hint">
-            {result.edits.length ? `${result.edits.length} ${result.edits.length === 1 ? "canvi proposat" : "canvis proposats"} · ${result.language}` : `Cap error trobat · ${result.language}`}
+            {result.edits.length === 1 ? t("1 canvi proposat · {lang}", { lang: result.language }) : result.edits.length ? t("{n} canvis proposats · {lang}", { n: result.edits.length, lang: result.language }) : t("Cap error trobat · {lang}", { lang: result.language })}
           </p>
           {open > 1 && (
             <button
@@ -434,7 +451,7 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
                 result.edits.forEach((e, k) => e.state === "open" && apply(k));
               }}
             >
-              Accepta'ls tots ({open})
+              {t("Accepta'ls tots ({n})", { n: open })}
             </button>
           )}
           {result.edits.map((e, k) => (
@@ -447,14 +464,14 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
               {e.state === "open" ? (
                 <div className="aiacts">
                   <button className="btn" onClick={() => apply(k)}>
-                    Accepta
+                    {t("Accepta")}
                   </button>
                   <button className="btn ghost" onClick={() => setResult({ ...result, edits: result.edits.map((x, i) => (i === k ? { ...x, state: "skip" } : x)) })}>
-                    Descarta
+                    {t("Descarta")}
                   </button>
                 </div>
               ) : (
-                <span className="hint">{e.state === "done" ? "Acceptat" : "Descartat"}</span>
+                <span className="hint">{e.state === "done" ? t("Acceptat") : t("Descartat")}</span>
               )}
             </div>
           ))}
@@ -480,7 +497,7 @@ function Write({ editor }: { editor: TEditor }) {
     const range = action === "continue" && sel.empty ? scopeRange(editor, "para") : scopeRange(editor, "sel");
     const text = editor.state.doc.textBetween(range.from, range.to, "\n\n", " ");
     if (!text.trim() && action !== "custom") {
-      setError("Selecciona un tros de text, o posa el cursor en un paràgraf.");
+      setError(t("Selecciona un tros de text, o posa el cursor en un paràgraf."));
       return;
     }
     ctrl.current?.abort();
@@ -488,7 +505,7 @@ function Write({ editor }: { editor: TEditor }) {
     setOut({ text: "", done: false, action, range });
     const context = editor.getText().slice(0, 60000);
     const r = await run(() =>
-      writeText({ action, text, context, instruction, targetLang: to, signal: ctrl.current!.signal, onText: (t) => setOut((o) => (o ? { ...o, text: t } : o)) }),
+      writeText({ action, text, context, instruction, targetLang: to, signal: ctrl.current!.signal, onText: (txt) => setOut((o) => (o ? { ...o, text: txt } : o)) }),
     );
     setOut((o) => (o && r != null ? { ...o, text: r, done: true } : o && { ...o, done: true }));
   };
@@ -515,21 +532,23 @@ function Write({ editor }: { editor: TEditor }) {
 
   return (
     <div className="aisec">
-      <p className="hint">{sel.empty ? "Selecciona el text que vols treballar. «Continua» escriu a partir del paràgraf on hi ha el cursor." : `Treballaràs amb ${editor.state.doc.textBetween(sel.from, sel.to, " ").split(/\s+/).filter(Boolean).length} paraules seleccionades.`}</p>
+      <p className="hint">{sel.empty ? t("Selecciona el text que vols treballar. «Continua» escriu a partir del paràgraf on hi ha el cursor.") : t("Treballaràs amb {n} paraules seleccionades.", { n: editor.state.doc.textBetween(sel.from, sel.to, " ").split(/\s+/).filter(Boolean).length })}</p>
       <div className="aigrid">
         {WRITE_ACTIONS.filter(([a]) => a !== "translate").map(([a, l]) => (
           <button key={a} className="btn ghost" disabled={busy || (sel.empty && a !== "continue")} onClick={() => void go(a)}>
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>
       <div className="airow">
         <button className="btn ghost" disabled={busy || sel.empty} onClick={() => void go("translate")}>
-          Tradueix a
+          {t("Tradueix a")}
         </button>
-        <select value={to} onChange={(e) => setTo(e.target.value)} aria-label="Idioma de la traducció">
+        <select value={to} onChange={(e) => setTo(e.target.value)} aria-label={t("Idioma de la traducció")}>
           {LANGS_TO.map((l) => (
-            <option key={l}>{l}</option>
+            <option key={l} value={l}>
+              {t(l)}
+            </option>
           ))}
         </select>
       </div>
@@ -540,35 +559,35 @@ function Write({ editor }: { editor: TEditor }) {
           if (instruction.trim()) void go("custom");
         }}
       >
-        <textarea rows={2} value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="O demana-li el que vulguis: «fes-ne una llista», «escriu una introducció sobre…»" aria-label="Demana-li a la IA" />
+        <textarea rows={2} value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder={t("O demana-li el que vulguis: «fes-ne una llista», «escriu una introducció sobre…»")} aria-label={t("Demana-li a la IA")} />
         <button className="btn" type="submit" disabled={busy || !instruction.trim()}>
-          <Icon name="sparkle" /> Demana
+          <Icon name="sparkle" /> {t("Demana")}
         </button>
       </form>
       {error && <p className="hint err">{error}</p>}
       {out && (
         <div className="aiout">
           <div className="aiout-text" aria-live="polite">
-            {out.text || <span className="hint">Escrivint…</span>}
+            {out.text || <span className="hint">{t("Escrivint…")}</span>}
           </div>
           {out.done && out.text ? (
             <div className="aiacts">
               {out.action !== "continue" && !editor.state.selection.empty && (
                 <button className="btn" onClick={() => place("replace")}>
-                  Substitueix
+                  {t("Substitueix")}
                 </button>
               )}
               <button className={out.action === "continue" || editor.state.selection.empty ? "btn" : "btn ghost"} onClick={() => place("below")}>
-                Insereix a sota
+                {t("Insereix a sota")}
               </button>
               <button className="btn ghost" onClick={() => setOut(null)}>
-                Descarta
+                {t("Descarta")}
               </button>
             </div>
           ) : (
             !out.done && (
               <button className="linkbtn" onClick={() => ctrl.current?.abort()}>
-                Atura
+                {t("Atura")}
               </button>
             )
           )}
@@ -593,10 +612,10 @@ function Design({ editor, cfg, onPage, title }: { editor: TEditor; cfg: PageCfg;
   };
   return (
     <div className="aisec">
-      <p className="hint">La IA llegeix el títol, els apartats i un tros del text, i tria tipografies, mides, colors, marges, capçalera i peu.</p>
-      <textarea rows={2} value={wish} onChange={(e) => setWish(e.target.value)} placeholder="Opcional: «sobri i elegant», «per a nens», «com un informe d'empresa»…" aria-label="Com vols el disseny" />
+      <p className="hint">{t("La IA llegeix el títol, els apartats i un tros del text, i tria tipografies, mides, colors, marges, capçalera i peu.")}</p>
+      <textarea rows={2} value={wish} onChange={(e) => setWish(e.target.value)} placeholder={t("Opcional: «sobri i elegant», «per a nens», «com un informe d'empresa»…")} aria-label={t("Com vols el disseny")} />
       <button className="btn aigo" disabled={busy} onClick={() => void go()}>
-        <Icon name="sparkle" /> {busy ? "Dissenyant…" : prop ? "Proposa'n un altre" : "Proposa un disseny"}
+        <Icon name="sparkle" /> {busy ? t("Dissenyant…") : prop ? t("Proposa'n un altre") : t("Proposa un disseny")}
       </button>
       {error && <p className="hint err">{error}</p>}
       {prop && !busy && (
@@ -604,16 +623,16 @@ function Design({ editor, cfg, onPage, title }: { editor: TEditor; cfg: PageCfg;
           <p>{prop.explanation}</p>
           <ul>
             <li>
-              Text: {prop.cfg.font}, {String(prop.cfg.pt).replace(".", ",")} pt, interlineat {String(prop.cfg.lh).replace(".", ",")} <span className="sw" style={{ background: prop.cfg.color }} />
+              {t("Text: {font}, {pt} pt, interlineat {lh}", { font: prop.cfg.font, pt: String(prop.cfg.pt).replace(".", ","), lh: String(prop.cfg.lh).replace(".", ",") })} <span className="sw" style={{ background: prop.cfg.color }} />
             </li>
             <li>
-              Títols: {prop.cfg.hfont} <span className="sw" style={{ background: prop.cfg.hcolor }} />
-              {prop.cfg.hnum ? ", numerats" : ""}
+              {t("Títols: {font}", { font: prop.cfg.hfont })} <span className="sw" style={{ background: prop.cfg.hcolor }} />
+              {prop.cfg.hnum ? t(", numerats") : ""}
             </li>
             <li>
-              Marges: {prop.cfg.m.t} · {prop.cfg.m.r} · {prop.cfg.m.b} · {prop.cfg.m.l} mm
+              {t("Marges: {top} · {right} · {bottom} · {left} mm", { top: prop.cfg.m.t, right: prop.cfg.m.r, bottom: prop.cfg.m.b, left: prop.cfg.m.l })}
             </li>
-            <li>Capçalera: {prop.cfg.header || "cap"} · Peu: {prop.cfg.footer || "cap"}</li>
+            <li>{t("Capçalera: {h} · Peu: {f}", { h: prop.cfg.header || t("cap"), f: prop.cfg.footer || t("cap") })}</li>
           </ul>
           <div className="aiacts">
             <button
@@ -622,13 +641,13 @@ function Design({ editor, cfg, onPage, title }: { editor: TEditor; cfg: PageCfg;
                 const before = cfg;
                 onPage(prop.cfg);
                 setView("page");
-                showToast("Disseny aplicat", "Desfés", () => onPage(before));
+                showToast(t("Disseny aplicat"), t("Desfés"), () => onPage(before));
               }}
             >
-              Aplica
+              {t("Aplica")}
             </button>
             <button className="btn ghost" onClick={() => setProp(null)}>
-              Descarta
+              {t("Descarta")}
             </button>
           </div>
         </div>

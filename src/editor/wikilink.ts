@@ -5,6 +5,7 @@
 import { InputRule, Node, mergeAttributes, type Editor, type MarkdownToken } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { t } from "../i18n";
 
 type Resolver = (target: string) => string | null;
 let resolver: Resolver | null = null;
@@ -22,7 +23,7 @@ function decos(doc: import("@tiptap/pm/model").Node) {
   doc.descendants((n, pos) => {
     if (n.type.name !== "wikiLink") return;
     const to = resolver!(String(n.attrs.target));
-    out.push(Decoration.node(pos, pos + n.nodeSize, to ? { title: `Obre «${n.attrs.target}»` } : { class: "missing", title: `«${n.attrs.target}» encara no existeix. Fes-hi clic per crear-lo.` }));
+    out.push(Decoration.node(pos, pos + n.nodeSize, to ? { title: t("Obre «{name}»", { name: n.attrs.target }) } : { class: "missing", title: t("«{name}» encara no existeix. Fes-hi clic per crear-lo.", { name: n.attrs.target }) }));
   });
   return DecorationSet.create(doc, out);
 }

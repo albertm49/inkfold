@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { t } from "../i18n";
 
 export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx" | "pptx"; children: TreeNode[] };
 export type NoteFile = { path: string; content: string; modified: number };
@@ -36,7 +37,7 @@ export const api = {
     return typeof r === "string" ? r : null;
   },
   pickImage: async () => {
-    const r = await open({ multiple: false, title: "Tria una imatge", filters: [{ name: "Imatges", extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif"] }] });
+    const r = await open({ multiple: false, title: t("Tria una imatge"), filters: [{ name: t("Imatges"), extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif"] }] });
     return typeof r === "string" ? r : null;
   },
   /** Copia una imatge al costat del document (carpeta `adjunts/`) i torna la ruta per al Markdown. */
@@ -63,16 +64,16 @@ export const api = {
   readDocx: (path: string) => invoke<string>("read_docx", { path }),
   readExternalDocx: (path: string) => invoke<string>("read_external_docx", { path }),
   pickDocx: async () => {
-    const r = await open({ multiple: false, title: "Tria un document de Word", filters: [{ name: "Documents de Word", extensions: ["docx"] }] });
+    const r = await open({ multiple: false, title: t("Tria un document de Word"), filters: [{ name: t("Documents de Word"), extensions: ["docx"] }] });
     return typeof r === "string" ? r : null;
   },
   /** Diàleg «Obre un document»: Markdown, Word o text. */
   pickDocument: async () => {
     const r = await open({
       multiple: false,
-      title: "Obre un document",
+      title: t("Obre un document"),
       filters: [
-        { name: "Documents (Markdown, Word, PowerPoint, text)", extensions: ["md", "markdown", "docx", "pptx", "txt"] },
+        { name: t("Documents (Markdown, Word, PowerPoint, text)"), extensions: ["md", "markdown", "docx", "pptx", "txt"] },
         { name: "Markdown", extensions: ["md", "markdown"] },
         { name: "Word", extensions: ["docx"] },
         { name: "PowerPoint", extensions: ["pptx"] },
@@ -94,4 +95,5 @@ export const api = {
     listen<string[]>("vault-changed", (e) => cb(e.payload)),
 };
 
-export const errMsg = (e: unknown) => (typeof e === "string" ? e : e instanceof Error ? e.message : "Error desconegut");
+/** Missatge d'error per mostrar. Els errors del backend (Rust) arriben en català i es tradueixen aquí. */
+export const errMsg = (e: unknown) => (typeof e === "string" ? t(e) : e instanceof Error ? t(e.message) : t("Error desconegut"));

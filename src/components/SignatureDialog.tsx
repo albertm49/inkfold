@@ -2,6 +2,7 @@
 // No té validesa legal (això serà la signatura digital amb certificat, a la Fase 5), i ho diu.
 import { useEffect, useRef, useState } from "react";
 import { api, errMsg, type SavedSignature } from "../lib/api";
+import { t } from "../i18n";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -55,7 +56,7 @@ function toPng(dataUrl: string): Promise<string> {
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       res(c.toDataURL("image/png").split(",")[1]);
     };
-    img.onerror = () => rej(new Error("No s'ha pogut llegir la imatge"));
+    img.onerror = () => rej(new Error(t("No s'ha pogut llegir la imatge")));
     img.src = dataUrl;
   });
 }
@@ -92,7 +93,7 @@ function DrawPad({ onChange }: { onChange: (has: boolean) => void }) {
         ref={ref}
         className="sigpad"
         data-sigpad
-        aria-label="Espai per dibuixar la signatura"
+        aria-label={t("Espai per dibuixar la signatura")}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           last.current = { ...pt(e), w: 2.2 };
@@ -123,9 +124,9 @@ function DrawPad({ onChange }: { onChange: (has: boolean) => void }) {
         onPointerCancel={() => (last.current = null)}
       />
       <div className="sigpad-line" aria-hidden="true" />
-      {!has && <span className="sigpad-hint">Signa aquí amb el ratolí o el trackpad</span>}
+      {!has && <span className="sigpad-hint">{t("Signa aquí amb el ratolí o el trackpad")}</span>}
       <button type="button" className="btn ghost sm" onClick={clear} disabled={!has}>
-        Esborra
+        {t("Esborra|dibuix")}
       </button>
     </div>
   );
@@ -159,7 +160,7 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
   const fileInput = useRef<HTMLInputElement>(null);
   const onFile = (f: File | undefined) => {
     if (!f) return;
-    if (!/^image\//.test(f.type)) return showToast("Això no és una imatge", undefined, undefined, true);
+    if (!/^image\//.test(f.type)) return showToast(t("Això no és una imatge"), undefined, undefined, true);
     const r = new FileReader();
     r.onload = () => {
       setUpload(String(r.result));
@@ -177,7 +178,7 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
       if (tab === "draw") {
         const c = box.current?.querySelector<HTMLCanvasElement>("canvas[data-sigpad]");
         png = c ? trimmed(c) : null;
-        if (!png) return showToast("Dibuixa la signatura abans de continuar");
+        if (!png) return showToast(t("Dibuixa la signatura abans de continuar"));
       } else if (tab === "upload") {
         if (upload && upload === initial?.data) png = null; // la mateixa imatge: no cal tornar-la a desar
         else if (upload) png = await toPng(upload);
@@ -186,30 +187,30 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
       }
       onDone({ png, src: png ? null : (initial?.src ?? null), name: name.trim(), role: role.trim(), place: place.trim(), date, save: keep && tab !== "saved" && !!png });
     } catch (e) {
-      showToast(`No s'ha pogut preparar la signatura: ${errMsg(e)}`, undefined, undefined, true);
+      showToast(t("No s'ha pogut preparar la signatura: {err}", { err: errMsg(e) }), undefined, undefined, true);
     } finally {
       setBusy(false);
     }
   };
 
   const tabs: [Tab, string][] = [
-    ["draw", "Dibuixa-la"],
-    ["upload", "Des d'una imatge"],
-    ["saved", `Desades${saved?.length ? ` (${saved.length})` : ""}`],
+    ["draw", t("Dibuixa-la")],
+    ["upload", t("Des d'una imatge")],
+    ["saved", `${t("Desades")}${saved?.length ? ` (${saved.length})` : ""}`],
   ];
 
   return (
     <Dialog className="modal sigdlg" labelledBy="sigTitle" onClose={onClose}>
       <div ref={box}>
-        <button className="xbtn" title="Tanca" aria-label="Tanca" onClick={onClose}>
+        <button className="xbtn" title={t("Tanca")} aria-label={t("Tanca")} onClick={onClose}>
           <Icon name="x" />
         </button>
-        <h2 id="sigTitle">{initial ? "Edita la signatura" : "Afegeix una signatura"}</h2>
-        <p className="muted">És una signatura visual, com una signatura escanejada: no té validesa legal com la signatura digital amb certificat.</p>
+        <h2 id="sigTitle">{initial ? t("Edita la signatura") : t("Afegeix una signatura")}</h2>
+        <p className="muted">{t("És una signatura visual, com una signatura escanejada: no té validesa legal com la signatura digital amb certificat.")}</p>
 
-        <div className="seg sig-tabs" role="tablist" aria-label="Com vols afegir la signatura">
-          {tabs.map(([t, l]) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+        <div className="seg sig-tabs" role="tablist" aria-label={t("Com vols afegir la signatura")}>
+          {tabs.map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
               {l}
             </button>
           ))}
@@ -219,20 +220,20 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
           {tab === "draw" && <DrawPad onChange={setHasDrawing} />}
           {tab === "upload" && (
             <div className="sig-upload">
-              {upload ? <img src={upload} alt="Signatura triada" /> : <span className="hint">Una foto o un escaneig de la signatura, millor amb fons blanc o transparent.</span>}
+              {upload ? <img src={upload} alt={t("Signatura triada")} /> : <span className="hint">{t("Una foto o un escaneig de la signatura, millor amb fons blanc o transparent.")}</span>}
               <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
               <button type="button" className="btn ghost" onClick={() => fileInput.current?.click()}>
-                <Icon name="image" /> {upload ? "Tria'n una altra" : "Tria una imatge"}
+                <Icon name="image" /> {upload ? t("Tria'n una altra") : t("Tria una imatge")}
               </button>
             </div>
           )}
           {tab === "saved" &&
             (saved == null ? (
-              <span className="hint">Carregant…</span>
+              <span className="hint">{t("Carregant…")}</span>
             ) : saved.length === 0 ? (
-              <span className="hint">Encara no n'has desada cap. Quan en dibuixis una, marca «Desa-la per a altres documents».</span>
+              <span className="hint">{t("Encara no n'has desada cap. Quan en dibuixis una, marca «Desa-la per a altres documents».")}</span>
             ) : (
-              <div className="sig-saved" role="radiogroup" aria-label="Signatures desades">
+              <div className="sig-saved" role="radiogroup" aria-label={t("Signatures desades")}>
                 {saved.map((s) => (
                   <div key={s.id} className={`sig-card ${picked?.id === s.id ? "on" : ""}`}>
                     <button
@@ -247,13 +248,13 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
                       }}
                     >
                       <img src={s.data} alt="" />
-                      <span>{s.name || "Sense nom"}</span>
+                      <span>{s.name || t("Sense nom")}</span>
                     </button>
                     <button
                       type="button"
                       className="sig-del"
-                      title="Esborra-la de les desades"
-                      aria-label={`Esborra la signatura de ${s.name || "sense nom"} de les desades`}
+                      title={t("Esborra-la de les desades")}
+                      aria-label={s.name ? t("Esborra la signatura de {name} de les desades", { name: s.name }) : t("Esborra la signatura sense nom de les desades")}
                       onClick={async () => {
                         await api.deleteSignature(s.id);
                         setSaved((l) => (l ?? []).filter((x) => x.id !== s.id));
@@ -270,23 +271,23 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
 
         <div className="sig-fields">
           <label>
-            Nom
+            {t("Nom")}
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Laia Ferrer" />
           </label>
           <label>
             <span>
-              Càrrec <small>(opcional)</small>
+              {t("Càrrec")} <small>{t("(opcional)")}</small>
             </span>
-            <input type="text" value={role} onChange={(e) => setRole(e.target.value)} placeholder="Responsable de projectes" />
+            <input type="text" value={role} onChange={(e) => setRole(e.target.value)} placeholder={t("Responsable de projectes")} />
           </label>
           <label>
             <span>
-              Lloc <small>(opcional)</small>
+              {t("Lloc")} <small>{t("(opcional)")}</small>
             </span>
             <input type="text" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Barcelona" />
           </label>
           <label>
-            Data
+            {t("Data")}
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
@@ -294,17 +295,17 @@ export function SignatureDialog({ initial, onClose, onDone }: { initial: Initial
         <div className="mfoot">
           {tab !== "saved" ? (
             <label className="chk">
-              <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Desa-la per a altres documents
+              <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> {t("Desa-la per a altres documents")}
             </label>
           ) : (
             <span />
           )}
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn ghost" onClick={onClose}>
-              Cancel·la
+              {t("Cancel·la")}
             </button>
             <button className="btn" disabled={!ready || busy} onClick={() => void done()}>
-              {initial ? "Desa els canvis" : "Afegeix-la"}
+              {initial ? t("Desa els canvis") : t("Afegeix-la")}
             </button>
           </div>
         </div>

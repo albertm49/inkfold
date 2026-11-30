@@ -9,6 +9,7 @@ import { resolveAsset } from "../editor/media";
 import { GAP, MM } from "../lib/page";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 type Box = { W: number; H: number };
 
@@ -92,10 +93,10 @@ function FreeNote({ a, box, sheets, editor, autoFocus, onFocused }: { a: FreeBox
   }, [a.text]);
 
   useLayoutEffect(() => {
-    const t = ta.current;
-    if (!t) return;
-    t.style.height = "auto";
-    t.style.height = `${t.scrollHeight}px`;
+    const el = ta.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
   }, [text, a.w, drag?.dw]);
 
   useEffect(() => {
@@ -158,12 +159,12 @@ function FreeNote({ a, box, sheets, editor, autoFocus, onFocused }: { a: FreeBox
       data-free-id={a.id}
     >
       <div className="fb-bar">
-        <button type="button" className="fb-grip" title="Arrossega per moure la nota" aria-label="Mou la nota" onPointerDown={(e) => startDrag(e, "move")}>
+        <button type="button" className="fb-grip" title={t("Arrossega per moure la nota")} aria-label={t("Mou la nota")} onPointerDown={(e) => startDrag(e, "move")}>
           <Icon name="grip" />
         </button>
-        <button type="button" className="fb-del" title="Esborra la nota" aria-label="Esborra la nota" onMouseDown={(e) => e.preventDefault()} onClick={() => {
+        <button type="button" className="fb-del" title={t("Esborra la nota")} aria-label={t("Esborra la nota")} onMouseDown={(e) => e.preventDefault()} onClick={() => {
             updateFree(editor, a.id, null);
-            useStore.getState().showToast("Nota lliure esborrada", "Desfés", () => editor.commands.undo());
+            useStore.getState().showToast(t("Nota lliure esborrada"), t("Desfés"), () => editor.commands.undo());
           }}>
           <Icon name="x" />
         </button>
@@ -174,8 +175,8 @@ function FreeNote({ a, box, sheets, editor, autoFocus, onFocused }: { a: FreeBox
         value={text}
         spellCheck
         lang="ca"
-        placeholder="Escriu aquí"
-        aria-label={`Nota lliure del full ${a.page}`}
+        placeholder={t("Escriu aquí")}
+        aria-label={t("Nota lliure del full {n}", { n: a.page })}
         onFocus={() => (editing.current = true)}
         onChange={(e) => {
           setText(e.target.value);
@@ -190,7 +191,7 @@ function FreeNote({ a, box, sheets, editor, autoFocus, onFocused }: { a: FreeBox
           if (!text.trim()) updateFree(editor, a.id, null);
         }}
       />
-      <span className="fb-size" title="Arrossega per canviar l'amplada" onPointerDown={(e) => startDrag(e, "size")} />
+      <span className="fb-size" title={t("Arrossega per canviar l'amplada")} onPointerDown={(e) => startDrag(e, "size")} />
     </div>
   );
 }
@@ -249,14 +250,14 @@ function FreeImage({
       }}
     >
       <div className="fb-bar">
-        <button type="button" className="fb-grip" title="Arrossega per moure la imatge" aria-label="Mou la imatge" onPointerDown={(e) => startDrag(e, "move")}>
+        <button type="button" className="fb-grip" title={t("Arrossega per moure la imatge")} aria-label={t("Mou la imatge")} onPointerDown={(e) => startDrag(e, "move")}>
           <Icon name="grip" />
         </button>
         <button
           type="button"
           className="fb-back"
-          title="Torna-la al text (on tens el cursor)"
-          aria-label="Torna la imatge al text"
+          title={t("Torna-la al text (on tens el cursor)")}
+          aria-label={t("Torna la imatge al text")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => updateFree(editor, a.id, { toText: (box.contentW ?? box.W) / MM })}
         >
@@ -265,19 +266,19 @@ function FreeImage({
         <button
           type="button"
           className="fb-del"
-          title="Esborra la imatge"
-          aria-label="Esborra la imatge"
+          title={t("Esborra la imatge")}
+          aria-label={t("Esborra la imatge")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             updateFree(editor, a.id, null);
-            useStore.getState().showToast("Imatge esborrada", "Desfés", () => editor.commands.undo());
+            useStore.getState().showToast(t("Imatge esborrada"), t("Desfés"), () => editor.commands.undo());
           }}
         >
           <Icon name="x" />
         </button>
       </div>
-      {missing ? <div className="freeimg-missing">No es troba la imatge: {a.src}</div> : <img src={data ?? undefined} alt={a.alt || ""} draggable={false} />}
-      <span className="fb-size" title="Arrossega per canviar la mida" onPointerDown={(e) => startDrag(e, "size")} />
+      {missing ? <div className="freeimg-missing">{t("No es troba la imatge: {src}", { src: a.src ?? "" })}</div> : <img src={data ?? undefined} alt={a.alt || ""} draggable={false} />}
+      <span className="fb-size" title={t("Arrossega per canviar la mida")} onPointerDown={(e) => startDrag(e, "size")} />
     </div>
   );
 }

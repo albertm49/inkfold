@@ -2,6 +2,7 @@
 // completa a la finestra principal (al projector) i aquesta finestra mostra la diapositiva d'ara, la següent,
 // les notes i el temps. Les dues finestres parlen amb esdeveniments de Tauri.
 import type { DeckCfg, Slide } from "./slides";
+import { t } from "../i18n";
 
 export type SpeakerState = { slides: Slide[]; cfg: DeckCfg; i: number; doc: string; t0: number };
 export const SPEAKER_LABEL = "speaker";
@@ -20,7 +21,7 @@ export async function openSpeakerWindow() {
     await old.setFocus();
     return;
   }
-  const w = new WebviewWindow(SPEAKER_LABEL, { url: "index.html#speaker", title: "Inkfold · Vista de l'orador", width: 1180, height: 760, minWidth: 640, minHeight: 420 });
+  const w = new WebviewWindow(SPEAKER_LABEL, { url: "index.html#speaker", title: `Inkfold · ${t("Vista de l'orador")}`, width: 1180, height: 760, minWidth: 640, minHeight: 420 });
   await new Promise<void>((res, rej) => {
     void w.once("tauri://created", () => res());
     void w.once("tauri://error", (e) => rej(new Error(String(e.payload))));

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { cleanContext, foldName, graphData, linkName } from "../lib/links";
+import { t } from "../i18n";
 import { useStore } from "../store";
 import { Graph } from "./Graph";
 
@@ -41,8 +42,8 @@ export function LinksTab() {
     };
   }, [doc, idx, back]);
 
-  if (!current) return <p className="hint">Obre un document per veure'n les connexions.</p>;
-  if (!idx) return <p className="hint">Llegint els enllaços de la biblioteca…</p>;
+  if (!current) return <p className="hint">{t("Obre un document per veure'n les connexions.")}</p>;
+  if (!idx) return <p className="hint">{t("Llegint els enllaços de la biblioteca…")}</p>;
 
   const open = (p: string) => void useStore.getState().openDoc(p);
   const groups = new Map<string, typeof back>();
@@ -58,7 +59,7 @@ export function LinksTab() {
             nodes={local.nodes}
             links={local.links}
             current={current}
-            label={`Graf local de «${doc?.title ?? ""}»`}
+            label={t("Graf local de «{title}»", { title: doc?.title ?? "" })}
             onOpen={(id, ghost) => {
               if (id === current) return;
               if (ghost) {
@@ -68,27 +69,27 @@ export function LinksTab() {
             }}
           />
         )}
-        <div className="seg sm lt-depth" role="group" aria-label="Distància al graf local">
+        <div className="seg sm lt-depth" role="group" aria-label={t("Distància al graf local")}>
           {[1, 2].map((d) => (
             <button key={d} type="button" className={depth === d ? "on" : ""} aria-pressed={depth === d} onClick={() => setDepth(d)}>
-              {d === 1 ? "Veïns" : "Veïns dels veïns"}
+              {d === 1 ? t("Veïns") : t("Veïns dels veïns")}
             </button>
           ))}
         </div>
       </div>
 
       <h3 className="psec">
-        L'enllacen <span className="cnt">{groups.size}</span>
+        {t("L'enllacen")} <span className="cnt">{groups.size}</span>
       </h3>
       {!groups.size ? (
-        <p className="hint">Cap document no enllaça aquest encara.</p>
+        <p className="hint">{t("Cap document no enllaça aquest encara.")}</p>
       ) : (
         <ul className="lt-list">
           {[...groups].map(([from, es]) => (
             <li key={from}>
               <button type="button" className="lt-doc" onClick={() => open(from)}>
                 {idx.byPath.get(from)?.title ?? from}
-                <small>{from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : "Arrel"}</small>
+                <small>{from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : t("Arrel")}</small>
               </button>
               {es.slice(0, 3).map((e, i) => (
                 <p key={i} className="lt-ctx">
@@ -101,17 +102,17 @@ export function LinksTab() {
       )}
 
       <h3 className="psec">
-        Enllaça <span className="cnt">{outUniq.length}</span>
+        {t("Enllaça")} <span className="cnt">{outUniq.length}</span>
       </h3>
       {!outUniq.length ? (
-        <p className="hint">Aquest document encara no enllaça cap altre. Escriu [[ per fer-ho.</p>
+        <p className="hint">{t("Aquest document encara no enllaça cap altre. Escriu [[ per fer-ho.")}</p>
       ) : (
         <ul className="lt-list compact">
           {outUniq.map((e) => (
             <li key={e.to ?? e.target}>
-              <button type="button" className={`lt-doc ${e.to ? "" : "missing"}`} onClick={() => (e.to ? open(e.to) : void useStore.getState().followLink(e.target))} title={e.to ? undefined : "Encara no existeix: fes-hi clic per crear-lo"}>
+              <button type="button" className={`lt-doc ${e.to ? "" : "missing"}`} onClick={() => (e.to ? open(e.to) : void useStore.getState().followLink(e.target))} title={e.to ? undefined : t("Encara no existeix: fes-hi clic per crear-lo")}>
                 {e.to ? idx.byPath.get(e.to)?.title : linkName(e.target)}
-                {!e.to && <small>Encara no existeix</small>}
+                {!e.to && <small>{t("Encara no existeix")}</small>}
               </button>
             </li>
           ))}
@@ -119,12 +120,12 @@ export function LinksTab() {
       )}
 
       <h3 className="psec">
-        Mencions sense enllaç {mentions && <span className="cnt">{mentions.length}</span>}
+        {t("Mencions sense enllaç")} {mentions && <span className="cnt">{mentions.length}</span>}
       </h3>
       {mentions == null ? (
-        <p className="hint">Buscant…</p>
+        <p className="hint">{t("Buscant…")}</p>
       ) : !mentions.length ? (
-        <p className="hint">Cap altre document no esmenta «{doc?.title}» sense enllaçar-lo.</p>
+        <p className="hint">{t("Cap altre document no esmenta «{title}» sense enllaçar-lo.", { title: doc?.title ?? "" })}</p>
       ) : (
         <ul className="lt-list">
           {mentions.map((m) => (

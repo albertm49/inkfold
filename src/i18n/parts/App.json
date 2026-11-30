@@ -1,20 +1,74 @@
 {
-  "Nota ràpida": { "es": "Nota rápida", "en": "Quick note" },
-  "Enter desa · Esc tanca": { "es": "Intro guarda · Esc cierra", "en": "Enter saves · Esc closes" },
-  "Què tens al cap?": { "es": "¿Qué tienes en mente?", "en": "What's on your mind?" },
-  "Desada a Notes ràpides": { "es": "Guardada en Notas rápidas", "en": "Saved to Quick notes" },
-  "Mostra": { "es": "Mostrar", "en": "Show" },
-  "Mode enfocament · Esc o ⌘. per sortir": { "es": "Modo concentración · Esc o ⌘. para salir", "en": "Focus mode · Esc or ⌘. to exit" },
-  "Desat": { "es": "Guardado", "en": "Saved" },
-  "Biblioteca": { "es": "Biblioteca", "en": "Library" },
-  "Notes ràpides (⌘J)": { "es": "Notas rápidas (⌘J)", "en": "Quick notes (⌘J)" },
-  "Cerca a la carpeta (⌘⇧F)": { "es": "Buscar en la carpeta (⌘⇧F)", "en": "Search the folder (⌘⇧F)" },
-  "Graf de la biblioteca (⌘⇧G)": { "es": "Grafo de la biblioteca (⌘⇧G)", "en": "Library graph (⌘⇧G)" },
-  "Seccions": { "es": "Secciones", "en": "Sections" },
-  "Totes les ordres (⌘K)": { "es": "Todos los comandos (⌘K)", "en": "All commands (⌘K)" },
-  "Totes les ordres": { "es": "Todos los comandos", "en": "All commands" },
-  "Passa al tema clar": { "es": "Cambiar al tema claro", "en": "Switch to light theme" },
-  "Passa al tema fosc": { "es": "Cambiar al tema oscuro", "en": "Switch to dark theme" },
-  "Canvia de biblioteca": { "es": "Cambiar de biblioteca", "en": "Switch library" },
-  "Salta al text": { "es": "Saltar al texto", "en": "Skip to text" }
+ "Nota ràpida": {
+  "es": "Nota rápida",
+  "en": "Quick note"
+ },
+ "Enter desa · Esc tanca": {
+  "es": "Intro guarda · Esc cierra",
+  "en": "Enter saves · Esc closes"
+ },
+ "Què tens al cap?": {
+  "es": "¿Qué tienes en mente?",
+  "en": "What's on your mind?"
+ },
+ "Desada a Notes ràpides": {
+  "es": "Guardada en Notas rápidas",
+  "en": "Saved to Quick notes"
+ },
+ "Mostra": {
+  "es": "Mostrar",
+  "en": "Show"
+ },
+ "Mode enfocament · Esc o ⌘. per sortir": {
+  "es": "Modo concentración · Esc o ⌘. para salir",
+  "en": "Focus mode · Esc or ⌘. to exit"
+ },
+ "Desat": {
+  "es": "Guardado",
+  "en": "Saved"
+ },
+ "Biblioteca": {
+  "es": "Biblioteca",
+  "en": "Library"
+ },
+ "Notes ràpides (⌘J)": {
+  "es": "Notas rápidas (⌘J)",
+  "en": "Quick notes (⌘J)"
+ },
+ "Cerca a la carpeta (⌘⇧F)": {
+  "es": "Buscar en la carpeta (⌘⇧F)",
+  "en": "Search the folder (⌘⇧F)"
+ },
+ "Graf de la biblioteca (⌘⇧G)": {
+  "es": "Grafo de la biblioteca (⌘⇧G)",
+  "en": "Library graph (⌘⇧G)"
+ },
+ "Seccions": {
+  "es": "Secciones",
+  "en": "Sections"
+ },
+ "Totes les ordres (⌘K)": {
+  "es": "Todos los comandos (⌘K)",
+  "en": "All commands (⌘K)"
+ },
+ "Totes les ordres": {
+  "es": "Todos los comandos",
+  "en": "All commands"
+ },
+ "Passa al tema clar": {
+  "es": "Cambiar al tema claro",
+  "en": "Switch to light theme"
+ },
+ "Passa al tema fosc": {
+  "es": "Cambiar al tema oscuro",
+  "en": "Switch to dark theme"
+ },
+ "Canvia de biblioteca": {
+  "es": "Cambiar de biblioteca",
+  "en": "Switch library"
+ },
+ "Salta al text": {
+  "es": "Saltar al texto",
+  "en": "Skip to text"
+ }
 }

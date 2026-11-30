@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GLink, GNode } from "../lib/links";
 import { folderColor } from "../store";
+import { t } from "../i18n";
 
 type P = { x: number; y: number; vx: number; vy: number; fixed: boolean };
 
@@ -305,7 +306,7 @@ export function Graph({
         draw.current();
       }
       const r = canvas.current!.getBoundingClientRect();
-      setTip(n ? { x: e.clientX - r.left, y: e.clientY - r.top, text: n.ghost ? `${n.label} (encara no existeix)` : n.label } : null);
+      setTip(n ? { x: e.clientX - r.left, y: e.clientY - r.top, text: n.ghost ? t("{label} (encara no existeix)", { label: n.label }) : n.label } : null);
       if (canvas.current) canvas.current.style.cursor = n ? "pointer" : "grab";
       return;
     }
@@ -377,13 +378,13 @@ export function Graph({
   const fitted = useRef(false);
   useEffect(() => {
     fitted.current = false;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (!fitted.current) {
         fit();
         fitted.current = true;
       }
     }, 1400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes.length, links.length, size.w, size.h]);
 
@@ -412,18 +413,18 @@ export function Graph({
           {tip.text}
         </div>
       )}
-      <div className="graph-zoom" role="group" aria-label="Zoom del graf">
-        <button type="button" title="Apropa" aria-label="Apropa" onClick={() => zoomBy(1.25)}>
+      <div className="graph-zoom" role="group" aria-label={t("Zoom del graf")}>
+        <button type="button" title={t("Apropa")} aria-label={t("Apropa")} onClick={() => zoomBy(1.25)}>
           +
         </button>
-        <button type="button" title="Allunya" aria-label="Allunya" onClick={() => zoomBy(0.8)}>
+        <button type="button" title={t("Allunya")} aria-label={t("Allunya")} onClick={() => zoomBy(0.8)}>
           −
         </button>
-        <button type="button" title="Ajusta-ho tot a la vista" aria-label="Ajusta-ho tot a la vista" onClick={fit}>
+        <button type="button" title={t("Ajusta-ho tot a la vista")} aria-label={t("Ajusta-ho tot a la vista")} onClick={fit}>
           Ajusta
         </button>
       </div>
-      {!nodes.length && <p className="graph-empty">{compact ? "Aquest document encara no té enllaços. Escriu [[ per enllaçar-ne un." : "Encara no hi ha enllaços entre documents. Escriu [[ en un document per enllaçar-ne un altre."}</p>}
+      {!nodes.length && <p className="graph-empty">{compact ? t("Aquest document encara no té enllaços. Escriu [[ per enllaçar-ne un.") : t("Encara no hi ha enllaços entre documents. Escriu [[ en un document per enllaçar-ne un altre.")}</p>}
     </div>
   );
 }

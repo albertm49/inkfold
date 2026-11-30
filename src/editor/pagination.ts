@@ -4,6 +4,7 @@ import { Extension, type Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { MeasuredBlock } from "../lib/page";
+import { t } from "../i18n";
 
 /** Espai entre fulls. `inline`: dins d'un paràgraf partit (es dibuixa com a salt de línia alt). */
 export type Spacer = { pos: number; height: number; manual: boolean; breakPos: number | null; inline?: boolean; inList?: boolean; row?: boolean };
@@ -75,7 +76,7 @@ export function setSpacers(editor: Editor, spacers: Spacer[], onRemoveBreak: (po
           const mk = document.createElement("div");
           mk.className = "pb-mark";
           mk.innerHTML =
-            '<span>Salt de pàgina manual</span><button type="button" title="Elimina el salt de pàgina" aria-label="Elimina el salt de pàgina"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>';
+            `<span>${t("Salt de pàgina manual")}</span><button type="button" title="${t("Elimina el salt de pàgina")}" aria-label="${t("Elimina el salt de pàgina")}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`;
           const bp = s.breakPos;
           mk.querySelector("button")!.addEventListener("mousedown", (e) => {
             e.preventDefault();

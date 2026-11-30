@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageCfg } from "../lib/page";
+import { t } from "../i18n";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
 
@@ -7,10 +8,10 @@ export type ExportFormat = "pdf" | "docx" | "html" | "md";
 export type ExportOpts = { format: ExportFormat; headers: boolean; draft: boolean };
 
 const FORMATS: [ExportFormat, string, string][] = [
-  ["pdf", "PDF", "Idèntic a la vista de pàgina"],
-  ["docx", "Word", "Per editar-lo amb Word, Pages o Google Docs"],
-  ["html", "HTML", "Una pàgina web autònoma, amb les tipografies"],
-  ["md", "Markdown", "El text tal com és, per a qualsevol editor"],
+  ["pdf", "PDF", t("Idèntic a la vista de pàgina")],
+  ["docx", "Word", t("Per editar-lo amb Word, Pages o Google Docs")],
+  ["html", "HTML", t("Una pàgina web autònoma, amb les tipografies")],
+  ["md", "Markdown", t("El text tal com és, per a qualsevol editor")],
 ];
 
 type Preview = () => Promise<{ root: HTMLElement; pages: number } | null>;
@@ -63,15 +64,15 @@ export function ExportDialog({ cfg, title, preview, onClose, onExport }: { cfg: 
   const paged = o.format !== "md";
   return (
     <Dialog className="modal" labelledBy="expTitle" onClose={onClose}>
-        <button className="xbtn" title="Tanca" aria-label="Tanca" onClick={onClose}>
+        <button className="xbtn" title={t("Tanca")} aria-label={t("Tanca")} onClick={onClose}>
           <Icon name="x" />
         </button>
-        <h2 id="expTitle">Exporta el document</h2>
+        <h2 id="expTitle">{t("Exporta el document")}</h2>
         <p className="muted">
-          {pages == null ? "Calculant les pàgines…" : `${pages} ${pages === 1 ? "pàgina" : "pàgines"}`} · {cfg.size} {cfg.orient === "v" ? "vertical" : "horitzontal"} · {cfg.font} {String(cfg.pt).replace(".", ",")} pt · plantilla {cfg.tpl}
+          {pages == null ? t("Calculant les pàgines…") : pages === 1 ? t("1 pàgina") : t("{n} pàgines", { n: pages })} · {t(cfg.size)} {cfg.orient === "v" ? t("vertical") : t("horitzontal")} · {cfg.font} {String(cfg.pt).replace(".", ",")} pt · {t("plantilla {tpl}", { tpl: t(cfg.tpl) })}
         </p>
         {o.format !== "md" && (pv ? <Thumbs root={pv.root} draft={o.draft} headers={o.headers} /> : <div className="thumbs loading" aria-hidden="true" />)}
-        <div className="fmt-grid" role="radiogroup" aria-label="Format">
+        <div className="fmt-grid" role="radiogroup" aria-label={t("Format")}>
           {FORMATS.map(([f, n, d]) => (
             <button key={f} role="radio" aria-checked={o.format === f} className={`fmt ${o.format === f ? "on" : ""}`} onClick={() => setO({ ...o, format: f })}>
               <b>{n}</b>
@@ -82,23 +83,23 @@ export function ExportDialog({ cfg, title, preview, onClose, onExport }: { cfg: 
         {paged && (
           <div className="exp-opts">
             <label className="chk">
-              <input type="checkbox" checked={o.headers} onChange={(e) => setO({ ...o, headers: e.target.checked })} /> Capçaleres, peus i números de pàgina
+              <input type="checkbox" checked={o.headers} onChange={(e) => setO({ ...o, headers: e.target.checked })} /> {t("Capçaleres, peus i números de pàgina")}
             </label>
             {o.format !== "docx" && (
             <label className="chk">
-              <input type="checkbox" checked={o.draft} onChange={(e) => setO({ ...o, draft: e.target.checked })} /> Marca d'aigua «Esborrany»
+              <input type="checkbox" checked={o.draft} onChange={(e) => setO({ ...o, draft: e.target.checked })} /> {t("Marca d'aigua «Esborrany»")}
             </label>
             )}
           </div>
         )}
         <div className="mfoot">
-          <span className={`muted ${o.format === "pdf" ? "" : "file"}`}>{o.format === "pdf" ? `Al diàleg d'impressió, tria «Desa com a PDF»${cfg.size !== "A4" ? ` i la mida ${cfg.size}` : ""}.` : `${title || "Sense títol"}.${ext}`}</span>
+          <span className={`muted ${o.format === "pdf" ? "" : "file"}`}>{o.format === "pdf" ? (cfg.size !== "A4" ? t("Al diàleg d'impressió, tria «Desa com a PDF» i la mida {size}.", { size: t(cfg.size) }) : t("Al diàleg d'impressió, tria «Desa com a PDF».")) : `${title || t("Sense títol")}.${ext}`}</span>
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn ghost" onClick={onClose}>
-              Cancel·la
+              {t("Cancel·la")}
             </button>
             <button className="btn" autoFocus onClick={() => onExport(o)}>
-              Exporta
+              {t("Exporta")}
             </button>
           </div>
         </div>

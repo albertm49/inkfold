@@ -2,6 +2,7 @@
 import type { Editor as TEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { commentsOf, removeComment } from "../editor/comment";
+import { t } from "../i18n";
 import { useStore } from "../store";
 
 export function CommentsTab({ editor }: { editor: TEditor }) {
@@ -10,8 +11,8 @@ export function CommentsTab({ editor }: { editor: TEditor }) {
   if (!list.length)
     return (
       <div className="ctab-empty">
-        <p>Encara no hi ha cap comentari.</p>
-        <p className="hint">Selecciona un tros de text i fes clic a la icona de comentari de la barra flotant (o prem ⌘⌥M). Els comentaris no surten al PDF ni a l'HTML; a Word, sí, com a comentaris de Word.</p>
+        <p>{t("Encara no hi ha cap comentari.")}</p>
+        <p className="hint">{t("Selecciona un tros de text i fes clic a la icona de comentari de la barra flotant (o prem ⌘⌥M). Els comentaris no surten al PDF ni a l'HTML; a Word, sí, com a comentaris de Word.")}</p>
       </div>
     );
   return (
@@ -26,15 +27,15 @@ export function CommentsTab({ editor }: { editor: TEditor }) {
             }}
           >
             <q>{c.quote.length > 80 ? c.quote.slice(0, 78).trimEnd() + "…" : c.quote}</q>
-            <span>{c.text || <i>Comentari buit</i>}</span>
+            <span>{c.text || <i>{t("Comentari buit")}</i>}</span>
           </button>
           <button
             className="linkbtn"
             onClick={() => {
-              if (removeComment(editor, c.id)) showToast("Comentari resolt", "Desfés", () => editor.commands.undo());
+              if (removeComment(editor, c.id)) showToast(t("Comentari resolt"), t("Desfés"), () => editor.commands.undo());
             }}
           >
-            Resol
+            {t("Resol")}
           </button>
         </div>
       ))}

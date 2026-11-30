@@ -5,6 +5,7 @@
 // mai al PDF ni a l'HTML; a Word, com un comentari de Word.
 import { Mark, type Editor, type MarkdownToken } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { t } from "../i18n";
 
 export const newCommentId = () => "c" + Math.random().toString(36).slice(2, 9);
 
@@ -91,7 +92,7 @@ export const Comment = Mark.create({
     return [{ tag: "span[data-comment]", getAttrs: (el) => ({ id: newCommentId(), text: (el as HTMLElement).dataset.comment ?? "" }) }];
   },
   renderHTML({ mark }) {
-    return ["span", { class: "qcomment", "data-comment": mark.attrs.text, "data-cid": mark.attrs.id, title: mark.attrs.text || "Comentari buit" }, 0];
+    return ["span", { class: "qcomment", "data-comment": mark.attrs.text, "data-cid": mark.attrs.id, title: mark.attrs.text || t("Comentari buit") }, 0];
   },
 
   markdownTokenizer: {

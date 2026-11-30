@@ -1,0 +1,130 @@
+{
+ "Vista de l'orador": {
+  "es": "Vista del orador",
+  "en": "Speaker view"
+ },
+ "No hi ha cap biblioteca oberta": {
+  "es": "No hay ninguna biblioteca abierta",
+  "en": "No library is open"
+ },
+ "Servei d'IA desconegut": {
+  "es": "Servicio de IA desconocido",
+  "en": "Unknown AI service"
+ },
+ "Aquest format d'imatge no es pot fer servir (prova PNG, JPG, GIF, WebP o SVG)": {
+  "es": "Este formato de imagen no se puede usar (prueba PNG, JPG, GIF, WebP o SVG)",
+  "en": "This image format can't be used (try PNG, JPG, GIF, WebP or SVG)"
+ },
+ "Aquest format d'imatge no es pot fer servir": {
+  "es": "Este formato de imagen no se puede usar",
+  "en": "This image format can't be used"
+ },
+ "Data no vàlida": {
+  "es": "Fecha no válida",
+  "en": "Invalid date"
+ },
+ "Document no vàlid": {
+  "es": "Documento no válido",
+  "en": "Invalid document"
+ },
+ "El comptagotes encara no està disponible en aquest sistema": {
+  "es": "El cuentagotas todavía no está disponible en este sistema",
+  "en": "The eyedropper isn't available on this system yet"
+ },
+ "La carpeta de destinació no existeix": {
+  "es": "La carpeta de destino no existe",
+  "en": "The destination folder doesn't exist"
+ },
+ "La carpeta no existeix": {
+  "es": "La carpeta no existe",
+  "en": "The folder doesn't exist"
+ },
+ "La imatge és fora de la biblioteca": {
+  "es": "La imagen está fuera de la biblioteca",
+  "en": "The image is outside the library"
+ },
+ "La imatge és massa gran (més de 30 MB)": {
+  "es": "La imagen es demasiado grande (más de 30 MB)",
+  "en": "The image is too large (over 30 MB)"
+ },
+ "La imatge és massa gran": {
+  "es": "La imagen es demasiado grande",
+  "en": "The image is too large"
+ },
+ "La signatura ha de ser una imatge PNG de menys de 4 MB": {
+  "es": "La firma debe ser una imagen PNG de menos de 4 MB",
+  "en": "The signature must be a PNG image under 4 MB"
+ },
+ "La signatura no és vàlida": {
+  "es": "La firma no es válida",
+  "en": "The signature isn't valid"
+ },
+ "Les dades de la imatge no són vàlides": {
+  "es": "Los datos de la imagen no son válidos",
+  "en": "The image data isn't valid"
+ },
+ "Les dades del fitxer no són vàlides": {
+  "es": "Los datos del archivo no son válidos",
+  "en": "The file data isn't valid"
+ },
+ "No es poden fer servir noms ocults": {
+  "es": "No se pueden usar nombres ocultos",
+  "en": "Hidden names can't be used"
+ },
+ "No es pot moure una carpeta dins d'ella mateixa": {
+  "es": "No se puede mover una carpeta dentro de sí misma",
+  "en": "A folder can't be moved into itself"
+ },
+ "No es pot moure": {
+  "es": "No se puede mover",
+  "en": "Can't be moved"
+ },
+ "No existeix": {
+  "es": "No existe",
+  "en": "Doesn't exist"
+ },
+ "No s'ha trobat la imatge": {
+  "es": "No se ha encontrado la imagen",
+  "en": "Image not found"
+ },
+ "No és una imatge": {
+  "es": "No es una imagen",
+  "en": "Not an image"
+ },
+ "Només es poden llegir documents .docx o .pptx": {
+  "es": "Solo se pueden leer documentos .docx o .pptx",
+  "en": "Only .docx or .pptx documents can be read"
+ },
+ "Només es pot restaurar des de la paperera": {
+  "es": "Solo se puede restaurar desde la papelera",
+  "en": "Can only restore from the trash"
+ },
+ "Ruta d'exportació no vàlida": {
+  "es": "Ruta de exportación no válida",
+  "en": "Invalid export path"
+ },
+ "Ruta d'imatge no vàlida": {
+  "es": "Ruta de imagen no válida",
+  "en": "Invalid image path"
+ },
+ "Ruta no vàlida": {
+  "es": "Ruta no válida",
+  "en": "Invalid path"
+ },
+ "Signatura no vàlida": {
+  "es": "Firma no válida",
+  "en": "Invalid signature"
+ },
+ "Tria un document de Word (.docx) o una presentació de PowerPoint (.pptx)": {
+  "es": "Elige un documento de Word (.docx) o una presentación de PowerPoint (.pptx)",
+  "en": "Choose a Word document (.docx) or a PowerPoint presentation (.pptx)"
+ },
+ "Tria un document de text (.md o .txt)": {
+  "es": "Elige un documento de texto (.md o .txt)",
+  "en": "Choose a text document (.md or .txt)"
+ },
+ "Versió no vàlida": {
+  "es": "Versión no válida",
+  "en": "Invalid version"
+ }
+}

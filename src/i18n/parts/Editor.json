@@ -1,0 +1,610 @@
+{
+ "Escriu, o prem / per inserir un bloc": {
+  "es": "Escribe, o pulsa / para insertar un bloque",
+  "en": "Type, or press / to insert a block"
+ },
+ "Text del document": {
+  "es": "Texto del documento",
+  "en": "Document text"
+ },
+ "He afegit la bibliografia al final del document": {
+  "es": "He añadido la bibliografía al final del documento",
+  "en": "I've added the bibliography at the end of the document"
+ },
+ "No s'ha pogut afegir la imatge: {error}": {
+  "es": "No se ha podido añadir la imagen: {error}",
+  "en": "Couldn't add the image: {error}"
+ },
+ "La signatura s'ha posat al document, però no s'ha pogut desar a la llista": {
+  "es": "La firma se ha puesto en el documento, pero no se ha podido guardar en la lista",
+  "en": "The signature was added to the document, but it couldn't be saved to the list"
+ },
+ "Signatura afegida i desada per a altres documents": {
+  "es": "Firma añadida y guardada para otros documentos",
+  "en": "Signature added and saved for other documents"
+ },
+ "No s'ha pogut afegir la signatura: {error}": {
+  "es": "No se ha podido añadir la firma: {error}",
+  "en": "Couldn't add the signature: {error}"
+ },
+ "La imatge ara és lliure: arrossega-la on vulguis del full": {
+  "es": "La imagen ahora es libre: arrástrala donde quieras de la hoja",
+  "en": "The image is now free: drag it anywhere on the page"
+ },
+ "Desfés": {
+  "es": "Deshacer",
+  "en": "Undo"
+ },
+ "Fes doble clic a qualsevol espai buit del full per escriure-hi": {
+  "es": "Haz doble clic en cualquier espacio vacío de la hoja para escribir en él",
+  "en": "Double-click any empty space on the page to write there"
+ },
+ "Salt de pàgina eliminat": {
+  "es": "Salto de página eliminado",
+  "en": "Page break removed"
+ },
+ "Sense títol": {
+  "es": "Sin título",
+  "en": "Untitled"
+ },
+ "Exporta a Markdown": {
+  "es": "Exportar a Markdown",
+  "en": "Export to Markdown"
+ },
+ "Exportat a Markdown": {
+  "es": "Exportado a Markdown",
+  "en": "Exported to Markdown"
+ },
+ "Exporta a Word": {
+  "es": "Exportar a Word",
+  "en": "Export to Word"
+ },
+ "Document de Word": {
+  "es": "Documento de Word",
+  "en": "Word document"
+ },
+ "Exportat a Word. Si Word et pregunta si vols actualitzar els camps, digues que sí: així l'índex queda amb les pàgines de Word.": {
+  "es": "Exportado a Word. Si Word te pregunta si quieres actualizar los campos, di que sí: así el índice queda con las páginas de Word.",
+  "en": "Exported to Word. If Word asks whether to update the fields, say yes: that way the table of contents gets Word's page numbers."
+ },
+ "No s'ha pogut preparar la vista de pàgina": {
+  "es": "No se ha podido preparar la vista de página",
+  "en": "Couldn't prepare the page view"
+ },
+ "{n} pàgina {size}": {
+  "es": "{n} página {size}",
+  "en": "{n} page {size}"
+ },
+ "{n} pàgines {size}": {
+  "es": "{n} páginas {size}",
+  "en": "{n} pages {size}"
+ },
+ "PDF preparat: {what}. Al diàleg, tria «Desa com a PDF».": {
+  "es": "PDF preparado: {what}. En el diálogo, elige «Guardar como PDF».",
+  "en": "PDF ready: {what}. In the dialog, choose “Save as PDF”."
+ },
+ "Exporta a HTML": {
+  "es": "Exportar a HTML",
+  "en": "Export to HTML"
+ },
+ "Pàgina web": {
+  "es": "Página web",
+  "en": "Web page"
+ },
+ "Exportat a HTML: {what}": {
+  "es": "Exportado a HTML: {what}",
+  "en": "Exported to HTML: {what}"
+ },
+ "No s'ha pogut desar: {error}. Els canvis continuen aquí.": {
+  "es": "No se ha podido guardar: {error}. Los cambios siguen aquí.",
+  "en": "Couldn't save: {error}. Your changes are still here."
+ },
+ "Torna-ho a provar": {
+  "es": "Vuelve a intentarlo",
+  "en": "Try again"
+ },
+ "Aquest document ha canviat fora de Inkfold": {
+  "es": "Este documento ha cambiado fuera de Inkfold",
+  "en": "This document has changed outside Inkfold"
+ },
+ "Recarrega": {
+  "es": "Recargar",
+  "en": "Reload"
+ },
+ "Cap document obert": {
+  "es": "Ningún documento abierto",
+  "en": "No document open"
+ },
+ "Tria'n un a la barra lateral o crea'n un de nou amb ⌘N.": {
+  "es": "Elige uno en la barra lateral o crea uno nuevo con ⌘N.",
+  "en": "Pick one in the sidebar or create a new one with ⌘N."
+ },
+ "Títol del document": {
+  "es": "Título del documento",
+  "en": "Document title"
+ },
+ "Desat al disc": {
+  "es": "Guardado en el disco",
+  "en": "Saved to disk"
+ },
+ "Error en desar": {
+  "es": "Error al guardar",
+  "en": "Error saving"
+ },
+ "Desant…": {
+  "es": "Guardando…",
+  "en": "Saving…"
+ },
+ "Vista": {
+  "es": "Vista",
+  "en": "View"
+ },
+ "Escriptura contínua, sense pàgines": {
+  "es": "Escritura continua, sin páginas",
+  "en": "Continuous writing, no pages"
+ },
+ "Flux": {
+  "es": "Flujo",
+  "en": "Flow"
+ },
+ "Vista de pàgina, tal com sortirà al PDF": {
+  "es": "Vista de página, tal como saldrá en el PDF",
+  "en": "Page view, exactly as it will look in the PDF"
+ },
+ "Pàgina": {
+  "es": "Página",
+  "en": "Page"
+ },
+ "Exporta a PDF, HTML o Markdown (⌘P)": {
+  "es": "Exportar a PDF, HTML o Markdown (⌘P)",
+  "en": "Export to PDF, HTML or Markdown (⌘P)"
+ },
+ "Exporta": {
+  "es": "Exportar",
+  "en": "Export"
+ },
+ "Panell de format i pàgina (⌘⌥I)": {
+  "es": "Panel de formato y página (⌘⌥I)",
+  "en": "Format and page panel (⌘⌥I)"
+ },
+ "Panell de format i pàgina": {
+  "es": "Panel de formato y página",
+  "en": "Format and page panel"
+ },
+ "Més opcions": {
+  "es": "Más opciones",
+  "en": "More options"
+ },
+ "{n} paraula": {
+  "es": "{n} palabra",
+  "en": "{n} word"
+ },
+ "{n} paraules": {
+  "es": "{n} palabras",
+  "en": "{n} words"
+ },
+ "{n} min de lectura": {
+  "es": "{n} min de lectura",
+  "en": "{n} min read"
+ },
+ "{n} pàgina": {
+  "es": "{n} página",
+  "en": "{n} page"
+ },
+ "{n} pàgines": {
+  "es": "{n} páginas",
+  "en": "{n} pages"
+ },
+ "Surt del mode enfocament": {
+  "es": "Salir del modo concentración",
+  "en": "Exit focus mode"
+ },
+ "Mode enfocament": {
+  "es": "Modo concentración",
+  "en": "Focus mode"
+ },
+ "Dreceres de teclat": {
+  "es": "Atajos de teclado",
+  "en": "Keyboard shortcuts"
+ },
+ "Fes clic per editar la capçalera": {
+  "es": "Haz clic para editar el encabezado",
+  "en": "Click to edit the header"
+ },
+ "Afegeix una capçalera": {
+  "es": "Añade un encabezado",
+  "en": "Add a header"
+ },
+ "Fes clic per editar el peu de pàgina": {
+  "es": "Haz clic para editar el pie de página",
+  "en": "Click to edit the footer"
+ },
+ "Afegeix un peu de pàgina": {
+  "es": "Añade un pie de página",
+  "en": "Add a footer"
+ },
+ "Estat": {
+  "es": "Estado",
+  "en": "Status"
+ },
+ "Clic per canviar": {
+  "es": "Clic para cambiar",
+  "en": "Click to change"
+ },
+ "Estat: {status}. Clic per canviar": {
+  "es": "Estado: {status}. Clic para cambiar",
+  "en": "Status: {status}. Click to change"
+ },
+ "Etiquetes": {
+  "es": "Etiquetas",
+  "en": "Tags"
+ },
+ "Treu #{tag}": {
+  "es": "Quitar #{tag}",
+  "en": "Remove #{tag}"
+ },
+ "Afegeix etiqueta": {
+  "es": "Añadir etiqueta",
+  "en": "Add tag"
+ },
+ "etiqueta": {
+  "es": "etiqueta",
+  "en": "tag"
+ },
+ "Carpeta": {
+  "es": "Carpeta",
+  "en": "Folder"
+ },
+ "Arrel": {
+  "es": "Raíz",
+  "en": "Root"
+ },
+ "Totes les propietats del document": {
+  "es": "Todas las propiedades del documento",
+  "en": "All document properties"
+ },
+ "{n} propietat més": {
+  "es": "{n} propiedad más",
+  "en": "{n} more property"
+ },
+ "{n} propietats més": {
+  "es": "{n} propiedades más",
+  "en": "{n} more properties"
+ },
+ "Propietats": {
+  "es": "Propiedades",
+  "en": "Properties"
+ },
+ "Documents que enllacen aquest": {
+  "es": "Documentos que enlazan a este",
+  "en": "Documents linking here"
+ },
+ "{n} enllaç cap aquí": {
+  "es": "{n} enlace hacia aquí",
+  "en": "{n} link here"
+ },
+ "{n} enllaços cap aquí": {
+  "es": "{n} enlaces hacia aquí",
+  "en": "{n} links here"
+ },
+ "Zoom": {
+  "es": "Zoom",
+  "en": "Zoom"
+ },
+ "Allunya": {
+  "es": "Alejar",
+  "en": "Zoom out"
+ },
+ "Apropa": {
+  "es": "Acercar",
+  "en": "Zoom in"
+ },
+ "Ajusta a l'amplada": {
+  "es": "Ajustar al ancho",
+  "en": "Fit to width"
+ },
+ "Ajusta": {
+  "es": "Ajustar",
+  "en": "Fit"
+ },
+ "Abans de restaurar": {
+  "es": "Antes de restaurar",
+  "en": "Before restoring"
+ },
+ "Versió restaurada. L'estat d'abans s'ha desat com a «{label}».": {
+  "es": "Versión restaurada. El estado anterior se ha guardado como «{label}».",
+  "en": "Version restored. The previous state was saved as “{label}”."
+ },
+ "Color i ressaltat del text": {
+  "es": "Color y resaltado del texto",
+  "en": "Text colour and highlight"
+ },
+ "Fet": {
+  "es": "Hecho",
+  "en": "Done"
+ },
+ "Format del text seleccionat": {
+  "es": "Formato del texto seleccionado",
+  "en": "Selected text formatting"
+ },
+ "Negreta ⌘B": {
+  "es": "Negrita ⌘B",
+  "en": "Bold ⌘B"
+ },
+ "Cursiva ⌘I": {
+  "es": "Cursiva ⌘I",
+  "en": "Italic ⌘I"
+ },
+ "Ratllat": {
+  "es": "Tachado",
+  "en": "Strikethrough"
+ },
+ "Codi": {
+  "es": "Código",
+  "en": "Code"
+ },
+ "Color del text i ressaltat": {
+  "es": "Color del texto y resaltado",
+  "en": "Text colour and highlight"
+ },
+ "{label} (columna)": {
+  "es": "{label} (columna)",
+  "en": "{label} (column)"
+ },
+ "Enllaç web": {
+  "es": "Enlace web",
+  "en": "Web link"
+ },
+ "Comenta (⌘⌥M)": {
+  "es": "Comentar (⌘⌥M)",
+  "en": "Comment (⌘⌥M)"
+ },
+ "Comenta el text seleccionat": {
+  "es": "Comentar el texto seleccionado",
+  "en": "Comment on the selected text"
+ },
+ "IA: millora, reescriu o revisa": {
+  "es": "IA: mejora, reescribe o revisa",
+  "en": "AI: improve, rewrite or proofread"
+ },
+ "Treballa el text seleccionat amb la IA": {
+  "es": "Trabaja el texto seleccionado con la IA",
+  "en": "Work on the selected text with AI"
+ },
+ "https://… (buit per treure l'enllaç)": {
+  "es": "https://… (vacío para quitar el enlace)",
+  "en": "https://… (empty to remove the link)"
+ },
+ "Accions de la taula": {
+  "es": "Acciones de la tabla",
+  "en": "Table actions"
+ },
+ "Fila a sobre": {
+  "es": "Fila encima",
+  "en": "Row above"
+ },
+ "Fila a sota": {
+  "es": "Fila debajo",
+  "en": "Row below"
+ },
+ "Columna a l'esquerra": {
+  "es": "Columna a la izquierda",
+  "en": "Column to the left"
+ },
+ "Columna a la dreta": {
+  "es": "Columna a la derecha",
+  "en": "Column to the right"
+ },
+ "Treu la fila": {
+  "es": "Quitar la fila",
+  "en": "Remove row"
+ },
+ "Treu la columna": {
+  "es": "Quitar la columna",
+  "en": "Remove column"
+ },
+ "Elimina la taula": {
+  "es": "Eliminar la tabla",
+  "en": "Delete table"
+ },
+ "Text alternatiu de la imatge": {
+  "es": "Texto alternativo de la imagen",
+  "en": "Image alt text"
+ },
+ "Què hi surt? (per a qui no la pot veure)": {
+  "es": "¿Qué aparece? (para quien no puede verla)",
+  "en": "What does it show? (for people who can't see it)"
+ },
+ "Accions de la imatge": {
+  "es": "Acciones de la imagen",
+  "en": "Image actions"
+ },
+ "Accions de la signatura": {
+  "es": "Acciones de la firma",
+  "en": "Signature actions"
+ },
+ "Text al voltant: la imatge queda a un costat i el text l'envolta": {
+  "es": "Texto alrededor: la imagen queda a un lado y el texto la rodea",
+  "en": "Wrap text: the image sits to one side and the text flows around it"
+ },
+ "Text al voltant": {
+  "es": "Texto alrededor",
+  "en": "Wrap text"
+ },
+ "Imatge lliure: posa-la on vulguis del full, davant del text": {
+  "es": "Imagen libre: ponla donde quieras de la hoja, delante del texto",
+  "en": "Free image: place it anywhere on the page, in front of the text"
+ },
+ "Imatge lliure al full": {
+  "es": "Imagen libre en la hoja",
+  "en": "Free image on the page"
+ },
+ "Amplada": {
+  "es": "Ancho",
+  "en": "Width"
+ },
+ "Amplada: {v}% del text": {
+  "es": "Ancho: {v}% del texto",
+  "en": "Width: {v}% of the text"
+ },
+ "Amplada {v}%": {
+  "es": "Ancho {v}%",
+  "en": "Width {v}%"
+ },
+ "Text alternatiu (per als lectors de pantalla)": {
+  "es": "Texto alternativo (para los lectores de pantalla)",
+  "en": "Alt text (for screen readers)"
+ },
+ "Text alternatiu": {
+  "es": "Texto alternativo",
+  "en": "Alt text"
+ },
+ "Substitueix la imatge": {
+  "es": "Sustituir la imagen",
+  "en": "Replace image"
+ },
+ "Edita la signatura": {
+  "es": "Editar la firma",
+  "en": "Edit signature"
+ },
+ "Elimina": {
+  "es": "Eliminar",
+  "en": "Delete"
+ },
+ "Elimina la imatge": {
+  "es": "Eliminar la imagen",
+  "en": "Delete image"
+ },
+ "Elimina la signatura": {
+  "es": "Eliminar la firma",
+  "en": "Delete signature"
+ },
+ "Comentari": {
+  "es": "Comentario",
+  "en": "Comment"
+ },
+ "Què vols apuntar d'aquest tros?": {
+  "es": "¿Qué quieres anotar de este fragmento?",
+  "en": "What do you want to note about this passage?"
+ },
+ "Comentari resolt": {
+  "es": "Comentario resuelto",
+  "en": "Comment resolved"
+ },
+ "Resol": {
+  "es": "Resolver",
+  "en": "Resolve"
+ },
+ "Enter desa": {
+  "es": "Intro guarda",
+  "en": "Enter saves"
+ },
+ "Nota al peu": {
+  "es": "Nota al pie",
+  "en": "Footnote"
+ },
+ "El text que sortirà al peu del full": {
+  "es": "El texto que saldrá al pie de la hoja",
+  "en": "The text that will appear at the foot of the page"
+ },
+ "Nota treta": {
+  "es": "Nota quitada",
+  "en": "Note removed"
+ },
+ "Treu la nota": {
+  "es": "Quitar la nota",
+  "en": "Remove note"
+ },
+ "Insereix: títol, llista, taula, salt de pàgina…": {
+  "es": "Insertar: título, lista, tabla, salto de página…",
+  "en": "Insert: heading, list, table, page break…"
+ },
+ "Insereix un bloc": {
+  "es": "Insertar un bloque",
+  "en": "Insert a block"
+ },
+ "Propostes del corrector": {
+  "es": "Sugerencias del corrector",
+  "en": "Spelling suggestions"
+ },
+ "(treu-ho)": {
+  "es": "(quitarlo)",
+  "en": "(remove it)"
+ },
+ "Cap proposta.": {
+  "es": "Ninguna sugerencia.",
+  "en": "No suggestions."
+ },
+ "Ignora «{word}» a tots els documents": {
+  "es": "Ignorar «{word}» en todos los documentos",
+  "en": "Ignore “{word}” in all documents"
+ },
+ "Enllaça a un document": {
+  "es": "Enlazar a un documento",
+  "en": "Link to a document"
+ },
+ "Crea «{title}»": {
+  "es": "Crear «{title}»",
+  "en": "Create “{title}”"
+ },
+ "Un enllaç a un document que encara no existeix: es crearà quan hi facis clic": {
+  "es": "Un enlace a un documento que aún no existe: se creará cuando hagas clic en él",
+  "en": "A link to a document that doesn't exist yet: it will be created when you click it"
+ },
+ "Cap coincidència": {
+  "es": "Ninguna coincidencia",
+  "en": "No matches"
+ },
+ "Taula de {cols} × {rows}": {
+  "es": "Tabla de {cols} × {rows}",
+  "en": "{cols} × {rows} table"
+ },
+ "{size}; la primera fila és la capçalera": {
+  "es": "{size}; la primera fila es el encabezado",
+  "en": "{size}; the first row is the header"
+ },
+ "Notes al peu": {
+  "es": "Notas al pie",
+  "en": "Footnotes"
+ },
+ "Notes": {
+  "es": "Notas",
+  "en": "Notes"
+ },
+ "Ves a la crida": {
+  "es": "Ir a la llamada",
+  "en": "Go to the reference"
+ },
+ "Nota {n}: ves a la crida": {
+  "es": "Nota {n}: ir a la llamada",
+  "en": "Note {n}: go to the reference"
+ },
+ "Text de la nota {n}": {
+  "es": "Texto de la nota {n}",
+  "en": "Text of note {n}"
+ },
+ "Nota buida": {
+  "es": "Nota vacía",
+  "en": "Empty note"
+ },
+ "idea": {
+  "es": "idea",
+  "en": "idea"
+ },
+ "esborrany": {
+  "es": "borrador",
+  "en": "draft"
+ },
+ "en curs": {
+  "es": "en curso",
+  "en": "in progress"
+ },
+ "revisat": {
+  "es": "revisado",
+  "en": "reviewed"
+ },
+ "tancat": {
+  "es": "cerrado",
+  "en": "closed"
+ }
+}

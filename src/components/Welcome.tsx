@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { writeSample } from "../lib/sample";
 import { useStore } from "../store";
+import { currentLang, LANGS, setLang, t } from "../i18n";
 
 export function Welcome() {
   const openVault = useStore((s) => s.openVault);
@@ -10,12 +11,12 @@ export function Welcome() {
   const [busy, setBusy] = useState(false);
 
   const openExisting = async () => {
-    const p = await api.pickFolder("Tria la carpeta de la teva biblioteca");
+    const p = await api.pickFolder(t("Tria la carpeta de la teva biblioteca"));
     if (p) await openVault(p);
   };
 
   const createSample = async () => {
-    const parent = await api.pickFolder("On vols crear la biblioteca d'exemple?");
+    const parent = await api.pickFolder(t("On vols crear la biblioteca d'exemple?"));
     if (!parent) return;
     setBusy(true);
     try {
@@ -35,22 +36,42 @@ export function Welcome() {
     <div className="welcome">
       <div className="wcard">
         <Logo />
-        <h1>Benvinguda a Inkfold</h1>
+        <h1>{t("Benvinguda a Inkfold")}</h1>
         <p>
-          Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb
-          qualsevol altre programa, copiar o sincronitzar com vulguis.
+          {t(
+            "Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.",
+          )}
         </p>
         <div className="wacts">
           <button className="btn big" onClick={openExisting} disabled={busy}>
-            Obre una carpeta
+            {t("Obre una carpeta")}
           </button>
           <button className="btn big ghost" onClick={createSample} disabled={busy}>
-            {busy ? "Creant…" : "Crea una biblioteca d'exemple"}
+            {busy ? t("Creant…") : t("Crea una biblioteca d'exemple")}
           </button>
         </div>
         <div className="hint">
-          La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents
-          i notes per provar l'editor, les notes ràpides i la cerca.
+          {t(
+            "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.",
+          )}
+        </div>
+        <div className="seg sm wlang" role="group" aria-label={t("Idioma")}>
+          {LANGS.map(([l, name]) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              className={currentLang() === l ? "on" : ""}
+              aria-pressed={currentLang() === l}
+              onClick={() => {
+                if (currentLang() === l) return;
+                setLang(l);
+                location.reload();
+              }}
+            >
+              {name}
+            </button>
+          ))}
         </div>
       </div>
     </div>

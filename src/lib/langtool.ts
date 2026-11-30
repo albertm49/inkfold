@@ -3,8 +3,10 @@
 // surt de l'ordinador. Per això va desactivat fins que l'usuari l'activa. Límits del servei gratuït:
 // unes 20 peticions per minut i 20 KB per petició; l'extensió de l'editor agrupa els paràgrafs.
 
+import { t } from "../i18n";
+
 export type LtLang = "ca-ES" | "es" | "en-US" | "auto";
-export const LT_LANGS: Record<LtLang, string> = { "ca-ES": "Català", es: "Castellà", "en-US": "Anglès", auto: "Detecta l'idioma" };
+export const LT_LANGS: Record<LtLang, string> = { "ca-ES": t("Català"), es: t("Castellà"), "en-US": t("Anglès"), auto: t("Detecta l'idioma") };
 
 export type LtMatch = {
   offset: number;
@@ -34,10 +36,10 @@ export async function ltCheck(text: string, lang: LtLang, signal?: AbortSignal):
     res = await fetch(ENDPOINT, { method: "POST", body, signal, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" } });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new LtError("net", "No hi ha connexió amb el corrector.");
+    throw new LtError("net", t("No hi ha connexió amb el corrector."));
   }
-  if (res.status === 429) throw new LtError("rate", "El corrector gratuït té un límit de peticions per minut. Es reprendrà d'aquí a una estona.");
-  if (!res.ok) throw new LtError("other", `El corrector ha tornat un error (${res.status}).`);
+  if (res.status === 429) throw new LtError("rate", t("El corrector gratuït té un límit de peticions per minut. Es reprendrà d'aquí a una estona."));
+  if (!res.ok) throw new LtError("other", t("El corrector ha tornat un error ({status}).", { status: res.status }));
   const j = (await res.json()) as { matches?: LtMatch[] };
   return j.matches ?? [];
 }
@@ -85,7 +87,7 @@ export const isSpelling = (m: LtMatch) =>
 /* ---------- Revisió d'un tros sencer (pestanya IA, sense clau) ---------- */
 
 export type LtEdit = { original: string; replacement: string; kind: "ortografia" | "gramàtica" | "puntuació" | "estil"; reason: string };
-const LANG_NAME: Record<string, string> = { ca: "català", es: "castellà", en: "anglès" };
+const LANG_NAME: Record<string, string> = { ca: t("català"), es: t("castellà"), en: t("anglès") };
 
 /** Amplia un error amb la paraula d'abans i la de després, perquè el tros sigui fàcil de trobar (i únic) al text. */
 export function withContext(text: string, off: number, len: number, rep: string): { original: string; replacement: string } {
@@ -128,10 +130,10 @@ export async function ltReview(text: string, lang: "auto" | "ca" | "es" | "en", 
     try {
       res = await fetch(ENDPOINT, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" } });
     } catch {
-      throw new LtError("net", "No hi ha connexió amb LanguageTool.");
+      throw new LtError("net", t("No hi ha connexió amb LanguageTool."));
     }
-    if (res.status === 429) throw new LtError("rate", "LanguageTool té un límit de peticions per minut. Torna-ho a provar d'aquí a una estona.");
-    if (!res.ok) throw new LtError("other", `LanguageTool ha tornat un error (${res.status}).`);
+    if (res.status === 429) throw new LtError("rate", t("LanguageTool té un límit de peticions per minut. Torna-ho a provar d'aquí a una estona."));
+    if (!res.ok) throw new LtError("other", t("LanguageTool ha tornat un error ({status}).", { status: res.status }));
     const j = (await res.json()) as { matches?: LtMatch[]; language?: { detectedLanguage?: { code?: string } } };
     detected ||= j.language?.detectedLanguage?.code?.slice(0, 2) ?? "";
     for (const m of j.matches ?? []) {
@@ -145,5 +147,5 @@ export async function ltReview(text: string, lang: "auto" | "ca" | "es" | "en", 
       edits.push({ ...withContext(text, c.start + m.offset, m.length, rep), kind, reason: m.message });
     }
   }
-  return { language: LANG_NAME[detected] ?? (lang !== "auto" ? LANG_NAME[lang] : "idioma detectat"), edits };
+  return { language: LANG_NAME[detected] ?? (lang !== "auto" ? LANG_NAME[lang] : t("idioma detectat")), edits };
 }

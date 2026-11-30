@@ -41,6 +41,7 @@ import {
 import type { Node as PMNode, Mark } from "@tiptap/pm/model";
 import { bibRefs, citeStyleNow, citeTexts, entryOf } from "../editor/citation";
 import { tocEntries } from "../editor/toc";
+import { locale, t } from "../i18n";
 import { pageBox, type PageCfg } from "./page";
 
 export type DocxInput = {
@@ -214,7 +215,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
 
   const imageParagraph = (src: string, widthPct: number | null, align: unknown, maxH = box.contentH, wrap = false) => {
     const im = imgs.get(src);
-    if (!im) return new Paragraph({ children: [new TextRun({ text: "[Imatge que no s'ha trobat]", italics: true, color: "8A3B2B" })] });
+    if (!im) return new Paragraph({ children: [new TextRun({ text: t("[Imatge que no s'ha trobat]"), italics: true, color: "8A3B2B" })] });
     let w = widthPct ? (box.colW * widthPct) / 100 : Math.min(im.w, box.colW);
     let h = (w * im.h) / im.w;
     if (h > maxH) {
@@ -303,10 +304,10 @@ export async function buildDocx(input: DocxInput): Promise<string> {
 
   /** Converteix un bloc. `index` és la posició entre els blocs de primer nivell (-1 dins de columnes). */
   const block = (n: PMNode, index: number): void => {
-    const t = n.type.name;
-    if (t === "paragraph") {
+    const ty = n.type.name;
+    if (ty === "paragraph") {
       children.push(new Paragraph({ alignment: alignOf(n.attrs.textAlign), children: inline(n) }));
-    } else if (t === "heading") {
+    } else if (ty === "heading") {
       const level = Number(n.attrs.level) || 1;
       if (level === 2) {
         h2++;
@@ -322,9 +323,9 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           children: index >= 0 ? [new Bookmark({ id: `sec-${index}`, children: content })] : content,
         }),
       );
-    } else if (t === "bulletList" || t === "orderedList") {
-      list(n, t === "orderedList", 0, t === "orderedList" ? ++listInstance : 0);
-    } else if (t === "blockquote") {
+    } else if (ty === "bulletList" || ty === "orderedList") {
+      list(n, ty === "orderedList", 0, ty === "orderedList" ? ++listInstance : 0);
+    } else if (ty === "blockquote") {
       n.forEach((c) => {
         if (c.type.name === "bulletList" || c.type.name === "orderedList") list(c, c.type.name === "orderedList", 1, ++listInstance, { italics: true, color: "5E554A" });
         else
@@ -336,7 +337,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
             }),
           );
       });
-    } else if (t === "codeBlock") {
+    } else if (ty === "codeBlock") {
       const lines = n.textContent.split("\n");
       children.push(
         new Paragraph({
@@ -345,11 +346,11 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           children: lines.map((l, i) => new TextRun({ text: l, font: MONO, size: Math.round(size * 0.82), break: i ? 1 : undefined })),
         }),
       );
-    } else if (t === "horizontalRule") {
+    } else if (ty === "horizontalRule") {
       children.push(new Paragraph({ alignment: AlignmentType.CENTER, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: "D2C6B3", space: 1 } }, indent: { left: Math.round(box.contentW * 0.3 * 15), right: Math.round(box.contentW * 0.3 * 15) }, children: [] }));
-    } else if (t === "pageBreak") {
+    } else if (ty === "pageBreak") {
       children.push(new Paragraph({ children: [new PageBreak()] }));
-    } else if (t === "table") {
+    } else if (ty === "table") {
       const rows: TableRow[] = [];
       n.forEach((row, _o, ri) => {
         const cells: TableCell[] = [];
@@ -371,13 +372,13 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       const line = { style: BorderStyle.SINGLE, size: 4, color: "DCD2C1" };
       children.push(new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE }, borders: { top: line, bottom: line, left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, insideHorizontal: line, insideVertical: { style: BorderStyle.SINGLE, size: 4, color: "ECE5D8" } } }));
       children.push(new Paragraph({ children: [] }));
-    } else if (t === "image") {
+    } else if (ty === "image") {
       children.push(imageParagraph(String(n.attrs.src), n.attrs.width ? Number(n.attrs.width) : null, n.attrs.align, box.contentH, !!n.attrs.wrap && n.attrs.align !== "center"));
-    } else if (t === "signature") {
+    } else if (ty === "signature") {
       const a = n.attrs;
       const al = alignOf(a.align) ?? AlignmentType.LEFT;
       children.push(imageParagraph(String(a.src), Number(a.width ?? 40), a.align, 30 * (96 / 25.4)));
-      const place = [a.place, a.date ? new Date(`${a.date}T12:00`).toLocaleDateString("ca", { day: "numeric", month: "long", year: "numeric" }) : ""].filter(Boolean).join(", ");
+      const place = [a.place, a.date ? new Date(`${a.date}T12:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }) : ""].filter(Boolean).join(", ");
       const lines = [a.name ? { text: String(a.name), bold: true } : null, a.role ? { text: String(a.role) } : null, place ? { text: place } : null].filter(Boolean) as { text: string; bold?: boolean }[];
       lines.forEach((l, i) =>
         children.push(
@@ -389,20 +390,20 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           }),
         ),
       );
-    } else if (t === "toc") {
+    } else if (ty === "toc") {
       const levels = Number(n.attrs.levels) || 3;
-      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun("Índex")] }));
+      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun(t("Índex"))] }));
       const entries = tocEntries(doc, levels).map((e) => ({
         title: (cfg.hnum && e.num ? `${e.num} ` : "") + e.text,
         level: e.level,
         page: input.pageOf ? (input.pageOf[e.index] ?? 0) + 1 : undefined,
         href: `sec-${e.index}`,
       }));
-      children.push(new TableOfContents("Índex", { hyperlink: true, headingStyleRange: `1-${levels}`, cachedEntries: entries, beginDirty: true }));
-    } else if (t === "bibliography") {
+      children.push(new TableOfContents(t("Índex"), { hyperlink: true, headingStyleRange: `1-${levels}`, cachedEntries: entries, beginDirty: true }));
+    } else if (ty === "bibliography") {
       const refs = bibRefs(doc);
       const numbered = citeStyleNow() === "num";
-      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun("Bibliografia")] }));
+      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun(t("Bibliografia"))] }));
       refs.forEach((r, k) => {
         const segs = entryOf(r).map((s) => new TextRun({ text: s.t, italics: s.i }));
         children.push(
@@ -415,7 +416,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         );
       });
     }
-    else if (t === "columns") {
+    else if (ty === "columns") {
       // Una taula sense vores d'una fila, amb una cel·la per columna.
       const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
       const cells: TableCell[] = [];
@@ -444,7 +445,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
     for (let m = re.exec(tpl); m; m = re.exec(tpl)) {
       if (m.index > last) parts.push(tpl.slice(last, m.index));
       const k = m[1];
-      parts.push(k === "n" || k.startsWith("p") ? PageNumber.CURRENT : k === "N" || k === "total" ? PageNumber.TOTAL_PAGES : title || "Sense títol");
+      parts.push(k === "n" || k.startsWith("p") ? PageNumber.CURRENT : k === "N" || k === "total" ? PageNumber.TOTAL_PAGES : title || t("Sense títol"));
       last = m.index + m[0].length;
     }
     if (last < tpl.length) parts.push(tpl.slice(last));
@@ -482,7 +483,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         title: { run: { font: hfont, size: Math.round(size * 2.1), bold: true, color: hex(cfg.hcolor) }, paragraph: { spacing: { after: Math.round(cfg.pt * 0.9 * 20) } } },
       },
       paragraphStyles: [
-        { id: "InkfoldBlockTitle", name: "Títol de bloc", basedOn: "Normal", next: "Normal", run: { font: hfont, size: Math.round(size * 1.25), bold: true, color: hex(cfg.hcolor) }, paragraph: { spacing: { after: Math.round(cfg.pt * 0.5 * 20) }, keepNext: true } },
+        { id: "InkfoldBlockTitle", name: t("Títol de bloc"), basedOn: "Normal", next: "Normal", run: { font: hfont, size: Math.round(size * 1.25), bold: true, color: hex(cfg.hcolor) }, paragraph: { spacing: { after: Math.round(cfg.pt * 0.5 * 20) }, keepNext: true } },
       ],
     },
     numbering: {
@@ -514,7 +515,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         },
         headers: header ? { default: header, first: cfg.firstNoHeader ? new Header({ children: [] }) : header } : undefined,
         footers: footer ? { default: footer, first: footer } : undefined,
-        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title || "Sense títol")] }), ...children],
+        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title || t("Sense títol"))] }), ...children],
       },
     ],
   });

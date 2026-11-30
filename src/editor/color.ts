@@ -5,6 +5,7 @@
 //   <mark style="background:#f3de9c">text</mark>
 import { Mark, type MarkdownToken } from "@tiptap/core";
 import { normHex } from "../lib/page";
+import { t } from "../i18n";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -173,10 +174,10 @@ export const HIGHLIGHTS = ["#f3de9c", "#dce7df", "#f3d9d1", "#dbe4ef", "#e9dff0"
 
 /** Mides que es poden triar (en proporció a la lletra del document). */
 export const FONT_SIZES: [number, string][] = [
-  [0.8, "Petita"],
-  [1.25, "Gran"],
-  [1.6, "Molt gran"],
-  [2.2, "Enorme"],
+  [0.8, t("Petita")],
+  [1.25, t("Gran")],
+  [1.6, t("Molt gran")],
+  [2.2, t("Enorme")],
 ];
 
 /** «1.4em», «140%» o «14pt» (respecte d'una base) → proporció entre 0,5 i 4, arrodonida a 0,05. */

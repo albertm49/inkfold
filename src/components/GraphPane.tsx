@@ -6,6 +6,7 @@ import { allFolders, folderColor, useStore } from "../store";
 import { Graph } from "./Graph";
 import { Icon } from "./Icon";
 import { create } from "zustand";
+import { locale, t } from "../i18n";
 
 export const useGraphFilter = create<GraphFilter & { q: string; set: (p: Partial<GraphFilter & { q: string }>) => void }>((set) => ({
   ghosts: false,
@@ -21,7 +22,7 @@ export function GraphPane() {
   const tree = useStore((s) => s.tree);
   const f = useGraphFilter();
   const folders = useMemo(() => allFolders(tree), [tree]);
-  const tags = useMemo(() => [...new Set((idx?.docs ?? []).flatMap((d) => d.tags))].sort((a, b) => a.localeCompare(b, "ca")), [idx]);
+  const tags = useMemo(() => [...new Set((idx?.docs ?? []).flatMap((d) => d.tags))].sort((a, b) => a.localeCompare(b, locale())), [idx]);
   const data = useMemo(() => (idx ? graphData(idx, f) : { nodes: [], links: [] }), [idx, f]);
   const top = useMemo(() => [...data.nodes].filter((n) => !n.ghost).sort((a, b) => b.degree - a.degree).slice(0, 12), [data]);
   const orphans = idx ? idx.docs.filter((d) => !idx.outgoing(d.path).some((e) => e.to) && !idx.backlinks(d.path).length).length : 0;
@@ -32,17 +33,17 @@ export function GraphPane() {
   return (
     <section className="pane graphpane">
       <div className="pane-head">
-        <h2>Graf</h2>
+        <h2>{t("Graf")}</h2>
       </div>
       <div className="gp-body">
         <label className="gp-field">
-          Ressalta
-          <input type="search" value={f.q} placeholder="Busca un document al graf" onChange={(e) => f.set({ q: e.target.value })} />
+          {t("Ressalta")}
+          <input type="search" value={f.q} placeholder={t("Busca un document al graf")} onChange={(e) => f.set({ q: e.target.value })} />
         </label>
         <label className="gp-field">
-          Carpeta
+          {t("Carpeta")}
           <select value={f.folder} onChange={(e) => f.set({ folder: e.target.value })}>
-            <option value="">Tota la biblioteca</option>
+            <option value="">{t("Tota la biblioteca")}</option>
             {folders.map((x) => (
               <option key={x.path} value={x.path}>
                 {"  ".repeat(x.depth)}
@@ -53,29 +54,29 @@ export function GraphPane() {
         </label>
         {tags.length > 0 && (
           <label className="gp-field">
-            Etiqueta
+            {t("Etiqueta")}
             <select value={f.tag} onChange={(e) => f.set({ tag: e.target.value })}>
-              <option value="">Totes</option>
-              {tags.map((t) => (
-                <option key={t} value={t}>
-                  #{t}
+              <option value="">{t("Totes")}</option>
+              {tags.map((tg) => (
+                <option key={tg} value={tg}>
+                  #{tg}
                 </option>
               ))}
             </select>
           </label>
         )}
         <label className="chk">
-          <input type="checkbox" checked={f.orphans} onChange={(e) => f.set({ orphans: e.target.checked })} /> Documents sense enllaços ({orphans})
+          <input type="checkbox" checked={f.orphans} onChange={(e) => f.set({ orphans: e.target.checked })} /> {t("Documents sense enllaços ({n})", { n: orphans })}
         </label>
         <label className="chk">
-          <input type="checkbox" checked={f.ghosts} onChange={(e) => f.set({ ghosts: e.target.checked })} /> Enllaços a documents que encara no existeixen
+          <input type="checkbox" checked={f.ghosts} onChange={(e) => f.set({ ghosts: e.target.checked })} /> {t("Enllaços a documents que encara no existeixen")}
         </label>
         <p className="gp-count">
-          {data.nodes.filter((n) => !n.ghost).length} documents · {data.links.length} enllaços
+          {t("{n} documents · {l} enllaços", { n: data.nodes.filter((n) => !n.ghost).length, l: data.links.length })}
         </p>
         {top.some((n) => n.degree > 0) && (
           <>
-            <h3 className="psec">Més connectats</h3>
+            <h3 className="psec">{t("Més connectats")}</h3>
             <ul className="gp-top">
               {top
                 .filter((n) => n.degree > 0)
@@ -103,14 +104,14 @@ export function GraphView() {
   const f = useGraphFilter();
   const data = useMemo(() => (idx ? graphData(idx, f) : { nodes: [], links: [] }), [idx, f]);
   return (
-    <section className="graphview" aria-label="Graf de la biblioteca">
+    <section className="graphview" aria-label={t("Graf de la biblioteca")}>
       <div className="topbar gv-top">
         <span className="gv-title">
-          <Icon name="graph" /> Graf de la biblioteca
+          <Icon name="graph" /> {t("Graf de la biblioteca")}
         </span>
-        <span className="gv-hint">Arrossega per moure't · roda o pessic per apropar · clic per obrir</span>
+        <span className="gv-hint">{t("Arrossega per moure't · roda o pessic per apropar · clic per obrir")}</span>
         <button className="btn ghost" onClick={() => useStore.setState({ mode: "docs" })}>
-          Torna al document
+          {t("Torna al document")}
         </button>
       </div>
       {idx ? (
@@ -119,7 +120,7 @@ export function GraphView() {
           links={data.links}
           current={current}
           highlight={f.q}
-          label={`Graf de la biblioteca: ${data.nodes.length} documents i ${data.links.length} enllaços`}
+          label={t("Graf de la biblioteca: {n} documents i {l} enllaços", { n: data.nodes.length, l: data.links.length })}
           onOpen={(id, ghost) => {
             if (ghost) {
               const n = data.nodes.find((x) => x.id === id);
@@ -132,7 +133,7 @@ export function GraphView() {
           }}
         />
       ) : (
-        <p className="graph-empty">Llegint els enllaços de la biblioteca…</p>
+        <p className="graph-empty">{t("Llegint els enllaços de la biblioteca…")}</p>
       )}
     </section>
   );

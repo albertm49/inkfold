@@ -9,6 +9,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { langForAi, locale, t } from "../i18n";
 import { api } from "./api";
 import { FONTS, TEMPLATES, type PageCfg } from "./page";
 
@@ -16,7 +17,7 @@ export type Provider = "claude" | "openai" | "gemini";
 export const PROVIDERS: Record<Provider, { name: string; company: string; keyHint: string; keyUrl: string; keyUrlLabel: string }> = {
   claude: { name: "Claude", company: "Anthropic", keyHint: "sk-ant-…", keyUrl: "https://console.anthropic.com/settings/keys", keyUrlLabel: "console.anthropic.com" },
   openai: { name: "ChatGPT", company: "OpenAI", keyHint: "sk-…", keyUrl: "https://platform.openai.com/api-keys", keyUrlLabel: "platform.openai.com" },
-  gemini: { name: "Gemini", company: "Google", keyHint: "La clau de Google AI Studio", keyUrl: "https://aistudio.google.com/apikey", keyUrlLabel: "aistudio.google.com" },
+  gemini: { name: "Gemini", company: "Google", keyHint: t("La clau de Google AI Studio"), keyUrl: "https://aistudio.google.com/apikey", keyUrlLabel: "aistudio.google.com" },
 };
 
 /**
@@ -84,7 +85,7 @@ export function setModel(p: Provider, m: string) {
 
 /** Nom per mostrar del model triat («Opus 5.5», «gpt-…», «gemini-…»). */
 export function modelLabel(p: Provider = currentProvider()) {
-  return p === "claude" ? "Opus 5.5" : currentModel(p) || "el model per defecte";
+  return p === "claude" ? "Opus 5.5" : currentModel(p) || t("el model per defecte");
 }
 
 let client: Anthropic | null = null;
@@ -92,7 +93,7 @@ let clientKey = "";
 
 async function keyOf(p: Provider) {
   const key = (await api.aiKeyGet(p)) ?? "";
-  if (!key) throw new AiError("nokey", `Primer cal connectar la IA amb una clau de l'API de ${PROVIDERS[p].name}.`);
+  if (!key) throw new AiError("nokey", t("Primer cal connectar la IA amb una clau de l'API de {name}.", { name: PROVIDERS[p].name }));
   return key;
 }
 
@@ -117,17 +118,17 @@ export class AiError extends Error {
 /** Errors de l'API en català, del més concret al més general. */
 function explain(e: unknown): AiError {
   if (e instanceof AiError) return e;
-  if (e instanceof Anthropic.AuthenticationError) return new AiError("auth", "La clau de l'API no és vàlida. Revisa-la a la pestanya IA.");
-  if (e instanceof Anthropic.PermissionDeniedError) return new AiError("auth", "Aquesta clau no té permís per fer servir el model.");
-  if (e instanceof Anthropic.RateLimitError) return new AiError("rate", "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
-  if (e instanceof Anthropic.APIConnectionError) return new AiError("net", "No hi ha connexió amb el servei de Claude. Comprova la connexió a internet.");
-  if (e instanceof Anthropic.APIError) return new AiError("other", `El servei de Claude ha tornat un error (${e.status ?? "?"}).`);
-  if (e instanceof DOMException && e.name === "AbortError") return new AiError("other", "Aturat.");
-  if (e instanceof TypeError) return new AiError("net", `No hi ha connexió amb el servei de ${PROVIDERS[currentProvider()].name}. Comprova la connexió a internet.`);
-  return new AiError("other", e instanceof Error ? e.message : "Error desconegut");
+  if (e instanceof Anthropic.AuthenticationError) return new AiError("auth", t("La clau de l'API no és vàlida. Revisa-la a la pestanya IA."));
+  if (e instanceof Anthropic.PermissionDeniedError) return new AiError("auth", t("Aquesta clau no té permís per fer servir el model."));
+  if (e instanceof Anthropic.RateLimitError) return new AiError("rate", t("Massa peticions seguides. Torna-ho a provar d'aquí a una estona."));
+  if (e instanceof Anthropic.APIConnectionError) return new AiError("net", t("No hi ha connexió amb el servei de {name}. Comprova la connexió a internet.", { name: "Claude" }));
+  if (e instanceof Anthropic.APIError) return new AiError("other", t("El servei de {name} ha tornat un error ({status}).", { name: "Claude", status: e.status ?? "?" }));
+  if (e instanceof DOMException && e.name === "AbortError") return new AiError("other", t("Aturat."));
+  if (e instanceof TypeError) return new AiError("net", t("No hi ha connexió amb el servei de {name}. Comprova la connexió a internet.", { name: PROVIDERS[currentProvider()].name }));
+  return new AiError("other", e instanceof Error ? e.message : t("Error desconegut"));
 }
 
-const refused = () => new AiError("refusal", `${PROVIDERS[currentProvider()].name} no ha volgut fer aquesta petició.`);
+const refused = () => new AiError("refusal", t("{name} no ha volgut fer aquesta petició.", { name: PROVIDERS[currentProvider()].name }));
 
 /* ---------- ChatGPT i Gemini (REST) ---------- */
 
@@ -141,27 +142,27 @@ async function httpError(p: Provider, res: Response): Promise<AiError> {
     /* sense cos */
   }
   const name = PROVIDERS[p].name;
-  if (res.status === 401 || (res.status === 400 && /api key/i.test(detail))) return new AiError("auth", "La clau de l'API no és vàlida. Revisa-la a la pestanya IA.");
-  if (res.status === 403) return new AiError("auth", "Aquesta clau no té permís per fer servir el model.");
-  if (res.status === 404) return new AiError("other", `${name} no troba el model «${currentModel(p)}». Tria'n un altre a la pestanya IA.`);
+  if (res.status === 401 || (res.status === 400 && /api key/i.test(detail))) return new AiError("auth", t("La clau de l'API no és vàlida. Revisa-la a la pestanya IA."));
+  if (res.status === 403) return new AiError("auth", t("Aquesta clau no té permís per fer servir el model."));
+  if (res.status === 404) return new AiError("other", t("{name} no troba el model «{model}». Tria'n un altre a la pestanya IA.", { name, model: currentModel(p) }));
   if (res.status === 429) {
     if (p === "openai" && /quota|billing|credit/i.test(detail))
       return new AiError(
         "rate",
-        "El compte d'OpenAI no té saldo per a l'API. Compte: l'API és de pagament a part de la subscripció de ChatGPT (Plus no la inclou). Pots afegir crèdit a platform.openai.com, a «Billing».",
+        t("El compte d'OpenAI no té saldo per a l'API. Compte: l'API és de pagament a part de la subscripció de ChatGPT (Plus no la inclou). Pots afegir crèdit a platform.openai.com, a «Billing»."),
       );
     if (p === "gemini" && /quota|free.?tier|limit/i.test(detail)) {
       const m = currentModel(p);
       return new AiError(
         "rate",
         /pro|preview|exp/i.test(m) || !/flash/.test(m)
-          ? `El model «${m}» no té quota disponible al teu compte de Google (els models més nous o «pro» sovint no en tenen de gratuïta). Tria un model «flash» al selector Model, a sota.`
-          : `S'ha acabat la quota d'avui del compte de Google per a «${m}». Espera una estona, prova un altre model o activa la facturació a aistudio.google.com.`,
+          ? t("El model «{m}» no té quota disponible al teu compte de Google (els models més nous o «pro» sovint no en tenen de gratuïta). Tria un model «flash» al selector Model, a sota.", { m })
+          : t("S'ha acabat la quota d'avui del compte de Google per a «{m}». Espera una estona, prova un altre model o activa la facturació a aistudio.google.com.", { m }),
       );
     }
-    return new AiError("rate", /quota|billing|credit/i.test(detail) ? `S'ha acabat el saldo o la quota del compte de ${name}.` : "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.");
+    return new AiError("rate", /quota|billing|credit/i.test(detail) ? t("S'ha acabat el saldo o la quota del compte de {name}.", { name }) : t("Massa peticions seguides. Torna-ho a provar d'aquí a una estona."));
   }
-  return new AiError("other", `El servei de ${name} ha tornat un error (${res.status})${detail ? `: ${detail.slice(0, 160)}` : ""}.`);
+  return new AiError("other", t("El servei de {name} ha tornat un error ({status}).", { name, status: res.status }).replace(/\.$/, detail ? `: ${detail.slice(0, 160)}.` : "."));
 }
 
 /** Converteix un esquema JSON en «estricte» (com demana OpenAI): tots els camps obligatoris i cap camp de més. */
@@ -261,10 +262,10 @@ Reply only with JSON matching this schema: ${JSON.stringify(js)}`) }] },
   try {
     data = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
-    throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+    throw new AiError("other", t("La resposta de la IA no s'ha pogut llegir. Torna-ho a provar."));
   }
   const parsed = schema.safeParse(data);
-  if (!parsed.success) throw new AiError("other", "La resposta de la IA no té el format esperat. Torna-ho a provar.");
+  if (!parsed.success) throw new AiError("other", t("La resposta de la IA no té el format esperat. Torna-ho a provar."));
   return parsed.data;
 }
 
@@ -323,17 +324,20 @@ async function restStream(p: Provider, system: string, user: string, signal: Abo
 /* ---------- Revisar ---------- */
 
 export type AiLang = "auto" | "ca" | "es" | "en";
-export const AI_LANGS: Record<AiLang, string> = { auto: "Detecta l'idioma", ca: "Català", es: "Castellà", en: "Anglès" };
+export const AI_LANGS: Record<AiLang, string> = { auto: t("Detecta l'idioma"), ca: t("Català"), es: t("Castellà"), en: t("Anglès") };
 const LANG_NAME: Record<Exclude<AiLang, "auto">, string> = { ca: "Catalan (central Catalan, IEC norms)", es: "Spanish", en: "English" };
 
+/** Exemples per al camp `language` (el nom de l'idioma surt a la interfície, en l'idioma de la interfície). */
+const LANG_EXAMPLES = { ca: "«català», «castellà», «anglès»", es: "«catalán», «castellano», «inglés»", en: "“Catalan”, “Spanish”, “English”" };
+
 const EditSchema = z.object({
-  language: z.string().describe("Language of the text, in Catalan (e.g. «català», «castellà», «anglès»)"),
+  language: z.string().describe(`Language of the text, named in ${langForAi()} (e.g. ${LANG_EXAMPLES[locale()]})`),
   edits: z.array(
     z.object({
       original: z.string().describe("Exact substring of the text to change, copied character by character, long enough to be unique"),
       replacement: z.string().describe("The corrected version of that substring"),
       kind: z.enum(["ortografia", "gramàtica", "puntuació", "estil"]),
-      reason: z.string().describe("Very short explanation in Catalan, second person, for the writer"),
+      reason: z.string().describe(`Very short explanation in ${langForAi()}, second person, for the writer`),
     }),
   ),
 });
@@ -347,7 +351,7 @@ export async function reviewText(text: string, lang: AiLang, includeStyle: boole
     "You are a meticulous copy editor inside a writing app. You find real errors and propose minimal, precise fixes. " +
     "Each edit must quote an exact substring of the user's text in `original` (same characters, accents, apostrophes and spacing) so the app can find and replace it. " +
     "Keep each edit as small as possible but unique within the text. Never rewrite whole paragraphs. Keep the author's voice and Markdown formatting. " +
-    "Explanations go in Catalan, in the second person, in a few words. If there is nothing to fix, return an empty list.";
+    `Explanations go in ${langForAi()}, in the second person, in a few words. If there is nothing to fix, return an empty list.`;
   const user = `${target}\n${includeStyle ? "Also suggest a few clear style improvements (wordiness, repetition, unnatural phrasing), marked as «estil»." : "Only fix spelling, grammar and punctuation; no style changes."}\n\n<text>\n${text}\n</text>`;
   try {
     let out: z.infer<typeof EditSchema> | null;
@@ -364,7 +368,7 @@ export async function reviewText(text: string, lang: AiLang, includeStyle: boole
       if (r.stop_reason === "refusal") throw refused();
       out = r.parsed_output;
     } else out = await restStructured(p, system, user, EditSchema, "edits");
-    if (!out) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+    if (!out) throw new AiError("other", t("La resposta de la IA no s'ha pogut llegir. Torna-ho a provar."));
     // Només els canvis que de debò es poden aplicar: el tros ha de ser al text i ha de canviar alguna cosa.
     return { language: out.language, edits: out.edits.filter((e) => e.original && e.original !== e.replacement && text.includes(e.original)) };
   } catch (e) {
@@ -376,14 +380,14 @@ export async function reviewText(text: string, lang: AiLang, includeStyle: boole
 
 export type WriteAction = "improve" | "formal" | "plain" | "shorter" | "longer" | "summary" | "continue" | "translate" | "custom";
 export const WRITE_ACTIONS: [WriteAction, string][] = [
-  ["improve", "Millora-ho"],
-  ["plain", "Més planer"],
-  ["formal", "Més formal"],
-  ["shorter", "Més curt"],
-  ["longer", "Més llarg"],
-  ["summary", "Resumeix"],
-  ["continue", "Continua"],
-  ["translate", "Tradueix"],
+  ["improve", t("Millora-ho")],
+  ["plain", t("Més planer")],
+  ["formal", t("Més formal")],
+  ["shorter", t("Més curt")],
+  ["longer", t("Més llarg")],
+  ["summary", t("Resumeix")],
+  ["continue", t("Continua")],
+  ["translate", t("Tradueix")],
 ];
 
 const ACTION_PROMPT: Record<Exclude<WriteAction, "custom" | "translate">, string> = {
@@ -465,7 +469,7 @@ const DesignSchema = z.object({
   footer: z.string().describe("Footer text; may use {pàgina}, {total}, {títol}; empty for none"),
   numberHeadings: z.boolean(),
   noHeaderOnFirstPage: z.boolean(),
-  explanation: z.string().describe("Two or three sentences in Catalan, second person, explaining the choices"),
+  explanation: z.string().describe(`Two or three sentences in ${langForAi()}, second person, explaining the choices`),
 });
 
 const clamp = (n: number, lo: number, hi: number, d: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d);
@@ -477,7 +481,7 @@ export async function designDocument(o: { title: string; outline: string; sample
   const system =
     "You are a book and document designer. Given a document's title, outline and a sample, choose a page design that suits its purpose and readers: " +
     "fonts (only from the allowed list), sizes, line height, colors (calm, readable, print-friendly; headings may carry one accent color), margins in millimetres (between 12 and 40), header and footer. " +
-    "Prefer restraint and good typography over decoration. Explain your choices briefly in Catalan.";
+    `Prefer restraint and good typography over decoration. Explain your choices briefly in ${langForAi()}.`;
   const user =
     `Allowed fonts: ${FONT_NAMES.join(", ")}.\nCurrent design: ${JSON.stringify(o.current)}.\n` +
     (o.wish ? `The writer wants: ${o.wish}\n` : "") +
@@ -497,7 +501,7 @@ export async function designDocument(o: { title: string; outline: string; sample
       if (r.stop_reason === "refusal") throw refused();
       d = r.parsed_output;
     } else d = await restStructured(p, system, user, DesignSchema, "design");
-    if (!d) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+    if (!d) throw new AiError("other", t("La resposta de la IA no s'ha pogut llegir. Torna-ho a provar."));
     const cur = o.current;
     const cfg: PageCfg = {
       ...cur,
@@ -540,7 +544,7 @@ async function structured<T>(system: string, user: string, schema: z.ZodType<T>,
       if (r.stop_reason === "refusal") throw refused();
       d = r.parsed_output as T | null;
     } else d = await restStructured(p, system, user, schema, name);
-    if (!d) throw new AiError("other", "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.");
+    if (!d) throw new AiError("other", t("La resposta de la IA no s'ha pogut llegir. Torna-ho a provar."));
     return d;
   } catch (e) {
     throw explain(e);
@@ -555,7 +559,7 @@ const LAYOUT_HELP =
 const SlideDesignSchema = z.object({
   theme: z.string().describe("Theme id from the allowed list"),
   slides: z.array(z.object({ index: z.number().describe("0-based slide index"), layout: z.enum(LAYOUT_IDS), background: z.string().describe("Empty for the theme background, or #rrggbb for an accent slide (use sparingly)") })),
-  explanation: z.string().describe("Two or three sentences in Catalan, second person, explaining the choices"),
+  explanation: z.string().describe(`Two or three sentences in ${langForAi()}, second person, explaining the choices`),
 });
 export type SlideDesign = { theme: string; slides: { index: number; layout: (typeof LAYOUT_IDS)[number]; bg?: string }[]; explanation: string };
 
@@ -565,7 +569,7 @@ export async function designSlides(o: { title: string; themes: { id: string; nam
     "You are a presentation designer. Given a slide deck, choose the theme that best suits its subject and audience, and the best layout for each slide. " +
     LAYOUT_HELP +
     " The first slide is usually the cover; use section for slides that only introduce a new part; use two when a slide compares two things or has text plus an image; use image when a slide is mostly one picture. " +
-    "Never choose a layout that would hide text the slide has (blank hides title and body; only two shows body2). Keep colors calm; at most one or two accent backgrounds, readable with the theme's text. Explain briefly in Catalan.";
+    `Never choose a layout that would hide text the slide has (blank hides title and body; only two shows body2). Keep colors calm; at most one or two accent backgrounds, readable with the theme's text. Explain briefly in ${langForAi()}.`;
   const user =
     `Themes: ${JSON.stringify(o.themes)}\n` +
     (o.wish ? `The author wants: ${o.wish}\n` : "") +

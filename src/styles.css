@@ -1007,3 +1007,13 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .ctx-body .seg + .hint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
 .presenter.spk-win { position: fixed; }
 .aisep { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 6px; }
+
+/* Selector d'idioma de la pantalla de benvinguda: discret, a baix a la dreta. */
+.wlang { width: fit-content; margin: 20px 0 0 auto; }
+.wlang button { flex: none; padding: 0 10px; }
+/* Amb textos més llargs (castellà, anglès), la barra de les diapositives amaga les etiquetes quan no hi caben. */
+.scenter { container-type: inline-size; }
+@container (max-width: 820px) { .stools .tbtn .lbl { display: none; } }
+.stools { overflow: hidden; }
+.seg button { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.seg.ai-prov button, .aiconnect .seg button { flex: 1 0 auto; padding: 0 10px; overflow: visible; }

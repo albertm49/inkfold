@@ -2,6 +2,7 @@
 // A la vista Flux es veu com una línia amb el rètol; a la vista de pàgina el substitueix
 // la marca del final del full, amb un botó per treure'l.
 import { Node, type MarkdownToken } from "@tiptap/core";
+import { t } from "../i18n";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -22,7 +23,7 @@ export const PageBreak = Node.create({
     return [{ tag: "div[data-pagebreak]" }];
   },
   renderHTML() {
-    return ["div", { "data-pagebreak": "", class: "pbreak", contenteditable: "false" }, ["span", {}, "Salt de pàgina"]];
+    return ["div", { "data-pagebreak": "", class: "pbreak", contenteditable: "false" }, ["span", {}, t("Salt de pàgina")]];
   },
 
   addCommands() {

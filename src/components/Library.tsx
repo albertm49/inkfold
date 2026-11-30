@@ -3,6 +3,7 @@ import type { TreeNode } from "../lib/api";
 import { folderOf } from "../lib/doc";
 import { folderColor, useStore } from "../store";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 const DRAG = "application/x-inkfold-path";
 
@@ -93,7 +94,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         onDragLeave={() => setDrop(false)}
         onDrop={onDrop}
         onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : isPpt ? void s.importPptx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
-        title={isWord ? "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : isPpt ? "Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)" : undefined}
+        title={isWord ? t("Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)") : isPpt ? t("Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)") : undefined}
         onDoubleClick={(e) => {
           e.stopPropagation();
           if (!office) useStore.setState({ renaming: node.path });
@@ -128,15 +129,15 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
           <span className="row-acts">
             {isFolder && (
               <>
-                <button className="row-act" tabIndex={-1} title="Document nou aquí" aria-label="Document nou aquí" onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
+                <button className="row-act" tabIndex={-1} title={t("Document nou aquí")} aria-label={t("Document nou aquí")} onClick={(e) => (e.stopPropagation(), void s.newDoc(node.path))}>
                   <Icon name="plus" />
                 </button>
-                <button className="row-act" tabIndex={-1} title="Presentació nova aquí" aria-label="Presentació nova aquí" onClick={(e) => (e.stopPropagation(), void s.newSlides(node.path))}>
+                <button className="row-act" tabIndex={-1} title={t("Presentació nova aquí")} aria-label={t("Presentació nova aquí")} onClick={(e) => (e.stopPropagation(), void s.newSlides(node.path))}>
                   <Icon name="slides" />
                 </button>
                 <button
                   className="row-act" tabIndex={-1}
-                  title="Cerca en aquesta carpeta" aria-label="Cerca en aquesta carpeta"
+                  title={t("Cerca en aquesta carpeta")} aria-label={t("Cerca en aquesta carpeta")}
                   onClick={(e) => {
                     e.stopPropagation();
                     s.setSearch({ folder: node.path });
@@ -147,7 +148,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
                 </button>
               </>
             )}
-            <button className="row-act danger" tabIndex={-1} title="Envia a la paperera (⌘⌫)" aria-label="Envia a la paperera (⌘⌫)" onClick={(e) => (e.stopPropagation(), void s.trash(node.path, !isFolder))}>
+            <button className="row-act danger" tabIndex={-1} title={t("Envia a la paperera (⌘⌫)")} aria-label={t("Envia a la paperera (⌘⌫)")} onClick={(e) => (e.stopPropagation(), void s.trash(node.path, !isFolder))}>
               <Icon name="trash" />
             </button>
           </span>
@@ -159,7 +160,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
             node.children.map((c) => <Row key={c.path} node={c} depth={depth + 1} />)
           ) : (
             <div className="empty-row" style={{ ["--d" as string]: depth }}>
-              Buida. Arrossega-hi documents.
+              {t("Buida. Arrossega-hi documents.")}
             </div>
           )}
         </div>
@@ -209,24 +210,24 @@ export function Library() {
   return (
     <section className="pane">
       <div className="pane-head">
-        <h2>Biblioteca</h2>
-        <button className="hbtn" title="Carpeta nova" aria-label="Carpeta nova" onClick={() => void s.newFolder(s.selFolder || "")}>
+        <h2>{t("Biblioteca")}</h2>
+        <button className="hbtn" title={t("Carpeta nova")} aria-label={t("Carpeta nova")} onClick={() => void s.newFolder(s.selFolder || "")}>
           <Icon name="fplus" />
         </button>
-        <button className="hbtn" title="Obre un document… (⌘O) · Markdown, Word o PowerPoint, de qualsevol carpeta" aria-label="Obre un document" onClick={() => void s.openFromDisk()}>
+        <button className="hbtn" title={t("Obre un document… (⌘O) · Markdown, Word o PowerPoint, de qualsevol carpeta")} aria-label={t("Obre un document")} onClick={() => void s.openFromDisk()}>
           <Icon name="open" />
         </button>
-        <button className="hbtn" title="Presentació nova" aria-label="Presentació nova" onClick={() => void s.newSlides()}>
+        <button className="hbtn" title={t("Presentació nova")} aria-label={t("Presentació nova")} onClick={() => void s.newSlides()}>
           <Icon name="slides" />
         </button>
-        <button className="hbtn" title="Document nou (⌘N)" aria-label="Document nou (⌘N)" onClick={() => void s.newDoc()}>
+        <button className="hbtn" title={t("Document nou (⌘N)")} aria-label={t("Document nou (⌘N)")} onClick={() => void s.newDoc()}>
           <Icon name="plus" />
         </button>
       </div>
       <div
         className={`pane-body ${rootDrop ? "drop" : ""}`}
         role="tree"
-        aria-label="Documents de la biblioteca"
+        aria-label={t("Documents de la biblioteca")}
         ref={treeRef}
         onKeyDown={onTreeKey}
         onFocus={onTreeFocus}
@@ -250,11 +251,11 @@ export function Library() {
           s.tree.map((n) => <Row key={n.path} node={n} depth={0} />)
         ) : (
           <div className="empty">
-            <b>La biblioteca és buida</b>
-            Crea el primer document amb el botó + de dalt.
+            <b>{t("La biblioteca és buida")}</b>
+            {t("Crea el primer document amb el botó + de dalt.")}
           </div>
         )}
-        <div className="root-drop" title="Deixa-hi un document per moure'l a l'arrel" />
+        <div className="root-drop" title={t("Deixa-hi un document per moure'l a l'arrel")} />
       </div>
     </section>
   );

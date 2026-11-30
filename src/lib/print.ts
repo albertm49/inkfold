@@ -1,6 +1,7 @@
 // Construeix els fulls reals (per imprimir a PDF o exportar a HTML) a partir del mateix
 // repartiment en pàgines que es veu a la vista de pàgina.
 import type { FreeBoxAttrs } from "../editor/freebox";
+import { locale, t } from "../i18n";
 import { FONTS, MM, footerText, headerText, pageBox, type Layout, type PageCfg } from "./page";
 
 export type PageSource = {
@@ -139,17 +140,17 @@ export function buildPages(src: PageSource): HTMLElement {
     (root.children[Math.floor(i / cols)] as HTMLElement).appendChild(d);
   }
 
-  const t = document.createElement("div");
-  t.className = "ptitle-box";
-  t.innerHTML = `<h1 class="ptitle">${esc(src.title || "Sense títol")}</h1>`;
+  const tbox = document.createElement("div");
+  tbox.className = "ptitle-box";
+  tbox.innerHTML = `<h1 class="ptitle">${esc(src.title || t("Sense títol"))}</h1>`;
   if (cols > 1) {
     // El títol ocupa l'amplada de totes les columnes, a dalt del primer full.
     const tb = document.createElement("div");
     tb.className = "pg-body pflow";
     tb.style.cssText = `top:${box.m.t}px;left:${box.m.l}px;width:${box.contentW}px`;
-    tb.appendChild(t);
+    tb.appendChild(tbox);
     root.children[0]?.appendChild(tb);
-  } else bodies[0].appendChild(t);
+  } else bodies[0].appendChild(tbox);
 
   src.blocks.forEach((el, i) => {
     if (!el) return;
@@ -268,11 +269,11 @@ export async function exportHtml(src: PageSource, pageCss: string, prebuilt?: HT
   const root = prebuilt ?? buildPages(src);
   const fonts = await embeddedFonts([src.cfg.font, src.cfg.hfont, "Instrument Sans"]);
   return `<!doctype html>
-<html lang="ca">
+<html lang="${locale()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(src.title || "Sense títol")}</title>
+<title>${esc(src.title || t("Sense títol"))}</title>
 <style>
 ${fonts}
 :root { --f-ui: ${FONTS["Instrument Sans"]}; --f-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }

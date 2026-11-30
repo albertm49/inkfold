@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { authorsShort, bibEntry, fetchDoi, newRefId, parseBibtex, readRefs, REF_TYPES, toCsl, type CiteItem, type Name, type Ref, type RefType } from "../lib/cite";
 import { fold } from "../lib/doc";
+import { t } from "../i18n";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
 
@@ -44,21 +45,21 @@ const parseAuthors = (t: string): Name[] =>
 
 function refOf(d: Draft, id: string, raw?: Record<string, unknown>): Ref {
   const y = parseInt(d.year, 10);
-  const t = (v: string) => v.trim() || undefined;
+  const tr = (v: string) => v.trim() || undefined;
   return {
     id,
     type: d.type,
     author: parseAuthors(d.authors),
     year: y > 0 && y < 3000 ? y : undefined,
     title: d.title.trim(),
-    container: t(d.container),
-    publisher: t(d.publisher),
-    place: t(d.place),
-    volume: t(d.volume),
-    issue: t(d.issue),
-    page: t(d.page),
-    doi: t(d.doi)?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""),
-    url: t(d.url),
+    container: tr(d.container),
+    publisher: tr(d.publisher),
+    place: tr(d.place),
+    volume: tr(d.volume),
+    issue: tr(d.issue),
+    page: tr(d.page),
+    doi: tr(d.doi)?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""),
+    url: tr(d.url),
     raw: raw ?? {},
   };
 }
@@ -74,14 +75,14 @@ const FIELDS: Record<RefType, (keyof Draft)[]> = {
   document: ["container", "publisher", "place", "doi", "url"],
 };
 const LABELS: Partial<Record<keyof Draft, (t: RefType) => string>> = {
-  container: (t) => (t === "article-journal" ? "Revista" : t === "chapter" ? "Títol del llibre" : t === "webpage" ? "Lloc web" : "Publicat a"),
-  publisher: (t) => (t === "thesis" ? "Universitat o centre" : t === "report" ? "Institució" : "Editorial"),
-  place: () => "Lloc",
-  volume: () => "Volum",
-  issue: () => "Número",
-  page: () => "Pàgines",
+  container: (ty) => (ty === "article-journal" ? t("Revista") : ty === "chapter" ? t("Títol del llibre") : ty === "webpage" ? t("Lloc web") : t("Publicat a")),
+  publisher: (ty) => (ty === "thesis" ? t("Universitat o centre") : ty === "report" ? t("Institució") : t("Editorial")),
+  place: () => t("Lloc"),
+  volume: () => t("Volum"),
+  issue: () => t("Número"),
+  page: () => t("Pàgines"),
   doi: () => "DOI",
-  url: () => "Adreça web (URL)",
+  url: () => t("Adreça web (URL)"),
 };
 
 function Entry({ r }: { r: Ref }) {
@@ -143,7 +144,7 @@ export function CiteDialog({
 
   const importDoi = async () => {
     if (!imp) return;
-    setImp({ ...imp, busy: true, msg: "Buscant a doi.org…", err: false });
+    setImp({ ...imp, busy: true, msg: t("Buscant a doi.org…"), err: false });
     try {
       const csl = await fetchDoi(imp.doi, list.map((r) => r.id));
       addImported([csl]);
@@ -156,7 +157,7 @@ export function CiteDialog({
   const importBib = (text: string) => {
     const n = addImported(parseBibtex(text));
     if (n) setImp(null);
-    else setImp((i) => i && { ...i, bib: text, msg: "No hi he trobat cap entrada de BibTeX (han de començar per @book{, @article{…).", err: true });
+    else setImp((i) => i && { ...i, bib: text, msg: t("No hi he trobat cap entrada de BibTeX (han de començar per @book{, @article{…)."), err: true });
   };
 
   const shown = useMemo(() => {
@@ -201,8 +202,8 @@ export function CiteDialog({
 
   return (
     <Dialog className="modal citedlg" labelledBy="citeTitle" onClose={onClose}>
-      <h2 id="citeTitle">{form ? (form.id ? "Edita la font" : "Font nova") : editing ? "Canvia la citació" : "Citació"}</h2>
-      <button className="xbtn" title="Tanca" aria-label="Tanca" onClick={onClose}>
+      <h2 id="citeTitle">{form ? (form.id ? t("Edita la font") : t("Font nova")) : editing ? t("Canvia la citació") : t("Citació")}</h2>
+      <button className="xbtn" title={t("Tanca")} aria-label={t("Tanca")} onClick={onClose}>
         <Icon name="x" />
       </button>
 
@@ -210,17 +211,17 @@ export function CiteDialog({
         <div className="cite-form">
           <div className="cite-grid">
             <label className="wide">
-              Tipus
+              {t("Tipus")}
               <select value={form.d.type} onChange={(e) => setForm({ ...form, d: { ...form.d, type: e.target.value as RefType } })}>
-                {(Object.keys(REF_TYPES) as RefType[]).map((t) => (
-                  <option key={t} value={t}>
-                    {REF_TYPES[t]}
+                {(Object.keys(REF_TYPES) as RefType[]).map((ty) => (
+                  <option key={ty} value={ty}>
+                    {REF_TYPES[ty]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="wide">
-              Autors
+              {t("Autors")}
               <textarea
                 rows={2}
                 autoFocus
@@ -228,14 +229,14 @@ export function CiteDialog({
                 placeholder={"Ferrer, Laia\nPuig, Marc"}
                 onChange={(e) => setForm({ ...form, d: { ...form.d, authors: e.target.value } })}
               />
-              <small>Un per línia: «Cognom, Nom». Sense coma es posa tal qual, per exemple una institució.</small>
+              <small>{t("Un per línia: «Cognom, Nom». Sense coma es posa tal qual, per exemple una institució.")}</small>
             </label>
             <label className="wide">
-              Títol
+              {t("Títol|font")}
               <input value={form.d.title} onChange={(e) => setForm({ ...form, d: { ...form.d, title: e.target.value } })} />
             </label>
             <label>
-              Any
+              {t("Any")}
               <input inputMode="numeric" value={form.d.year} placeholder="2024" onChange={(e) => setForm({ ...form, d: { ...form.d, year: e.target.value.replace(/[^\d]/g, "").slice(0, 4) } })} />
             </label>
             {FIELDS[form.d.type].map((k) => (
@@ -247,7 +248,7 @@ export function CiteDialog({
           </div>
           {preview && canSave && (
             <div className="cite-preview" aria-live="polite">
-              <span className="plabel">A la bibliografia</span>
+              <span className="plabel">{t("A la bibliografia")}</span>
               <p>
                 <Entry r={preview} />
               </p>
@@ -260,48 +261,48 @@ export function CiteDialog({
                   setForm(null);
                   setImp({ doi: "", bib: "", busy: false, msg: "", err: false });
                 }}>
-                  Importa per DOI o BibTeX
+                  {t("Importa per DOI o BibTeX")}
                 </button>
               )}
               {form.id && (
                 <button
                   className="btn ghost danger"
                   disabled={cited.has(form.id)}
-                  title={cited.has(form.id) ? "Aquesta font es cita en altres llocs del document" : undefined}
+                  title={cited.has(form.id) ? t("Aquesta font es cita en altres llocs del document") : undefined}
                   onClick={() => deleteRef(form.id!)}
                 >
-                  Elimina la font
+                  {t("Elimina la font")}
                 </button>
               )}
             </div>
             <div className="mfoot-r">
               {list.length > 0 && (
                 <button className="btn ghost" onClick={() => setForm(null)}>
-                  Torna a la llista
+                  {t("Torna a la llista")}
                 </button>
               )}
               <button className="btn" disabled={!canSave} onClick={saveForm}>
-                {form.id ? "Desa la font" : "Afegeix la font"}
+                {form.id ? t("Desa la font") : t("Afegeix la font")}
               </button>
             </div>
           </div>
         </div>
       ) : (
         <>
-          <p className="muted">Tria les fonts que cites aquí. Sortiran a la bibliografia del document.</p>
+          <p className="muted">{t("Tria les fonts que cites aquí. Sortiran a la bibliografia del document.")}</p>
           <div className="cite-tools">
-            <input className="cite-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per autor, títol o any" aria-label="Cerca una font" autoFocus />
+            <input className="cite-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Cerca per autor, títol o any")} aria-label={t("Cerca una font")} autoFocus />
             <button className="btn ghost" onClick={() => setForm({ id: null, d: emptyDraft })}>
-              <Icon name="plus" /> Font nova
+              <Icon name="plus" /> {t("Font nova")}
             </button>
             <button className="btn ghost" aria-expanded={imp != null} onClick={() => setImp(imp ? null : { doi: "", bib: "", busy: false, msg: "", err: false })}>
-              Importa
+              {t("Importa")}
             </button>
           </div>
           {imp && (
             <div className="cite-import">
               <label>
-                Per DOI
+                {t("Per DOI")}
                 <span className="cite-import-row">
                   <input
                     value={imp.doi}
@@ -311,17 +312,17 @@ export function CiteDialog({
                     onKeyDown={(e) => e.key === "Enter" && imp.doi.trim() && !imp.busy && void importDoi()}
                   />
                   <button className="btn" disabled={!imp.doi.trim() || imp.busy} onClick={() => void importDoi()}>
-                    Busca
+                    {t("Busca")}
                   </button>
                 </span>
               </label>
               <label>
-                Des de BibTeX (Zotero, Mendeley…)
-                <textarea rows={3} value={imp.bib} placeholder="Enganxa-hi les entrades @book{…}" onChange={(e) => setImp({ ...imp, bib: e.target.value })} />
+                {t("Des de BibTeX (Zotero, Mendeley…)")}
+                <textarea rows={3} value={imp.bib} placeholder={t("Enganxa-hi les entrades @book{…}")} onChange={(e) => setImp({ ...imp, bib: e.target.value })} />
               </label>
               <span className="cite-import-row">
                 <label className="btn ghost filebtn">
-                  Tria un fitxer .bib
+                  {t("Tria un fitxer .bib")}
                   <input
                     type="file"
                     accept=".bib,.bibtex,text/plain"
@@ -333,7 +334,7 @@ export function CiteDialog({
                   />
                 </label>
                 <button className="btn" disabled={!imp.bib.trim()} onClick={() => importBib(imp.bib)}>
-                  Afegeix les fonts
+                  {t("Afegeix les fonts")}
                 </button>
               </span>
               {imp.msg && (
@@ -343,7 +344,7 @@ export function CiteDialog({
               )}
             </div>
           )}
-          <div className="cite-list" role="group" aria-label="Fonts del document">
+          <div className="cite-list" role="group" aria-label={t("Fonts del document")}>
             {shown.map((r) => {
               const on = picked.some((x) => x.id === r.id);
               return (
@@ -354,28 +355,28 @@ export function CiteDialog({
                     </span>
                     <span className="cite-txt">
                       <b>
-                        {authorsShort(r)} · {r.year ?? "s. d."}
+                        {authorsShort(r)} · {r.year ?? t("s. d.")}
                       </b>
-                      <span>{r.title || "Sense títol"}</span>
+                      <span>{r.title || t("Sense títol")}</span>
                     </span>
                   </button>
-                  <button type="button" className="cite-edit" title="Edita la font" aria-label={`Edita la font ${r.title}`} onClick={() => setForm({ id: r.id, d: draftOf(r) })}>
+                  <button type="button" className="cite-edit" title={t("Edita la font")} aria-label={t("Edita la font {title}", { title: r.title })} onClick={() => setForm({ id: r.id, d: draftOf(r) })}>
                     <Icon name="note" />
                   </button>
                 </div>
               );
             })}
-            {!shown.length && <p className="hint">{q.trim() ? `Cap font no coincideix amb «${q}».` : "Encara no hi ha cap font. Afegeix-ne una de nova o importa-la."}</p>}
+            {!shown.length && <p className="hint">{q.trim() ? t("Cap font no coincideix amb «{q}».", { q }) : t("Encara no hi ha cap font. Afegeix-ne una de nova o importa-la.")}</p>}
           </div>
           {picked.length > 0 && (
             <div className="cite-picked">
-              <span className="plabel">Pàgina o lloc (opcional)</span>
+              <span className="plabel">{t("Pàgina o lloc (opcional)")}</span>
               {picked.map((p) => {
                 const r = byId.get(p.id);
                 return (
                   <label key={p.id} className="cite-loc">
-                    <span>{r ? `${authorsShort(r)}, ${r.year ?? "s. d."}` : p.id}</span>
-                    <input value={p.locator ?? ""} placeholder="23, 23-25 o cap. 3" onChange={(e) => setLoc(p.id, e.target.value)} />
+                    <span>{r ? `${authorsShort(r)}, ${r.year ?? t("s. d.")}` : p.id}</span>
+                    <input value={p.locator ?? ""} placeholder={t("23, 23-25 o cap. 3")} onChange={(e) => setLoc(p.id, e.target.value)} />
                   </label>
                 );
               })}
@@ -385,16 +386,16 @@ export function CiteDialog({
             <div>
               {onRemove && (
                 <button className="btn ghost danger" onClick={onRemove}>
-                  Treu la citació
+                  {t("Treu la citació")}
                 </button>
               )}
             </div>
             <div className="mfoot-r">
               <button className="btn ghost" onClick={onClose}>
-                Cancel·la
+                {t("Cancel·la")}
               </button>
               <button className="btn" disabled={!picked.length && !changed} onClick={() => onDone({ items: picked.filter((p) => byId.has(p.id)), refs: raw })}>
-                {picked.length ? (editing ? "Desa" : "Insereix") : "Desa les fonts"}
+                {picked.length ? (editing ? t("Desa") : t("Insereix")) : t("Desa les fonts")}
               </button>
             </div>
           </div>

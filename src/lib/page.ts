@@ -3,6 +3,8 @@
 // les alçades dels blocs: la fan servir igual la vista de pàgina i l'exportació a PDF/HTML,
 // perquè el que veus a pantalla sigui exactament el que surt.
 
+import { t } from "../i18n";
+
 export const MM = 96 / 25.4;
 export const PT = 96 / 72;
 /** Espai entre fulls a la vista de pàgina, en px. */
@@ -145,7 +147,7 @@ export function fillTokens(s: string, n: number, N: number, title: string) {
   return s
     .replace(/\{(n|pàgina|pagina)\}/g, String(n))
     .replace(/\{(N|total)\}/g, String(N))
-    .replace(/\{(title|títol|titol)\}/g, title || "Sense títol");
+    .replace(/\{(title|títol|titol)\}/g, title || t("Sense títol"));
 }
 export function headerText(p: PageCfg, i: number, N: number, title: string) {
   return p.firstNoHeader && i === 0 ? "" : fillTokens(p.header, i + 1, N, title);

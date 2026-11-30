@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { slideSize, type DeckCfg, type Slide } from "../lib/slides";
 import { SlideView } from "./SlideView";
+import { t } from "../i18n";
 import { closeSpeakerWindow, EV_CLOSE, EV_GO, EV_READY, EV_STATE, inTauri, openSpeakerWindow, SPEAKER_LABEL } from "../lib/speaker";
 
 export function Presenter({ slides, cfg, start, onClose, doc }: { slides: Slide[]; cfg: DeckCfg; start: number; onClose: (i: number) => void; doc: string }) {
@@ -114,25 +115,25 @@ export function Presenter({ slides, cfg, start, onClose, doc }: { slides: Slide[
 
   const bar = (
     <div className="presenter-bar" onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => go(-1)} aria-label="Anterior">
+      <button onClick={() => go(-1)} aria-label={t("Anterior")}>
         ←
       </button>
       <span>
         {i + 1} / {slides.length}
       </span>
-      <button onClick={() => go(1)} aria-label="Següent">
+      <button onClick={() => go(1)} aria-label={t("Següent")}>
         →
       </button>
       {!speaker && (
         <button onClick={() => setNotes((v) => !v)} aria-pressed={notes}>
-          Notes (N)
+          {t("Notes (N)")}
         </button>
       )}
       <button onClick={() => setSpeaker((v) => !v)} aria-pressed={speaker}>
-        Vista de l'orador (S)
+        {t("Vista de l'orador (S)")}
       </button>
-      {inTauri() && !external && <button onClick={() => void openExternal()} title="Per a una segona pantalla: la presentació aquí, i les notes i el temps en una altra finestra">En una altra finestra</button>}
-      <button onClick={() => onClose(iRef.current)}>Surt (Esc)</button>
+      {inTauri() && !external && <button onClick={() => void openExternal()} title={t("Per a una segona pantalla: la presentació aquí, i les notes i el temps en una altra finestra")}>{t("En una altra finestra")}</button>}
+      <button onClick={() => onClose(iRef.current)}>{t("Surt (Esc)")}</button>
     </div>
   );
   const next = slides[i + 1];
@@ -143,7 +144,7 @@ export function Presenter({ slides, cfg, start, onClose, doc }: { slides: Slide[
       className={`presenter ${speaker ? "speaker" : ""}`}
       tabIndex={-1}
       role="dialog"
-      aria-label={speaker ? "Vista de l'orador" : "Presentació"}
+      aria-label={speaker ? t("Vista de l'orador") : t("Presentació")}
       onKeyDown={onKey}
       onClick={() => !speaker && go(1)}
       onContextMenu={(e) => (e.preventDefault(), go(-1))}
@@ -156,12 +157,12 @@ export function Presenter({ slides, cfg, start, onClose, doc }: { slides: Slide[
           <div className="spk-side">
             <div className="spk-clock">
               <b>{clock}</b>
-              <button onClick={() => (setT0(Date.now()), setNow(Date.now()))}>Torna a zero</button>
+              <button onClick={() => (setT0(Date.now()), setNow(Date.now()))}>{t("Torna a zero")}</button>
             </div>
-            <div className="spk-lbl">Següent</div>
-            {next ? <SlideView slide={next} cfg={cfg} scale={Math.min((window.innerWidth * 0.3) / W, (window.innerHeight * 0.3) / H)} /> : <div className="spk-end">És l'última diapositiva</div>}
-            <div className="spk-lbl">Notes</div>
-            <div className="spk-notes">{s?.notes || "Aquesta diapositiva no té notes."}</div>
+            <div className="spk-lbl">{t("Següent")}</div>
+            {next ? <SlideView slide={next} cfg={cfg} scale={Math.min((window.innerWidth * 0.3) / W, (window.innerHeight * 0.3) / H)} /> : <div className="spk-end">{t("És l'última diapositiva")}</div>}
+            <div className="spk-lbl">{t("Notes")}</div>
+            <div className="spk-notes">{s?.notes || t("Aquesta diapositiva no té notes.")}</div>
           </div>
         </>
       ) : (

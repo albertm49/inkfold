@@ -22,9 +22,8 @@ function load(): Lang {
   } catch {
     /* sense emmagatzematge */
   }
-  // Primer cop: l'idioma del sistema si és castellà o anglès; si no, català.
-  const nav = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "ca";
-  return nav.startsWith("es") ? "es" : nav.startsWith("en") ? "en" : "ca";
+  // Per defecte, català (l'idioma original de l'app); es canvia a ⌘K o a la pantalla d'inici.
+  return "ca";
 }
 
 let lang: Lang = load();
@@ -32,9 +31,11 @@ const DICTS: Record<Lang, Record<string, string> | null> = { ca: null, es: es as
 
 export const currentLang = () => lang;
 
+/** Una mateixa paraula catalana pot necessitar traduccions diferents segons el lloc: `t("Títol|font")`
+ *  es tradueix per la clau sencera i, en català (o si no hi ha traducció), mostra només «Títol». */
 export function t(s: string, vars?: Record<string, string | number>): string {
   const d = DICTS[lang];
-  let out = (d && d[s]) || s;
+  let out = (d && d[s]) || s.replace(/\|[^|]*$/, "");
   if (vars) out = out.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
   return out;
 }

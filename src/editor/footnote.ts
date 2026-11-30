@@ -13,6 +13,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { withTocDoc } from "./toc";
 import { withBibDoc } from "./citation";
+import { t } from "../i18n";
 
 /* ---------- Markdown: definicions fora del flux ---------- */
 
@@ -101,7 +102,7 @@ export const Footnote = Node.create({
   },
 
   renderHTML({ node }) {
-    return ["sup", { class: "fnref", "data-fn": "", "data-text": node.attrs.text, title: node.attrs.text || "Nota buida" }];
+    return ["sup", { class: "fnref", "data-fn": "", "data-text": node.attrs.text, title: node.attrs.text || t("Nota buida") }];
   },
 
   renderText: () => "",

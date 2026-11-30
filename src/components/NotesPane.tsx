@@ -3,6 +3,7 @@ import type { NoteFile } from "../lib/api";
 import { parseDoc } from "../lib/doc";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
+import { locale, t } from "../i18n";
 
 /** El nom del fitxer és la data: «2026-11-26 091233.md». */
 function stamp(n: NoteFile) {
@@ -11,12 +12,12 @@ function stamp(n: NoteFile) {
   const today = new Date();
   const day0 = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day0(today) - day0(d)) / 864e5);
-  const day = diff === 0 ? "Avui" : diff === 1 ? "Ahir" : d.toLocaleDateString("ca-ES", { weekday: "long", day: "numeric", month: "long" });
-  return { day: day.charAt(0).toUpperCase() + day.slice(1), time: d.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }) };
+  const day = diff === 0 ? t("Avui") : diff === 1 ? t("Ahir") : d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
+  return { day: day.charAt(0).toUpperCase() + day.slice(1), time: d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) };
 }
 
-function withTags(t: string): ReactNode[] {
-  return t.split(/((?:^|\s)#[\p{L}\p{N}_-]+)/u).map((part, i) =>
+function withTags(text: string): ReactNode[] {
+  return text.split(/((?:^|\s)#[\p{L}\p{N}_-]+)/u).map((part, i) =>
     /#[\p{L}\p{N}_-]+$/u.test(part) ? (
       <span key={i}>
         {part.startsWith(" ") || part.startsWith("\n") ? part[0] : ""}
@@ -38,14 +39,14 @@ export function NotesPane() {
   return (
     <section className="pane">
       <div className="pane-head">
-        <h2>Notes ràpides</h2>
+        <h2>{t("Notes ràpides")}</h2>
         <span className="kbd">⌘J</span>
       </div>
       <div className="capbox">
         <textarea
           rows={3}
           value={text}
-          placeholder="Apunta una idea abans que se t'escapi…"
+          placeholder={t("Apunta una idea abans que se t'escapi…")}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -55,17 +56,17 @@ export function NotesPane() {
           }}
         />
         <div className="capfoot">
-          <span>Enter desa · Maj+Enter salta de línia</span>
+          <span>{t("Enter desa · Maj+Enter salta de línia")}</span>
           <button className="btn" onClick={save} disabled={!text.trim()}>
-            Desa
+            {t("Desa")}
           </button>
         </div>
       </div>
       <div className="pane-body">
         {!s.notes.length && (
           <div className="empty">
-            <b>Cap nota pendent</b>
-            Prem ⌘J des de qualsevol lloc per apuntar una idea sense sortir del que fas.
+            <b>{t("Cap nota pendent")}</b>
+            {t("Prem ⌘J des de qualsevol lloc per apuntar una idea sense sortir del que fas.")}
           </div>
         )}
         {s.notes.map((n) => {
@@ -80,10 +81,10 @@ export function NotesPane() {
                 <div className="meta">
                   <span>{st.time}</span>
                   <span className="grow" />
-                  <button className="na" title="Converteix en document" aria-label="Converteix en document" onClick={() => void s.convertNote(n)}>
+                  <button className="na" title={t("Converteix en document")} aria-label={t("Converteix en document")} onClick={() => void s.convertNote(n)}>
                     <Icon name="out" />
                   </button>
-                  <button className="na" title="Esborra" aria-label="Esborra" onClick={() => void s.deleteNote(n)}>
+                  <button className="na" title={t("Esborra")} aria-label={t("Esborra")} onClick={() => void s.deleteNote(n)}>
                     <Icon name="trash" />
                   </button>
                 </div>

@@ -10,6 +10,7 @@
 //   :::
 import { Node, mergeAttributes, type MarkdownToken } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { locale, t } from "../i18n";
 
 export type ImgAlign = "left" | "center" | "right";
 const ALIGN_WORD: Record<ImgAlign, string> = { left: "esquerra", center: "centre", right: "dreta" };
@@ -39,13 +40,13 @@ export function primeAsset(src: string, data: string) {
 export const cachedAsset = (src: string) => (isRemote(src) ? src : cache.get(src));
 export const isRemote = (src: string) => /^(https?:|data:|blob:)/i.test(src);
 export function resolveAsset(src: string): Promise<string> {
-  if (!src) return Promise.reject(new Error("Sense imatge"));
+  if (!src) return Promise.reject(new Error(t("Sense imatge")));
   if (isRemote(src)) return Promise.resolve(src);
   const hit = cache.get(src);
   if (hit) return Promise.resolve(hit);
   const w = waiting.get(src);
   if (w) return w;
-  if (!resolver) return Promise.reject(new Error("Sense biblioteca"));
+  if (!resolver) return Promise.reject(new Error(t("Sense biblioteca")));
   const p = resolver(src).then((d) => {
     cache.set(src, d);
     waiting.delete(src);
@@ -117,7 +118,7 @@ function paint(img: HTMLImageElement, box: HTMLElement, src: string) {
     })
     .catch(() => {
       box.classList.add("missing");
-      box.setAttribute("data-msg", `No es troba la imatge: ${src}`);
+      box.setAttribute("data-msg", t("No es troba la imatge: {src}", { src }));
     });
   img.dataset.src = src;
 }
@@ -187,7 +188,7 @@ export const Image = Node.create({
       // Nansa per canviar la mida arrossegant (surt quan la imatge és seleccionada).
       const handle = document.createElement("span");
       handle.className = "qimg-handle";
-      handle.title = "Arrossega per canviar la mida";
+      handle.title = t("Arrossega per canviar la mida");
       const badge = document.createElement("span");
       badge.className = "qimg-badge";
       box.append(img, handle, badge);
@@ -306,10 +307,12 @@ function parseAttrs(s: string) {
   return out;
 }
 
-/** «27 de novembre de 2026» a partir de 2026-11-27. */
+/** «27 de novembre de 2026» a partir de 2026-11-27 (en castellà i anglès, amb Intl). */
 export function dateCa(iso: string) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
   if (!m) return iso || "";
+  if (locale() !== "ca" && +m[2] >= 1 && +m[2] <= 12)
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const mesos = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
   const mes = mesos[+m[2] - 1];
   if (!mes) return iso;
@@ -350,7 +353,7 @@ export const Signature = Node.create({
     return [
       "figure",
       { class: `qsig al-${a.align}`, "data-src": a.src, "data-name": a.name, "data-role": a.role, "data-place": a.place, "data-date": a.date, style: `--w:${a.width ?? 40}%` },
-      ["img", { src: a.src, alt: `Signatura${a.name ? ` de ${a.name}` : ""}` }],
+      ["img", { src: a.src, alt: a.name ? t("Signatura de {name}", { name: a.name }) : t("Signatura") }],
       ["figcaption", {}, ["b", {}, c.name], ["span", {}, c.role], ["span", {}, c.line2]],
     ];
   },
@@ -368,7 +371,7 @@ export const Signature = Node.create({
         const a = n.attrs as SigAttrs;
         box.className = `qsig al-${a.align}`;
         box.style.setProperty("--w", `${a.width ?? 40}%`);
-        img.alt = `Signatura${a.name ? ` de ${a.name}` : ""}`;
+        img.alt = a.name ? t("Signatura de {name}", { name: a.name }) : t("Signatura");
         const c = sigCaption(a);
         cap.replaceChildren();
         for (const [tag, txt] of [["b", c.name], ["span", c.role], ["span", c.line2]] as const) {

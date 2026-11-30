@@ -4,12 +4,13 @@
 // Les claus que fa servir Inkfold per dins (estils de pàgina, fonts bibliogràfiques…) no surten aquí.
 import { useMemo, useState } from "react";
 import { STATUSES, type Front } from "../lib/doc";
+import { t } from "../i18n";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
 
 const RESERVED = new Set(["title", "status", "tags", "created", "updated", "page", "references", "aliases", "alias", "id"]);
 export type PropType = "text" | "number" | "date" | "bool" | "list" | "link";
-export const PROP_TYPES: Record<PropType, string> = { text: "Text", number: "Número", date: "Data", bool: "Casella", list: "Llista", link: "Enllaç a un document" };
+export const PROP_TYPES: Record<PropType, string> = { text: t("Text"), number: t("Número"), date: t("Data"), bool: t("Casella"), list: t("Llista"), link: t("Enllaç a un document") };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LINK = /^\s*\[\[([^\]]+)\]\]\s*$/;
@@ -38,17 +39,17 @@ function ListEditor({ value, onChange, label, prefix = "" }: { value: string[]; 
   };
   return (
     <span className="pv-list">
-      {value.map((t) => (
-        <span className="tag" key={t}>
+      {value.map((tag) => (
+        <span className="tag" key={tag}>
           {prefix}
-          {t}
-          <button type="button" title={`Treu ${prefix}${t}`} aria-label={`Treu ${prefix}${t}`} onClick={() => onChange(value.filter((x) => x !== t))}>
+          {tag}
+          <button type="button" title={t("Treu {x}", { x: prefix + tag })} aria-label={t("Treu {x}", { x: prefix + tag })} onClick={() => onChange(value.filter((x) => x !== tag))}>
             ×
           </button>
         </span>
       ))}
       {txt == null ? (
-        <button type="button" className="tag-add" title={`Afegeix a ${label}`} aria-label={`Afegeix a ${label}`} onClick={() => setTxt("")}>
+        <button type="button" className="tag-add" title={t("Afegeix a {label}", { label })} aria-label={t("Afegeix a {label}", { label })} onClick={() => setTxt("")}>
           <Icon name="plus" />
         </button>
       ) : (
@@ -56,7 +57,7 @@ function ListEditor({ value, onChange, label, prefix = "" }: { value: string[]; 
           className="tag-input"
           autoFocus
           value={txt}
-          aria-label={`Valor nou de ${label}`}
+          aria-label={t("Valor nou de {label}", { label })}
           onChange={(e) => setTxt(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") add();
@@ -70,10 +71,10 @@ function ListEditor({ value, onChange, label, prefix = "" }: { value: string[]; 
 }
 
 function Value({ k, v, onChange, suggestions }: { k: string; v: unknown; onChange: (v: unknown) => void; suggestions: string[] }) {
-  const t = typeOf(v);
+  const ty = typeOf(v);
   const listId = `pv-sug-${k.replace(/\W/g, "_")}`;
-  if (t === "bool") return <input type="checkbox" checked={!!v} aria-label={k} onChange={(e) => onChange(e.target.checked)} />;
-  if (t === "number")
+  if (ty === "bool") return <input type="checkbox" checked={!!v} aria-label={k} onChange={(e) => onChange(e.target.checked)} />;
+  if (ty === "number")
     return (
       <input
         type="number"
@@ -86,26 +87,26 @@ function Value({ k, v, onChange, suggestions }: { k: string; v: unknown; onChang
         }}
       />
     );
-  if (t === "date") {
+  if (ty === "date") {
     const s = v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim();
     return <input type="date" className="pv-in" aria-label={k} value={s} onChange={(e) => e.target.value && onChange(e.target.value)} />;
   }
-  if (t === "list") return <ListEditor value={(v as unknown[]).map(String)} onChange={onChange} label={k} />;
-  if (t === "link") {
+  if (ty === "list") return <ListEditor value={(v as unknown[]).map(String)} onChange={onChange} label={k} />;
+  if (ty === "link") {
     const target = LINK.exec(String(v))?.[1].split("|")[0].trim() ?? "";
     return (
       <span className="pv-link">
         {target && (
-          <button type="button" className="wikilink-chip" title={`Obre «${target}»`} onClick={() => void useStore.getState().followLink(target)}>
+          <button type="button" className="wikilink-chip" title={t("Obre «{target}»", { target })} onClick={() => void useStore.getState().followLink(target)}>
             {target}
           </button>
         )}
         <input
           className="pv-in"
-          aria-label={`${k}: nom del document enllaçat`}
+          aria-label={t("{k}: nom del document enllaçat", { k })}
           defaultValue={target}
           key={target}
-          placeholder="Nom del document"
+          placeholder={t("Nom del document")}
           list={listId}
           onBlur={(e) => {
             const n = e.target.value.trim();
@@ -121,7 +122,7 @@ function Value({ k, v, onChange, suggestions }: { k: string; v: unknown; onChang
       </span>
     );
   }
-  if (t === "other") return <span className="hint">Un valor compost: edita'l al fitxer.</span>;
+  if (ty === "other") return <span className="hint">{t("Un valor compost: edita'l al fitxer.")}</span>;
   return (
     <>
       <input
@@ -178,37 +179,37 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
   return (
     <div className="propstab">
       <div className="pt-row">
-        <span className="pt-k">Estat</span>
-        <select value={status} onChange={(e) => onChange({ status: e.target.value })} aria-label="Estat">
+        <span className="pt-k">{t("Estat")}</span>
+        <select value={status} onChange={(e) => onChange({ status: e.target.value })} aria-label={t("Estat")}>
           {[...new Set([...STATUSES, status])].map((s) => (
             <option key={s} value={s}>
-              {s.charAt(0).toUpperCase() + s.slice(1)}
+              {t(s).charAt(0).toUpperCase() + t(s).slice(1)}
             </option>
           ))}
         </select>
       </div>
       <div className="pt-row">
-        <span className="pt-k">Etiquetes</span>
-        <ListEditor value={tags} onChange={(v) => onChange({ tags: v })} label="les etiquetes" prefix="#" />
+        <span className="pt-k">{t("Etiquetes")}</span>
+        <ListEditor value={tags} onChange={(v) => onChange({ tags: v })} label={t("les etiquetes")} prefix="#" />
       </div>
       <div className="pt-row">
-        <span className="pt-k" title="Altres noms amb què pots enllaçar aquest document">
-          Àlies
+        <span className="pt-k" title={t("Altres noms amb què pots enllaçar aquest document")}>
+          {t("Àlies")}
         </span>
-        <ListEditor value={aliases} onChange={(v) => onChange({ aliases: v.length ? v : undefined })} label="els àlies" />
+        <ListEditor value={aliases} onChange={(v) => onChange({ aliases: v.length ? v : undefined })} label={t("els àlies")} />
       </div>
       {(front.created || front.updated) && (
         <div className="pt-row muted">
-          <span className="pt-k">Dates</span>
+          <span className="pt-k">{t("Dates")}</span>
           <span className="pt-dates">
-            {front.created && <span>Creat {String(front.created).replace("T", " ")}</span>}
-            {front.updated && <span>Modificat {String(front.updated).replace("T", " ")}</span>}
+            {front.created && <span>{t("Creat {d}", { d: String(front.created).replace("T", " ") })}</span>}
+            {front.updated && <span>{t("Modificat {d}", { d: String(front.updated).replace("T", " ") })}</span>}
           </span>
         </div>
       )}
 
-      <h3 className="psec">Propietats pròpies</h3>
-      {!keys.length && !adding && <p className="hint">Afegeix les dades que vulguis seguir en aquest document: autor, data límit, client, llegit…</p>}
+      <h3 className="psec">{t("Propietats pròpies")}</h3>
+      {!keys.length && !adding && <p className="hint">{t("Afegeix les dades que vulguis seguir en aquest document: autor, data límit, client, llegit…")}</p>}
       {keys.map((k) => (
         <div className="pt-row" key={k}>
           {renaming?.from === k ? (
@@ -216,7 +217,7 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
               className="pt-k pt-kin"
               autoFocus
               value={renaming.to}
-              aria-label={`Nom nou de la propietat ${k}`}
+              aria-label={t("Nom nou de la propietat {k}", { k })}
               onChange={(e) => setRenaming({ from: k, to: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -231,14 +232,14 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
               }}
             />
           ) : (
-            <button type="button" className="pt-k pt-kbtn" title={`${k} · ${PROP_TYPES[typeOf(front[k]) as PropType] ?? "Valor compost"} · clic per reanomenar`} onClick={() => setRenaming({ from: k, to: k })}>
+            <button type="button" className="pt-k pt-kbtn" title={t("{k} · {type} · clic per reanomenar", { k, type: PROP_TYPES[typeOf(front[k]) as PropType] ?? t("Valor compost") })} onClick={() => setRenaming({ from: k, to: k })}>
               {k}
             </button>
           )}
           <span className="pt-v">
             <Value k={k} v={front[k]} onChange={(v) => onChange({ [k]: v })} suggestions={typeOf(front[k]) === "link" ? docNames : [...(known.get(k) ?? [])]} />
           </span>
-          <button type="button" className="pt-del" title={`Treu la propietat ${k}`} aria-label={`Treu la propietat ${k}`} onClick={() => onChange({ [k]: undefined })}>
+          <button type="button" className="pt-del" title={t("Treu la propietat {k}", { k })} aria-label={t("Treu la propietat {k}", { k })} onClick={() => onChange({ [k]: undefined })}>
             <Icon name="x" />
           </button>
         </div>
@@ -249,8 +250,8 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
           <input
             autoFocus
             value={adding.name}
-            placeholder="Nom (per exemple, autor)"
-            aria-label="Nom de la propietat nova"
+            placeholder={t("Nom (per exemple, autor)")}
+            aria-label={t("Nom de la propietat nova")}
             list="pt-known-keys"
             onChange={(e) => setAdding({ ...adding, name: e.target.value })}
             onKeyDown={(e) => {
@@ -266,16 +267,16 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
               <option key={k} value={k} />
             ))}
           </datalist>
-          <select value={adding.type} aria-label="Tipus de la propietat" onChange={(e) => setAdding({ ...adding, type: e.target.value as PropType })}>
-            {(Object.keys(PROP_TYPES) as PropType[]).map((t) => (
-              <option key={t} value={t}>
-                {PROP_TYPES[t]}
+          <select value={adding.type} aria-label={t("Tipus de la propietat")} onChange={(e) => setAdding({ ...adding, type: e.target.value as PropType })}>
+            {(Object.keys(PROP_TYPES) as PropType[]).map((pt) => (
+              <option key={pt} value={pt}>
+                {PROP_TYPES[pt]}
               </option>
             ))}
           </select>
           <div className="pt-add-btns">
             <button className="btn ghost" onClick={() => setAdding(null)}>
-              Cancel·la
+              {t("Cancel·la")}
             </button>
             <button
               className="btn"
@@ -285,17 +286,17 @@ export function PropsTab({ front, onChange }: { front: Front; onChange: (patch: 
                 setAdding(null);
               }}
             >
-              Afegeix
+              {t("Afegeix")}
             </button>
           </div>
-          {(adding.name.trim() in front || RESERVED.has(adding.name.trim())) && <span className="hint">Aquest nom ja és en ús.</span>}
+          {(adding.name.trim() in front || RESERVED.has(adding.name.trim())) && <span className="hint">{t("Aquest nom ja és en ús.")}</span>}
         </div>
       ) : (
         <button className="btn ghost pt-new" onClick={() => setAdding({ name: "", type: "text" })}>
-          <Icon name="plus" /> Afegeix una propietat
+          <Icon name="plus" /> {t("Afegeix una propietat")}
         </button>
       )}
-      <p className="disclaim">Les propietats es desen a l'inici del fitxer (frontmatter YAML), com a Obsidian. Les que són enllaços [[…]] també surten als backlinks i al graf.</p>
+      <p className="disclaim">{t("Les propietats es desen a l'inici del fitxer (frontmatter YAML), com a Obsidian. Les que són enllaços [[…]] també surten als backlinks i al graf.")}</p>
     </div>
   );
 }

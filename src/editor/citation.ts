@@ -9,6 +9,7 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { bibEntry, bibOrder, citeLabel, citeToMarkdown, entryMarkdown, parseCite, yearSuffixes, type CiteItem, type CiteStyle, type Ref } from "../lib/cite";
+import { t } from "../i18n";
 import { applyCuts, registerList, renderLists, type ListView } from "./listblock";
 
 /* ---------- Dades del document (fonts i estil) ---------- */
@@ -64,7 +65,7 @@ function labels(doc: PMNode) {
       Decoration.node(pos, pos + node.nodeSize, {
         "data-label": text,
         class: missing.length ? "missing" : "",
-        title: missing.length ? `No hi ha cap font amb la clau ${missing.join(", ")}. Fes-hi clic per triar-la.` : "Fes-hi clic per canviar la cita",
+        title: missing.length ? t("No hi ha cap font amb la clau {keys}. Fes-hi clic per triar-la.", { keys: missing.join(", ") }) : t("Fes-hi clic per canviar la cita"),
       }),
     );
   });
@@ -166,7 +167,7 @@ export const Bibliography = Node.create({
       dom.className = "qbib";
       dom.dataset.bib = "";
       dom.contentEditable = "false";
-      dom.setAttribute("aria-label", "Bibliografia");
+      dom.setAttribute("aria-label", t("Bibliografia"));
       const view: ListView = {
         dom,
         getPos: () => (typeof getPos === "function" ? getPos() : undefined),
@@ -180,11 +181,11 @@ export const Bibliography = Node.create({
           dom.classList.toggle("num", style === "num");
           const title = document.createElement("div");
           title.className = "qbib-title";
-          title.textContent = "Bibliografia";
+          title.textContent = t("Bibliografia");
           if (!list.length) {
             const p = document.createElement("p");
             p.className = "qbib-empty";
-            p.textContent = "Encara no has citat cap font. Insereix una citació i la font sortirà aquí.";
+            p.textContent = t("Encara no has citat cap font. Insereix una citació i la font sortirà aquí.");
             dom.replaceChildren(title, p);
           } else {
             const ol = document.createElement("ol");

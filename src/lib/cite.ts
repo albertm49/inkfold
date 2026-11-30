@@ -4,18 +4,20 @@
 // Aquí només hi ha funcions pures: llegir les fonts (tolerant el que s'hagi escrit a mà),
 // formatar-les en estil autor-any (APA, en català) o numèric, i crear claus noves.
 
+import { t } from "../i18n";
+
 export type CiteStyle = "apa" | "num" | "chicago";
-export const CITE_STYLES: Record<CiteStyle, string> = { apa: "Autor i any (APA)", chicago: "Autor i any (Chicago)", num: "Numèric [1]" };
+export const CITE_STYLES: Record<CiteStyle, string> = { apa: t("Autor i any (APA)"), chicago: t("Autor i any (Chicago)"), num: t("Numèric [1]") };
 
 export type RefType = "book" | "article-journal" | "chapter" | "webpage" | "report" | "thesis" | "document";
 export const REF_TYPES: Record<RefType, string> = {
-  book: "Llibre",
-  "article-journal": "Article de revista",
-  chapter: "Capítol de llibre",
-  webpage: "Pàgina web",
-  report: "Informe",
-  thesis: "Tesi o treball acadèmic",
-  document: "Altres",
+  book: t("Llibre"),
+  "article-journal": t("Article de revista"),
+  chapter: t("Capítol de llibre"),
+  webpage: t("Pàgina web"),
+  report: t("Informe"),
+  thesis: t("Tesi o treball acadèmic"),
+  document: t("Altres"),
 };
 
 export type Name = { family?: string; given?: string; literal?: string };
@@ -289,7 +291,7 @@ function chicagoEntry(r: Ref, suf: string): Seg[] {
   const add = (t: string, i = false) => t && out.push({ t, i });
   const year = `${r.year ?? "s. d."}${suf}.`;
   const italicTitle = r.type !== "article-journal" && r.type !== "chapter";
-  const title = r.title || "Sense títol";
+  const title = r.title || t("Sense títol");
   if (r.author.length) add(`${endDot(chicagoAuthors(r.author))} ${year} `);
   if (italicTitle) add(endDot(title), true);
   else add(`«${title.replace(/[.]$/, "")}».`);
@@ -321,7 +323,7 @@ export function bibEntry(r: Ref, style: CiteStyle = "apa", suf = ""): Seg[] {
   const add = (t: string, i = false) => t && out.push({ t, i });
   const year = `(${r.year ?? "s. d."}${style === "apa" ? suf : ""}).`;
   const italicTitle = r.type === "book" || r.type === "webpage" || r.type === "report" || r.type === "thesis" || r.type === "document";
-  const title = r.title || "Sense títol";
+  const title = r.title || t("Sense títol");
   if (r.author.length) {
     add(endDot(authorList(r.author)) + " ");
     add(year + " ");
@@ -504,14 +506,14 @@ export function fromCslJson(j: Record<string, unknown>, taken: Iterable<string>)
 /** Busca una font per DOI a doi.org (format CSL-JSON). Accepta «10.xxx/…» o l'enllaç sencer. */
 export async function fetchDoi(doi: string, taken: Iterable<string>): Promise<Record<string, unknown>> {
   const d = doi.trim().replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, "").replace(/^doi:\s*/i, "");
-  if (!/^10\.\d{4,9}\/\S+$/.test(d)) throw new Error("Això no sembla un DOI. Ha de començar per 10. (per exemple, 10.1038/nature12373).");
+  if (!/^10\.\d{4,9}\/\S+$/.test(d)) throw new Error(t("Això no sembla un DOI. Ha de començar per 10. (per exemple, 10.1038/nature12373)."));
   let res: Response;
   try {
     res = await fetch(`https://doi.org/${encodeURIComponent(d).replace(/%2F/g, "/")}`, { headers: { Accept: "application/vnd.citationstyles.csl+json" } });
   } catch {
-    throw new Error("No s'ha pogut connectar amb doi.org. Comprova la connexió.");
+    throw new Error(t("No s'ha pogut connectar amb doi.org. Comprova la connexió."));
   }
-  if (res.status === 404) throw new Error("No s'ha trobat cap publicació amb aquest DOI.");
-  if (!res.ok) throw new Error(`doi.org ha respost amb un error (${res.status}).`);
+  if (res.status === 404) throw new Error(t("No s'ha trobat cap publicació amb aquest DOI."));
+  if (!res.ok) throw new Error(t("doi.org ha respost amb un error ({status}).", { status: res.status }));
   return fromCslJson((await res.json()) as Record<string, unknown>, taken);
 }

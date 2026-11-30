@@ -1,0 +1,698 @@
+{
+ "Revista": {
+  "es": "Revista",
+  "en": "Journal"
+ },
+ "Títol del llibre": {
+  "es": "Título del libro",
+  "en": "Book title"
+ },
+ "Lloc web": {
+  "es": "Sitio web",
+  "en": "Website"
+ },
+ "Publicat a": {
+  "es": "Publicado en",
+  "en": "Published in"
+ },
+ "Universitat o centre": {
+  "es": "Universidad o centro",
+  "en": "University or institution"
+ },
+ "Institució": {
+  "es": "Institución",
+  "en": "Institution"
+ },
+ "Editorial": {
+  "es": "Editorial",
+  "en": "Publisher"
+ },
+ "Lloc": {
+  "es": "Lugar",
+  "en": "Place"
+ },
+ "Volum": {
+  "es": "Volumen",
+  "en": "Volume"
+ },
+ "Número": {
+  "es": "Número",
+  "en": "Number"
+ },
+ "Pàgines": {
+  "es": "Páginas",
+  "en": "Pages"
+ },
+ "Adreça web (URL)": {
+  "es": "Dirección web (URL)",
+  "en": "Web address (URL)"
+ },
+ "Buscant a doi.org…": {
+  "es": "Buscando en doi.org…",
+  "en": "Searching doi.org…"
+ },
+ "No hi he trobat cap entrada de BibTeX (han de començar per @book{, @article{…).": {
+  "es": "No he encontrado ninguna entrada de BibTeX (deben empezar por @book{, @article{…).",
+  "en": "No BibTeX entries found (they must start with @book{, @article{…)."
+ },
+ "Edita la font": {
+  "es": "Editar la fuente",
+  "en": "Edit source"
+ },
+ "Font nova": {
+  "es": "Nueva fuente",
+  "en": "New source"
+ },
+ "Canvia la citació": {
+  "es": "Cambiar la cita",
+  "en": "Change citation"
+ },
+ "Citació": {
+  "es": "Cita bibliográfica",
+  "en": "Citation"
+ },
+ "Tanca": {
+  "es": "Cerrar",
+  "en": "Close"
+ },
+ "Tipus": {
+  "es": "Tipo",
+  "en": "Type"
+ },
+ "Autors": {
+  "es": "Autores",
+  "en": "Authors"
+ },
+ "Un per línia: «Cognom, Nom». Sense coma es posa tal qual, per exemple una institució.": {
+  "es": "Uno por línea: «Apellido, Nombre». Sin coma se pone tal cual, por ejemplo una institución.",
+  "en": "One per line: “Surname, Name”. Without a comma it is used as is, for example an institution."
+ },
+ "Títol": {
+  "es": "Título",
+  "en": "Heading"
+ },
+ "Any": {
+  "es": "Año",
+  "en": "Year"
+ },
+ "A la bibliografia": {
+  "es": "En la bibliografía",
+  "en": "In the bibliography"
+ },
+ "Importa per DOI o BibTeX": {
+  "es": "Importar por DOI o BibTeX",
+  "en": "Import by DOI or BibTeX"
+ },
+ "Aquesta font es cita en altres llocs del document": {
+  "es": "Esta fuente se cita en otras partes del documento",
+  "en": "This source is cited elsewhere in the document"
+ },
+ "Elimina la font": {
+  "es": "Eliminar la fuente",
+  "en": "Delete source"
+ },
+ "Torna a la llista": {
+  "es": "Volver a la lista",
+  "en": "Back to the list"
+ },
+ "Desa la font": {
+  "es": "Guardar la fuente",
+  "en": "Save source"
+ },
+ "Afegeix la font": {
+  "es": "Añadir la fuente",
+  "en": "Add source"
+ },
+ "Tria les fonts que cites aquí. Sortiran a la bibliografia del document.": {
+  "es": "Elige las fuentes que citas aquí. Aparecerán en la bibliografía del documento.",
+  "en": "Choose the sources you cite here. They will appear in the document's bibliography."
+ },
+ "Cerca per autor, títol o any": {
+  "es": "Buscar por autor, título o año",
+  "en": "Search by author, title or year"
+ },
+ "Cerca una font": {
+  "es": "Buscar una fuente",
+  "en": "Search for a source"
+ },
+ "Importa": {
+  "es": "Importar",
+  "en": "Import"
+ },
+ "Per DOI": {
+  "es": "Por DOI",
+  "en": "By DOI"
+ },
+ "Busca": {
+  "es": "Buscar",
+  "en": "Search"
+ },
+ "Des de BibTeX (Zotero, Mendeley…)": {
+  "es": "Desde BibTeX (Zotero, Mendeley…)",
+  "en": "From BibTeX (Zotero, Mendeley…)"
+ },
+ "Enganxa-hi les entrades @book{…}": {
+  "es": "Pega aquí las entradas @book{…}",
+  "en": "Paste the @book{…} entries here"
+ },
+ "Tria un fitxer .bib": {
+  "es": "Elegir un archivo .bib",
+  "en": "Choose a .bib file"
+ },
+ "Afegeix les fonts": {
+  "es": "Añadir las fuentes",
+  "en": "Add sources"
+ },
+ "Fonts del document": {
+  "es": "Fuentes del documento",
+  "en": "Document sources"
+ },
+ "s. d.": {
+  "es": "s. f.",
+  "en": "n.d."
+ },
+ "Sense títol": {
+  "es": "Sin título",
+  "en": "Untitled"
+ },
+ "Edita la font {title}": {
+  "es": "Editar la fuente {title}",
+  "en": "Edit source {title}"
+ },
+ "Cap font no coincideix amb «{q}».": {
+  "es": "Ninguna fuente coincide con «{q}».",
+  "en": "No source matches “{q}”."
+ },
+ "Encara no hi ha cap font. Afegeix-ne una de nova o importa-la.": {
+  "es": "Aún no hay ninguna fuente. Añade una nueva o impórtala.",
+  "en": "No sources yet. Add a new one or import it."
+ },
+ "Pàgina o lloc (opcional)": {
+  "es": "Página o lugar (opcional)",
+  "en": "Page or location (optional)"
+ },
+ "23, 23-25 o cap. 3": {
+  "es": "23, 23-25 o cap. 3",
+  "en": "23, 23-25 or ch. 3"
+ },
+ "Treu la citació": {
+  "es": "Quitar la cita",
+  "en": "Remove citation"
+ },
+ "Cancel·la": {
+  "es": "Cancelar",
+  "en": "Cancel"
+ },
+ "Desa": {
+  "es": "Guardar",
+  "en": "Save"
+ },
+ "Insereix": {
+  "es": "Insertar",
+  "en": "Insert"
+ },
+ "Desa les fonts": {
+  "es": "Guardar las fuentes",
+  "en": "Save sources"
+ },
+ "No s'ha pogut llegir la imatge": {
+  "es": "No se ha podido leer la imagen",
+  "en": "Couldn't read the image"
+ },
+ "Espai per dibuixar la signatura": {
+  "es": "Espacio para dibujar la firma",
+  "en": "Area to draw the signature"
+ },
+ "Signa aquí amb el ratolí o el trackpad": {
+  "es": "Firma aquí con el ratón o el trackpad",
+  "en": "Sign here with the mouse or trackpad"
+ },
+ "Esborra": {
+  "es": "Borrar",
+  "en": "Delete"
+ },
+ "Això no és una imatge": {
+  "es": "Esto no es una imagen",
+  "en": "That isn't an image"
+ },
+ "Dibuixa la signatura abans de continuar": {
+  "es": "Dibuja la firma antes de continuar",
+  "en": "Draw the signature before continuing"
+ },
+ "No s'ha pogut preparar la signatura: {err}": {
+  "es": "No se ha podido preparar la firma: {err}",
+  "en": "Couldn't prepare the signature: {err}"
+ },
+ "Dibuixa-la": {
+  "es": "Dibujarla",
+  "en": "Draw it"
+ },
+ "Des d'una imatge": {
+  "es": "Desde una imagen",
+  "en": "From an image"
+ },
+ "Desades": {
+  "es": "Guardadas",
+  "en": "Saved"
+ },
+ "Edita la signatura": {
+  "es": "Editar la firma",
+  "en": "Edit signature"
+ },
+ "Afegeix una signatura": {
+  "es": "Añadir una firma",
+  "en": "Add a signature"
+ },
+ "És una signatura visual, com una signatura escanejada: no té validesa legal com la signatura digital amb certificat.": {
+  "es": "Es una firma visual, como una firma escaneada: no tiene validez legal como la firma digital con certificado.",
+  "en": "This is a visual signature, like a scanned one: it isn't legally binding like a certificate-based digital signature."
+ },
+ "Com vols afegir la signatura": {
+  "es": "Cómo quieres añadir la firma",
+  "en": "How do you want to add the signature"
+ },
+ "Signatura triada": {
+  "es": "Firma elegida",
+  "en": "Chosen signature"
+ },
+ "Una foto o un escaneig de la signatura, millor amb fons blanc o transparent.": {
+  "es": "Una foto o un escaneo de la firma, mejor con fondo blanco o transparente.",
+  "en": "A photo or scan of the signature, ideally on a white or transparent background."
+ },
+ "Tria'n una altra": {
+  "es": "Elegir otra",
+  "en": "Choose another"
+ },
+ "Tria una imatge": {
+  "es": "Elige una imagen",
+  "en": "Choose an image"
+ },
+ "Carregant…": {
+  "es": "Cargando…",
+  "en": "Loading…"
+ },
+ "Encara no n'has desada cap. Quan en dibuixis una, marca «Desa-la per a altres documents».": {
+  "es": "Aún no has guardado ninguna. Cuando dibujes una, marca «Guardarla para otros documentos».",
+  "en": "You haven't saved any yet. When you draw one, tick “Save it for other documents”."
+ },
+ "Signatures desades": {
+  "es": "Firmas guardadas",
+  "en": "Saved signatures"
+ },
+ "Sense nom": {
+  "es": "Sin nombre",
+  "en": "No name"
+ },
+ "Esborra-la de les desades": {
+  "es": "Borrarla de las guardadas",
+  "en": "Remove from saved"
+ },
+ "Esborra la signatura de {name} de les desades": {
+  "es": "Borrar la firma de {name} de las guardadas",
+  "en": "Remove {name}'s signature from saved"
+ },
+ "Esborra la signatura sense nom de les desades": {
+  "es": "Borrar la firma sin nombre de las guardadas",
+  "en": "Remove the unnamed signature from saved"
+ },
+ "Nom": {
+  "es": "Nombre",
+  "en": "Name"
+ },
+ "Càrrec": {
+  "es": "Cargo",
+  "en": "Position"
+ },
+ "(opcional)": {
+  "es": "(opcional)",
+  "en": "(optional)"
+ },
+ "Responsable de projectes": {
+  "es": "Responsable de proyectos",
+  "en": "Project manager"
+ },
+ "Data": {
+  "es": "Fecha",
+  "en": "Date"
+ },
+ "Desa-la per a altres documents": {
+  "es": "Guardarla para otros documentos",
+  "en": "Save it for other documents"
+ },
+ "Desa els canvis": {
+  "es": "Guardar los cambios",
+  "en": "Save changes"
+ },
+ "Afegeix-la": {
+  "es": "Añadirla",
+  "en": "Add it"
+ },
+ "Salt de pàgina": {
+  "es": "Salto de página",
+  "en": "Page break"
+ },
+ "Salt de pàgina manual": {
+  "es": "Salto de página manual",
+  "en": "Manual page break"
+ },
+ "Elimina el salt de pàgina": {
+  "es": "Eliminar el salto de página",
+  "en": "Remove page break"
+ },
+ "Imatge lliure · full {n}": {
+  "es": "Imagen libre · hoja {n}",
+  "en": "Free image · page {n}"
+ },
+ "Nota lliure · full {n}": {
+  "es": "Nota libre · hoja {n}",
+  "en": "Free note · page {n}"
+ },
+ "Petita": {
+  "es": "Pequeña",
+  "en": "Small"
+ },
+ "Gran": {
+  "es": "Grande",
+  "en": "Large"
+ },
+ "Molt gran": {
+  "es": "Muy grande",
+  "en": "Very large"
+ },
+ "Enorme": {
+  "es": "Enorme",
+  "en": "Huge"
+ },
+ "Comentari buit": {
+  "es": "Comentario vacío",
+  "en": "Empty comment"
+ },
+ "Sense imatge": {
+  "es": "Sin imagen",
+  "en": "No image"
+ },
+ "Sense biblioteca": {
+  "es": "Sin biblioteca",
+  "en": "No library"
+ },
+ "No es troba la imatge: {src}": {
+  "es": "No se encuentra la imagen: {src}",
+  "en": "Image not found: {src}"
+ },
+ "Arrossega per canviar la mida": {
+  "es": "Arrastra para cambiar el tamaño",
+  "en": "Drag to resize"
+ },
+ "Signatura de {name}": {
+  "es": "Firma de {name}",
+  "en": "Signature of {name}"
+ },
+ "Signatura": {
+  "es": "Firma",
+  "en": "Signature"
+ },
+ "Obre «{name}»": {
+  "es": "Abrir «{name}»",
+  "en": "Open “{name}”"
+ },
+ "«{name}» encara no existeix. Fes-hi clic per crear-lo.": {
+  "es": "«{name}» aún no existe. Haz clic para crearlo.",
+  "en": "“{name}” doesn't exist yet. Click to create it."
+ },
+ "No hi ha cap font amb la clau {keys}. Fes-hi clic per triar-la.": {
+  "es": "No hay ninguna fuente con la clave {keys}. Haz clic para elegirla.",
+  "en": "There is no source with the key {keys}. Click to choose one."
+ },
+ "Fes-hi clic per canviar la cita": {
+  "es": "Haz clic para cambiar la cita",
+  "en": "Click to change the citation"
+ },
+ "Bibliografia": {
+  "es": "Bibliografía",
+  "en": "Bibliography"
+ },
+ "Encara no has citat cap font. Insereix una citació i la font sortirà aquí.": {
+  "es": "Aún no has citado ninguna fuente. Inserta una cita y la fuente aparecerá aquí.",
+  "en": "You haven't cited any sources yet. Insert a citation and the source will appear here."
+ },
+ "Índex": {
+  "es": "Índice",
+  "en": "Table of contents"
+ },
+ "Nivells de títol de l'índex": {
+  "es": "Niveles de título del índice",
+  "en": "Heading levels in the table of contents"
+ },
+ "Nivells": {
+  "es": "Niveles",
+  "en": "Levels"
+ },
+ "Només els títols de nivell 1": {
+  "es": "Solo los títulos de nivel 1",
+  "en": "Level 1 headings only"
+ },
+ "Títols de nivell 1 a {n}": {
+  "es": "Títulos de nivel 1 a {n}",
+  "en": "Heading levels 1 to {n}"
+ },
+ "Ves a «{title}» (pàgina {p})": {
+  "es": "Ir a «{title}» (página {p})",
+  "en": "Go to “{title}” (page {p})"
+ },
+ "Ves a «{title}»": {
+  "es": "Ir a «{title}»",
+  "en": "Go to “{title}”"
+ },
+ "Encara no hi ha cap títol. Els títols que escriguis sortiran aquí, amb la pàgina on comencen.": {
+  "es": "Aún no hay ningún título. Los títulos que escribas aparecerán aquí, con la página donde empiezan.",
+  "en": "No headings yet. The headings you write will appear here, with the page where they start."
+ },
+ "Nota buida": {
+  "es": "Nota vacía",
+  "en": "Empty note"
+ },
+ "La clau de Google AI Studio": {
+  "es": "La clave de Google AI Studio",
+  "en": "Your Google AI Studio key"
+ },
+ "el model per defecte": {
+  "es": "el modelo predeterminado",
+  "en": "the default model"
+ },
+ "Primer cal connectar la IA amb una clau de l'API de {name}.": {
+  "es": "Primero tienes que conectar la IA con una clave de la API de {name}.",
+  "en": "First connect the AI with a {name} API key."
+ },
+ "La clau de l'API no és vàlida. Revisa-la a la pestanya IA.": {
+  "es": "La clave de la API no es válida. Revísala en la pestaña IA.",
+  "en": "The API key isn't valid. Check it in the AI tab."
+ },
+ "Aquesta clau no té permís per fer servir el model.": {
+  "es": "Esta clave no tiene permiso para usar el modelo.",
+  "en": "This key doesn't have permission to use the model."
+ },
+ "Massa peticions seguides. Torna-ho a provar d'aquí a una estona.": {
+  "es": "Demasiadas peticiones seguidas. Vuelve a intentarlo dentro de un rato.",
+  "en": "Too many requests in a row. Try again in a while."
+ },
+ "No hi ha connexió amb el servei de {name}. Comprova la connexió a internet.": {
+  "es": "No hay conexión con el servicio de {name}. Comprueba la conexión a internet.",
+  "en": "Can't reach the {name} service. Check your internet connection."
+ },
+ "El servei de {name} ha tornat un error ({status}).": {
+  "es": "El servicio de {name} ha devuelto un error ({status}).",
+  "en": "The {name} service returned an error ({status})."
+ },
+ "Aturat.": {
+  "es": "Detenido.",
+  "en": "Stopped."
+ },
+ "Error desconegut": {
+  "es": "Error desconocido",
+  "en": "Unknown error"
+ },
+ "{name} no ha volgut fer aquesta petició.": {
+  "es": "{name} se ha negado a hacer esta petición.",
+  "en": "{name} declined this request."
+ },
+ "{name} no troba el model «{model}». Tria'n un altre a la pestanya IA.": {
+  "es": "{name} no encuentra el modelo «{model}». Elige otro en la pestaña IA.",
+  "en": "{name} can't find the model “{model}”. Choose another one in the AI tab."
+ },
+ "El compte d'OpenAI no té saldo per a l'API. Compte: l'API és de pagament a part de la subscripció de ChatGPT (Plus no la inclou). Pots afegir crèdit a platform.openai.com, a «Billing».": {
+  "es": "La cuenta de OpenAI no tiene saldo para la API. Ojo: la API se paga aparte de la suscripción de ChatGPT (Plus no la incluye). Puedes añadir crédito en platform.openai.com, en «Billing».",
+  "en": "The OpenAI account has no API credit. Note: the API is billed separately from the ChatGPT subscription (Plus doesn't include it). You can add credit at platform.openai.com, under “Billing”."
+ },
+ "El model «{m}» no té quota disponible al teu compte de Google (els models més nous o «pro» sovint no en tenen de gratuïta). Tria un model «flash» al selector Model, a sota.": {
+  "es": "El modelo «{m}» no tiene cuota disponible en tu cuenta de Google (los modelos más nuevos o «pro» a menudo no la tienen gratuita). Elige un modelo «flash» en el selector Modelo, debajo.",
+  "en": "The model “{m}” has no quota available on your Google account (newer or “pro” models often have no free quota). Choose a “flash” model in the Model selector below."
+ },
+ "S'ha acabat la quota d'avui del compte de Google per a «{m}». Espera una estona, prova un altre model o activa la facturació a aistudio.google.com.": {
+  "es": "Se ha agotado la cuota de hoy de la cuenta de Google para «{m}». Espera un rato, prueba otro modelo o activa la facturación en aistudio.google.com.",
+  "en": "Today's Google account quota for “{m}” has run out. Wait a while, try another model or enable billing at aistudio.google.com."
+ },
+ "S'ha acabat el saldo o la quota del compte de {name}.": {
+  "es": "Se ha agotado el saldo o la cuota de la cuenta de {name}.",
+  "en": "The {name} account has run out of credit or quota."
+ },
+ "La resposta de la IA no s'ha pogut llegir. Torna-ho a provar.": {
+  "es": "No se ha podido leer la respuesta de la IA. Vuelve a intentarlo.",
+  "en": "Couldn't read the AI's response. Try again."
+ },
+ "La resposta de la IA no té el format esperat. Torna-ho a provar.": {
+  "es": "La respuesta de la IA no tiene el formato esperado. Vuelve a intentarlo.",
+  "en": "The AI's response isn't in the expected format. Try again."
+ },
+ "Detecta l'idioma": {
+  "es": "Detectar el idioma",
+  "en": "Detect language"
+ },
+ "Català": {
+  "es": "Catalán",
+  "en": "Catalan"
+ },
+ "Castellà": {
+  "es": "Castellano",
+  "en": "Spanish"
+ },
+ "Anglès": {
+  "es": "Inglés",
+  "en": "English"
+ },
+ "Millora-ho": {
+  "es": "Mejorarlo",
+  "en": "Improve"
+ },
+ "Més planer": {
+  "es": "Más sencillo",
+  "en": "Plainer"
+ },
+ "Més formal": {
+  "es": "Más formal",
+  "en": "More formal"
+ },
+ "Més curt": {
+  "es": "Más corto",
+  "en": "Shorter"
+ },
+ "Més llarg": {
+  "es": "Más largo",
+  "en": "Longer"
+ },
+ "Resumeix": {
+  "es": "Resumir",
+  "en": "Summarise"
+ },
+ "Continua": {
+  "es": "Continuar",
+  "en": "Continue"
+ },
+ "Tradueix": {
+  "es": "Traducir",
+  "en": "Translate"
+ },
+ "No hi ha connexió amb el corrector.": {
+  "es": "No hay conexión con el corrector.",
+  "en": "Can't reach the spell checker."
+ },
+ "El corrector gratuït té un límit de peticions per minut. Es reprendrà d'aquí a una estona.": {
+  "es": "El corrector gratuito tiene un límite de peticiones por minuto. Se reanudará dentro de un rato.",
+  "en": "The free spell checker has a per-minute request limit. It will resume in a while."
+ },
+ "El corrector ha tornat un error ({status}).": {
+  "es": "El corrector ha devuelto un error ({status}).",
+  "en": "The spell checker returned an error ({status})."
+ },
+ "català": {
+  "es": "catalán",
+  "en": "Catalan"
+ },
+ "castellà": {
+  "es": "castellano",
+  "en": "Spanish"
+ },
+ "anglès": {
+  "es": "inglés",
+  "en": "English"
+ },
+ "No hi ha connexió amb LanguageTool.": {
+  "es": "No hay conexión con LanguageTool.",
+  "en": "Can't reach LanguageTool."
+ },
+ "LanguageTool té un límit de peticions per minut. Torna-ho a provar d'aquí a una estona.": {
+  "es": "LanguageTool tiene un límite de peticiones por minuto. Vuelve a intentarlo dentro de un rato.",
+  "en": "LanguageTool has a per-minute request limit. Try again in a while."
+ },
+ "LanguageTool ha tornat un error ({status}).": {
+  "es": "LanguageTool ha devuelto un error ({status}).",
+  "en": "LanguageTool returned an error ({status})."
+ },
+ "idioma detectat": {
+  "es": "idioma detectado",
+  "en": "detected language"
+ },
+ "Autor i any (APA)": {
+  "es": "Autor y año (APA)",
+  "en": "Author-date (APA)"
+ },
+ "Autor i any (Chicago)": {
+  "es": "Autor y año (Chicago)",
+  "en": "Author-date (Chicago)"
+ },
+ "Numèric [1]": {
+  "es": "Numérico [1]",
+  "en": "Numeric [1]"
+ },
+ "Llibre": {
+  "es": "Libro",
+  "en": "Book"
+ },
+ "Article de revista": {
+  "es": "Artículo de revista",
+  "en": "Journal article"
+ },
+ "Capítol de llibre": {
+  "es": "Capítulo de libro",
+  "en": "Book chapter"
+ },
+ "Pàgina web": {
+  "es": "Página web",
+  "en": "Web page"
+ },
+ "Informe": {
+  "es": "Informe",
+  "en": "Report"
+ },
+ "Tesi o treball acadèmic": {
+  "es": "Tesis o trabajo académico",
+  "en": "Thesis or academic paper"
+ },
+ "Altres": {
+  "es": "Otros",
+  "en": "Other"
+ },
+ "Això no sembla un DOI. Ha de començar per 10. (per exemple, 10.1038/nature12373).": {
+  "es": "Esto no parece un DOI. Tiene que empezar por 10. (por ejemplo, 10.1038/nature12373).",
+  "en": "That doesn't look like a DOI. It must start with 10. (for example, 10.1038/nature12373)."
+ },
+ "No s'ha pogut connectar amb doi.org. Comprova la connexió.": {
+  "es": "No se ha podido conectar con doi.org. Comprueba la conexión.",
+  "en": "Couldn't connect to doi.org. Check your connection."
+ },
+ "No s'ha trobat cap publicació amb aquest DOI.": {
+  "es": "No se ha encontrado ninguna publicación con este DOI.",
+  "en": "No publication found with this DOI."
+ },
+ "doi.org ha respost amb un error ({status}).": {
+  "es": "doi.org ha respondido con un error ({status}).",
+  "en": "doi.org responded with an error ({status})."
+ },
+ "[Imatge que no s'ha trobat]": {
+  "es": "[Imagen no encontrada]",
+  "en": "[Image not found]"
+ },
+ "Títol de bloc": {
+  "es": "Título de bloque",
+  "en": "Block title"
+ }
+}

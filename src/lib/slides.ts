@@ -22,6 +22,7 @@
 // El primer títol (# o ##) és el títol de la diapositiva; la resta és el cos.
 // El disseny (layout) decideix on va cada cosa; les caixes lliures van on les deixes.
 import { escapeFree, unescapeFree } from "../editor/freebox";
+import { t } from "../i18n";
 
 export type LayoutId = "title" | "section" | "content" | "two" | "image" | "blank";
 export type Box = { id: string; x: number; y: number; w: number; h: number; md: string };
@@ -29,10 +30,10 @@ export type Slide = { id: string; layout: LayoutId; title: string; body: string;
 export type Ratio = "16:9" | "4:3";
 export type Transition = "none" | "fade" | "slide" | "zoom";
 export const TRANSITIONS: [Transition, string][] = [
-  ["none", "Cap"],
-  ["fade", "Fosa"],
-  ["slide", "Desplaça"],
-  ["zoom", "Apropa"],
+  ["none", t("Cap")],
+  ["fade", t("Fosa")],
+  ["slide", t("Desplaça")],
+  ["zoom", t("Apropa")],
 ];
 export type DeckCfg = { theme: string; ratio: Ratio; transition: Transition };
 
@@ -47,12 +48,12 @@ export type LayoutDef = { id: LayoutId; name: string; title?: Region; body?: Reg
 const R = (x: number, y: number, w: number, h: number, size: number, align: Region["align"] = "left", valign: Region["valign"] = "top"): Region => ({ x, y, w, h, size, align, valign });
 
 export const LAYOUTS: LayoutDef[] = [
-  { id: "title", name: "Portada", title: R(8, 26, 84, 28, 64, "center", "bottom"), body: R(12, 57, 76, 22, 28, "center") },
-  { id: "section", name: "Apartat", title: R(8, 34, 84, 24, 56, "left", "bottom"), body: R(8, 61, 84, 20, 26) },
-  { id: "content", name: "Títol i text", title: R(6, 6, 88, 14, 42, "left", "middle"), body: R(6, 24, 88, 68, 26) },
-  { id: "two", name: "Dues columnes", title: R(6, 6, 88, 14, 42, "left", "middle"), body: R(6, 24, 42.5, 68, 24), body2: R(51.5, 24, 42.5, 68, 24) },
-  { id: "image", name: "Imatge gran", title: R(6, 4, 88, 12, 36, "left", "middle"), body: R(6, 18, 88, 77, 24, "center", "middle") },
-  { id: "blank", name: "En blanc" },
+  { id: "title", name: t("Portada"), title: R(8, 26, 84, 28, 64, "center", "bottom"), body: R(12, 57, 76, 22, 28, "center") },
+  { id: "section", name: t("Apartat"), title: R(8, 34, 84, 24, 56, "left", "bottom"), body: R(8, 61, 84, 20, 26) },
+  { id: "content", name: t("Títol i text"), title: R(6, 6, 88, 14, 42, "left", "middle"), body: R(6, 24, 88, 68, 26) },
+  { id: "two", name: t("Dues columnes"), title: R(6, 6, 88, 14, 42, "left", "middle"), body: R(6, 24, 42.5, 68, 24), body2: R(51.5, 24, 42.5, 68, 24) },
+  { id: "image", name: t("Imatge gran"), title: R(6, 4, 88, 12, 36, "left", "middle"), body: R(6, 18, 88, 77, 24, "center", "middle") },
+  { id: "blank", name: t("En blanc") },
 ];
 export const layoutOf = (id: string) => LAYOUTS.find((l) => l.id === id) || LAYOUTS[2];
 
@@ -61,15 +62,15 @@ export const layoutOf = (id: string) => LAYOUTS.find((l) => l.id === id) || LAYO
 export type Theme = { id: string; name: string; bg: string; fg: string; accent: string; muted: string; head: string; body: string };
 
 export const THEMES: Theme[] = [
-  { id: "paper", name: "Paper", bg: "#FBF8F2", fg: "#2C2721", accent: "#47705F", muted: "#7A7166", head: "Literata", body: "Inter" },
-  { id: "verd", name: "Verd", bg: "#47705F", fg: "#F7F3EA", accent: "#E8C77A", muted: "#CFDCD3", head: "Literata", body: "Inter" },
-  { id: "nit", name: "Nit", bg: "#1E2225", fg: "#ECE8E1", accent: "#8FB8A3", muted: "#9AA19D", head: "Instrument Sans", body: "Inter" },
-  { id: "tinta", name: "Tinta", bg: "#FFFFFF", fg: "#1A1A1A", accent: "#B06C62", muted: "#6E6A66", head: "Instrument Sans", body: "IBM Plex Sans" },
-  { id: "mar", name: "Mar", bg: "#EEF2F6", fg: "#1F2A37", accent: "#5F7896", muted: "#66717E", head: "Source Serif 4", body: "IBM Plex Sans" },
-  { id: "terra", name: "Terra", bg: "#F3E7DA", fg: "#3A2A20", accent: "#B5673A", muted: "#7D6656", head: "Source Serif 4", body: "Inter" },
-  { id: "pissarra", name: "Pissarra", bg: "#2E3B36", fg: "#EEF0EA", accent: "#E3C36B", muted: "#AEB8B1", head: "Literata", body: "IBM Plex Sans" },
-  { id: "tinta-blava", name: "Tinta blava", bg: "#1F2A44", fg: "#F2F4F8", accent: "#7FB2E5", muted: "#A9B4C8", head: "Instrument Sans", body: "Inter" },
-  { id: "lila", name: "Lila", bg: "#F4F0F7", fg: "#2E2433", accent: "#8A6E93", muted: "#6F6475", head: "Literata", body: "Instrument Sans" },
+  { id: "paper", name: t("Paper"), bg: "#FBF8F2", fg: "#2C2721", accent: "#47705F", muted: "#7A7166", head: "Literata", body: "Inter" },
+  { id: "verd", name: t("Verd"), bg: "#47705F", fg: "#F7F3EA", accent: "#E8C77A", muted: "#CFDCD3", head: "Literata", body: "Inter" },
+  { id: "nit", name: t("Nit"), bg: "#1E2225", fg: "#ECE8E1", accent: "#8FB8A3", muted: "#9AA19D", head: "Instrument Sans", body: "Inter" },
+  { id: "tinta", name: t("Tinta"), bg: "#FFFFFF", fg: "#1A1A1A", accent: "#B06C62", muted: "#6E6A66", head: "Instrument Sans", body: "IBM Plex Sans" },
+  { id: "mar", name: t("Mar"), bg: "#EEF2F6", fg: "#1F2A37", accent: "#5F7896", muted: "#66717E", head: "Source Serif 4", body: "IBM Plex Sans" },
+  { id: "terra", name: t("Terra"), bg: "#F3E7DA", fg: "#3A2A20", accent: "#B5673A", muted: "#7D6656", head: "Source Serif 4", body: "Inter" },
+  { id: "pissarra", name: t("Pissarra"), bg: "#2E3B36", fg: "#EEF0EA", accent: "#E3C36B", muted: "#AEB8B1", head: "Literata", body: "IBM Plex Sans" },
+  { id: "tinta-blava", name: t("Tinta blava"), bg: "#1F2A44", fg: "#F2F4F8", accent: "#7FB2E5", muted: "#A9B4C8", head: "Instrument Sans", body: "Inter" },
+  { id: "lila", name: t("Lila"), bg: "#F4F0F7", fg: "#2E2433", accent: "#8A6E93", muted: "#6F6475", head: "Literata", body: "Instrument Sans" },
 ];
 export const themeOf = (id: string | undefined) => THEMES.find((t) => t.id === id) || THEMES[0];
 
@@ -255,8 +256,8 @@ export function blankSlide(layout: LayoutId = "content"): Slide {
 
 export const SAMPLE_SLIDES = (title: string) =>
   slidesMarkdown([
-    { ...blankSlide("title"), title, body: "Subtítol o nom de l'autor" },
-    { ...blankSlide("content"), title: "Primer punt", body: "- Una idea\n- Una altra idea" },
+    { ...blankSlide("title"), title, body: t("Subtítol o nom de l'autor") },
+    { ...blankSlide("content"), title: t("Primer punt"), body: "- " + t("Una idea") + "\n- " + t("Una altra idea") },
   ]);
 
 /** El text pla d'un tros de Markdown (per a miniatures, cerca i títols). */

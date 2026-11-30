@@ -5,6 +5,7 @@ import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "
 import { buildIndex, type LinkIndex } from "./lib/links";
 import { SAMPLE_SLIDES } from "./lib/slides";
 import { setSpellPrefs, spellPrefs, type LtLang } from "./lib/langtool";
+import { t } from "./i18n";
 
 export type Mode = "docs" | "notes" | "search" | "graph";
 export type View = "flow" | "page";
@@ -129,10 +130,10 @@ export const useStore = create<S>((set, get) => ({
   focus: false,
   capture: false,
   inspector: loadInspector(),
-  setInspector: (t) => {
-    set({ inspector: t });
+  setInspector: (tab) => {
+    set({ inspector: tab });
     try {
-      localStorage.setItem("inkfold.inspector", t ?? "");
+      localStorage.setItem("inkfold.inspector", tab ?? "");
     } catch {
       /* ignorat */
     }
@@ -217,7 +218,7 @@ export const useStore = create<S>((set, get) => ({
       await get().refreshTree();
       get().refreshLinks(true);
       await get().openDoc(path);
-      get().showToast(`Document nou: «${title}»`, "Desfés", async () => {
+      get().showToast(t("Document nou: «{title}»", { title }), t("Desfés"), async () => {
         try {
           const back = cur;
           await api.trash(path);
@@ -273,7 +274,7 @@ export const useStore = create<S>((set, get) => ({
       set({ collapsed: c, mode: "docs" });
       await get().refreshTree();
       await get().openDoc(path);
-      get().showToast(`«${file}» copiat a ${folder || "l'arrel"} de la biblioteca. L'original no s'ha tocat.`);
+      get().showToast(folder ? t("«{file}» copiat a {folder} de la biblioteca. L'original no s'ha tocat.", { file, folder }) : t("«{file}» copiat a l'arrel de la biblioteca. L'original no s'ha tocat.", { file }));
     } catch (e) {
       get().fail(e);
     }
@@ -289,11 +290,11 @@ export const useStore = create<S>((set, get) => ({
       if (done) {
         await get().openDoc(done.path);
         set({ mode: "docs" });
-        get().showToast(`Ja l'havies convertit: s'obre «${done.title}»`, "Torna a convertir", () => void get().importDocx(src, { force: true }));
+        get().showToast(t("Ja l'havies convertit: s'obre «{title}»", { title: done.title }), t("Torna a convertir"), () => void get().importDocx(src, { force: true }));
         return;
       }
     }
-    get().showToast(`Convertint «${file}»…`);
+    get().showToast(t("Convertint «{file}»…", { file }));
     try {
       const b64 = inVault ? await api.readDocx(src.path) : await api.readExternalDocx(src.external);
       const bin = atob(b64);
@@ -324,10 +325,16 @@ export const useStore = create<S>((set, get) => ({
       await get().refreshTree();
       get().refreshLinks(true);
       await get().openDoc(path);
-      const extra = r.images.length ? ` amb ${r.images.length} ${r.images.length === 1 ? "imatge" : "imatges"}` : "";
-      get().showToast(`«${file}» convertit${extra}. L'original de Word no s'ha tocat.`);
+      const n = r.images.length;
+      get().showToast(
+        n === 0
+          ? t("«{file}» convertit. L'original de Word no s'ha tocat.", { file })
+          : n === 1
+            ? t("«{file}» convertit amb 1 imatge. L'original de Word no s'ha tocat.", { file })
+            : t("«{file}» convertit amb {n} imatges. L'original de Word no s'ha tocat.", { file, n }),
+      );
     } catch (e) {
-      get().showToast(`No s'ha pogut convertir «${file}»: ${errMsg(e)}`, undefined, undefined, true);
+      get().showToast(t("No s'ha pogut convertir «{file}»: {err}", { file, err: errMsg(e) }), undefined, undefined, true);
     }
   },
   importPptx: async (src, opts) => {
@@ -340,11 +347,11 @@ export const useStore = create<S>((set, get) => ({
       if (done) {
         await get().openDoc(done.path);
         set({ mode: "docs" });
-        get().showToast(`Ja l'havies convertida: s'obre «${done.title}»`, "Torna a convertir", () => void get().importPptx(src, { force: true }));
+        get().showToast(t("Ja l'havies convertida: s'obre «{title}»", { title: done.title }), t("Torna a convertir"), () => void get().importPptx(src, { force: true }));
         return;
       }
     }
-    get().showToast(`Convertint «${file}»…`);
+    get().showToast(t("Convertint «{file}»…", { file }));
     try {
       const b64 = inVault ? await api.readDocx(src.path) : await api.readExternalDocx(src.external);
       const bin = atob(b64);
@@ -371,9 +378,13 @@ export const useStore = create<S>((set, get) => ({
       await get().refreshTree();
       get().refreshLinks(true);
       await get().openDoc(path);
-      get().showToast(`«${file}» convertida: ${r.slides.length} ${r.slides.length === 1 ? "diapositiva" : "diapositives"}. L'original de PowerPoint no s'ha tocat.`);
+      get().showToast(
+        r.slides.length === 1
+          ? t("«{file}» convertida: 1 diapositiva. L'original de PowerPoint no s'ha tocat.", { file })
+          : t("«{file}» convertida: {n} diapositives. L'original de PowerPoint no s'ha tocat.", { file, n: r.slides.length }),
+      );
     } catch (e) {
-      get().showToast(`No s'ha pogut convertir «${file}»: ${errMsg(e)}`, undefined, undefined, true);
+      get().showToast(t("No s'ha pogut convertir «{file}»: {err}", { file, err: errMsg(e) }), undefined, undefined, true);
     }
   },
   search: { folder: "", text: "", mode: "exact", accents: true, cs: false },
@@ -506,7 +517,7 @@ export const useStore = create<S>((set, get) => ({
       }
       if (relinked.length) {
         const n = relinked.length;
-        setTimeout(() => get().showToast(`S'han actualitzat els enllaços de ${n} ${n === 1 ? "document" : "documents"}`), 50);
+        setTimeout(() => get().showToast(n === 1 ? t("S'han actualitzat els enllaços d'1 document") : t("S'han actualitzat els enllaços de {n} documents", { n })), 50);
       }
       set({
         current: remap(cur, path, np),
@@ -531,7 +542,7 @@ export const useStore = create<S>((set, get) => ({
       set({ current: remap(cur, path, np), collapsed: c });
       await get().refreshTree();
       const name = titleFromPath(path);
-      get().showToast(`«${name}» mogut a ${dest || "l'arrel"}`, "Desfés", async () => {
+      get().showToast(dest ? t("«{name}» mogut a {dest}", { name, dest }) : t("«{name}» mogut a l'arrel", { name }), t("Desfés"), async () => {
         try {
           const back = await api.move(np, folderOf(path));
           set({ current: remap(get().current, np, back) });
@@ -549,13 +560,13 @@ export const useStore = create<S>((set, get) => ({
       const cur = get().current;
       const hit = cur != null && (cur === path || cur.startsWith(path + "/"));
       if (hit) await get().flush();
-      const t = await api.trash(path);
+      const tr = await api.trash(path);
       if (hit) set({ current: null });
       await get().refreshTree();
       const word = /\.docx$/i.test(path);
-      get().showToast(`${word ? "Document de Word" : isDoc ? "Document" : "Carpeta"} a la paperera`, "Desfés", async () => {
+      get().showToast(word ? t("Document de Word a la paperera") : isDoc ? t("Document a la paperera") : t("Carpeta a la paperera"), t("Desfés"), async () => {
         try {
-          const back = await api.restore(t, path);
+          const back = await api.restore(tr, path);
           await get().refreshTree();
           if (isDoc) await get().openDoc(back);
         } catch (e) {
@@ -580,10 +591,10 @@ export const useStore = create<S>((set, get) => ({
   },
   deleteNote: async (n) => {
     try {
-      const t = await api.trash(n.path);
+      const tr = await api.trash(n.path);
       await get().refreshNotes();
-      get().showToast("Nota esborrada", "Desfés", async () => {
-        await api.restore(t, n.path);
+      get().showToast(t("Nota esborrada"), t("Desfés"), async () => {
+        await api.restore(tr, n.path);
         await get().refreshNotes();
       });
     } catch (e) {
@@ -605,7 +616,7 @@ export const useStore = create<S>((set, get) => ({
       set({ collapsed: c, mode: "docs" });
       await Promise.all([get().refreshTree(), get().refreshNotes()]);
       await get().openDoc(path);
-      get().showToast("Nota convertida en document a Entrada");
+      get().showToast(t("Nota convertida en document a Entrada"));
     } catch (e) {
       get().fail(e);
     }

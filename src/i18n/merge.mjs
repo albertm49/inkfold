@@ -11,6 +11,9 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     if (tr.en) en[ca] = tr.en;
   }
 }
+// Anglès amb una sola ortografia (la nord-americana), encara que cada part l'hagi escrit d'una manera.
+const US = [[/\bcolour/g, "color"], [/\bColour/g, "Color"], [/\bcentre/g, "center"], [/\bCentre/g, "Center"], [/\bcentred\b/g, "centered"], [/is(e|es|ed|ing|ation)\b/g, (m, x) => m], [/\b(summar|organ|recogn|custom|optim|real|minim|maxim|normal)is(e|es|ed|ing)\b/g, "$1iz$2"], [/\bbehaviour/g, "behavior"], [/\bfavourite/g, "favorite"], [/\bgrey/g, "gray"], [/\bGrey/g, "Gray"]];
+for (const k of Object.keys(en)) for (const [re, to] of US) en[k] = en[k].replace(re, to);
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, "ca")));
 writeFileSync(new URL("./es.json", import.meta.url), JSON.stringify(sorted(es), null, 1) + "\n");
 writeFileSync(new URL("./en.json", import.meta.url), JSON.stringify(sorted(en), null, 1) + "\n");

@@ -1,0 +1,1326 @@
+{
+ "Ortografia": {
+  "es": "Ortografía",
+  "en": "Spelling"
+ },
+ "Gramàtica": {
+  "es": "Gramática",
+  "en": "Grammar"
+ },
+ "Puntuació": {
+  "es": "Puntuación",
+  "en": "Punctuation"
+ },
+ "Estil": {
+  "es": "Estilo",
+  "en": "Style"
+ },
+ "Carregant…": {
+  "es": "Cargando…",
+  "en": "Loading…"
+ },
+ "Revisa sense clau": {
+  "es": "Revisar sin clave",
+  "en": "Proofread without a key"
+ },
+ "L'ortografia i la gramàtica es poden revisar sense cap compte, amb LanguageTool (gratuït; regles de català de Softcatalà). El text s'envia a languagetool.org.": {
+  "es": "Puedes revisar la ortografía y la gramática sin ninguna cuenta, con LanguageTool (gratuito; reglas de catalán de Softcatalà). El texto se envía a languagetool.org.",
+  "en": "Spelling and grammar can be checked without an account, using LanguageTool (free; Catalan rules by Softcatalà). The text is sent to languagetool.org."
+ },
+ "Què vols fer amb la IA": {
+  "es": "Qué quieres hacer con la IA",
+  "en": "What do you want to do with AI"
+ },
+ "Revisa": {
+  "es": "Revisar",
+  "en": "Proofread"
+ },
+ "Redacta": {
+  "es": "Redactar",
+  "en": "Write"
+ },
+ "Disseny": {
+  "es": "Diseño",
+  "en": "Design"
+ },
+ "Fa servir {name} ({model}). El text que hi envies surt de l'ordinador cap a {company}.": {
+  "es": "Usa {name} ({model}). El texto que envías sale del ordenador hacia {company}.",
+  "en": "Uses {name} ({model}). The text you send leaves your computer and goes to {company}."
+ },
+ "Model": {
+  "es": "Modelo",
+  "en": "Model"
+ },
+ "recomanat": {
+  "es": "recomendado",
+  "en": "recommended"
+ },
+ "Canvia de servei": {
+  "es": "Cambiar de servicio",
+  "en": "Change service"
+ },
+ "Desconnecta {name}": {
+  "es": "Desconectar {name}",
+  "en": "Disconnect {name}"
+ },
+ "Servei d'IA": {
+  "es": "Servicio de IA",
+  "en": "AI service"
+ },
+ "Aquesta clau sembla de {other}, no de {name}. Tria {other} a dalt o enganxa una clau de {name}.": {
+  "es": "Esta clave parece de {other}, no de {name}. Elige {other} arriba o pega una clave de {name}.",
+  "en": "This key looks like a {other} key, not a {name} one. Choose {other} above or paste a {name} key."
+ },
+ "{name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.": {
+  "es": "{name} no acepta esta clave. Comprueba que la hayas copiado entera.",
+  "en": "{name} doesn't accept this key. Check that you copied all of it."
+ },
+ "Connecta la IA": {
+  "es": "Conecta la IA",
+  "en": "Connect AI"
+ },
+ "La IA revisa l'ortografia i la gramàtica en l'idioma del text, t'ajuda a redactar i et proposa un disseny per al document. Funciona amb Claude, ChatGPT o Gemini, amb una clau de l'API teva.": {
+  "es": "La IA revisa la ortografía y la gramática en el idioma del texto, te ayuda a redactar y te propone un diseño para el documento. Funciona con Claude, ChatGPT o Gemini, con una clave de API tuya.",
+  "en": "AI checks spelling and grammar in the language of the text, helps you write and suggests a design for the document. It works with Claude, ChatGPT or Gemini, using your own API key."
+ },
+ "Crea una clau de {name} a {link}.": {
+  "es": "Crea una clave de {name} en {link}.",
+  "en": "Create a {name} key at {link}."
+ },
+ "Enganxa-la aquí. Es desa al teu ordinador, fora de la biblioteca, i només la fa servir aquest usuari.": {
+  "es": "Pégala aquí. Se guarda en tu ordenador, fuera de la biblioteca, y solo la usa este usuario.",
+  "en": "Paste it here. It's stored on your computer, outside the library, and only this user can use it."
+ },
+ "Clau de l'API de {name}": {
+  "es": "Clave de API de {name}",
+  "en": "{name} API key"
+ },
+ "Comprovant la clau…": {
+  "es": "Comprobando la clave…",
+  "en": "Checking the key…"
+ },
+ "Connecta": {
+  "es": "Conectar",
+  "en": "Connect"
+ },
+ "No hi ha text per revisar aquí.": {
+  "es": "Aquí no hay texto que revisar.",
+  "en": "There's no text to check here."
+ },
+ "Amb què es revisa": {
+  "es": "Con qué se revisa",
+  "en": "What to check with"
+ },
+ "Amb la IA": {
+  "es": "Con la IA",
+  "en": "With AI"
+ },
+ "Amb LanguageTool (gratuït)": {
+  "es": "Con LanguageTool (gratuito)",
+  "en": "With LanguageTool (free)"
+ },
+ "Idioma": {
+  "es": "Idioma",
+  "en": "Language"
+ },
+ "Què vols revisar": {
+  "es": "Qué quieres revisar",
+  "en": "What do you want to check"
+ },
+ "La selecció": {
+  "es": "La selección",
+  "en": "Selection"
+ },
+ "Aquest paràgraf": {
+  "es": "Este párrafo",
+  "en": "This paragraph"
+ },
+ "Tot": {
+  "es": "Todo",
+  "en": "Everything"
+ },
+ "Suggereix també millores d'estil": {
+  "es": "Sugerir también mejoras de estilo",
+  "en": "Also suggest style improvements"
+ },
+ "Revisant…": {
+  "es": "Revisando…",
+  "en": "Checking…"
+ },
+ "1 canvi proposat · {lang}": {
+  "es": "1 cambio propuesto · {lang}",
+  "en": "1 suggested change · {lang}"
+ },
+ "{n} canvis proposats · {lang}": {
+  "es": "{n} cambios propuestos · {lang}",
+  "en": "{n} suggested changes · {lang}"
+ },
+ "Cap error trobat · {lang}": {
+  "es": "No se ha encontrado ningún error · {lang}",
+  "en": "No errors found · {lang}"
+ },
+ "Accepta'ls tots ({n})": {
+  "es": "Aceptarlos todos ({n})",
+  "en": "Accept all ({n})"
+ },
+ "Accepta": {
+  "es": "Aceptar",
+  "en": "Accept"
+ },
+ "Descarta": {
+  "es": "Descartar",
+  "en": "Discard"
+ },
+ "Acceptat": {
+  "es": "Aceptado",
+  "en": "Accepted"
+ },
+ "Descartat": {
+  "es": "Descartado",
+  "en": "Discarded"
+ },
+ "Selecciona un tros de text, o posa el cursor en un paràgraf.": {
+  "es": "Selecciona un fragmento de texto o pon el cursor en un párrafo.",
+  "en": "Select some text, or place the cursor in a paragraph."
+ },
+ "Selecciona el text que vols treballar. «Continua» escriu a partir del paràgraf on hi ha el cursor.": {
+  "es": "Selecciona el texto que quieres trabajar. «Continuar» escribe a partir del párrafo donde está el cursor.",
+  "en": "Select the text you want to work on. “Continue” writes on from the paragraph where the cursor is."
+ },
+ "Treballaràs amb {n} paraules seleccionades.": {
+  "es": "Trabajarás con {n} palabras seleccionadas.",
+  "en": "You'll work with {n} selected words."
+ },
+ "Tradueix a": {
+  "es": "Traducir al",
+  "en": "Translate into"
+ },
+ "Idioma de la traducció": {
+  "es": "Idioma de la traducción",
+  "en": "Translation language"
+ },
+ "O demana-li el que vulguis: «fes-ne una llista», «escriu una introducció sobre…»": {
+  "es": "O pídele lo que quieras: «haz una lista», «escribe una introducción sobre…»",
+  "en": "Or ask for anything: “make it a list”, “write an introduction about…”"
+ },
+ "Demana-li a la IA": {
+  "es": "Pídeselo a la IA",
+  "en": "Ask the AI"
+ },
+ "Demana": {
+  "es": "Pedir",
+  "en": "Ask"
+ },
+ "Escrivint…": {
+  "es": "Escribiendo…",
+  "en": "Writing…"
+ },
+ "Substitueix": {
+  "es": "Sustituir",
+  "en": "Replace"
+ },
+ "Insereix a sota": {
+  "es": "Insertar debajo",
+  "en": "Insert below"
+ },
+ "Atura": {
+  "es": "Detener",
+  "en": "Stop"
+ },
+ "La IA llegeix el títol, els apartats i un tros del text, i tria tipografies, mides, colors, marges, capçalera i peu.": {
+  "es": "La IA lee el título, los apartados y un fragmento del texto, y elige tipografías, tamaños, colores, márgenes, encabezado y pie.",
+  "en": "The AI reads the title, the sections and part of the text, and picks fonts, sizes, colours, margins, header and footer."
+ },
+ "Opcional: «sobri i elegant», «per a nens», «com un informe d'empresa»…": {
+  "es": "Opcional: «sobrio y elegante», «para niños», «como un informe de empresa»…",
+  "en": "Optional: “sober and elegant”, “for children”, “like a business report”…"
+ },
+ "Com vols el disseny": {
+  "es": "Cómo quieres el diseño",
+  "en": "How you want the design"
+ },
+ "Dissenyant…": {
+  "es": "Diseñando…",
+  "en": "Designing…"
+ },
+ "Proposa'n un altre": {
+  "es": "Proponer otro",
+  "en": "Suggest another"
+ },
+ "Proposa un disseny": {
+  "es": "Proponer un diseño",
+  "en": "Suggest a design"
+ },
+ "Text: {font}, {pt} pt, interlineat {lh}": {
+  "es": "Texto: {font}, {pt} pt, interlineado {lh}",
+  "en": "Text: {font}, {pt} pt, line spacing {lh}"
+ },
+ "Títols: {font}": {
+  "es": "Títulos: {font}",
+  "en": "Headings: {font}"
+ },
+ ", numerats": {
+  "es": ", numerados",
+  "en": ", numbered"
+ },
+ "Marges: {top} · {right} · {bottom} · {left} mm": {
+  "es": "Márgenes: {top} · {right} · {bottom} · {left} mm",
+  "en": "Margins: {top} · {right} · {bottom} · {left} mm"
+ },
+ "Capçalera: {h} · Peu: {f}": {
+  "es": "Encabezado: {h} · Pie: {f}",
+  "en": "Header: {h} · Footer: {f}"
+ },
+ "cap": {
+  "es": "ninguno",
+  "en": "none"
+ },
+ "Disseny aplicat": {
+  "es": "Diseño aplicado",
+  "en": "Design applied"
+ },
+ "Desfés": {
+  "es": "Deshacer",
+  "en": "Undo"
+ },
+ "Aplica": {
+  "es": "Aplicar",
+  "en": "Apply"
+ },
+ "Format": {
+  "es": "Formato",
+  "en": "Format"
+ },
+ "Pàgina": {
+  "es": "Página",
+  "en": "Page"
+ },
+ "IA": {
+  "es": "IA",
+  "en": "AI"
+ },
+ "Connexions": {
+  "es": "Conexiones",
+  "en": "Connections"
+ },
+ "Propietats": {
+  "es": "Propiedades",
+  "en": "Properties"
+ },
+ "Comentaris": {
+  "es": "Comentarios",
+  "en": "Comments"
+ },
+ "Versions": {
+  "es": "Versiones",
+  "en": "Versions"
+ },
+ "Alinea a l'esquerra": {
+  "es": "Alinear a la izquierda",
+  "en": "Align left"
+ },
+ "Centra": {
+  "es": "Centrar",
+  "en": "Centre"
+ },
+ "Alinea a la dreta": {
+  "es": "Alinear a la derecha",
+  "en": "Align right"
+ },
+ "Justifica": {
+  "es": "Justificar",
+  "en": "Justify"
+ },
+ "Aquesta taula": {
+  "es": "Esta tabla",
+  "en": "This table"
+ },
+ "Aquest bloc": {
+  "es": "Este bloque",
+  "en": "This block"
+ },
+ "Alineació de la columna": {
+  "es": "Alineación de la columna",
+  "en": "Column alignment"
+ },
+ "Alineació": {
+  "es": "Alineación",
+  "en": "Alignment"
+ },
+ "Dins de llistes, cites i codi, el text segueix l'alineació del bloc.": {
+  "es": "Dentro de listas, citas y código, el texto sigue la alineación del bloque.",
+  "en": "Inside lists, quotes and code, text follows the block's alignment."
+ },
+ "Tipus de bloc": {
+  "es": "Tipo de bloque",
+  "en": "Block type"
+ },
+ "Files i columnes": {
+  "es": "Filas y columnas",
+  "en": "Rows and columns"
+ },
+ "Fila a sobre": {
+  "es": "Fila encima",
+  "en": "Row above"
+ },
+ "Fila a sota": {
+  "es": "Fila debajo",
+  "en": "Row below"
+ },
+ "Columna a l'esquerra": {
+  "es": "Columna a la izquierda",
+  "en": "Column to the left"
+ },
+ "Columna a la dreta": {
+  "es": "Columna a la derecha",
+  "en": "Column to the right"
+ },
+ "Treu la fila": {
+  "es": "Quitar la fila",
+  "en": "Remove row"
+ },
+ "Treu la columna": {
+  "es": "Quitar la columna",
+  "en": "Remove column"
+ },
+ "La primera fila és la capçalera (es repeteix a cada full)": {
+  "es": "La primera fila es el encabezado (se repite en cada hoja)",
+  "en": "The first row is the header (repeats on every page)"
+ },
+ "Elimina la taula": {
+  "es": "Eliminar la tabla",
+  "en": "Delete table"
+ },
+ "El text seleccionat": {
+  "es": "El texto seleccionado",
+  "en": "Selected text"
+ },
+ "Estil (pots combinar-los)": {
+  "es": "Estilo (puedes combinarlos)",
+  "en": "Style (you can combine them)"
+ },
+ "Negreta (⌘B)": {
+  "es": "Negrita (⌘B)",
+  "en": "Bold (⌘B)"
+ },
+ "Negreta": {
+  "es": "Negrita",
+  "en": "Bold"
+ },
+ "Cursiva (⌘I)": {
+  "es": "Cursiva (⌘I)",
+  "en": "Italic (⌘I)"
+ },
+ "Cursiva": {
+  "es": "Cursiva",
+  "en": "Italic"
+ },
+ "Ratllat": {
+  "es": "Tachado",
+  "en": "Strikethrough"
+ },
+ "Notes lliures": {
+  "es": "Notas libres",
+  "en": "Free notes"
+ },
+ "Com funcionen": {
+  "es": "Cómo funcionan",
+  "en": "How they work"
+ },
+ "A la vista Pàgina, fes {b} a qualsevol espai buit del full, marges inclosos, i escriu-hi. La nota queda ancorada al full: si el text de sota es mou, ella es queda on l'has posada.": {
+  "es": "En la vista Página, haz {b} en cualquier espacio vacío de la hoja, márgenes incluidos, y escribe. La nota queda anclada a la hoja: si el texto de debajo se mueve, ella se queda donde la has puesto.",
+  "en": "In Page view, {b} any empty space on the page, margins included, and type. The note stays anchored to the page: if the text underneath moves, it stays where you put it."
+ },
+ "doble clic": {
+  "es": "doble clic",
+  "en": "double-click"
+ },
+ "Afegeix una nota en aquest full": {
+  "es": "Añadir una nota en esta hoja",
+  "en": "Add a note on this page"
+ },
+ "Cap nota encara.": {
+  "es": "Todavía no hay notas.",
+  "en": "No notes yet."
+ },
+ "1 nota en aquest document.": {
+  "es": "1 nota en este documento.",
+  "en": "1 note in this document."
+ },
+ "{n} notes en aquest document.": {
+  "es": "{n} notas en este documento.",
+  "en": "{n} notes in this document."
+ },
+ "Panell": {
+  "es": "Panel",
+  "en": "Panel"
+ },
+ "Eines del document": {
+  "es": "Herramientas del documento",
+  "en": "Document tools"
+ },
+ "Tanca el panell (⌘⌥I)": {
+  "es": "Cerrar el panel (⌘⌥I)",
+  "en": "Close panel (⌘⌥I)"
+ },
+ "Corrector": {
+  "es": "Corrector",
+  "en": "Spell checker"
+ },
+ "Subratlla les errades mentre escric": {
+  "es": "Subrayar los errores mientras escribo",
+  "en": "Underline mistakes as I type"
+ },
+ "Idioma del corrector": {
+  "es": "Idioma del corrector",
+  "en": "Spell checker language"
+ },
+ "Fa servir LanguageTool (amb les regles de català de Softcatalà): en vermell, l'ortografia; en ocre, la gramàtica i l'estil. Fes clic a una paraula subratllada per veure'n les propostes.": {
+  "es": "Usa LanguageTool (con las reglas de catalán de Softcatalà): en rojo, la ortografía; en ocre, la gramática y el estilo. Haz clic en una palabra subrayada para ver sus sugerencias.",
+  "en": "Uses LanguageTool (with Softcatalà's Catalan rules): spelling in red; grammar and style in ochre. Click an underlined word to see suggestions."
+ },
+ "El text es revisa al servei gratuït de languagetool.org: surt de l'ordinador.": {
+  "es": "El texto se revisa en el servicio gratuito de languagetool.org: sale del ordenador.",
+  "en": "The text is checked by the free languagetool.org service: it leaves your computer."
+ },
+ "Si l'actives, el text es revisa al servei gratuït de languagetool.org.": {
+  "es": "Si lo activas, el texto se revisa en el servicio gratuito de languagetool.org.",
+  "en": "If you turn it on, the text is checked by the free languagetool.org service."
+ },
+ "Color agafat: {c}": {
+  "es": "Color tomado: {c}",
+  "en": "Colour picked: {c}"
+ },
+ "No s'ha pogut obrir el comptagotes: {err}": {
+  "es": "No se ha podido abrir el cuentagotas: {err}",
+  "en": "Couldn't open the eyedropper: {err}"
+ },
+ "Recents": {
+  "es": "Recientes",
+  "en": "Recent"
+ },
+ "Color personalitzat…": {
+  "es": "Color personalizado…",
+  "en": "Custom colour…"
+ },
+ "Obre el selector de color": {
+  "es": "Abrir el selector de color",
+  "en": "Open the colour picker"
+ },
+ "{label}: selector": {
+  "es": "{label}: selector",
+  "en": "{label}: picker"
+ },
+ "{label} en hexadecimal": {
+  "es": "{label} en hexadecimal",
+  "en": "{label} in hexadecimal"
+ },
+ "Comptagotes: agafa un color de qualsevol lloc de la pantalla": {
+  "es": "Cuentagotas: toma un color de cualquier lugar de la pantalla",
+  "en": "Eyedropper: pick a colour from anywhere on the screen"
+ },
+ "Comptagotes": {
+  "es": "Cuentagotas",
+  "en": "Eyedropper"
+ },
+ "Escriu sis xifres hexadecimals, p. ex. #47705F": {
+  "es": "Escribe seis cifras hexadecimales, p. ej. #47705F",
+  "en": "Type six hex digits, e.g. #47705F"
+ },
+ "vertical": {
+  "es": "vertical",
+  "en": "portrait"
+ },
+ "horitzontal": {
+  "es": "horizontal",
+  "en": "landscape"
+ },
+ "títols en {font}": {
+  "es": "títulos en {font}",
+  "en": "headings in {font}"
+ },
+ "títols numerats": {
+  "es": "títulos numerados",
+  "en": "numbered headings"
+ },
+ "peu «{f}»": {
+  "es": "pie «{f}»",
+  "en": "footer “{f}”"
+ },
+ "títol": {
+  "es": "título",
+  "en": "title"
+ },
+ "sense peu": {
+  "es": "sin pie",
+  "en": "no footer"
+ },
+ "Plantilla": {
+  "es": "Plantilla",
+  "en": "Template"
+ },
+ "Personalitzada": {
+  "es": "Personalizada",
+  "en": "Custom"
+ },
+ "Informe": {
+  "es": "Informe",
+  "en": "Report"
+ },
+ "Carta": {
+  "es": "Carta",
+  "en": "Letter"
+ },
+ "Acta de reunió": {
+  "es": "Acta de reunión",
+  "en": "Meeting minutes"
+ },
+ "Treball acadèmic": {
+  "es": "Trabajo académico",
+  "en": "Academic paper"
+ },
+ "Mida i orientació": {
+  "es": "Tamaño y orientación",
+  "en": "Size and orientation"
+ },
+ "Vertical": {
+  "es": "Vertical",
+  "en": "Portrait"
+ },
+ "Horitzontal": {
+  "es": "Horizontal",
+  "en": "Landscape"
+ },
+ "Marges en mil·límetres": {
+  "es": "Márgenes en milímetros",
+  "en": "Margins in millimetres"
+ },
+ "Estrets": {
+  "es": "Estrechos",
+  "en": "Narrow"
+ },
+ "Normals": {
+  "es": "Normales",
+  "en": "Normal"
+ },
+ "Amples": {
+  "es": "Anchos",
+  "en": "Wide"
+ },
+ "Superior": {
+  "es": "Superior",
+  "en": "Top"
+ },
+ "Marge superior": {
+  "es": "Margen superior",
+  "en": "Top margin"
+ },
+ "Inferior": {
+  "es": "Inferior",
+  "en": "Bottom"
+ },
+ "Marge inferior": {
+  "es": "Margen inferior",
+  "en": "Bottom margin"
+ },
+ "Esquerre": {
+  "es": "Izquierdo",
+  "en": "Left"
+ },
+ "Marge esquerre": {
+  "es": "Margen izquierdo",
+  "en": "Left margin"
+ },
+ "Dret": {
+  "es": "Derecho",
+  "en": "Right"
+ },
+ "Marge dret": {
+  "es": "Margen derecho",
+  "en": "Right margin"
+ },
+ "Mostra la guia dels marges": {
+  "es": "Mostrar la guía de los márgenes",
+  "en": "Show margin guides"
+ },
+ "Columnes del text": {
+  "es": "Columnas del texto",
+  "en": "Text columns"
+ },
+ "Una": {
+  "es": "Una",
+  "en": "One"
+ },
+ "Dues": {
+  "es": "Dos",
+  "en": "Two"
+ },
+ "Tres": {
+  "es": "Tres",
+  "en": "Three"
+ },
+ "Espai entre columnes": {
+  "es": "Espacio entre columnas",
+  "en": "Space between columns"
+ },
+ "Espai entre columnes en mil·límetres": {
+  "es": "Espacio entre columnas en milímetros",
+  "en": "Space between columns in millimetres"
+ },
+ "Com un diari: quan una columna s'omple, el text continua a la següent i després al full següent.": {
+  "es": "Como un periódico: cuando una columna se llena, el texto continúa en la siguiente y después en la hoja siguiente.",
+  "en": "Like a newspaper: when a column fills up, the text continues in the next one and then on the next page."
+ },
+ "Per posar només un tros a dues columnes, insereix el bloc «Columnes» des del +.": {
+  "es": "Para poner solo un fragmento a dos columnas, inserta el bloque «Columnas» desde el +.",
+  "en": "To put just one part in two columns, insert the “Columns” block from the +."
+ },
+ "Capçalera i peu": {
+  "es": "Encabezado y pie",
+  "en": "Header and footer"
+ },
+ "Capçalera": {
+  "es": "Encabezado",
+  "en": "Header"
+ },
+ "Buida: sense capçalera": {
+  "es": "Vacío: sin encabezado",
+  "en": "Empty: no header"
+ },
+ "Peu de pàgina": {
+  "es": "Pie de página",
+  "en": "Footer"
+ },
+ "Buit: sense peu": {
+  "es": "Vacío: sin pie",
+  "en": "Empty: no footer"
+ },
+ "Afegeix a la capçalera": {
+  "es": "Añadir al encabezado",
+  "en": "Add to header"
+ },
+ "Afegeix al peu": {
+  "es": "Añadir al pie",
+  "en": "Add to footer"
+ },
+ "S'afegeix a la capçalera (el camp on eres per última vegada).": {
+  "es": "Se añade al encabezado (el último campo en el que estabas).",
+  "en": "Added to the header (the last field you were in)."
+ },
+ "S'afegeix al peu (el camp on eres per última vegada).": {
+  "es": "Se añade al pie (el último campo en el que estabas).",
+  "en": "Added to the footer (the last field you were in)."
+ },
+ "Número de pàgina": {
+  "es": "Número de página",
+  "en": "Page number"
+ },
+ "Total de pàgines": {
+  "es": "Total de páginas",
+  "en": "Total pages"
+ },
+ "Títol": {
+  "es": "Título",
+  "en": "Heading"
+ },
+ "Sense capçalera a la primera pàgina": {
+  "es": "Sin encabezado en la primera página",
+  "en": "No header on the first page"
+ },
+ "Text": {
+  "es": "Texto",
+  "en": "Text"
+ },
+ "Tipografia del text": {
+  "es": "Tipografía del texto",
+  "en": "Body font"
+ },
+ "Mida": {
+  "es": "Tamaño",
+  "en": "Size"
+ },
+ "Mida del text en punts": {
+  "es": "Tamaño del texto en puntos",
+  "en": "Text size in points"
+ },
+ "Interlineat": {
+  "es": "Interlineado",
+  "en": "Line spacing"
+ },
+ "Interlineat {v}": {
+  "es": "Interlineado {v}",
+  "en": "Line spacing {v}"
+ },
+ "Color del text": {
+  "es": "Color del texto",
+  "en": "Text colour"
+ },
+ "Títols": {
+  "es": "Títulos",
+  "en": "Headings"
+ },
+ "Tipografia dels títols": {
+  "es": "Tipografía de los títulos",
+  "en": "Heading font"
+ },
+ "Color dels títols": {
+  "es": "Color de los títulos",
+  "en": "Heading colour"
+ },
+ "Numera els títols (1, 1.1…)": {
+  "es": "Numerar los títulos (1, 1.1…)",
+  "en": "Number headings (1, 1.1…)"
+ },
+ "Cites": {
+  "es": "Citas",
+  "en": "Citations"
+ },
+ "Estil de les cites": {
+  "es": "Estilo de las citas",
+  "en": "Citation style"
+ },
+ "Autor i any (APA)": {
+  "es": "Autor y año (APA)",
+  "en": "Author-date (APA)"
+ },
+ "Autor i any (Chicago)": {
+  "es": "Autor y año (Chicago)",
+  "en": "Author-date (Chicago)"
+ },
+ "Numèric [1]": {
+  "es": "Numérico [1]",
+  "en": "Numeric [1]"
+ },
+ "Aquests estils són del document i es guarden a les seves metadades. Es veuen a la vista de pàgina i surten iguals al PDF. La vista Flux és per escriure sense pensar en el format.": {
+  "es": "Estos estilos son del documento y se guardan en sus metadatos. Se ven en la vista de página y salen iguales en el PDF. La vista Flujo es para escribir sin pensar en el formato.",
+  "en": "These styles belong to the document and are saved in its metadata. They show in Page view and come out the same in the PDF. Flow view is for writing without thinking about formatting."
+ },
+ "Número": {
+  "es": "Número",
+  "en": "Number"
+ },
+ "Data": {
+  "es": "Fecha",
+  "en": "Date"
+ },
+ "Casella": {
+  "es": "Casilla",
+  "en": "Checkbox"
+ },
+ "Llista": {
+  "es": "Lista",
+  "en": "List"
+ },
+ "Enllaç a un document": {
+  "es": "Enlace a un documento",
+  "en": "Link to a document"
+ },
+ "Treu {x}": {
+  "es": "Quitar {x}",
+  "en": "Remove {x}"
+ },
+ "Afegeix a {label}": {
+  "es": "Añadir a {label}",
+  "en": "Add to {label}"
+ },
+ "Valor nou de {label}": {
+  "es": "Nuevo valor de {label}",
+  "en": "New value for {label}"
+ },
+ "Obre «{target}»": {
+  "es": "Abrir «{target}»",
+  "en": "Open “{target}”"
+ },
+ "{k}: nom del document enllaçat": {
+  "es": "{k}: nombre del documento enlazado",
+  "en": "{k}: name of the linked document"
+ },
+ "Nom del document": {
+  "es": "Nombre del documento",
+  "en": "Document name"
+ },
+ "Un valor compost: edita'l al fitxer.": {
+  "es": "Un valor compuesto: edítalo en el archivo.",
+  "en": "A compound value: edit it in the file."
+ },
+ "Estat": {
+  "es": "Estado",
+  "en": "Status"
+ },
+ "idea": {
+  "es": "idea",
+  "en": "idea"
+ },
+ "esborrany": {
+  "es": "borrador",
+  "en": "draft"
+ },
+ "en curs": {
+  "es": "en curso",
+  "en": "in progress"
+ },
+ "revisat": {
+  "es": "revisado",
+  "en": "reviewed"
+ },
+ "tancat": {
+  "es": "cerrado",
+  "en": "closed"
+ },
+ "Etiquetes": {
+  "es": "Etiquetas",
+  "en": "Tags"
+ },
+ "les etiquetes": {
+  "es": "las etiquetas",
+  "en": "tags"
+ },
+ "Altres noms amb què pots enllaçar aquest document": {
+  "es": "Otros nombres con los que puedes enlazar este documento",
+  "en": "Other names you can use to link to this document"
+ },
+ "Àlies": {
+  "es": "Alias",
+  "en": "Aliases"
+ },
+ "els àlies": {
+  "es": "los alias",
+  "en": "aliases"
+ },
+ "Dates": {
+  "es": "Fechas",
+  "en": "Dates"
+ },
+ "Creat {d}": {
+  "es": "Creado {d}",
+  "en": "Created {d}"
+ },
+ "Modificat {d}": {
+  "es": "Modificado {d}",
+  "en": "Modified {d}"
+ },
+ "Propietats pròpies": {
+  "es": "Propiedades propias",
+  "en": "Custom properties"
+ },
+ "Afegeix les dades que vulguis seguir en aquest document: autor, data límit, client, llegit…": {
+  "es": "Añade los datos que quieras seguir en este documento: autor, fecha límite, cliente, leído…",
+  "en": "Add any data you want to track in this document: author, deadline, client, read…"
+ },
+ "Nom nou de la propietat {k}": {
+  "es": "Nuevo nombre de la propiedad {k}",
+  "en": "New name for property {k}"
+ },
+ "{k} · {type} · clic per reanomenar": {
+  "es": "{k} · {type} · clic para renombrar",
+  "en": "{k} · {type} · click to rename"
+ },
+ "Valor compost": {
+  "es": "Valor compuesto",
+  "en": "Compound value"
+ },
+ "Treu la propietat {k}": {
+  "es": "Quitar la propiedad {k}",
+  "en": "Remove property {k}"
+ },
+ "Nom (per exemple, autor)": {
+  "es": "Nombre (por ejemplo, autor)",
+  "en": "Name (for example, author)"
+ },
+ "Nom de la propietat nova": {
+  "es": "Nombre de la propiedad nueva",
+  "en": "New property name"
+ },
+ "Tipus de la propietat": {
+  "es": "Tipo de la propiedad",
+  "en": "Property type"
+ },
+ "Cancel·la": {
+  "es": "Cancelar",
+  "en": "Cancel"
+ },
+ "Afegeix": {
+  "es": "Añadir",
+  "en": "Add"
+ },
+ "Aquest nom ja és en ús.": {
+  "es": "Este nombre ya está en uso.",
+  "en": "This name is already in use."
+ },
+ "Afegeix una propietat": {
+  "es": "Añadir una propiedad",
+  "en": "Add a property"
+ },
+ "Les propietats es desen a l'inici del fitxer (frontmatter YAML), com a Obsidian. Les que són enllaços [[…]] també surten als backlinks i al graf.": {
+  "es": "Las propiedades se guardan al principio del archivo (frontmatter YAML), como en Obsidian. Las que son enlaces [[…]] también aparecen en los backlinks y en el grafo.",
+  "en": "Properties are saved at the start of the file (YAML frontmatter), as in Obsidian. Those that are [[…]] links also show up in backlinks and the graph."
+ },
+ "Obre un document per veure'n les connexions.": {
+  "es": "Abre un documento para ver sus conexiones.",
+  "en": "Open a document to see its connections."
+ },
+ "Llegint els enllaços de la biblioteca…": {
+  "es": "Leyendo los enlaces de la biblioteca…",
+  "en": "Reading the library's links…"
+ },
+ "Graf local de «{title}»": {
+  "es": "Grafo local de «{title}»",
+  "en": "Local graph of “{title}”"
+ },
+ "Distància al graf local": {
+  "es": "Distancia en el grafo local",
+  "en": "Local graph depth"
+ },
+ "Veïns": {
+  "es": "Vecinos",
+  "en": "Neighbours"
+ },
+ "Veïns dels veïns": {
+  "es": "Vecinos de los vecinos",
+  "en": "Neighbours of neighbours"
+ },
+ "L'enllacen": {
+  "es": "Lo enlazan",
+  "en": "Linked from"
+ },
+ "Cap document no enllaça aquest encara.": {
+  "es": "Ningún documento enlaza a este todavía.",
+  "en": "No document links to this one yet."
+ },
+ "Arrel": {
+  "es": "Raíz",
+  "en": "Root"
+ },
+ "Enllaça": {
+  "es": "Enlaza",
+  "en": "Links to"
+ },
+ "Aquest document encara no enllaça cap altre. Escriu [[ per fer-ho.": {
+  "es": "Este documento todavía no enlaza a ningún otro. Escribe [[ para hacerlo.",
+  "en": "This document doesn't link to any other yet. Type [[ to add one."
+ },
+ "Encara no existeix: fes-hi clic per crear-lo": {
+  "es": "Todavía no existe: haz clic para crearlo",
+  "en": "Doesn't exist yet: click to create it"
+ },
+ "Encara no existeix": {
+  "es": "Todavía no existe",
+  "en": "Doesn't exist yet"
+ },
+ "Mencions sense enllaç": {
+  "es": "Menciones sin enlace",
+  "en": "Unlinked mentions"
+ },
+ "Buscant…": {
+  "es": "Buscando…",
+  "en": "Searching…"
+ },
+ "Cap altre document no esmenta «{title}» sense enllaçar-lo.": {
+  "es": "Ningún otro documento menciona «{title}» sin enlazarlo.",
+  "en": "No other document mentions “{title}” without linking it."
+ },
+ "Avui": {
+  "es": "Hoy",
+  "en": "Today"
+ },
+ "Ahir": {
+  "es": "Ayer",
+  "en": "Yesterday"
+ },
+ "Versió desada": {
+  "es": "Versión guardada",
+  "en": "Saved version"
+ },
+ "Versió desada: «{name}»": {
+  "es": "Versión guardada: «{name}»",
+  "en": "Version saved: “{name}”"
+ },
+ "No s'ha pogut desar la versió: {err}": {
+  "es": "No se ha podido guardar la versión: {err}",
+  "en": "Couldn't save the version: {err}"
+ },
+ "Obre un document per veure'n les versions.": {
+  "es": "Abre un documento para ver sus versiones.",
+  "en": "Open a document to see its versions."
+ },
+ "Desa una versió amb nom": {
+  "es": "Guardar una versión con nombre",
+  "en": "Save a named version"
+ },
+ "Per exemple: «Enviada a revisió»": {
+  "es": "Por ejemplo: «Enviada a revisión»",
+  "en": "For example: “Sent for review”"
+ },
+ "Nom de la versió": {
+  "es": "Nombre de la versión",
+  "en": "Version name"
+ },
+ "Desa": {
+  "es": "Guardar",
+  "en": "Save"
+ },
+ "Inkfold en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.": {
+  "es": "Inkfold guarda versiones por su cuenta mientras escribes (al abrir el documento y cada diez minutos). Las que tienen nombre nunca se borran solas.",
+  "en": "Inkfold saves versions on its own while you write (when you open the document and every ten minutes). Named ones are never deleted automatically."
+ },
+ "Encara no hi ha cap versió d'aquest document. La primera es farà quan hi facis un canvi.": {
+  "es": "Todavía no hay ninguna versión de este documento. La primera se hará cuando hagas un cambio.",
+  "en": "There are no versions of this document yet. The first one will be made when you change something."
+ },
+ "Desat automàtic": {
+  "es": "Guardado automático",
+  "en": "Autosave"
+ },
+ "No s'ha pogut llegir la versió: {err}": {
+  "es": "No se ha podido leer la versión: {err}",
+  "en": "Couldn't read the version: {err}"
+ },
+ "Tanca": {
+  "es": "Cerrar",
+  "en": "Close"
+ },
+ "Com la vols veure": {
+  "es": "Cómo la quieres ver",
+  "en": "How to view it"
+ },
+ "Canvis fins ara": {
+  "es": "Cambios hasta ahora",
+  "en": "Changes up to now"
+ },
+ "Text d'aquesta versió": {
+  "es": "Texto de esta versión",
+  "en": "Text of this version"
+ },
+ "En verd, el que s'ha afegit després d'aquesta versió; en vermell ratllat, el que s'ha tret.": {
+  "es": "En verde, lo que se ha añadido después de esta versión; en rojo tachado, lo que se ha quitado.",
+  "en": "In green, what has been added since this version; in red strikethrough, what has been removed."
+ },
+ "Canvis": {
+  "es": "Cambios",
+  "en": "Changes"
+ },
+ "Text de la versió": {
+  "es": "Texto de la versión",
+  "en": "Version text"
+ },
+ "Aquesta versió és igual que el document actual.": {
+  "es": "Esta versión es igual que el documento actual.",
+  "en": "This version is the same as the current document."
+ },
+ "No s'ha pogut eliminar: {err}": {
+  "es": "No se ha podido eliminar: {err}",
+  "en": "Couldn't delete: {err}"
+ },
+ "Elimina la versió": {
+  "es": "Eliminar la versión",
+  "en": "Delete version"
+ },
+ "Restaura aquesta versió": {
+  "es": "Restaurar esta versión",
+  "en": "Restore this version"
+ },
+ "Encara no hi ha cap comentari.": {
+  "es": "Todavía no hay ningún comentario.",
+  "en": "No comments yet."
+ },
+ "Selecciona un tros de text i fes clic a la icona de comentari de la barra flotant (o prem ⌘⌥M). Els comentaris no surten al PDF ni a l'HTML; a Word, sí, com a comentaris de Word.": {
+  "es": "Selecciona un fragmento de texto y haz clic en el icono de comentario de la barra flotante (o pulsa ⌘⌥M). Los comentarios no salen en el PDF ni en el HTML; en Word, sí, como comentarios de Word.",
+  "en": "Select some text and click the comment icon in the floating toolbar (or press ⌘⌥M). Comments don't appear in PDF or HTML; in Word they do, as Word comments."
+ },
+ "Comentari buit": {
+  "es": "Comentario vacío",
+  "en": "Empty comment"
+ },
+ "Comentari resolt": {
+  "es": "Comentario resuelto",
+  "en": "Comment resolved"
+ },
+ "Resol": {
+  "es": "Resolver",
+  "en": "Resolve"
+ },
+ "Mida del text": {
+  "es": "Tamaño del texto",
+  "en": "Text size"
+ },
+ "Mida del text seleccionat": {
+  "es": "Tamaño del texto seleccionado",
+  "en": "Size of the selected text"
+ },
+ "{l} ({p} % de la lletra del document)": {
+  "es": "{l} ({p} % de la letra del documento)",
+  "en": "{l} ({p}% of the document font size)"
+ },
+ "Mida actual: {p} % de la lletra del document.": {
+  "es": "Tamaño actual: {p} % de la letra del documento.",
+  "en": "Current size: {p}% of the document font size."
+ },
+ "Petita": {
+  "es": "Pequeña",
+  "en": "Small"
+ },
+ "Normal": {
+  "es": "Normal",
+  "en": "Normal"
+ },
+ "Gran": {
+  "es": "Grande",
+  "en": "Large"
+ },
+ "Molt gran": {
+  "es": "Muy grande",
+  "en": "Very large"
+ },
+ "Enorme": {
+  "es": "Enorme",
+  "en": "Huge"
+ },
+ "Treu el color": {
+  "es": "Quitar el color",
+  "en": "Remove colour"
+ },
+ "Ressaltat": {
+  "es": "Resaltado",
+  "en": "Highlight"
+ },
+ "Treu el ressaltat": {
+  "es": "Quitar el resaltado",
+  "en": "Remove highlight"
+ },
+ "Idèntic a la vista de pàgina": {
+  "es": "Idéntico a la vista de página",
+  "en": "Identical to Page view"
+ },
+ "Per editar-lo amb Word, Pages o Google Docs": {
+  "es": "Para editarlo con Word, Pages o Google Docs",
+  "en": "To edit in Word, Pages or Google Docs"
+ },
+ "Una pàgina web autònoma, amb les tipografies": {
+  "es": "Una página web autónoma, con las tipografías",
+  "en": "A standalone web page, with the fonts"
+ },
+ "El text tal com és, per a qualsevol editor": {
+  "es": "El texto tal cual, para cualquier editor",
+  "en": "The plain text as it is, for any editor"
+ },
+ "Exporta el document": {
+  "es": "Exportar el documento",
+  "en": "Export document"
+ },
+ "Calculant les pàgines…": {
+  "es": "Calculando las páginas…",
+  "en": "Counting pages…"
+ },
+ "1 pàgina": {
+  "es": "1 página",
+  "en": "1 page"
+ },
+ "{n} pàgines": {
+  "es": "{n} páginas",
+  "en": "{n} pages"
+ },
+ "plantilla {tpl}": {
+  "es": "plantilla {tpl}",
+  "en": "{tpl} template"
+ },
+ "Capçaleres, peus i números de pàgina": {
+  "es": "Encabezados, pies y números de página",
+  "en": "Headers, footers and page numbers"
+ },
+ "Marca d'aigua «Esborrany»": {
+  "es": "Marca de agua «Borrador»",
+  "en": "“Draft” watermark"
+ },
+ "Al diàleg d'impressió, tria «Desa com a PDF» i la mida {size}.": {
+  "es": "En el diálogo de impresión, elige «Guardar como PDF» y el tamaño {size}.",
+  "en": "In the print dialog, choose “Save as PDF” and the {size} paper size."
+ },
+ "Al diàleg d'impressió, tria «Desa com a PDF».": {
+  "es": "En el diálogo de impresión, elige «Guardar como PDF».",
+  "en": "In the print dialog, choose “Save as PDF”."
+ },
+ "Sense títol": {
+  "es": "Sin título",
+  "en": "Untitled"
+ },
+ "Exporta": {
+  "es": "Exportar",
+  "en": "Export"
+ },
+ "anglès": {
+  "es": "inglés",
+  "en": "English"
+ },
+ "castellà": {
+  "es": "castellano",
+  "en": "Spanish"
+ },
+ "català": {
+  "es": "catalán",
+  "en": "Catalan"
+ },
+ "francès": {
+  "es": "francés",
+  "en": "French"
+ },
+ "alemany": {
+  "es": "alemán",
+  "en": "German"
+ },
+ "italià": {
+  "es": "italiano",
+  "en": "Italian"
+ },
+ "portuguès": {
+  "es": "portugués",
+  "en": "Portuguese"
+ },
+ "Millora-ho": {
+  "es": "Mejorarlo",
+  "en": "Improve"
+ },
+ "Més planer": {
+  "es": "Más sencillo",
+  "en": "Plainer"
+ },
+ "Més formal": {
+  "es": "Más formal",
+  "en": "More formal"
+ },
+ "Més curt": {
+  "es": "Más corto",
+  "en": "Shorter"
+ },
+ "Més llarg": {
+  "es": "Más largo",
+  "en": "Longer"
+ },
+ "Resumeix": {
+  "es": "Resumir",
+  "en": "Summarise"
+ },
+ "Continua": {
+  "es": "Continuar",
+  "en": "Continue"
+ },
+ "Detecta l'idioma": {
+  "es": "Detectar el idioma",
+  "en": "Detect language"
+ },
+ "Català": {
+  "es": "Catalán",
+  "en": "Catalan"
+ },
+ "Castellà": {
+  "es": "Castellano",
+  "en": "Spanish"
+ },
+ "Anglès": {
+  "es": "Inglés",
+  "en": "English"
+ },
+ "La clau de Google AI Studio": {
+  "es": "La clave de Google AI Studio",
+  "en": "Your Google AI Studio key"
+ }
+}
