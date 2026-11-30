@@ -57,6 +57,7 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
     const r = await run(() =>
       designSlides({
         title,
+        current: cfg.theme,
         wish: wish.trim() || undefined,
         themes: THEMES.map(({ id, name, bg, fg, accent }) => ({ id, name, bg, fg, accent })),
         slides: slides.map((s) => ({ layout: s.layout, title: plain(s.title), body: plain(s.body), body2: plain(s.body2), images: [s.body, s.body2, ...s.boxes.map((b) => b.md)].flatMap(imagesOf).length })),
@@ -66,6 +67,7 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
   };
   const changes = prop ? prop.slides.filter((c) => slides[c.index] && (slides[c.index].layout !== c.layout || (slides[c.index].bg || undefined) !== c.bg)) : [];
   const theme = prop ? THEMES.find((t) => t.id === prop.theme) : null;
+  const same = !!prop && prop.theme === cfg.theme && !changes.length;
   const apply = () => {
     if (!prop) return;
     const next = slides.map((s, i) => {
@@ -99,12 +101,16 @@ function DesignDeck({ slides, cfg, title, onApply }: Props) {
               </li>
             ))}
             {changes.length > 8 && <li>{t("I {n} més", { n: changes.length - 8 })}</li>}
-            {!changes.length && <li>{t("Les disposicions ja són les que proposa.")}</li>}
+            {!changes.length && <li>{t("Les disposicions i els fons ja són els que proposa.")}</li>}
           </ul>
           <div className="aiacts">
-            <button className="btn" onClick={apply}>
-              <Icon name="check" /> {t("Aplica")}
-            </button>
+            {same ? (
+              <p className="hint">{t("Aquesta proposta és igual que el que ja tens. Prova «Proposa'n un altre» o digues com la vols.")}</p>
+            ) : (
+              <button className="btn" onClick={apply}>
+                <Icon name="check" /> {t("Aplica")}
+              </button>
+            )}
             <button className="btn ghost" onClick={() => setProp(null)}>
               {t("Descarta")}
             </button>

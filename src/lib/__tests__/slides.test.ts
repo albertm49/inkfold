@@ -110,3 +110,18 @@ describe("LanguageTool: context dels canvis", () => {
     expect(withContext("u\ndos", 2, 3, "Dos")).toEqual({ original: "dos", replacement: "Dos" });
   });
 });
+
+describe("text llegible sobre fons propis", () => {
+  it("tria el color del text pel contrast i arregla els fons de to mitjà", async () => {
+    const { inkFor, readableBg, contrast, themeOf } = await import("../slides");
+    const nit = themeOf("nit");
+    // Blau de to mitjà: abans sortia text fosc, que no es llegia.
+    expect(contrast(inkFor(nit, "#5F7896").fg, "#5F7896")).toBeGreaterThan(4);
+    for (const bg of ["#5F7896", "#808080", "#B5673A", "#47705F", "#E8C77A"]) {
+      const fixed = readableBg(bg);
+      expect(contrast(inkFor(nit, fixed).fg, fixed), bg).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(inkFor(themeOf("paper"), fixed).fg, fixed), bg).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(readableBg("#1E2225")).toBe("#1E2225");
+  });
+});

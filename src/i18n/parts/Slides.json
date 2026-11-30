@@ -1002,5 +1002,13 @@
  "Documents": {
   "es": "Documentos",
   "en": "Documents"
+ },
+ "Aquesta proposta és igual que el que ja tens. Prova «Proposa'n un altre» o digues com la vols.": {
+  "es": "Esta propuesta es igual a lo que ya tienes. Prueba «Proponer otro» o di cómo lo quieres.",
+  "en": "This proposal is the same as what you already have. Try “Suggest another” or say how you want it."
+ },
+ "Les disposicions i els fons ja són els que proposa.": {
+  "es": "Las disposiciones y los fondos ya son los que propone.",
+  "en": "The layouts and backgrounds are already the ones it suggests."
  }
 }

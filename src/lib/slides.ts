@@ -74,19 +74,43 @@ export const THEMES: Theme[] = [
 ];
 export const themeOf = (id: string | undefined) => THEMES.find((t) => t.id === id) || THEMES[0];
 
+/** Luminància relativa (WCAG), de 0 (negre) a 1 (blanc). */
 const lum = (hex: string) => {
   const h = hex.replace("#", "");
   const f = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6);
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(f.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+/** Contrast WCAG entre dos colors (1 a 21). El text gran d'una diapositiva es llegeix bé a partir de 4,5. */
+export const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const LIGHT = { fg: "#F7F3EA", muted: "#D9D3C8" };
+const DARK = { fg: "#2C2721", muted: "#6F6457" };
 
-/** Colors del text d'una diapositiva: els del tema, o clars/foscos si el fons propi no hi lliga. */
+/** Colors del text d'una diapositiva: els del tema si es llegeixen bé sobre el fons propi; si no, clars o foscos
+ *  (els que hi facin més contrast). */
 export function inkFor(t: Theme, bg?: string): { fg: string; muted: string } {
   if (!bg) return { fg: t.fg, muted: t.muted };
-  const dark = lum(bg) < 0.45;
-  if (dark === lum(t.fg) > 0.5) return { fg: t.fg, muted: t.muted };
-  return dark ? { fg: "#F7F3EA", muted: "#D9D3C8" } : { fg: "#2C2721", muted: "#6F6457" };
+  if (contrast(t.fg, bg) >= 4.5) return { fg: t.fg, muted: t.muted };
+  return contrast(LIGHT.fg, bg) >= contrast(DARK.fg, bg) ? LIGHT : DARK;
+}
+
+/** Un fons on el text es llegeixi bé: si cap color de text no hi fa prou contrast (els tons mitjans), s'enfosqueix
+ *  o s'aclareix a poc a poc fins que n'hi fa. */
+export function readableBg(bg: string): string {
+  const h = bg.replace("#", "");
+  let [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const toHex = () => "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const darker = contrast(LIGHT.fg, toHex()) >= contrast(DARK.fg, toHex());
+  for (let k = 0; k < 20 && Math.max(contrast(LIGHT.fg, toHex()), contrast(DARK.fg, toHex())) < 4.5; k++) {
+    [r, g, b] = [r, g, b].map((v) => (darker ? v * 0.9 : v + (255 - v) * 0.15));
+  }
+  return toHex();
 }
 
 /** Mida lògica de la diapositiva (px): tot es dibuixa així i s'escala. */

@@ -12,6 +12,7 @@ import { z } from "zod";
 import { langForAi, locale, t } from "../i18n";
 import { api } from "./api";
 import { FONTS, TEMPLATES, type PageCfg } from "./page";
+import { readableBg } from "./slides";
 
 export type Provider = "claude" | "openai" | "gemini";
 export const PROVIDERS: Record<Provider, { name: string; company: string; keyHint: string; keyUrl: string; keyUrlLabel: string }> = {
@@ -187,7 +188,8 @@ async function withRetry(p: Provider, model: string, go: (m: string) => Promise<
   let last: Response | null = null;
   for (let mi = 0; mi < models.length && mi < 3; mi++) {
     const m = models[mi];
-    for (let k = 0; k < 3; k++) {
+    // Dos intents per model (amb una pausa curta) i després un altre model: esperar més sol ser en va.
+    for (let k = 0; k < 2; k++) {
       const res = await go(m);
       if (res.ok || !TRANSIENT.has(res.status)) {
         if (res.ok && m !== model) {
@@ -199,13 +201,38 @@ async function withRetry(p: Provider, model: string, go: (m: string) => Promise<
       }
       if (res.status === 429 && /quota|billing|credit|free.?tier|exhausted/i.test(await res.clone().text())) return res;
       last = res;
-      if (k < 2) await wait(k === 0 ? 1000 : 3000, signal);
+      if (k < 1) await wait(1500, signal);
     }
     if (p !== "gemini" || mi > 0) break;
-    const alts = await listModels(p).catch(() => [] as string[]);
-    models.push(...alts.filter((x) => x !== model && /flash/.test(x)).slice(0, 2));
+    // Altres models «flash» del compte, primer els d'una altra família (versió): quan un està saturat, els
+    // de la mateixa família sovint també ho estan.
+    const ver = (id: string) => /gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] ?? "";
+    const alts = (await listModels(p).catch(() => [] as string[])).filter((x) => x !== model && /flash/.test(x));
+    const other = alts.filter((x) => ver(x) !== ver(model));
+    models.push(...[...new Set([other[0], alts.find((x) => ver(x) === ver(model)), other.find((x) => ver(x) !== ver(other[0] ?? ""))])].filter((x): x is string => !!x).slice(0, 2));
   }
   return last!;
+}
+
+/* ---------- Respostes ràpides ---------- */
+
+/** Models que no han acceptat l'opció de pensar poc (es recorda per no fer dues peticions cada vegada). */
+const noFast = new Set<string>();
+/** Els models que «pensen» abans de respondre (Gemini flash recents, GPT-5, o3…) poden trigar molt. Per a aquestes
+ *  tasques (revisar, triar un disseny, escriure diapositives) no cal: es demana que pensin el mínim. */
+function fastOpts(p: Provider, m: string): Record<string, unknown> | null {
+  if (noFast.has(`${p}:${m}`)) return null;
+  if (p === "gemini" && /flash/.test(m)) return { thinkingConfig: { thinkingBudget: 0 } };
+  if (p === "openai" && /^(gpt-5|o\d)/.test(m)) return { reasoning_effort: "low" };
+  return null;
+}
+/** Envia amb l'opció ràpida si el model la pot fer servir; si la rebutja (400), torna a enviar sense i ho recorda. */
+async function sendFast(p: Provider, m: string, send: (fast: Record<string, unknown> | null) => Promise<Response>): Promise<Response> {
+  const fast = fastOpts(p, m);
+  const r = await send(fast);
+  if (r.status !== 400 || !fast) return r;
+  noFast.add(`${p}:${m}`);
+  return send(null);
 }
 
 /** Converteix un esquema JSON en «estricte» (com demana OpenAI): tots els camps obligatoris i cap camp de més. */
@@ -265,37 +292,39 @@ async function restStructured<T>(p: Provider, system: string, user: string, sche
   const js = z.toJSONSchema(schema);
   let text = "";
   if (p === "openai") {
-    const res = await withRetry(p, model, (m) => fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await withRetry(p, model, (m) => sendFast(p, m, (fast) => fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: m,
+        ...(fast ?? {}),
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
         ],
         response_format: { type: "json_schema", json_schema: { name, strict: true, schema: strict(js) } },
       }),
-    }));
+    })));
     if (!res.ok) throw await httpError(p, res);
     const j = (await res.json()) as { choices: { message: { content: string | null; refusal?: string | null }; finish_reason?: string }[] };
     const c = j.choices[0];
     if (c?.message.refusal || c?.finish_reason === "content_filter") throw refused();
     text = c?.message.content ?? "";
   } else {
-    const body = (withSchema: boolean) =>
+    const body = (withSchema: boolean, fast: Record<string, unknown> | null) =>
       JSON.stringify({
         systemInstruction: { parts: [{ text: system + (withSchema ? "" : `
 Reply only with JSON matching this schema: ${JSON.stringify(js)}`) }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { responseMimeType: "application/json", ...(withSchema ? { responseJsonSchema: js } : {}) },
+        generationConfig: { responseMimeType: "application/json", ...(withSchema ? { responseJsonSchema: js } : {}), ...(fast ?? {}) },
       });
     const url = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
     const headers = { "x-goog-api-key": key, "Content-Type": "application/json" };
     const res = await withRetry(p, model, async (m) => {
-      const r = await fetch(url(m), { method: "POST", headers, body: body(true) });
-      // Models que no accepten l'esquema JSON complet: es demana el JSON a les instruccions.
-      return r.status === 400 ? fetch(url(m), { method: "POST", headers, body: body(false) }) : r;
+      const r = await sendFast(p, m, (fast) => fetch(url(m), { method: "POST", headers, body: body(true, fast) }));
+      // Models que no accepten l'esquema JSON complet (400, o a vegades un error intern, 500): es demana el JSON
+      // a les instruccions.
+      return r.status === 400 || r.status === 500 ? sendFast(p, m, (fast) => fetch(url(m), { method: "POST", headers, body: body(false, fast) })) : r;
     });
     if (!res.ok) throw await httpError(p, res);
     const j = (await res.json()) as { promptFeedback?: { blockReason?: string }; candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] };
@@ -323,19 +352,21 @@ async function restStream(p: Provider, system: string, user: string, signal: Abo
     p,
     model,
     (m) =>
-      p === "openai"
-        ? fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            signal,
-            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ model: m, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
-          })
-        : fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
-            method: "POST",
-            signal,
-            headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] }),
-          }),
+      sendFast(p, m, (fast) =>
+        p === "openai"
+          ? fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              signal,
+              headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: m, ...(fast ?? {}), stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+            })
+          : fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
+              method: "POST",
+              signal,
+              headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+              body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], ...(fast ? { generationConfig: fast } : {}) }),
+            }),
+      ),
     signal,
   );
   if (!res.ok || !res.body) throw await httpError(p, res);
@@ -615,20 +646,23 @@ const SlideDesignSchema = z.object({
 export type SlideDesign = { theme: string; slides: { index: number; layout: (typeof LAYOUT_IDS)[number]; bg?: string }[]; explanation: string };
 
 /** Proposa un tema per a la presentació i la disposició de cada diapositiva. */
-export async function designSlides(o: { title: string; themes: { id: string; name: string; bg: string; fg: string; accent: string }[]; slides: { layout: string; title: string; body: string; body2: string; images: number }[]; wish?: string }): Promise<SlideDesign> {
+export async function designSlides(o: { title: string; current: string; themes: { id: string; name: string; bg: string; fg: string; accent: string }[]; slides: { layout: string; title: string; body: string; body2: string; images: number }[]; wish?: string }): Promise<SlideDesign> {
   const system =
     "You are a presentation designer. Given a slide deck, choose the theme that best suits its subject and audience, and the best layout for each slide. " +
     LAYOUT_HELP +
     " The first slide is usually the cover; use section for slides that only introduce a new part; use two when a slide compares two things or has text plus an image; use image when a slide is mostly one picture. " +
-    `Never choose a layout that would hide text the slide has (blank hides title and body; only two shows body2). Keep colors calm; at most one or two accent backgrounds, readable with the theme's text. Explain briefly in ${langForAi()}.`;
+    "The author pressed a button to get a new design, so the result must look visibly different and better: pick a theme other than the current one " +
+    "(unless the author's wish clearly asks to keep it), fix layouts that do not fit the content, and give the cover and section slides an accent background " +
+    "(a #rrggbb that harmonises with the theme and keeps its text readable). Other slides keep the theme background. " +
+    `Never choose a layout that would hide text the slide has (blank hides title and body; only two shows body2). Explain briefly in ${langForAi()}.`;
   const user =
-    `Themes: ${JSON.stringify(o.themes)}\n` +
+    `Themes: ${JSON.stringify(o.themes)}\nCurrent theme: ${o.current}\n` +
     (o.wish ? `The author wants: ${o.wish}\n` : "") +
     `\n<title>${o.title}</title>\n<slides>\n${JSON.stringify(o.slides.map((s, i) => ({ index: i, ...s, body: s.body.slice(0, 600), body2: s.body2.slice(0, 300) }))).slice(0, 30000)}\n</slides>`;
   const d = await structured(system, user, SlideDesignSchema, "slide_design");
   return {
     theme: o.themes.some((t) => t.id === d.theme) ? d.theme : o.themes[0].id,
-    slides: d.slides.filter((s) => Number.isInteger(s.index) && s.index >= 0 && s.index < o.slides.length).map((s) => ({ index: s.index, layout: s.layout, bg: /^#[0-9a-f]{6}$/i.test(s.background.trim()) ? s.background.trim().toUpperCase() : undefined })),
+    slides: d.slides.filter((s) => Number.isInteger(s.index) && s.index >= 0 && s.index < o.slides.length).map((s) => ({ index: s.index, layout: s.layout, bg: /^#[0-9a-f]{6}$/i.test(s.background.trim()) ? readableBg(s.background.trim()) : undefined })),
     explanation: d.explanation,
   };
 }
