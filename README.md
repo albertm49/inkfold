@@ -19,6 +19,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - Knowledge network: `[[links]]` between documents, backlinks, a library graph and typed properties.
 - Version history for every document.
 - AI with your own key for Claude, ChatGPT or Gemini: language-aware proofreading, writing help and design proposals.
+- Interface in Catalan, Spanish or English.
 - Your files are plain `.md`: open them with any editor (they work in Obsidian too).
 
 ## Getting started
