@@ -998,7 +998,7 @@ export function SlideEditor() {
           </aside>
         )}
       </div>
-      {present != null && <Presenter slides={slides} cfg={cfg} start={present} onClose={(i) => (setPresent(null), setSel(i))} />}
+      {present != null && <Presenter doc={current} slides={slides} cfg={cfg} start={present} onClose={(i) => (setPresent(null), setSel(i))} />}
     </main>
   );
 }

@@ -14,12 +14,13 @@ import "@fontsource/ibm-plex-sans/400-italic.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./styles.css";
 import App from "./App";
+import { SpeakerWindow } from "./components/SpeakerWindow";
 import { injectPageCss } from "./lib/pageCss";
 
 injectPageCss();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    {location.hash === "#speaker" ? <SpeakerWindow /> : <App />}
   </React.StrictMode>,
 );

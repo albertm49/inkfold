@@ -3,8 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { slideSize, type DeckCfg, type Slide } from "../lib/slides";
 import { SlideView } from "./SlideView";
+import { closeSpeakerWindow, EV_CLOSE, EV_GO, EV_READY, EV_STATE, inTauri, openSpeakerWindow, SPEAKER_LABEL } from "../lib/speaker";
 
-export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cfg: DeckCfg; start: number; onClose: (i: number) => void }) {
+export function Presenter({ slides, cfg, start, onClose, doc }: { slides: Slide[]; cfg: DeckCfg; start: number; onClose: (i: number) => void; doc: string }) {
   const [i, setI] = useState(Math.min(start, slides.length - 1));
   const [notes, setNotes] = useState(false);
   const [speaker, setSpeaker] = useState(false);
@@ -16,6 +17,7 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
   }, []);
   const [scale, setScale] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
+  const externalRef = useRef(false);
   const iRef = useRef(i);
   iRef.current = i;
   const { W, H } = slideSize(cfg.ratio);
@@ -32,7 +34,8 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
     el?.focus();
     el?.requestFullscreen?.().catch(() => {});
     const onFs = () => {
-      if (!document.fullscreenElement) onClose(iRef.current);
+      // Amb la vista de l'orador en una altra finestra, sortir de la pantalla completa no acaba la presentació.
+      if (!document.fullscreenElement && !externalRef.current) onClose(iRef.current);
     };
     document.addEventListener("fullscreenchange", onFs);
     return () => {
@@ -62,6 +65,49 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
     e.stopPropagation();
   };
 
+  // Vista de l'orador en una altra finestra: se li envia l'estat i n'arriben les ordres.
+  const [external, setExternal] = useState(false);
+  externalRef.current = external;
+  const goRef = useRef(go);
+  goRef.current = go;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const sendState = () => {
+    if (!external) return;
+    void import("@tauri-apps/api/event").then(({ emitTo }) => emitTo(SPEAKER_LABEL, EV_STATE, { slides, cfg, i: iRef.current, doc, t0 }));
+  };
+  useEffect(sendState, [external, i, slides, cfg, doc, t0]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!external) return;
+    const uns: (() => void)[] = [];
+    void import("@tauri-apps/api/event").then(async ({ listen }) => {
+      uns.push(
+        await listen<number | "start" | "end">(EV_GO, (e) => {
+          const d = e.payload;
+          if (d === "start") (setDir(-1), setI(0));
+          else if (d === "end") (setDir(1), setI(slides.length - 1));
+          else goRef.current(d);
+        }),
+        await listen(EV_READY, () => sendStateRef.current()),
+        await listen(EV_CLOSE, () => closeRef.current(iRef.current)),
+      );
+    });
+    return () => uns.forEach((u) => u());
+  }, [external, slides.length]);
+  const sendStateRef = useRef(sendState);
+  sendStateRef.current = sendState;
+  useEffect(() => () => void closeSpeakerWindow(), []);
+  const openExternal = async () => {
+    try {
+      await openSpeakerWindow();
+      setExternal(true);
+      setSpeaker(false);
+      // La presentació torna a tenir el teclat quan s'hi fa clic; mentrestant mana la finestra de l'orador.
+    } catch {
+      setSpeaker(true);
+    }
+  };
+
   const s = slides[i];
   const secs = Math.max(0, Math.floor((now - t0) / 1000));
   const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
@@ -85,6 +131,7 @@ export function Presenter({ slides, cfg, start, onClose }: { slides: Slide[]; cf
       <button onClick={() => setSpeaker((v) => !v)} aria-pressed={speaker}>
         Vista de l'orador (S)
       </button>
+      {inTauri() && !external && <button onClick={() => void openExternal()} title="Per a una segona pantalla: la presentació aquí, i les notes i el temps en una altra finestra">En una altra finestra</button>}
       <button onClick={() => onClose(iRef.current)}>Surt (Esc)</button>
     </div>
   );
