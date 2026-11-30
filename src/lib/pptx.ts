@@ -26,6 +26,7 @@ export function toRuns(doc: JSONContent, base: { fontSize: number; heading?: boo
           else if (m.type === "link" && m.attrs?.href) o.hyperlink = { url: String(m.attrs.href) };
           else if (m.type === "textColor" && m.attrs?.color) o.color = hex(String(m.attrs.color));
           else if (m.type === "highlight") o.highlight = hex(String(m.attrs?.color || "#f3de9c"));
+          else if (m.type === "fontSize" && Number(m.attrs?.size)) o.fontSize = Math.round(((o.fontSize as number) || base.fontSize) * Number(m.attrs!.size));
         }
         runs.push({ text: c.text ?? "", options: o });
       } else if (c.type === "hardBreak") runs.push({ text: "", options: { ...para, breakLine: true } });
@@ -37,7 +38,7 @@ export function toRuns(doc: JSONContent, base: { fontSize: number; heading?: boo
   const block = (n: JSONContent, level: number, list: "ul" | "ol" | null) => {
     switch (n.type) {
       case "paragraph":
-        inline(n, list ? { bullet: list === "ol" ? { type: "number" } : { characterCode: "2022" }, indentLevel: level } : base.heading ? { bold: true } : {});
+        inline(n, { ...(n.attrs?.textAlign ? { align: n.attrs.textAlign === "justify" ? "justify" : n.attrs.textAlign } : {}), ...(list ? { bullet: list === "ol" ? { type: "number" } : { characterCode: "2022" }, indentLevel: level } : base.heading ? { bold: true } : {}) });
         break;
       case "heading":
         inline(n, { bold: true, fontFace: base.headFont }, { fontSize: Math.round(base.fontSize * (n.attrs?.level === 1 ? 1.5 : n.attrs?.level === 2 ? 1.3 : 1.15)) });

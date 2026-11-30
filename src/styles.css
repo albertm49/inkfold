@@ -976,3 +976,11 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .sai-list .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-left: 6px; }
 .sai-n { min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
 .airow input[type="range"] { flex: 1; accent-color: var(--accent); }
+.sfmt-a { font: 600 15px/1 var(--f-ui); }
+.sfmt-a.sm { font-size: 11.5px; }
+.sfmt-col { position: relative; display: inline-flex; }
+.sfmt-col > button { flex-direction: column; gap: 1px; }
+.sfmt-bar { width: 16px; height: 3px; border-radius: 2px; display: block; }
+.sfmt-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 41; display: grid; grid-template-columns: repeat(5, 26px); gap: 6px; padding: 10px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop); }
+.sfmt-pop .sw { width: 26px; height: 26px; }
+.sfmt-pop .sw.auto { background: linear-gradient(135deg, var(--sheet) 45%, var(--del-ink) 47%, var(--del-ink) 53%, var(--sheet) 55%); }

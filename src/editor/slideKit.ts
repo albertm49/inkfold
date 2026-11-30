@@ -4,11 +4,17 @@ import { Editor, type AnyExtension, type JSONContent } from "@tiptap/core";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
-import { Highlight, TextColor } from "./color";
+import { FontSize, Highlight, TextColor } from "./color";
+import { AlignBlock, AlignedHeading, AlignedParagraph, TextAlign } from "./align";
 import { cachedAsset, Image, isRemote } from "./media";
 
 export const slideExtensions = (): AnyExtension[] => [
-  StarterKit.configure({ underline: false, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
+  StarterKit.configure({ underline: false, paragraph: false, heading: false, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
+  AlignedParagraph,
+  AlignedHeading.configure({ levels: [1, 2, 3] }),
+  TextAlign,
+  AlignBlock,
+  FontSize,
   Image,
   TableKit.configure({ table: { resizable: false } }),
   TextColor,

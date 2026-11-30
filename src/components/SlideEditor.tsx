@@ -113,25 +113,83 @@ function FreeBoxEdit({ box, scale, W, H, selected, onSelect, onStart, onChange, 
 
 /* ---------- Barra de format del quadre actiu ---------- */
 
-function FormatBar({ editor }: { editor: TEditor | null }) {
+const SIZES = [0.6, 0.8, 1, 1.25, 1.6, 2.2];
+const SLIDE_COLORS = ["#2C2721", "#FFFFFF", "#47705F", "#5F7896", "#8A6E93", "#B06C62", "#B5873A", "#A8322D"];
+
+function FormatBar({ editor, accent }: { editor: TEditor | null; accent: string }) {
+  const [colors, setColors] = useState(false);
   const st = useEditorState({
     editor,
-    selector: ({ editor: e }) => (e ? { b: e.isActive("bold"), i: e.isActive("italic"), ul: e.isActive("bulletList"), ol: e.isActive("orderedList") } : null),
+    selector: ({ editor: e }) => {
+      if (!e) return null;
+      const $f = e.state.selection.$from;
+      const top = $f.depth >= 1 ? $f.node(1) : null;
+      return {
+        b: e.isActive("bold"),
+        i: e.isActive("italic"),
+        ul: e.isActive("bulletList"),
+        ol: e.isActive("orderedList"),
+        size: Number(e.getAttributes("fontSize").size) || 1,
+        color: String(e.getAttributes("textColor").color || ""),
+        align: (top?.attrs.textAlign as string | null) ?? null,
+      };
+    },
   });
   const c = () => editor!.chain().focus();
   const dis = !editor || editor.isDestroyed;
+  const keep = (e: React.MouseEvent) => e.preventDefault();
+  const bump = (d: number) => {
+    const i = SIZES.findIndex((x) => x >= (st?.size ?? 1) - 0.001);
+    const n = SIZES[Math.max(0, Math.min(SIZES.length - 1, (i < 0 ? 2 : i) + d))];
+    if (n === 1) c().unsetFontSize().run();
+    else c().setFontSize(n).run();
+  };
   return (
     <div className="sfmt" role="toolbar" aria-label="Format del text">
-      <button className={st?.b ? "on" : ""} disabled={dis} title="Negreta (⌘B)" aria-label="Negreta" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleBold().run()}>
+      <button className={st?.b ? "on" : ""} disabled={dis} title="Negreta (⌘B)" aria-label="Negreta" onMouseDown={keep} onClick={() => c().toggleBold().run()}>
         <b>B</b>
       </button>
-      <button className={st?.i ? "on" : ""} disabled={dis} title="Cursiva (⌘I)" aria-label="Cursiva" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleItalic().run()}>
+      <button className={st?.i ? "on" : ""} disabled={dis} title="Cursiva (⌘I)" aria-label="Cursiva" onMouseDown={keep} onClick={() => c().toggleItalic().run()}>
         <i>I</i>
       </button>
-      <button className={st?.ul ? "on" : ""} disabled={dis} title="Llista de punts" aria-label="Llista de punts" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleBulletList().run()}>
+      <button disabled={dis} title="Lletra més petita" aria-label="Lletra més petita" onMouseDown={keep} onClick={() => bump(-1)}>
+        <span className="sfmt-a sm">A</span>
+      </button>
+      <button disabled={dis} title="Lletra més gran" aria-label="Lletra més gran" onMouseDown={keep} onClick={() => bump(1)}>
+        <span className="sfmt-a">A</span>
+      </button>
+      <span className="sfmt-col">
+        <button disabled={dis} title="Color del text" aria-label="Color del text" aria-expanded={colors} onMouseDown={keep} onClick={() => setColors(!colors)}>
+          <span className="sfmt-a">A</span>
+          <i className="sfmt-bar" style={{ background: st?.color || "currentColor" }} />
+        </button>
+        {colors && !dis && (
+          <>
+            <div className="menu-catch" onMouseDown={() => setColors(false)} />
+            <div className="sfmt-pop" role="menu" aria-label="Color del text">
+              <button className="sw auto" title="El del tema" aria-label="Color del tema" onMouseDown={keep} onClick={() => (c().unsetTextColor().run(), setColors(false))} />
+              {[...new Set([accent, ...SLIDE_COLORS])].map((col) => (
+                <button key={col} className={`sw ${st?.color.toLowerCase() === col.toLowerCase() ? "on" : ""}`} title={col} aria-label={`Color ${col}`} style={{ background: col }} onMouseDown={keep} onClick={() => (c().setTextColor(col).run(), setColors(false))} />
+              ))}
+            </div>
+          </>
+        )}
+      </span>
+      {(
+        [
+          ["left", "alignLeft", "Alinea a l'esquerra"],
+          ["center", "alignCenter", "Centra"],
+          ["right", "alignRight", "Alinea a la dreta"],
+        ] as const
+      ).map(([a, ic, l]) => (
+        <button key={a} className={st?.align === a ? "on" : ""} disabled={dis} title={l} aria-label={l} onMouseDown={keep} onClick={() => c().setTextAlign(a).run()}>
+          <Icon name={ic} />
+        </button>
+      ))}
+      <button className={st?.ul ? "on" : ""} disabled={dis} title="Llista de punts" aria-label="Llista de punts" onMouseDown={keep} onClick={() => c().toggleBulletList().run()}>
         <Icon name="list" />
       </button>
-      <button className={st?.ol ? "on" : ""} disabled={dis} title="Llista numerada" aria-label="Llista numerada" onMouseDown={(e) => e.preventDefault()} onClick={() => c().toggleOrderedList().run()}>
+      <button className={st?.ol ? "on" : ""} disabled={dis} title="Llista numerada" aria-label="Llista numerada" onMouseDown={keep} onClick={() => c().toggleOrderedList().run()}>
         <Icon name="olist" />
       </button>
     </div>
@@ -720,7 +778,7 @@ export function SlideEditor() {
               <span className="lbl">Imatge</span>
             </button>
             <span className="stools-sep" />
-            <FormatBar editor={activeEd && !activeEd.isDestroyed ? activeEd : null} />
+            <FormatBar editor={activeEd && !activeEd.isDestroyed ? activeEd : null} accent={theme.accent} />
             <span className="grow" />
             <span className="scount">
               {sel + 1} / {slides.length}
