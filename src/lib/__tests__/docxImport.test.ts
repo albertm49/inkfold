@@ -9,6 +9,10 @@ const buf = (f: string) => {
 };
 
 describe("Importar Word", () => {
+  it("colors del text i ressaltats", async () => {
+    const r = await docxToMarkdown(buf("colors.docx"));
+    expect(r.markdown.trim()).toBe('Text <span style="color:#b06c62">vermell</span> i <mark style="background:#f3de9c">ressaltat</mark> i <span style="color:#5f7896">**blau negreta**</span>.');
+  });
   it("títols, format, llistes, enllaços i taules", async () => {
     const r = await docxToMarkdown(buf("simple.docx"));
     expect(r.title).toBe("Informe trimestral");

@@ -283,6 +283,16 @@ function makeTurndown() {
     filter: (node) => node.nodeName === "SPAN" && (node as HTMLElement).hasAttribute("data-fs"),
     replacement: (c, node) => (c.trim() ? `<span style="font-size:${(node as HTMLElement).getAttribute("data-fs")}em">${c}</span>` : c),
   });
+  // Colors i ressaltats de Word (vegeu `markColors`): com els desa Inkfold, HTML en línia.
+  td.addRule("inkcolor", {
+    filter: (node) => node.nodeName === "SPAN" && /\bink-c-[0-9a-f]{6}\b/i.test((node as HTMLElement).className),
+    // Dins d'un enllaç, el color és el de l'enllaç: no es desa.
+    replacement: (c, node) => (c.trim() && !(node as HTMLElement).closest?.("a") ? `<span style="color:#${/ink-c-([0-9a-f]{6})/i.exec((node as HTMLElement).className)![1].toLowerCase()}">${c}</span>` : c),
+  });
+  td.addRule("inkmark", {
+    filter: (node) => node.nodeName === "MARK",
+    replacement: (c, node) => (c.trim() ? `<mark style="background:${HIGHLIGHT[/ink-h-(\w+)/.exec((node as HTMLElement).className)?.[1] ?? ""] ?? "#f3de9c"}">${c}</mark>` : c),
+  });
   td.addRule("strike", { filter: ["s", "del"], replacement: (c) => (c.trim() ? `~~${c}~~` : c) });
   // Imatges: la ruta definitiva es posa quan s'han desat.
   td.addRule("img", {
@@ -435,15 +445,45 @@ export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> 
   }
 }
 
+/** Ressaltats de Word → colors de ressaltat d'Inkfold. */
+const HIGHLIGHT: Record<string, string> = { yellow: "#f3de9c", green: "#dce7df", brightGreen: "#dce7df", cyan: "#dbe4ef", turquoise: "#dbe4ef", blue: "#dbe4ef", magenta: "#e9dff0", pink: "#f3d9d1", red: "#f3d9d1", darkYellow: "#f3de9c", lightGray: "#e9e4dc" };
+
+/** mammoth no llegeix el color del text: abans de convertir, cada tros amb un color propi rep un estil
+ *  inventat (`InkColorRRGGBB`), i el mapa d'estils el torna un <span class="ink-c-rrggbb">. */
+export async function markColors(buf: ArrayBuffer): Promise<{ buf: ArrayBuffer; colors: string[] }> {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const f = zip.file("word/document.xml");
+    if (!f) return { buf, colors: [] };
+    const xml = await f.async("string");
+    const colors = new Set<string>();
+    const out = xml.replace(/<w:rPr>((?:(?!<\/w:rPr>)[\s\S])*?)<\/w:rPr>/g, (m, inner: string) => {
+      if (inner.includes("<w:rStyle")) return m;
+      const c = /<w:color w:val="([0-9A-Fa-f]{6})"/.exec(inner)?.[1]?.toUpperCase();
+      if (!c || c === "000000") return m;
+      colors.add(c);
+      return `<w:rPr><w:rStyle w:val="InkColor${c}"/>${inner}</w:rPr>`;
+    });
+    if (!colors.size) return { buf, colors: [] };
+    zip.file("word/document.xml", out);
+    return { buf: await zip.generateAsync({ type: "arraybuffer" }), colors: [...colors] };
+  } catch {
+    return { buf, colors: [] };
+  }
+}
+
 /** Converteix un .docx (bytes) en Markdown, amb les imatges a part. */
 export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
   const images: DocxImage[] = [];
+  const marked = await markColors(buf);
   const result = await mammoth.convertToHtml(
     // Al navegador (l'app) mammoth llegeix `arrayBuffer`; a Node (les proves), `buffer`.
-    { arrayBuffer: buf, buffer: buf } as unknown as { arrayBuffer: ArrayBuffer },
+    { arrayBuffer: marked.buf, buffer: marked.buf } as unknown as { arrayBuffer: ArrayBuffer },
     {
       ignoreEmptyParagraphs: false,
-      styleMap: ["p[style-name='Title'] => h1.doc-title:fresh", "p[style-name='Títol'] => h1.doc-title:fresh", "p[style-name='Subtitle'] => h2:fresh", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Intense Quote'] => blockquote > p:fresh", "r[style-name='Strong'] => strong"],
+      styleMap: [
+        ...marked.colors.map((c) => `r.InkColor${c} => span.ink-c-${c.toLowerCase()}`),
+        ...Object.keys(HIGHLIGHT).map((h) => `highlight[color='${h}'] => mark.ink-h-${h}`),"p[style-name='Title'] => h1.doc-title:fresh", "p[style-name='Títol'] => h1.doc-title:fresh", "p[style-name='Subtitle'] => h2:fresh", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Intense Quote'] => blockquote > p:fresh", "r[style-name='Strong'] => strong"],
       convertImage: mammoth.images.imgElement(async (img) => {
         const data = await img.read("base64");
         const mime = img.contentType || "image/png";
