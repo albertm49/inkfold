@@ -984,3 +984,13 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .sfmt-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 41; display: grid; grid-template-columns: repeat(5, 26px); gap: 6px; padding: 10px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop); }
 .sfmt-pop .sw { width: 26px; height: 26px; }
 .sfmt-pop .sw.auto { background: linear-gradient(135deg, var(--sheet) 45%, var(--del-ink) 47%, var(--del-ink) 53%, var(--sheet) 55%); }
+.presenter.speaker { display: grid; grid-template-columns: 1fr minmax(260px, 32vw); gap: 28px; padding: 28px 28px 80px; place-items: stretch; cursor: default; background: #141210; }
+.spk-main { display: grid; place-items: center; cursor: pointer; }
+.spk-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; color: #ECE4D6; font-family: var(--f-ui); }
+.spk-clock { display: flex; align-items: center; gap: 12px; }
+.spk-clock b { font: 600 40px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+.spk-clock button { color: #ECE4D6; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; height: 28px; padding: 0 10px; font-size: 12.5px; }
+.spk-lbl { font: 600 12px var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: #A09582; margin-top: 8px; }
+.spk-end { color: #A09582; font-size: 14px; }
+.spk-notes { flex: 1; min-height: 0; overflow: auto; font: 20px/1.5 var(--f-ui); white-space: pre-wrap; }
+.presenter.speaker .presenter-bar { opacity: 1; }

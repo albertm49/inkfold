@@ -42,7 +42,7 @@ const GROUPS: [string, [string, string][]][] = [
       ["⌘↵ · ⌘⇧↵", "Presenta des d'aquí · des del principi"],
       ["→ · espai · clic", "Diapositiva següent (presentant)"],
       ["←", "Diapositiva anterior (presentant)"],
-      ["N · Esc", "Notes de l'orador · surt (presentant)"],
+      ["N · S · Esc", "Notes · vista de l'orador (diapositiva següent, notes i temps) · surt (presentant)"],
       ["↑ ↓", "A la llista de miniatures, canvia de diapositiva"],
       ["⌥↑ ⌥↓", "Mou la diapositiva amunt o avall"],
       ["⌘D · ⌫ · ↵", "Duplica · esborra · diapositiva nova (a la llista)"],
