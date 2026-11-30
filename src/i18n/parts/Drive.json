@@ -67,10 +67,6 @@
   "es": "Copia aquí el ID y el secreto de cliente que te da.",
   "en": "Copy the client ID and client secret it gives you here."
  },
- "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive. Inkfold només pot veure els fitxers que hi crea ella mateixa.": {
-  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive. Inkfold solo puede ver los archivos que crea ella misma.",
-  "en": "The “{f}” folder in your library is also kept in the “Inkfold” folder of your Drive. Inkfold can only see the files it creates itself."
- },
  "1. La credencial de Google (només el primer cop)": {
   "es": "1. La credencial de Google (solo la primera vez)",
   "en": "1. Your Google credential (first time only)"
@@ -202,5 +198,13 @@
  "Google no ha tornat cap testimoni d'accés": {
   "es": "Google no ha devuelto ningún token de acceso",
   "en": "Google didn't return an access token"
+ },
+ "{n} pendents per a la propera vegada": {
+  "es": "{n} pendientes para la próxima vez",
+  "en": "{n} left for next time"
+ },
+ "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa.": {
+  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive: los documentos, sus imágenes y los archivos de Word y PowerPoint. Inkfold solo puede ver los archivos que crea ella misma.",
+  "en": "The “{f}” folder in your library is also kept in the “Inkfold” folder of your Drive: the documents, their images and the Word and PowerPoint files. Inkfold can only see the files it creates itself."
  }
 }

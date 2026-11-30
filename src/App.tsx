@@ -176,13 +176,16 @@ export default function App() {
       try {
         const st = useStore.getState();
         await st.flush();
-        const r = await syncDrive();
+        // El document obert amb canvis sense desar no es baixa ni s'esborra (es farà a la propera vegada).
+        const r = await syncDrive({ busy: (p) => p === useStore.getState().current && useStore.getState().editorDirty() });
         if (!alive) return;
-        if (r.up || r.down || r.removed) {
+        if (r.up || r.down || r.removed || r.conflicts.length) {
           await st.refreshTree();
           const cur = useStore.getState().current;
-          // El document obert ha canviat a Drive: es torna a carregar (si no té canvis sense desar).
-          if (r.down && cur?.startsWith(DRIVE_FOLDER + "/") && !useStore.getState().editorDirty()) useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
+          // El document obert (o una imatge seva) ha canviat a Drive: es torna a carregar.
+          const dir = cur ? cur.slice(0, cur.lastIndexOf("/") + 1) : "";
+          if (cur?.startsWith(DRIVE_FOLDER + "/") && r.downloaded.some((p) => p === cur || p.startsWith(dir + "adjunts/")) && !useStore.getState().editorDirty())
+            useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
         }
         if (r.conflicts.length) st.showToast(t("Google Drive: {s}. {n} amb canvis als dos llocs (s'ha desat la versió de Drive al costat).", { s: syncSummary(r), n: r.conflicts.length }));
       } catch (e) {

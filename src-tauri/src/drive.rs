@@ -205,7 +205,7 @@ pub fn drive_connect(app: AppHandle, state: tauri::State<'_, DriveState>) -> Res
     Ok(email)
 }
 
-fn http_err(e: ureq::Error) -> String {
+pub fn http_err(e: ureq::Error) -> String {
     match e {
         ureq::Error::Status(code, r) => {
             let body = r.into_string().unwrap_or_default();

@@ -53,6 +53,7 @@ impl RecentWrites {
     }
 }
 
+#[derive(Clone)]
 pub struct Vault {
     pub root: PathBuf,
     pub recent: RecentWrites,

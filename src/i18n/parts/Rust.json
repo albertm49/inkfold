@@ -126,5 +126,21 @@
  "Versió no vàlida": {
   "es": "Versión no válida",
   "en": "Invalid version"
+ },
+ "Falta la carpeta de Drive": {
+  "es": "Falta la carpeta de Drive",
+  "en": "The Drive folder is missing"
+ },
+ "Google Drive no ha obert la pujada": {
+  "es": "Google Drive no ha abierto la subida",
+  "en": "Google Drive did not start the upload"
+ },
+ "La còpia a Google Drive no coincideix amb el fitxer. Es tornarà a provar.": {
+  "es": "La copia en Google Drive no coincide con el archivo. Se volverá a intentar.",
+  "en": "The copy on Google Drive does not match the file. It will be tried again."
+ },
+ "El fitxer ha canviat mentre se sincronitzava": {
+  "es": "El archivo ha cambiado mientras se sincronizaba",
+  "en": "The file changed while it was syncing"
  }
 }

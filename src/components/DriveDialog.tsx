@@ -13,6 +13,7 @@ export function syncSummary(r: SyncResult) {
   if (r.up) parts.push(r.up === 1 ? t("1 pujat") : t("{n} pujats", { n: r.up }));
   if (r.down) parts.push(r.down === 1 ? t("1 baixat") : t("{n} baixats", { n: r.down }));
   if (r.removed) parts.push(r.removed === 1 ? t("1 enviat a la paperera") : t("{n} enviats a la paperera", { n: r.removed }));
+  if (r.skipped) parts.push(t("{n} pendents per a la propera vegada", { n: r.skipped }));
   return parts.length ? parts.join(" · ") : t("Tot al dia");
 }
 
@@ -71,7 +72,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
         <Icon name="x" />
       </button>
       <h2 id="driveTitle">Google Drive</h2>
-      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive. Inkfold només pot veure els fitxers que hi crea ella mateixa.", { f: DRIVE_FOLDER })}</p>
+      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa.", { f: DRIVE_FOLDER })}</p>
 
       {!st ? (
         <p className="hint">{t("Carregant…")}</p>

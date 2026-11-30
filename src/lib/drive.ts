@@ -3,7 +3,9 @@
 // (creada per l'app). Els documents continuen sent .md locals (la font de veritat): es pugen quan canvien
 // i es baixen quan han canviat a Drive. Compte: amb aquest permís, Inkfold només veu els fitxers que ella
 // mateixa ha creat a Drive; un fitxer que l'usuari hi posi des del web no apareix.
-// L'estat de l'última sincronització (l'MD5 de cada fitxer) es desa a `.inkfold/drive.json`.
+// També les imatges dels documents (carpetes `adjunts/`) i els .docx i .pptx; les pujades i baixades les fa
+// Rust (`src-tauri/src/syncfiles.rs`). L'estat de l'última sincronització (l'MD5 de cada fitxer) es desa a
+// `.inkfold/drive.json`.
 import { invoke } from "@tauri-apps/api/core";
 import { api } from "./api";
 import { t } from "../i18n";
@@ -11,7 +13,6 @@ import { t } from "../i18n";
 export const DRIVE_FOLDER = "Google Drive";
 const STATE_PATH = ".inkfold/drive.json";
 const API = "https://www.googleapis.com/drive/v3";
-const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
 export type DriveStatus = { configured: boolean; connected: boolean; email: string; client_id: string };
@@ -21,41 +22,15 @@ export const driveConnect = () => invoke<string>("drive_connect");
 export const driveDisconnect = () => invoke<void>("drive_disconnect");
 const token = () => invoke<string>("drive_access_token");
 
-/* ---------- MD5 (Drive dona l'MD5 de cada fitxer: així es compara sense baixar-lo) ---------- */
+/* ---------- Quins fitxers ---------- */
 
-export function md5(str: string): string {
-  const bytes = new TextEncoder().encode(str);
-  const n = ((bytes.length + 8) >>> 6) + 1;
-  const w = new Uint32Array(n * 16);
-  for (let i = 0; i < bytes.length; i++) w[i >> 2] |= bytes[i] << ((i % 4) * 8);
-  w[bytes.length >> 2] |= 0x80 << ((bytes.length % 4) * 8);
-  w[n * 16 - 2] = (bytes.length * 8) >>> 0;
-  w[n * 16 - 1] = Math.floor((bytes.length * 8) / 2 ** 32);
-  const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
-  const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
-  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
-  for (let o = 0; o < w.length; o += 16) {
-    let a = a0, b = b0, c = c0, d = d0;
-    for (let i = 0; i < 64; i++) {
-      let f: number, g: number;
-      if (i < 16) (f = (b & c) | (~b & d)), (g = i);
-      else if (i < 32) (f = (d & b) | (~d & c)), (g = (5 * i + 1) % 16);
-      else if (i < 48) (f = b ^ c ^ d), (g = (3 * i + 5) % 16);
-      else (f = c ^ (b | ~d)), (g = (7 * i) % 16);
-      const tmp = d;
-      d = c;
-      c = b;
-      const x = (a + f + K[i] + w[o + g]) >>> 0;
-      const s = S[(i >> 4) * 4 + (i % 4)];
-      b = (b + ((x << s) | (x >>> (32 - s)))) >>> 0;
-      a = tmp;
-    }
-    a0 = (a0 + a) >>> 0;
-    b0 = (b0 + b) >>> 0;
-    c0 = (c0 + c) >>> 0;
-    d0 = (d0 + d) >>> 0;
-  }
-  return [a0, b0, c0, d0].map((v) => [0, 8, 16, 24].map((s) => ((v >>> s) & 255).toString(16).padStart(2, "0")).join("")).join("");
+/** Es sincronitzen els documents (.md), els Word i PowerPoint i tot el que hi ha a les carpetes `adjunts/`
+ *  (les imatges i signatures dels documents). Igual que `is_synced` a `src-tauri/src/syncfiles.rs`. */
+export function isSynced(rel: string): boolean {
+  const parts = rel.split("/");
+  if (parts.some((s) => !s || s.startsWith(".") || s.endsWith(".inkfold-tmp"))) return false;
+  const inAssets = parts.length >= 2 && parts[parts.length - 2] === "adjunts";
+  return inAssets || /\.(md|docx|pptx)$/i.test(parts[parts.length - 1]);
 }
 
 /* ---------- Què cal fer amb cada fitxer ---------- */
@@ -111,18 +86,6 @@ async function createFolder(name: string, parent: string, root = false): Promise
   return r.id;
 }
 
-async function upload(content: string, name: string, parent: string | null, id: string | null): Promise<string> {
-  if (id) {
-    const r = await call(`${UPLOAD}/files/${id}?uploadType=media&fields=md5Checksum`, { method: "PATCH", headers: { "Content-Type": "text/markdown; charset=UTF-8" }, body: content });
-    return ((await r.json()) as { md5Checksum: string }).md5Checksum;
-  }
-  const b = "inkfold" + Math.random().toString(36).slice(2);
-  const meta = JSON.stringify({ name, parents: [parent], mimeType: "text/markdown" });
-  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: text/markdown; charset=UTF-8\r\n\r\n${content}\r\n--${b}--`;
-  const r = await call(`${UPLOAD}/files?uploadType=multipart&fields=md5Checksum`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
-  return ((await r.json()) as { md5Checksum: string }).md5Checksum;
-}
-
 /* ---------- Sincronitzar ---------- */
 
 type State = { root?: string; files: Record<string, string> };
@@ -136,17 +99,37 @@ async function readState(): Promise<State> {
   }
 }
 
-export type SyncResult = { up: number; down: number; conflicts: string[]; removed: number };
+type LocalFile = { path: string; md5: string; size: number };
+const syncList = (folder: string) => invoke<LocalFile[]>("sync_list", { folder });
+const freePath = (path: string, suffix: string) => invoke<string>("sync_free_path", { path, suffix });
+/** Pujada i baixada: les fa Rust directament del disc (les imatges poden ser grans). Tornen l'MD5. */
+const put = async (path: string, parent: string | null, id: string | null) => invoke<string>("drive_put", { token: await token(), path, parent, id });
+const get = async (id: string, path: string, expect: string | null) => invoke<string>("drive_get", { token: await token(), id, path, expect });
+
+export type SyncResult = { up: number; down: number; conflicts: string[]; removed: number; downloaded: string[]; skipped: number };
+export type SyncOptions = {
+  /** Cert si el fitxer (ruta de la biblioteca) no s'ha de tocar ara: el document obert amb canvis sense desar. */
+  busy?: (path: string) => boolean;
+};
 
 let running: Promise<SyncResult> | null = null;
 
 /** Sincronitza la carpeta «Google Drive» de la biblioteca amb la carpeta «Inkfold» de Drive. */
-export function syncDrive(): Promise<SyncResult> {
-  running ??= doSync().finally(() => (running = null));
+export function syncDrive(opts: SyncOptions = {}): Promise<SyncResult> {
+  running ??= doSync(opts).finally(() => (running = null));
   return running;
 }
 
-async function doSync(): Promise<SyncResult> {
+/* Com s'evita perdre res:
+   - Mai no s'esborra del tot: el que s'esborra en un costat va a la paperera de l'altre (la d'Inkfold o la de Drive).
+   - Si un fitxer ha canviat als dos llocs, la versió de Drive es desa al costat amb un nom lliure
+     («Nom (versió de Drive).md», «foto (versió de Drive).png»…) i la local es puja.
+   - Abans d'escriure una baixada, Rust comprova que el fitxer local és el mateix que quan es va decidir;
+     si l'usuari hi ha escrit mentrestant, no es toca i es mira a la propera vegada.
+   - El document obert amb canvis sense desar no es baixa ni s'esborra.
+   - L'estat (`.inkfold/drive.json`) es desa encara que la sincronització falli a mitges: el que s'ha fet
+     queda apuntat i el que no, conserva l'estat anterior. Un fitxer sense estat mai no s'esborra. */
+async function doSync(opts: SyncOptions): Promise<SyncResult> {
   const st = await readState();
   // 1. La carpeta arrel a Drive (la de l'app, o una de nova si s'ha esborrat).
   let root = st.root;
@@ -159,6 +142,8 @@ async function doSync(): Promise<SyncResult> {
   if (!root) {
     const found = await list(`mimeType='${FOLDER_MIME}' and name='Inkfold' and appProperties has { key='inkfold' and value='root' } and trashed=false`);
     root = found[0]?.id ?? (await createFolder("Inkfold", "root", true));
+    // Carpeta arrel nova: l'estat anterior no hi té res a veure (si no, es prendria tot per esborrat a Drive).
+    if (root !== st.root) st.files = {};
   }
 
   // 2. El que hi ha a Drive (recursiu): ruta → fitxer, i les carpetes.
@@ -170,34 +155,21 @@ async function doSync(): Promise<SyncResult> {
       if (f.mimeType === FOLDER_MIME) {
         folders.set(p, f.id);
         await walk(f.id, p);
-      } else if (/\.md$/i.test(f.name)) remote.set(p, f);
+      } else if (f.md5Checksum && isSynced(p) && !remote.has(p)) remote.set(p, f);
     }
   };
   await walk(root, "");
 
-  // 3. El que hi ha a la biblioteca.
-  const local = new Map<string, string>();
-  const content = new Map<string, string>();
-  const tree = await api.tree();
-  const top = tree.find((n) => n.kind === "folder" && n.path === DRIVE_FOLDER);
-  const collect = async (nodes: typeof tree) => {
-    for (const n of nodes) {
-      if (n.kind === "folder") await collect(n.children);
-      else if (n.kind === "doc") {
-        const rel = n.path.slice(DRIVE_FOLDER.length + 1);
-        const c = await api.read(n.path);
-        content.set(rel, c);
-        local.set(rel, md5(c));
-      }
-    }
-  };
-  if (top) await collect(top.children);
+  // 3. El que hi ha a la biblioteca (Rust en calcula l'MD5).
+  const local = new Map((await syncList(DRIVE_FOLDER)).map((f) => [f.path, f.md5]));
 
-  // 4. Què cal fer, i fer-ho.
-  const remoteMd5 = new Map([...remote].map(([p, f]) => [p, f.md5Checksum ?? ""]));
+  // 4. Què cal fer, i fer-ho. Primer els documents i després els adjunts.
+  const remoteMd5 = new Map([...remote].map(([p, f]) => [p, f.md5Checksum!]));
   const plan = planSync(local, remoteMd5, new Map(Object.entries(st.files)));
-  const res: SyncResult = { up: 0, down: 0, conflicts: [], removed: 0 };
+  plan.sort((a, b) => Number(a.path.includes("adjunts/")) - Number(b.path.includes("adjunts/")) || a.path.localeCompare(b.path));
+  const res: SyncResult = { up: 0, down: 0, conflicts: [], removed: 0, downloaded: [], skipped: 0 };
   const files: Record<string, string> = {};
+  for (const a of plan) if (st.files[a.path]) files[a.path] = st.files[a.path];
   const folderFor = async (rel: string) => {
     const parts = rel.split("/").slice(0, -1);
     let acc = "";
@@ -208,45 +180,65 @@ async function doSync(): Promise<SyncResult> {
     }
     return folders.get(acc)!;
   };
-  const name = (rel: string) => rel.split("/").pop()!;
-  const download = async (rel: string, as = rel) => {
-    const text = await (await call(`${API}/files/${remote.get(rel)!.id}?alt=media`)).text();
-    await api.write(`${DRIVE_FOLDER}/${as}`, text);
-    return md5(text);
-  };
-  for (const a of plan) {
-    const r = remote.get(a.path);
-    switch (a.kind) {
-      case "same":
-        files[a.path] = local.get(a.path)!;
-        break;
-      case "upload":
-        files[a.path] = await upload(content.get(a.path)!, name(a.path), r ? null : await folderFor(a.path), r?.id ?? null);
-        res.up++;
-        break;
-      case "download":
-        files[a.path] = await download(a.path);
-        res.down++;
-        break;
-      case "conflict": {
-        // Les dues versions han canviat: la de Drive es desa al costat i la local es puja. No es perd res.
-        const copy = a.path.replace(/\.md$/i, ` (${t("versió de Drive")}).md`);
-        await download(a.path, copy);
-        files[a.path] = await upload(content.get(a.path)!, name(a.path), null, r!.id);
-        res.conflicts.push(a.path);
-        break;
+  const full = (rel: string) => `${DRIVE_FOLDER}/${rel}`;
+  let firstError: unknown = null;
+  try {
+    for (const a of plan) {
+      const r = remote.get(a.path);
+      const L = local.get(a.path) ?? "";
+      if (opts.busy?.(full(a.path)) && a.kind !== "same" && a.kind !== "upload" && a.kind !== "trashRemote") {
+        res.skipped++;
+        continue;
       }
-      case "trashLocal":
-        await api.trash(`${DRIVE_FOLDER}/${a.path}`);
-        res.removed++;
-        break;
-      case "trashRemote":
-        await call(`${API}/files/${r!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) });
-        res.removed++;
-        break;
+      try {
+        switch (a.kind) {
+          case "same":
+            files[a.path] = L;
+            break;
+          case "upload":
+            files[a.path] = await put(full(a.path), r ? null : await folderFor(a.path), r?.id ?? null);
+            res.up++;
+            break;
+          case "download":
+            files[a.path] = await get(r!.id, full(a.path), L);
+            res.down++;
+            res.downloaded.push(full(a.path));
+            break;
+          case "conflict": {
+            // Les dues versions han canviat: la de Drive es desa al costat (amb un nom lliure) i la local es puja.
+            const copy = await freePath(full(a.path), `(${t("versió de Drive")})`);
+            await get(r!.id, copy, "");
+            files[a.path] = await put(full(a.path), null, r!.id);
+            res.conflicts.push(a.path);
+            break;
+          }
+          case "trashLocal":
+            // Si ja no hi és (un document a la paperera s'hi emporta les seves imatges), no passa res.
+            await api.trash(full(a.path)).catch((e) => {
+              if (e !== "No existeix") throw e;
+            });
+            delete files[a.path];
+            res.removed++;
+            break;
+          case "trashRemote":
+            await call(`${API}/files/${r!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+            delete files[a.path];
+            res.removed++;
+            break;
+        }
+      } catch (e) {
+        // Un fitxer que falla no atura els altres; es tornarà a provar a la propera sincronització.
+        console.warn("Google Drive", a.path, e);
+        firstError ??= e;
+        res.skipped++;
+      }
     }
+  } finally {
+    await api.write(STATE_PATH, JSON.stringify({ root, files }, null, 1));
   }
-  await api.write(STATE_PATH, JSON.stringify({ root, files }, null, 1));
+  // Si no ha anat bé res del que calia fer, l'error es mostra (per exemple, sense connexió).
+  const done = res.up + res.down + res.removed + res.conflicts.length;
+  if (firstError && !done) throw firstError instanceof Error ? firstError : new Error(t(String(firstError)));
   return res;
 }
 

@@ -3,6 +3,7 @@ mod drive;
 mod eyedrop;
 mod links;
 mod search;
+mod syncfiles;
 mod vault;
 mod versions;
 
@@ -276,6 +277,27 @@ fn rewrite_links(st: State<AppState>, old: String, new: String) -> CmdResult<Vec
     with_vault(&st, |v| v.rewrite_links(&old, &new))
 }
 
+/// Clona la biblioteca (només rutes) per fer feina llarga sense bloquejar la resta d'ordres.
+fn vault_clone(st: &State<AppState>) -> CmdResult<Vault> {
+    st.vault.lock().unwrap().clone().ok_or_else(|| "No hi ha cap biblioteca oberta".to_string())
+}
+#[tauri::command(async)]
+fn sync_list(st: State<'_, AppState>, folder: String) -> CmdResult<Vec<syncfiles::SyncFile>> {
+    vault_clone(&st)?.sync_list(&folder).map_err(|e| e.to_string())
+}
+#[tauri::command]
+fn sync_free_path(st: State<AppState>, path: String, suffix: String) -> CmdResult<String> {
+    with_vault(&st, |v| v.free_path(&path, &suffix))
+}
+#[tauri::command(async)]
+fn drive_put(st: State<'_, AppState>, token: String, path: String, parent: Option<String>, id: Option<String>) -> CmdResult<String> {
+    vault_clone(&st)?.drive_put(&token, &path, parent.as_deref(), id.as_deref()).map_err(|e| e.to_string())
+}
+#[tauri::command(async)]
+fn drive_get(st: State<'_, AppState>, token: String, id: String, path: String, expect: Option<String>) -> CmdResult<String> {
+    vault_clone(&st)?.drive_get(&token, &id, &path, expect.as_deref()).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn import_asset(st: State<AppState>, doc: String, src: String) -> CmdResult<String> {
     with_vault(&st, |v| v.import_asset(&doc, &src))
@@ -413,6 +435,10 @@ pub fn run() {
             drive::drive_connect,
             drive::drive_access_token,
             drive::drive_disconnect,
+            sync_list,
+            sync_free_path,
+            drive_put,
+            drive_get,
             read_external_text
         ])
         .run(tauri::generate_context!())

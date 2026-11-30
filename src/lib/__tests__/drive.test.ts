@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { md5, planSync } from "../drive";
+import { isSynced, planSync } from "../drive";
 
 describe("Google Drive", () => {
-  it("MD5 igual que el de Drive", () => {
-    expect(md5("")).toBe("d41d8cd98f00b204e9800998ecf8427e");
-    expect(md5("The quick brown fox jumps over the lazy dog")).toBe("9e107d9d372bb6826bd81d3542a419d6");
-    expect(md5("col·laboració àèéíòóú")).toBe("cca5b6587e625e7d451d08f937259a41");
-    expect(md5("a".repeat(1000))).toBe("cabe45dcc9ae5b66ba86600cca6b8ba8");
+  it("quins fitxers se sincronitzen", () => {
+    expect(isSynced("Doc.md")).toBe(true);
+    expect(isSynced("A/adjunts/foto.png")).toBe(true);
+    expect(isSynced("A/Treball.docx")).toBe(true);
+    expect(isSynced("A/foto.png")).toBe(false);
+    expect(isSynced("A/adjunts/.foto.png.inkfold-tmp")).toBe(false);
+    expect(isSynced(".inkfold/drive.json")).toBe(false);
   });
   it("decideix què pujar, baixar o esborrar", () => {
     const M = (o: Record<string, string>) => new Map(Object.entries(o));
