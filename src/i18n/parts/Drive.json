@@ -1,0 +1,206 @@
+{
+ "Google Drive: {s}. {n} amb canvis als dos llocs (s'ha desat la versió de Drive al costat).": {
+  "es": "Google Drive: {s}. {n} con cambios en los dos sitios (se ha guardado la versión de Drive al lado).",
+  "en": "Google Drive: {s}. {n} changed in both places (the Drive version was saved alongside)."
+ },
+ "Google Drive: connecta i sincronitza…": {
+  "es": "Google Drive: conectar y sincronizar…",
+  "en": "Google Drive: connect and sync…"
+ },
+ "1 pujat": {
+  "es": "1 subido",
+  "en": "1 uploaded"
+ },
+ "{n} pujats": {
+  "es": "{n} subidos",
+  "en": "{n} uploaded"
+ },
+ "1 baixat": {
+  "es": "1 descargado",
+  "en": "1 downloaded"
+ },
+ "{n} baixats": {
+  "es": "{n} descargados",
+  "en": "{n} downloaded"
+ },
+ "1 enviat a la paperera": {
+  "es": "1 enviado a la papelera",
+  "en": "1 moved to the trash"
+ },
+ "{n} enviats a la paperera": {
+  "es": "{n} enviados a la papelera",
+  "en": "{n} moved to the trash"
+ },
+ "Tot al dia": {
+  "es": "Todo al día",
+  "en": "All up to date"
+ },
+ "Sincronitzant…": {
+  "es": "Sincronizando…",
+  "en": "Syncing…"
+ },
+ "{n} documents havien canviat als dos llocs: la versió de Drive s'ha desat al costat amb «(versió de Drive)».": {
+  "es": "{n} documentos habían cambiado en los dos sitios: la versión de Drive se ha guardado al lado con «(versión de Drive)».",
+  "en": "{n} documents had changed in both places: the Drive version was saved alongside with “(Drive version)”."
+ },
+ "Obre": {
+  "es": "Abre",
+  "en": "Open"
+ },
+ "i crea un projecte (per exemple, «Inkfold»).": {
+  "es": "y crea un proyecto (por ejemplo, «Inkfold»).",
+  "en": "and create a project (for example, “Inkfold”)."
+ },
+ "A «API i serveis» → «Biblioteca», activa la «Google Drive API».": {
+  "es": "En «API y servicios» → «Biblioteca», activa la «Google Drive API».",
+  "en": "In “APIs & Services” → “Library”, enable the “Google Drive API”."
+ },
+ "A «Pantalla de consentiment OAuth», tria «Extern», deixa-la en mode de proves i afegeix el teu correu com a usuari de prova.": {
+  "es": "En «Pantalla de consentimiento de OAuth», elige «Externo», déjala en modo de prueba y añade tu correo como usuario de prueba.",
+  "en": "In “OAuth consent screen”, choose “External”, leave it in testing mode and add your email as a test user."
+ },
+ "A «Credencials» → «Crea credencials» → «ID de client OAuth», tria «Aplicació d'escriptori».": {
+  "es": "En «Credenciales» → «Crear credenciales» → «ID de cliente de OAuth», elige «Aplicación de escritorio».",
+  "en": "In “Credentials” → “Create credentials” → “OAuth client ID”, choose “Desktop app”."
+ },
+ "Copia aquí l'identificador i el secret de client que et dona.": {
+  "es": "Copia aquí el ID y el secreto de cliente que te da.",
+  "en": "Copy the client ID and client secret it gives you here."
+ },
+ "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive. Inkfold només pot veure els fitxers que hi crea ella mateixa.": {
+  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive. Inkfold solo puede ver los archivos que crea ella misma.",
+  "en": "The “{f}” folder in your library is also kept in the “Inkfold” folder of your Drive. Inkfold can only see the files it creates itself."
+ },
+ "1. La credencial de Google (només el primer cop)": {
+  "es": "1. La credencial de Google (solo la primera vez)",
+  "en": "1. Your Google credential (first time only)"
+ },
+ "Google demana que cada app tingui una identificació pròpia. És gratuïta i només cal fer-ho una vegada:": {
+  "es": "Google pide que cada app tenga una identificación propia. Es gratuita y solo hay que hacerlo una vez:",
+  "en": "Google requires each app to have its own ID. It's free and you only need to do it once:"
+ },
+ "Identificador de client": {
+  "es": "ID de cliente",
+  "en": "Client ID"
+ },
+ "Secret de client": {
+  "es": "Secreto de cliente",
+  "en": "Client secret"
+ },
+ "Es desa en aquest ordinador, fora de la biblioteca.": {
+  "es": "Se guarda en este ordenador, fuera de la biblioteca.",
+  "en": "It's stored on this computer, outside the library."
+ },
+ "2. Connecta el teu compte": {
+  "es": "2. Conecta tu cuenta",
+  "en": "2. Connect your account"
+ },
+ "S'obrirà el navegador perquè entris amb el teu compte de Google i donis permís a Inkfold. Després torna aquí.": {
+  "es": "Se abrirá el navegador para que entres con tu cuenta de Google y des permiso a Inkfold. Después vuelve aquí.",
+  "en": "Your browser will open so you can sign in with your Google account and give Inkfold permission. Then come back here."
+ },
+ "Canvia la credencial": {
+  "es": "Cambiar la credencial",
+  "en": "Change credential"
+ },
+ "Esperant el navegador…": {
+  "es": "Esperando al navegador…",
+  "en": "Waiting for the browser…"
+ },
+ "Connecta amb Google": {
+  "es": "Conectar con Google",
+  "en": "Connect with Google"
+ },
+ "Connectat com a {email}": {
+  "es": "Conectado como {email}",
+  "en": "Connected as {email}"
+ },
+ "Connectat": {
+  "es": "Conectado",
+  "en": "Connected"
+ },
+ "Es sincronitza sol cada dos minuts i quan tornes a l'app. Si un document canvia als dos llocs alhora, no es perd res: la versió de Drive es desa al costat.": {
+  "es": "Se sincroniza solo cada dos minutos y cuando vuelves a la app. Si un documento cambia en los dos sitios a la vez, no se pierde nada: la versión de Drive se guarda al lado.",
+  "en": "It syncs by itself every two minutes and when you come back to the app. If a document changes in both places at once, nothing is lost: the Drive version is saved alongside."
+ },
+ "Última sincronització: {s}": {
+  "es": "Última sincronización: {s}",
+  "en": "Last sync: {s}"
+ },
+ "Desconnectant…": {
+  "es": "Desconectando…",
+  "en": "Disconnecting…"
+ },
+ "Desconnecta": {
+  "es": "Desconectar",
+  "en": "Disconnect"
+ },
+ "Sincronitza ara": {
+  "es": "Sincronizar ahora",
+  "en": "Sync now"
+ },
+ "Google Drive…": {
+  "es": "Google Drive…",
+  "en": "Google Drive…"
+ },
+ "Google Drive ha refusat la petició. Prova de desconnectar-lo i tornar-lo a connectar.": {
+  "es": "Google Drive ha rechazado la petición. Prueba a desconectarlo y volver a conectarlo.",
+  "en": "Google Drive refused the request. Try disconnecting and connecting it again."
+ },
+ "Google Drive ha tornat un error ({code}).": {
+  "es": "Google Drive ha devuelto un error ({code}).",
+  "en": "Google Drive returned an error ({code})."
+ },
+ "versió de Drive": {
+  "es": "versión de Drive",
+  "en": "Drive version"
+ },
+ "L'identificador de client de Google acaba en «.apps.googleusercontent.com»": {
+  "es": "El ID de cliente de Google termina en «.apps.googleusercontent.com»",
+  "en": "A Google client ID ends in “.apps.googleusercontent.com”"
+ },
+ "Primer cal posar l'identificador de client de Google": {
+  "es": "Primero hay que poner el ID de cliente de Google",
+  "en": "First enter the Google client ID"
+ },
+ "S'ha acabat el temps per iniciar la sessió a Google. Torna-ho a provar.": {
+  "es": "Se ha acabado el tiempo para iniciar sesión en Google. Vuelve a intentarlo.",
+  "en": "The time to sign in to Google ran out. Try again."
+ },
+ "Has cancel·lat el permís a Google.": {
+  "es": "Has cancelado el permiso en Google.",
+  "en": "You cancelled the permission in Google."
+ },
+ "La resposta de Google no és vàlida. Torna-ho a provar.": {
+  "es": "La respuesta de Google no es válida. Vuelve a intentarlo.",
+  "en": "Google's response isn't valid. Try again."
+ },
+ "Google no ha tornat el permís (refresh token). Torna-ho a provar.": {
+  "es": "Google no ha devuelto el permiso (refresh token). Vuelve a intentarlo.",
+  "en": "Google didn't return the permission (refresh token). Try again."
+ },
+ "El permís de Google ha caducat o s'ha retirat. Torna a connectar Google Drive.": {
+  "es": "El permiso de Google ha caducado o se ha retirado. Vuelve a conectar Google Drive.",
+  "en": "The Google permission expired or was revoked. Connect Google Drive again."
+ },
+ "Google no reconeix l'identificador o el secret de client. Revisa'ls.": {
+  "es": "Google no reconoce el ID o el secreto de cliente. Revísalos.",
+  "en": "Google doesn't recognise the client ID or secret. Check them."
+ },
+ "No hi ha connexió amb Google.": {
+  "es": "No hay conexión con Google.",
+  "en": "Can't connect to Google."
+ },
+ "Google Drive no està configurat": {
+  "es": "Google Drive no está configurado",
+  "en": "Google Drive isn't set up"
+ },
+ "Google Drive no està connectat": {
+  "es": "Google Drive no está conectado",
+  "en": "Google Drive isn't connected"
+ },
+ "Google no ha tornat cap testimoni d'accés": {
+  "es": "Google no ha devuelto ningún token de acceso",
+  "en": "Google didn't return an access token"
+ }
+}

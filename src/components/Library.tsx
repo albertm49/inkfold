@@ -113,7 +113,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
             <span className={`chev ${open ? "open" : ""}`}>
               <Icon name="chev" />
             </span>
-            <span className="dot" style={{ background: `var(${folderColor(node.path)})` }} />
+            {node.path === "Google Drive" ? <Icon name="cloud" className="fi fi-drive" /> : <span className="dot" style={{ background: `var(${folderColor(node.path)})` }} />}
           </>
         ) : (
           <>
@@ -187,6 +187,7 @@ function NewMenu() {
     ["slides", t("Presentació nova"), null, () => void s.newSlides()],
     ["fplus", t("Carpeta nova"), null, () => void s.newFolder(s.selFolder || "")],
     ["open", t("Obre un document…"), "⌘O", () => void s.openFromDisk()],
+    ["cloud", t("Google Drive…"), null, () => useStore.setState({ driveOpen: true })],
   ];
   return (
     <div className="more-wrap">

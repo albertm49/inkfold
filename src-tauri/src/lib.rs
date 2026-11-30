@@ -1,4 +1,5 @@
 mod assets;
+mod drive;
 mod eyedrop;
 mod links;
 mod search;
@@ -369,6 +370,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
+        .manage(drive::DriveState(std::sync::Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             last_vault,
             open_vault,
@@ -406,6 +408,11 @@ pub fn run() {
             rewrite_links,
             read_docx,
             read_external_docx,
+            drive::drive_status,
+            drive::drive_set_client,
+            drive::drive_connect,
+            drive::drive_access_token,
+            drive::drive_disconnect,
             read_external_text
         ])
         .run(tauri::generate_context!())

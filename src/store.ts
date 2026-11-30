@@ -40,6 +40,8 @@ type S = {
   setInspector: (t: InspectorTab | null) => void;
   palette: boolean;
   exportOpen: boolean;
+  /** Finestra de Google Drive oberta. */
+  driveOpen: boolean;
   /** L'editor actiu, perquè la paleta d'ordres i l'inspector hi puguin actuar. */
   editor: TEditor | null;
   toggleTheme: () => void;
@@ -140,6 +142,7 @@ export const useStore = create<S>((set, get) => ({
   },
   palette: false,
   exportOpen: false,
+  driveOpen: false,
   editor: null,
   theme: currentTheme(),
   recentDocs: [],

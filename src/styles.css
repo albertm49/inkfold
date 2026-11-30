@@ -1056,3 +1056,15 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
   .modal, .palette, .capture, .ipanel, .dropmenu, .menu, .fnpop { animation-name: fade-in; }
   .thumbs.loading { animation: none; }
 }
+/* Finestra de Google Drive */
+.drive-dlg { width: min(560px, calc(100vw - 32px)); }
+.drive-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.drive-sec .psec { border-top: 0; padding-top: 0; margin: 0; }
+.drive-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.drive-sec .field input { height: 32px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--sheet); padding: 0 10px; font: 13px var(--f-mono); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.drive-sec .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.drive-ok { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); }
+.drive-ok .ic { color: var(--accent); }
+.drive-dlg .mfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.drive-dlg .btn .ic { width: 15px; height: 15px; }
+.row .fi-drive { width: 15px; height: 15px; color: var(--c4); margin: 0 -3px 0 -4px; }

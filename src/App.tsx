@@ -6,6 +6,8 @@ import { Shortcuts } from "./components/Shortcuts";
 import { Editor } from "./components/Editor";
 import { SlideEditor } from "./components/SlideEditor";
 import { Tooltips } from "./components/Tooltips";
+import { DriveDialog, syncSummary } from "./components/DriveDialog";
+import { driveStatus, syncDrive, DRIVE_FOLDER } from "./lib/drive";
 import { Icon } from "./components/Icon";
 import { Library } from "./components/Library";
 import { NotesPane } from "./components/NotesPane";
@@ -163,6 +165,46 @@ export default function App() {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  // Google Drive: si està connectat, es sincronitza sol en obrir la biblioteca, cada dos minuts i en tornar a l'app.
+  const vaultPath = s.vault?.path;
+  useEffect(() => {
+    if (!vaultPath) return;
+    let alive = true;
+    let on = false;
+    const tick = async () => {
+      if (!alive || !on || document.hidden) return;
+      try {
+        const st = useStore.getState();
+        await st.flush();
+        const r = await syncDrive();
+        if (!alive) return;
+        if (r.up || r.down || r.removed) {
+          await st.refreshTree();
+          const cur = useStore.getState().current;
+          // El document obert ha canviat a Drive: es torna a carregar (si no té canvis sense desar).
+          if (r.down && cur?.startsWith(DRIVE_FOLDER + "/") && !useStore.getState().editorDirty()) useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
+        }
+        if (r.conflicts.length) st.showToast(t("Google Drive: {s}. {n} amb canvis als dos llocs (s'ha desat la versió de Drive al costat).", { s: syncSummary(r), n: r.conflicts.length }));
+      } catch (e) {
+        console.warn("Google Drive", e);
+      }
+    };
+    void driveStatus()
+      .then((d) => {
+        on = d.connected;
+        void tick();
+      })
+      .catch(() => {});
+    const iv = window.setInterval(() => void tick(), 120_000);
+    const onFocus = () => void driveStatus().then((d) => ((on = d.connected), void tick())).catch(() => {});
+    window.addEventListener("focus", onFocus);
+    return () => {
+      alive = false;
+      window.clearInterval(iv);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [vaultPath]);
+
   const toggleTheme = s.toggleTheme;
   // Per sota de 1.280 px amb el panell obert, la llista lateral és plegada: el rail no ha de marcar cap espai.
   const sideHidden = !!s.inspector && narrow;
@@ -245,6 +287,7 @@ export default function App() {
       {s.capture && <Capture />}
       {s.palette && <CommandPalette />}
       {s.shortcuts && <Shortcuts />}
+      {s.driveOpen && <DriveDialog onClose={() => useStore.setState({ driveOpen: false })} />}
       <Toast />
       <Tooltips />
     </div>
