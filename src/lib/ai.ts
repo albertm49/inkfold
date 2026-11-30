@@ -122,6 +122,8 @@ function explain(e: unknown): AiError {
   if (e instanceof Anthropic.PermissionDeniedError) return new AiError("auth", t("Aquesta clau no té permís per fer servir el model."));
   if (e instanceof Anthropic.RateLimitError) return new AiError("rate", t("Massa peticions seguides. Torna-ho a provar d'aquí a una estona."));
   if (e instanceof Anthropic.APIConnectionError) return new AiError("net", t("No hi ha connexió amb el servei de {name}. Comprova la connexió a internet.", { name: "Claude" }));
+  if (e instanceof Anthropic.APIError && (e.status === 529 || e.status === 503 || e.status === 500))
+    return new AiError("rate", t("{name} està saturat ara mateix (té molta demanda). Ho he tornat a provar uns quants cops{alt} i no ha anat bé. Torna-ho a provar d'aquí a una estona.", { name: "Claude", alt: "" }));
   if (e instanceof Anthropic.APIError) return new AiError("other", t("El servei de {name} ha tornat un error ({status}).", { name: "Claude", status: e.status ?? "?" }));
   if (e instanceof DOMException && e.name === "AbortError") return new AiError("other", t("Aturat."));
   if (e instanceof TypeError) return new AiError("net", t("No hi ha connexió amb el servei de {name}. Comprova la connexió a internet.", { name: PROVIDERS[currentProvider()].name }));
@@ -162,7 +164,48 @@ async function httpError(p: Provider, res: Response): Promise<AiError> {
     }
     return new AiError("rate", /quota|billing|credit/i.test(detail) ? t("S'ha acabat el saldo o la quota del compte de {name}.", { name }) : t("Massa peticions seguides. Torna-ho a provar d'aquí a una estona."));
   }
+  if (res.status === 503 || res.status === 500 || res.status === 502 || res.status === 504)
+    return new AiError("rate", t("{name} està saturat ara mateix (té molta demanda). Ho he tornat a provar uns quants cops{alt} i no ha anat bé. Torna-ho a provar d'aquí a una estona.", { name, alt: p === "gemini" ? t(" i amb altres models") : "" }));
   return new AiError("other", t("El servei de {name} ha tornat un error ({status}).", { name, status: res.status }).replace(/\.$/, detail ? `: ${detail.slice(0, 160)}.` : "."));
+}
+
+/* ---------- Errors passatgers: es torna a provar ---------- */
+
+/** Errors que solen passar sols: servei saturat (503), error intern (500, 502, 504) o massa peticions seguides (429 sense quota esgotada). */
+const TRANSIENT = new Set([429, 500, 502, 503, 504]);
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((res, rej) => {
+    if (signal?.aborted) return rej(new DOMException("Aborted", "AbortError"));
+    const tm = setTimeout(res, ms);
+    signal?.addEventListener("abort", () => (clearTimeout(tm), rej(new DOMException("Aborted", "AbortError"))), { once: true });
+  });
+
+/** Fa la petició i, si el servei està saturat, la repeteix amb una pausa creixent (1 s, 3 s). Amb Gemini, si el
+ *  model triat continua saturat, prova un altre model «flash» del compte i avisa de quin ha fet servir. */
+async function withRetry(p: Provider, model: string, go: (m: string) => Promise<Response>, signal?: AbortSignal): Promise<Response> {
+  const models = [model];
+  let last: Response | null = null;
+  for (let mi = 0; mi < models.length && mi < 3; mi++) {
+    const m = models[mi];
+    for (let k = 0; k < 3; k++) {
+      const res = await go(m);
+      if (res.ok || !TRANSIENT.has(res.status)) {
+        if (res.ok && m !== model) {
+          // Avís: s'ha fet amb un altre model perquè el triat estava saturat.
+          const { useStore } = await import("../store");
+          useStore.getState().showToast(t("«{a}» estava saturat: s'ha fet servir «{b}».", { a: model, b: m }));
+        }
+        return res;
+      }
+      if (res.status === 429 && /quota|billing|credit|free.?tier|exhausted/i.test(await res.clone().text())) return res;
+      last = res;
+      if (k < 2) await wait(k === 0 ? 1000 : 3000, signal);
+    }
+    if (p !== "gemini" || mi > 0) break;
+    const alts = await listModels(p).catch(() => [] as string[]);
+    models.push(...alts.filter((x) => x !== model && /flash/.test(x)).slice(0, 2));
+  }
+  return last!;
 }
 
 /** Converteix un esquema JSON en «estricte» (com demana OpenAI): tots els camps obligatoris i cap camp de més. */
@@ -222,18 +265,18 @@ async function restStructured<T>(p: Provider, system: string, user: string, sche
   const js = z.toJSONSchema(schema);
   let text = "";
   if (p === "openai") {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await withRetry(p, model, (m) => fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model,
+        model: m,
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
         ],
         response_format: { type: "json_schema", json_schema: { name, strict: true, schema: strict(js) } },
       }),
-    });
+    }));
     if (!res.ok) throw await httpError(p, res);
     const j = (await res.json()) as { choices: { message: { content: string | null; refusal?: string | null }; finish_reason?: string }[] };
     const c = j.choices[0];
@@ -247,16 +290,19 @@ Reply only with JSON matching this schema: ${JSON.stringify(js)}`) }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
         generationConfig: { responseMimeType: "application/json", ...(withSchema ? { responseJsonSchema: js } : {}) },
       });
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const url = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
     const headers = { "x-goog-api-key": key, "Content-Type": "application/json" };
-    let res = await fetch(url, { method: "POST", headers, body: body(true) });
-    // Models que no accepten l'esquema JSON complet: es demana el JSON a les instruccions.
-    if (res.status === 400) res = await fetch(url, { method: "POST", headers, body: body(false) });
+    const res = await withRetry(p, model, async (m) => {
+      const r = await fetch(url(m), { method: "POST", headers, body: body(true) });
+      // Models que no accepten l'esquema JSON complet: es demana el JSON a les instruccions.
+      return r.status === 400 ? fetch(url(m), { method: "POST", headers, body: body(false) }) : r;
+    });
     if (!res.ok) throw await httpError(p, res);
     const j = (await res.json()) as { promptFeedback?: { blockReason?: string }; candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] };
     const c = j.candidates?.[0];
     if (j.promptFeedback?.blockReason || c?.finishReason === "SAFETY" || c?.finishReason === "PROHIBITED_CONTENT") throw refused();
-    text = (c?.content?.parts ?? []).map((x) => x.text ?? "").join("");
+    // Els models que «pensen» poden tornar parts de raonament (`thought`): no són la resposta.
+    text = (c?.content?.parts ?? []).filter((x) => !(x as { thought?: boolean }).thought).map((x) => x.text ?? "").join("");
   }
   let data: unknown;
   try {
@@ -273,20 +319,25 @@ Reply only with JSON matching this schema: ${JSON.stringify(js)}`) }] },
 async function restStream(p: Provider, system: string, user: string, signal: AbortSignal | undefined, onText: (d: string) => void): Promise<void> {
   const key = await keyOf(p);
   const model = await modelFor(p);
-  const res =
-    p === "openai"
-      ? await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          signal,
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
-        })
-      : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-          method: "POST",
-          signal,
-          headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] }),
-        });
+  const res = await withRetry(
+    p,
+    model,
+    (m) =>
+      p === "openai"
+        ? fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            signal,
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ model: m, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+          })
+        : fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
+            method: "POST",
+            signal,
+            headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] }),
+          }),
+    signal,
+  );
   if (!res.ok || !res.body) throw await httpError(p, res);
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -315,7 +366,7 @@ async function restStream(p: Provider, system: string, user: string, signal: Abo
       } else {
         const c = (j.candidates as { finishReason?: string; content?: { parts?: { text?: string }[] } }[] | undefined)?.[0];
         if ((j.promptFeedback as { blockReason?: string } | undefined)?.blockReason || c?.finishReason === "SAFETY") throw refused();
-        for (const part of c?.content?.parts ?? []) if (part.text) onText(part.text);
+        for (const part of c?.content?.parts ?? []) if (part.text && !(part as { thought?: boolean }).thought) onText(part.text);
       }
     }
   }

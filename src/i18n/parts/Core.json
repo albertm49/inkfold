@@ -694,5 +694,17 @@
  "Títol de bloc": {
   "es": "Título de bloque",
   "en": "Block title"
+ },
+ "«{a}» estava saturat: s'ha fet servir «{b}».": {
+  "es": "«{a}» estaba saturado: se ha usado «{b}».",
+  "en": "“{a}” was overloaded: “{b}” was used instead."
+ },
+ "{name} està saturat ara mateix (té molta demanda). Ho he tornat a provar uns quants cops{alt} i no ha anat bé. Torna-ho a provar d'aquí a una estona.": {
+  "es": "{name} está saturado ahora mismo (tiene mucha demanda). Lo he vuelto a intentar varias veces{alt} y no ha funcionado. Vuelve a intentarlo dentro de un rato.",
+  "en": "{name} is overloaded right now (high demand). I retried a few times{alt} without success. Try again in a little while."
+ },
+ " i amb altres models": {
+  "es": " y con otros modelos",
+  "en": " and with other models"
  }
 }

@@ -1,5 +1,7 @@
 {
+ " i amb altres models": " y con otros modelos",
  ", numerats": ", numerados",
+ "«{a}» estava saturat: s'ha fet servir «{b}».": "«{a}» estaba saturado: se ha usado «{b}».",
  "«{file}» convertida: {n} diapositives. L'original de PowerPoint no s'ha tocat.": "«{file}» convertida: {n} diapositivas. El original de PowerPoint no se ha modificado.",
  "«{file}» convertida: 1 diapositiva. L'original de PowerPoint no s'ha tocat.": "«{file}» convertida: 1 diapositiva. El original de PowerPoint no se ha modificado.",
  "«{file}» convertit amb {n} imatges. L'original de Word no s'ha tocat.": "«{file}» convertido con {n} imágenes. El original de Word no se ha modificado.",
@@ -43,6 +45,7 @@
  "{n} propietat més": "{n} propiedad más",
  "{n} propietats més": "{n} propiedades más",
  "{n} pujats": "{n} subidos",
+ "{name} està saturat ara mateix (té molta demanda). Ho he tornat a provar uns quants cops{alt} i no ha anat bé. Torna-ho a provar d'aquí a una estona.": "{name} está saturado ahora mismo (tiene mucha demanda). Lo he vuelto a intentar varias veces{alt} y no ha funcionado. Vuelve a intentarlo dentro de un rato.",
  "{name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.": "{name} no acepta esta clave. Comprueba que la hayas copiado entera.",
  "{name} no ha volgut fer aquesta petició.": "{name} se ha negado a hacer esta petición.",
  "{name} no troba el model «{model}». Tria'n un altre a la pestanya IA.": "{name} no encuentra el modelo «{model}». Elige otro en la pestaña IA.",

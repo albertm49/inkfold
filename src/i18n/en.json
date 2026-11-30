@@ -1,5 +1,7 @@
 {
+ " i amb altres models": " and with other models",
  ", numerats": ", numbered",
+ "«{a}» estava saturat: s'ha fet servir «{b}».": "“{a}” was overloaded: “{b}” was used instead.",
  "«{file}» convertida: {n} diapositives. L'original de PowerPoint no s'ha tocat.": "“{file}” converted: {n} slides. The original PowerPoint file was not touched.",
  "«{file}» convertida: 1 diapositiva. L'original de PowerPoint no s'ha tocat.": "“{file}” converted: 1 slide. The original PowerPoint file was not touched.",
  "«{file}» convertit amb {n} imatges. L'original de Word no s'ha tocat.": "“{file}” converted with {n} images. The original Word file was not touched.",
@@ -43,6 +45,7 @@
  "{n} propietat més": "{n} more property",
  "{n} propietats més": "{n} more properties",
  "{n} pujats": "{n} uploaded",
+ "{name} està saturat ara mateix (té molta demanda). Ho he tornat a provar uns quants cops{alt} i no ha anat bé. Torna-ho a provar d'aquí a una estona.": "{name} is overloaded right now (high demand). I retried a few times{alt} without success. Try again in a little while.",
  "{name} no accepta aquesta clau. Revisa que l'hagis copiada sencera.": "{name} doesn't accept this key. Check that you copied all of it.",
  "{name} no ha volgut fer aquesta petició.": "{name} declined this request.",
  "{name} no troba el model «{model}». Tria'n un altre a la pestanya IA.": "{name} can't find the model “{model}”. Choose another one in the AI tab.",
