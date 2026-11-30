@@ -20,6 +20,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - Version history for every document.
 - AI with your own key for Claude, ChatGPT or Gemini: language-aware proofreading, writing help and design proposals.
 - Interface in Catalan, Spanish or English.
+- Google Drive sync for a library folder (limited permission: Inkfold only sees the files it creates).
 - Your files are plain `.md`: open them with any editor (they work in Obsidian too).
 
 ## Getting started
