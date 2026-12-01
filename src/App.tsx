@@ -22,25 +22,25 @@ const THEME_KEY = "inkfold.theme";
 
 function Toast() {
   const toast = useStore((s) => s.toast);
-  const [shown, setShown] = useState(toast);
+  // L'avís viu a la botiga: en amagar-lo s'esborra d'allà, perquè no torni a sortir quan es torna a muntar (p. ex. en canviar de biblioteca).
+  const hide = (id: number) => useStore.setState((s) => (s.toast?.id === id ? { toast: null } : {}));
   useEffect(() => {
-    setShown(toast);
     if (!toast) return;
-    const t = setTimeout(() => setShown(null), toast.error ? 7000 : 4800);
+    const t = setTimeout(() => hide(toast.id), toast.error ? 7000 : 4800);
     return () => clearTimeout(t);
   }, [toast]);
-  if (!shown) return null;
+  if (!toast) return null;
   return (
-    <div className={`toast ${shown.error ? "error" : ""}`} role="status">
-      <span>{shown.msg}</span>
-      {shown.action && (
+    <div className={`toast ${toast.error ? "error" : ""}`} role="status">
+      <span>{toast.msg}</span>
+      {toast.action && (
         <button
           onClick={() => {
-            shown.fn?.();
-            setShown(null);
+            toast.fn?.();
+            hide(toast.id);
           }}
         >
-          {shown.action}
+          {toast.action}
         </button>
       )}
     </div>

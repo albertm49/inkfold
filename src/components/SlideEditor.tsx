@@ -1,5 +1,6 @@
 // Editor de presentacions: miniatures a l'esquerra, la diapositiva al centre (editable),
 // les notes de l'orador a sota i el panell de Disseny a la dreta. Es desa com a Markdown (lib/slides.ts).
+import { loadContent } from "../editor/loadContent";
 import { EditorContent, useEditor, useEditorState, type Editor as TEditor } from "@tiptap/react";
 import { Placeholder } from "@tiptap/extensions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -40,7 +41,7 @@ function RegionEditor({ md, onChange, placeholder, single, className, style, onF
       },
     },
     onCreate: ({ editor: e }) => {
-      e.commands.setContent(md, { emitUpdate: false, contentType: "markdown" });
+      loadContent(e, md);
       requestAnimationFrame(fit);
     },
     onUpdate: ({ editor: e }) => {
@@ -55,7 +56,7 @@ function RegionEditor({ md, onChange, placeholder, single, className, style, onF
   useEffect(() => {
     if (!editor || md === last.current) return;
     last.current = md;
-    editor.commands.setContent(md, { emitUpdate: false, contentType: "markdown" });
+    loadContent(editor, md);
     fit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [md, editor]);

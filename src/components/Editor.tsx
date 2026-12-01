@@ -2,6 +2,7 @@ import { Extension } from "@tiptap/core";
 import { Markdown } from "@tiptap/markdown";
 import { Plugin, PluginKey, Selection, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { loadContent } from "../editor/loadContent";
 import { EditorContent, useEditor, useEditorState, type Editor as TEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
@@ -1312,7 +1313,7 @@ export function Editor() {
     setSlash(null);
     resetSpacerCache();
     if (!current) {
-      editor.commands.setContent("", { emitUpdate: false });
+      loadContent(editor, "", false);
       setFront({});
       return;
     }
@@ -1331,7 +1332,7 @@ export function Editor() {
         // Abans de canviar el contingut, el cursor va al principi: si es quedés en una posició del document
         // anterior que ara no és dins d'un paràgraf, ProseMirror avisaria («TextSelection endpoint…»).
         editor.view.dispatch(editor.state.tr.setSelection(Selection.atStart(editor.state.doc)).setMeta("addToHistory", false));
-        editor.commands.setContent(prepareFootnotes(d.body), { emitUpdate: false, contentType: "markdown" });
+        loadContent(editor, prepareFootnotes(d.body));
         // El cursor, a la primera línia de text (no seleccionant un índex o una bibliografia del principi o del final).
         let firstText = -1;
         editor.state.doc.descendants((n, pos) => {

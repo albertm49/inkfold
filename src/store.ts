@@ -416,7 +416,7 @@ export const useStore = create<S>((set, get) => ({
   closeVault: async () => {
     await get().flush();
     await api.closeVault();
-    set({ vault: null, tree: [], current: null, notes: [], results: null, links: null });
+    set({ vault: null, tree: [], current: null, notes: [], results: null, links: null, toast: null });
   },
   refreshTree: async () => {
     get().refreshLinks();
