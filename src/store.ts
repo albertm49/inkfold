@@ -95,6 +95,8 @@ type S = {
   newDoc: (folder?: string) => Promise<void>;
   /** Finestra de plantilles oberta. */
   templatesOpen: boolean;
+  /** Imatge que s'està editant amb la IA, i què fer amb la versió nova. */
+  aiImage: { src: string; apply: (newSrc: string) => void } | null;
   newFromTemplate: (id: string, folder?: string) => Promise<void>;
   /** Presentació nova (diapositives) a la carpeta indicada o a la seleccionada. */
   newSlides: (folder?: string) => Promise<void>;
@@ -160,6 +162,7 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   templatesOpen: false,
+  aiImage: null,
   insertShape: null,
   insertMedia: null,
   aiMode: null,

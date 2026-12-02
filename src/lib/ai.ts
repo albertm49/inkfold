@@ -92,7 +92,7 @@ export function modelLabel(p: Provider = currentProvider()) {
 let client: Anthropic | null = null;
 let clientKey = "";
 
-async function keyOf(p: Provider) {
+export async function keyOf(p: Provider) {
   const key = (await api.aiKeyGet(p)) ?? "";
   if (!key) throw new AiError("nokey", t("Primer cal connectar la IA amb una clau de l'API de {name}.", { name: PROVIDERS[p].name }));
   return key;
@@ -136,7 +136,7 @@ const refused = () => new AiError("refusal", t("{name} no ha volgut fer aquesta 
 /* ---------- ChatGPT i Gemini (REST) ---------- */
 
 /** Error HTTP d'OpenAI o de Google en català. */
-async function httpError(p: Provider, res: Response): Promise<AiError> {
+export async function httpError(p: Provider, res: Response): Promise<AiError> {
   let detail = "";
   try {
     const j = (await res.json()) as { error?: { message?: string } };

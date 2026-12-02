@@ -2046,6 +2046,28 @@ export function Editor() {
                     <button title={t("Substitueix la imatge")} aria-label={t("Substitueix la imatge")} onClick={() => void pickImage(m.pos)}>
                       <Icon name="replace" />
                     </button>
+                    <button
+                      title={t("Edita la imatge amb la IA (treure el fons, canviar colors…)")}
+                      aria-label={t("Edita la imatge amb la IA")}
+                      onClick={() => {
+                        const old = String(m.node.attrs.src || "");
+                        const pos = m.pos;
+                        useStore.setState({
+                          aiImage: {
+                            src: old,
+                            apply: (src) => {
+                              // La imatge pot haver canviat de lloc mentre la IA treballava: es busca per la ruta.
+                              let at = editor.state.doc.nodeAt(pos)?.attrs.src === old ? pos : -1;
+                              if (at < 0) editor.state.doc.descendants((n, p) => (at < 0 && n.type.name === "image" && n.attrs.src === old ? ((at = p), false) : at < 0));
+                              if (at >= 0) editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...editor.state.doc.nodeAt(at)!.attrs, src }));
+                              showToast(t("Imatge canviada per la versió de la IA"), t("Desfés"), () => editor.commands.undo());
+                            },
+                          },
+                        });
+                      }}
+                    >
+                      <Icon name="sparkle" />
+                    </button>
                   </>
                 ) : (
                   <button

@@ -1,4 +1,5 @@
 import { checkForUpdate } from "./lib/update";
+import { AiImageDialog } from "./components/AiImageDialog";
 import { TemplatesDialog } from "./components/TemplatesDialog";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Logo } from "./components/Logo";
@@ -309,6 +310,7 @@ export default function App() {
       {s.palette && <CommandPalette />}
       {s.shortcuts && <Shortcuts />}
       {s.driveOpen && <DriveDialog onClose={() => useStore.setState({ driveOpen: false })} />}
+      {s.aiImage && <AiImageDialog src={s.aiImage.src} onApply={s.aiImage.apply} onClose={() => useStore.setState({ aiImage: null })} />}
       {s.templatesOpen && <TemplatesDialog onClose={() => useStore.setState({ templatesOpen: false })} />}
       <Toast />
       <Tooltips />

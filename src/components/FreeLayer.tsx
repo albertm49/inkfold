@@ -466,6 +466,26 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
       </button>
       <span className="fi-sep" />
       {!isShp && (
+        <button
+          type="button"
+          title={t("Edita la imatge amb la IA (treure el fons, canviar colors…)")}
+          aria-label={t("Edita la imatge amb la IA")}
+          onClick={() =>
+            useStore.setState({
+              aiImage: {
+                src: a.src || "",
+                apply: (src) => {
+                  updateFree(editor, a.id, { src });
+                  useStore.getState().showToast(t("Imatge canviada per la versió de la IA"), t("Desfés"), () => editor.commands.undo());
+                },
+              },
+            })
+          }
+        >
+          <Icon name="sparkle" />
+        </button>
+      )}
+      {!isShp && (
         <button type="button" title={t("Torna-la al text (on tens el cursor)")} aria-label={t("Torna la imatge al text")} onClick={() => updateFree(editor, a.id, { toText: (box.contentW ?? box.W) / MM })}>
           <Icon name="wrap" />
         </button>

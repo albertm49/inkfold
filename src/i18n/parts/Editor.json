@@ -1094,5 +1094,113 @@
  "Informe": {
   "es": "Informe",
   "en": "Report"
+ },
+ "La IA no ha volgut fer aquest canvi a la imatge.": {
+  "es": "La IA no ha querido hacer este cambio en la imagen.",
+  "en": "The AI declined to make this change to the image."
+ },
+ "La IA no ha tornat cap imatge: «{said}»": {
+  "es": "La IA no ha devuelto ninguna imagen: «{said}»",
+  "en": "The AI didn't return an image: “{said}”"
+ },
+ "La IA no ha tornat cap imatge. Prova-ho amb unes altres paraules.": {
+  "es": "La IA no ha devuelto ninguna imagen. Prueba con otras palabras.",
+  "en": "The AI didn't return an image. Try different words."
+ },
+ "Editar imatges sovint no entra a la quota gratuïta: pot caldre activar la facturació a {where}.": {
+  "es": "Editar imágenes a menudo no entra en la cuota gratuita: puede que haga falta activar la facturación en {where}.",
+  "en": "Image editing is often not in the free quota: you may need to enable billing at {where}."
+ },
+ "Treu el fons": {
+  "es": "Quita el fondo",
+  "en": "Remove the background"
+ },
+ "Fes-la en blanc i negre": {
+  "es": "Hazla en blanco y negro",
+  "en": "Make it black and white"
+ },
+ "Millora la llum i els colors": {
+  "es": "Mejora la luz y los colores",
+  "en": "Improve light and colours"
+ },
+ "Fes-la més nítida": {
+  "es": "Hazla más nítida",
+  "en": "Make it sharper"
+ },
+ "Converteix-la en una il·lustració": {
+  "es": "Conviértela en una ilustración",
+  "en": "Turn it into an illustration"
+ },
+ "Treu la persona del fons": {
+  "es": "Quita la persona del fondo",
+  "en": "Remove the person in the background"
+ },
+ "Edita la imatge amb la IA": {
+  "es": "Edita la imagen con la IA",
+  "en": "Edit the image with AI"
+ },
+ "Per editar imatges cal una clau de Gemini (Google) o d'OpenAI: Claude no fa imatges. Posa-la a la pestanya IA i torna-hi.": {
+  "es": "Para editar imágenes hace falta una clave de Gemini (Google) o de OpenAI: Claude no hace imágenes. Ponla en la pestaña IA y vuelve.",
+  "en": "Editing images needs a Gemini (Google) or OpenAI key: Claude doesn't make images. Add one in the AI tab and come back."
+ },
+ "Original": {
+  "es": "Original",
+  "en": "Original"
+ },
+ "Nova versió": {
+  "es": "Nueva versión",
+  "en": "New version"
+ },
+ "Fent la imatge… {s} s": {
+  "es": "Haciendo la imagen… {s} s",
+  "en": "Making the image… {s} s"
+ },
+ "Aquí sortirà la nova versió": {
+  "es": "Aquí saldrá la nueva versión",
+  "en": "The new version will appear here"
+ },
+ "Idees": {
+  "es": "Ideas",
+  "en": "Ideas"
+ },
+ "Un altre canvi sobre la nova versió…": {
+  "es": "Otro cambio sobre la nueva versión…",
+  "en": "Another change on the new version…"
+ },
+ "Què vols canviar? Ex.: posa-hi un cel de posta de sol": {
+  "es": "¿Qué quieres cambiar? Ej.: ponle un cielo de atardecer",
+  "en": "What do you want to change? E.g. add a sunset sky"
+ },
+ "Què vols canviar de la imatge": {
+  "es": "Qué quieres cambiar de la imagen",
+  "en": "What to change in the image"
+ },
+ "Edita": {
+  "es": "Edita",
+  "en": "Edit"
+ },
+ "Amb": {
+  "es": "Con",
+  "en": "With"
+ },
+ "Torna a l'original": {
+  "es": "Vuelve al original",
+  "en": "Back to the original"
+ },
+ "Fes servir la nova versió": {
+  "es": "Usa la nueva versión",
+  "en": "Use the new version"
+ },
+ "L'original no s'esborra: la nova versió es desa com una imatge a part.": {
+  "es": "El original no se borra: la nueva versión se guarda como una imagen aparte.",
+  "en": "The original isn't deleted: the new version is saved as a separate image."
+ },
+ "Edita la imatge amb la IA (treure el fons, canviar colors…)": {
+  "es": "Edita la imagen con la IA (quitar el fondo, cambiar colores…)",
+  "en": "Edit the image with AI (remove background, change colours…)"
+ },
+ "Imatge canviada per la versió de la IA": {
+  "es": "Imagen cambiada por la versión de la IA",
+  "en": "Image replaced with the AI version"
  }
 }
