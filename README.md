@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/inkfold.svg" width="96" alt="Quire Notes logo">
+  <img src="src-tauri/icons/quire-notes.svg" width="96" alt="Quire Notes logo">
 </p>
 
 <h1 align="center">Quire Notes</h1>
