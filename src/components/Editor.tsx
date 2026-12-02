@@ -258,7 +258,9 @@ export function Editor() {
         }
         const a = (e.target as HTMLElement).closest("a");
         if (a && (e.metaKey || e.ctrlKey) && a.getAttribute("href")) {
-          void openUrl(a.getAttribute("href")!);
+          // Només enllaços web i de correu: un document no pot fer obrir fitxers ni altres programes de l'ordinador.
+          const href = a.getAttribute("href")!.trim();
+          if (/^(https?:|mailto:)/i.test(href)) void openUrl(href);
           return true;
         }
         return false;

@@ -1,7 +1,6 @@
 // Pont entre la interfície i el backend en Rust (src-tauri/src/lib.rs).
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { open, save } from "@tauri-apps/plugin-dialog";
 import { t } from "../i18n";
 
 export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx" | "pptx"; children: TreeNode[] };
@@ -32,14 +31,10 @@ export const api = {
   notes: () => invoke<NoteFile[]>("list_notes"),
   createNote: (content: string) => invoke<string>("create_note", { content }),
   search: (query: SearchQuery) => invoke<SearchResults>("search_folder", { query }),
-  pickFolder: async (title: string) => {
-    const r = await open({ directory: true, multiple: false, title });
-    return typeof r === "string" ? r : null;
-  },
-  pickImage: async () => {
-    const r = await open({ multiple: false, title: t("Tria una imatge"), filters: [{ name: t("Imatges"), extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif"] }] });
-    return typeof r === "string" ? r : null;
-  },
+  /* Els diàlegs els obre Rust, que recorda el que tria l'usuari: les ordres que llegeixen o escriuen fora de la
+     biblioteca només accepten aquestes rutes (src-tauri/src/dialogs.rs). */
+  pickFolder: (title: string) => invoke<string | null>("pick_folder", { title }),
+  pickImage: () => invoke<string | null>("pick_file", { title: t("Tria una imatge"), filters: [{ name: t("Imatges"), extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif"] }] }),
   /** Copia una imatge al costat del document (carpeta `adjunts/`) i torna la ruta per al Markdown. */
   importAsset: (doc: string, src: string) => invoke<string>("import_asset", { doc, src }),
   saveAsset: (doc: string, name: string, data: string) => invoke<string>("save_asset", { doc, name, data }),
@@ -63,14 +58,10 @@ export const api = {
   /** Un .docx o .pptx de la biblioteca o (amb `external`) de qualsevol lloc, en base64. */
   readDocx: (path: string) => invoke<string>("read_docx", { path }),
   readExternalDocx: (path: string) => invoke<string>("read_external_docx", { path }),
-  pickDocx: async () => {
-    const r = await open({ multiple: false, title: t("Tria un document de Word"), filters: [{ name: t("Documents de Word"), extensions: ["docx"] }] });
-    return typeof r === "string" ? r : null;
-  },
+  pickDocx: () => invoke<string | null>("pick_file", { title: t("Tria un document de Word"), filters: [{ name: t("Documents de Word"), extensions: ["docx"] }] }),
   /** Diàleg «Obre un document»: Markdown, Word o text. */
-  pickDocument: async () => {
-    const r = await open({
-      multiple: false,
+  pickDocument: () =>
+    invoke<string | null>("pick_file", {
       title: t("Obre un document"),
       filters: [
         { name: t("Documents (Markdown, Word, PowerPoint, text)"), extensions: ["md", "markdown", "docx", "pptx", "txt"] },
@@ -78,19 +69,14 @@ export const api = {
         { name: "Word", extensions: ["docx"] },
         { name: "PowerPoint", extensions: ["pptx"] },
       ],
-    });
-    return typeof r === "string" ? r : null;
-  },
+    }),
   readExternalText: (path: string) => invoke<string>("read_external_text", { path }),
   printPage: () => invoke<void>("print_page"),
   pickScreenColor: () => invoke<string | null>("pick_screen_color"),
   exportFile: (path: string, content: string) => invoke<void>("export_file", { path, content }),
   /** Fitxer binari (Word) en base64. */
   exportBinary: (path: string, data: string) => invoke<void>("export_binary", { path, data }),
-  pickSave: async (title: string, defaultPath: string, ext: string, label: string) => {
-    const r = await save({ title, defaultPath, filters: [{ name: label, extensions: [ext] }] });
-    return typeof r === "string" ? r : null;
-  },
+  pickSave: (title: string, defaultPath: string, ext: string, label: string) => invoke<string | null>("pick_save", { title, defaultName: defaultPath, filters: [{ name: label, extensions: [ext] }] }),
   onVaultChanged: (cb: (paths: string[]) => void): Promise<UnlistenFn> =>
     listen<string[]>("vault-changed", (e) => cb(e.payload)),
 };

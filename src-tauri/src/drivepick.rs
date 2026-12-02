@@ -253,7 +253,12 @@ pub fn drive_pick(app: AppHandle, state: tauri::State<'_, DriveState>, locale: S
     let _ = fs::remove_dir_all(&root);
     let tmp = root.join(random(6));
     fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-    Ok(fetch_all(&token, &files, &tmp))
+    let r = fetch_all(&token, &files, &tmp);
+    // Els fitxers baixats els ha triat l'usuari al selector: la interfície els pot llegir per copiar-los a la biblioteca.
+    for p in &r.paths {
+        crate::dialogs::approve(&app, p);
+    }
+    Ok(r)
 }
 
 #[cfg(test)]

@@ -1,4 +1,5 @@
 mod assets;
+mod dialogs;
 mod drive;
 mod drivepick;
 mod eyedrop;
@@ -103,11 +104,15 @@ fn last_vault(app: AppHandle) -> Option<String> {
     // Si encara no hi ha configuració d'Inkfold, es llegeix la de quan l'app es deia Quire.
     let txt = fs::read_to_string(&p).ok().or_else(|| fs::read_to_string(p.parent()?.parent()?.join("cat.quire.app").join("config.json")).ok())?;
     let cfg: Config = serde_json::from_str(&txt).ok()?;
-    cfg.last_vault.filter(|v| PathBuf::from(v).is_dir())
+    let v = cfg.last_vault.filter(|v| PathBuf::from(v).is_dir())?;
+    // La biblioteca de l'última vegada la va triar l'usuari: es pot tornar a obrir sense diàleg.
+    dialogs::approve(&app, &v);
+    Some(v)
 }
 
 #[tauri::command]
 fn open_vault(app: AppHandle, st: State<AppState>, path: String) -> CmdResult<VaultInfo> {
+    dialogs::require(&app, &path)?;
     let root = PathBuf::from(&path);
     let v = Vault::new(root.clone()).map_err(|e| e.to_string())?;
     let recent = v.recent.clone();
@@ -154,13 +159,15 @@ fn open_vault(app: AppHandle, st: State<AppState>, path: String) -> CmdResult<Va
 
 /// Crea una carpeta nova (p. ex. «Biblioteca Inkfold») dins de la ubicació triada.
 #[tauri::command]
-fn make_library_dir(parent: String, name: String) -> CmdResult<String> {
+fn make_library_dir(app: AppHandle, parent: String, name: String) -> CmdResult<String> {
+    dialogs::require(&app, &parent)?;
     let p = PathBuf::from(&parent);
     if !p.is_dir() {
         return Err("La carpeta no existeix".into());
     }
     let target = vault::unique(&p, &vault::safe_name(&name), "");
     fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+    dialogs::approve(&app, &target);
     Ok(target.to_string_lossy().into_owned())
 }
 
@@ -248,8 +255,9 @@ fn read_docx(st: State<AppState>, path: String) -> CmdResult<String> {
 }
 /// Un .docx o .pptx triat al diàleg d'obrir (fora de la biblioteca), en base64.
 #[tauri::command]
-fn read_external_docx(path: String) -> CmdResult<String> {
+fn read_external_docx(app: AppHandle, path: String) -> CmdResult<String> {
     use base64::Engine;
+    dialogs::require(&app, &path)?;
     let p = PathBuf::from(&path);
     let low = path.to_lowercase();
     if !p.is_absolute() || !(low.ends_with(".docx") || low.ends_with(".pptx")) || !p.is_file() {
@@ -260,7 +268,8 @@ fn read_external_docx(path: String) -> CmdResult<String> {
 
 /// Un document de text (.md) triat al diàleg d'obrir (fora de la biblioteca), per copiar-lo a dins.
 #[tauri::command]
-fn read_external_text(path: String) -> CmdResult<String> {
+fn read_external_text(app: AppHandle, path: String) -> CmdResult<String> {
+    dialogs::require(&app, &path)?;
     let p = PathBuf::from(&path);
     let low = path.to_lowercase();
     if !p.is_absolute() || !(low.ends_with(".md") || low.ends_with(".markdown") || low.ends_with(".txt")) || !p.is_file() {
@@ -300,7 +309,8 @@ fn drive_get(st: State<'_, AppState>, token: String, id: String, path: String, e
 }
 
 #[tauri::command]
-fn import_asset(st: State<AppState>, doc: String, src: String) -> CmdResult<String> {
+fn import_asset(app: AppHandle, st: State<AppState>, doc: String, src: String) -> CmdResult<String> {
+    dialogs::require(&app, &src)?;
     with_vault(&st, |v| v.import_asset(&doc, &src))
 }
 #[tauri::command]
@@ -354,14 +364,16 @@ fn write_export(path: &str, allowed: &[&str], bytes: &[u8]) -> CmdResult<()> {
 
 /// Desa un fitxer exportat de text (HTML o Markdown) al lloc que l'usuari ha triat al diàleg «Desa».
 #[tauri::command]
-fn export_file(path: String, content: String) -> CmdResult<()> {
+fn export_file(app: AppHandle, path: String, content: String) -> CmdResult<()> {
+    dialogs::require(&app, &path)?;
     write_export(&path, &["html", "htm", "md", "markdown"], content.as_bytes())
 }
 
 /// Desa un fitxer exportat binari (Word o PowerPoint), que arriba en base64.
 #[tauri::command]
-fn export_binary(path: String, data: String) -> CmdResult<()> {
+fn export_binary(app: AppHandle, path: String, data: String) -> CmdResult<()> {
     use base64::Engine;
+    dialogs::require(&app, &path)?;
     let bytes = base64::engine::general_purpose::STANDARD.decode(data.trim()).map_err(|_| "Les dades del fitxer no són vàlides".to_string())?;
     write_export(&path, &["docx", "pptx"], &bytes)
 }
@@ -394,6 +406,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
         .manage(drive::DriveState(std::sync::Mutex::new(None)))
+        .manage(dialogs::Approved::default())
         .invoke_handler(tauri::generate_handler![
             last_vault,
             open_vault,
@@ -435,6 +448,9 @@ pub fn run() {
             drive::drive_set_client,
             drive::drive_set_api_key,
             drivepick::drive_pick,
+            dialogs::pick_folder,
+            dialogs::pick_file,
+            dialogs::pick_save,
             drive::drive_connect,
             drive::drive_access_token,
             drive::drive_disconnect,
