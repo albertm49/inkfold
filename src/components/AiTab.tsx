@@ -332,15 +332,22 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
       setError(t("No hi ha text per revisar aquí."));
       return;
     }
+    setResult(null);
+    let streamed = false;
     const r = await run(async () => {
-      if (engine === "ai") return reviewText(text, lang, style);
+      if (engine === "ai")
+        return reviewText(text, lang, style, (part) => {
+          // Els canvis de cada tros surten tan aviat com arriben, sense esperar la resta del document.
+          streamed = true;
+          setResult((prev) => ({ language: prev?.language || part.language, range, edits: [...(prev?.edits ?? []), ...part.edits.map((e) => ({ ...e, state: "open" as const }))] }));
+        });
       try {
         return await ltReview(text, lang, style);
       } catch (e) {
         throw e instanceof LtError ? new AiError("other", e.message) : e;
       }
     });
-    if (r) setResult({ language: r.language, edits: r.edits.map((e) => ({ ...e, state: "open" })), range });
+    if (r && !streamed) setResult({ language: r.language, edits: r.edits.map((e) => ({ ...e, state: "open" })), range });
   };
 
   // Les posicions canvien quan s'accepta un canvi: es busca sempre el tros a l'estat actual.
@@ -439,12 +446,12 @@ function Review({ editor, engine: fixed }: { editor: TEditor; engine: "lt" | "ch
         <Icon name="sparkle" /> {busy ? t("Revisant…") : t("Revisa")}
       </button>
       {error && <p className="hint err">{error}</p>}
-      {result && !busy && (
+      {result && (
         <div className="aires">
           <p className="hint">
-            {result.edits.length === 1 ? t("1 canvi proposat · {lang}", { lang: result.language }) : result.edits.length ? t("{n} canvis proposats · {lang}", { n: result.edits.length, lang: result.language }) : t("Cap error trobat · {lang}", { lang: result.language })}
+            {busy ? t("{n} canvis fins ara · encara revisant la resta…", { n: result.edits.length }) : result.edits.length === 1 ? t("1 canvi proposat · {lang}", { lang: result.language }) : result.edits.length ? t("{n} canvis proposats · {lang}", { n: result.edits.length, lang: result.language }) : t("Cap error trobat · {lang}", { lang: result.language })}
           </p>
-          {open > 1 && (
+          {open > 1 && !busy && (
             <button
               className="btn ghost"
               onClick={() => {

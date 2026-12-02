@@ -1330,5 +1330,9 @@
  "Fons de la capçalera": {
   "es": "Fondo de la cabecera",
   "en": "Header background"
+ },
+ "{n} canvis fins ara · encara revisant la resta…": {
+  "es": "{n} cambios hasta ahora · aún revisando el resto…",
+  "en": "{n} changes so far · still checking the rest…"
  }
 }

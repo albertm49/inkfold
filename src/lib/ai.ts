@@ -502,8 +502,70 @@ const EditSchema = z.object({
 });
 export type AiEdit = z.infer<typeof EditSchema>["edits"][number];
 
-/** Revisa un text i torna els canvis que proposa, cadascun amb el tros exacte que substitueix. */
-export async function reviewText(text: string, lang: AiLang, includeStyle: boolean): Promise<{ language: string; edits: AiEdit[] }> {
+/** Parteix un text llarg en trossos d'uns `size` caràcters, sempre entre paràgrafs (o, si un paràgraf és molt
+ *  llarg, entre frases). Cada tros es revisa a part i alhora: un document llarg va molt més de pressa. */
+export function splitForReview(text: string, size = 2400): string[] {
+  if (text.length <= size * 1.3) return [text];
+  const paras = text.split(/(?<=\n\s*\n)/);
+  const pieces: string[] = [];
+  for (const p of paras) {
+    if (p.length <= size) pieces.push(p);
+    else pieces.push(...p.split(/(?<=[.!?…]\s+)(?=\S)/));
+  }
+  const out: string[] = [];
+  let cur = "";
+  for (const p of pieces) {
+    if (cur && cur.length + p.length > size) {
+      out.push(cur);
+      cur = "";
+    }
+    cur += p;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+/** Fa `fn` per a cada element, amb com a molt `n` alhora. */
+async function pool<T, R>(items: T[], n: number, fn: (x: T, i: number) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(n, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i], i);
+      }
+    }),
+  );
+  return out;
+}
+
+/** Revisa un text i torna els canvis que proposa, cadascun amb el tros exacte que substitueix.
+ *  Un text llarg es revisa a trossos en paral·lel; `onPart` rep els canvis de cada tros així que arriben. */
+export async function reviewText(text: string, lang: AiLang, includeStyle: boolean, onPart?: (r: { language: string; edits: AiEdit[] }) => void): Promise<{ language: string; edits: AiEdit[] }> {
+  const parts = splitForReview(text);
+  if (parts.length === 1) {
+    const r = await reviewChunk(text, lang, includeStyle);
+    onPart?.(r);
+    return r;
+  }
+  let first: AiError | null = null;
+  const res = await pool(parts, 4, async (part) => {
+    try {
+      const r = await reviewChunk(part, lang, includeStyle);
+      onPart?.(r);
+      return r;
+    } catch (e) {
+      first ??= e instanceof AiError ? e : explain(e);
+      return null;
+    }
+  });
+  const ok = res.filter((r): r is { language: string; edits: AiEdit[] } => !!r);
+  if (!ok.length && first) throw first;
+  return { language: ok[0]?.language ?? "", edits: ok.flatMap((r) => r.edits) };
+}
+
+async function reviewChunk(text: string, lang: AiLang, includeStyle: boolean): Promise<{ language: string; edits: AiEdit[] }> {
   const p = currentProvider();
   const target = lang === "auto" ? "Detect the language of the text and correct it in that language." : `The text is in ${LANG_NAME[lang]}. Correct it according to the norms of that language.`;
   const system =
