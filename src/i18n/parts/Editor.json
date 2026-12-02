@@ -666,5 +666,145 @@
  "La imatge ara és davant del text: arrossega-la on vulguis del full": {
   "es": "La imagen ahora está delante del texto: arrástrala donde quieras de la hoja",
   "en": "The image is now in front of the text: drag it anywhere on the page"
+ },
+ "Rectangle": {
+  "es": "Rectángulo",
+  "en": "Rectangle"
+ },
+ "Rectangle arrodonit": {
+  "es": "Rectángulo redondeado",
+  "en": "Rounded rectangle"
+ },
+ "Cercle o el·lipse": {
+  "es": "Círculo o elipse",
+  "en": "Circle or ellipse"
+ },
+ "Triangle": {
+  "es": "Triángulo",
+  "en": "Triangle"
+ },
+ "Triangle rectangle": {
+  "es": "Triángulo rectángulo",
+  "en": "Right triangle"
+ },
+ "Rombe": {
+  "es": "Rombo",
+  "en": "Diamond"
+ },
+ "Estrella": {
+  "es": "Estrella",
+  "en": "Star"
+ },
+ "Ona": {
+  "es": "Onda",
+  "en": "Wave"
+ },
+ "Fletxa": {
+  "es": "Flecha",
+  "en": "Arrow"
+ },
+ "Línia": {
+  "es": "Línea",
+  "en": "Line"
+ },
+ "Element esborrat": {
+  "es": "Elemento borrado",
+  "en": "Item deleted"
+ },
+ "Automàtic": {
+  "es": "Automático",
+  "en": "Automatic"
+ },
+ "Sense color": {
+  "es": "Sin color",
+  "en": "No colour"
+ },
+ "Un altre color": {
+  "es": "Otro color",
+  "en": "Another colour"
+ },
+ "la forma": {
+  "es": "la forma",
+  "en": "the shape"
+ },
+ "la imatge": {
+  "es": "la imagen",
+  "en": "the image"
+ },
+ "Forma": {
+  "es": "Forma",
+  "en": "Shape"
+ },
+ "Canvia la forma": {
+  "es": "Cambia la forma",
+  "en": "Change shape"
+ },
+ "Color de farciment": {
+  "es": "Color de relleno",
+  "en": "Fill colour"
+ },
+ "Color i gruix de la línia": {
+  "es": "Color y grosor de la línea",
+  "en": "Line colour and width"
+ },
+ "Contorn": {
+  "es": "Contorno",
+  "en": "Outline"
+ },
+ "Text de dins (doble clic per escriure)": {
+  "es": "Texto de dentro (doble clic para escribir)",
+  "en": "Text inside (double-click to type)"
+ },
+ "Text de dins": {
+  "es": "Texto de dentro",
+  "en": "Text inside"
+ },
+ "Esborra la forma": {
+  "es": "Borra la forma",
+  "en": "Delete shape"
+ },
+ "Forma esborrada": {
+  "es": "Forma borrada",
+  "en": "Shape deleted"
+ },
+ "Opacitat de {what}": {
+  "es": "Opacidad de {what}",
+  "en": "Opacity of {what}"
+ },
+ "Farciment": {
+  "es": "Relleno",
+  "en": "Fill"
+ },
+ "Gruix": {
+  "es": "Grosor",
+  "en": "Width"
+ },
+ "Edita el text": {
+  "es": "Edita el texto",
+  "en": "Edit text"
+ },
+ "Escriu-hi text": {
+  "es": "Escribe texto",
+  "en": "Add text"
+ },
+ "Text de la forma": {
+  "es": "Texto de la forma",
+  "en": "Shape text"
+ },
+ "Arrossega per canviar la mida (amb ⇧, sense deformar-la)": {
+  "es": "Arrastra para cambiar el tamaño (con ⇧, sin deformarla)",
+  "en": "Drag to resize (with ⇧, keep proportions)"
+ },
+ "Rectangle, cercle, triangle, línia… per a portades i dissenys": {
+  "es": "Rectángulo, círculo, triángulo, línea… para portadas y diseños",
+  "en": "Rectangle, circle, triangle, line… for covers and designs"
+ },
+ "Formes": {
+  "es": "Formas",
+  "en": "Shapes"
+ },
+ "Forma · full {n}": {
+  "es": "Forma · hoja {n}",
+  "en": "Shape · page {n}"
  }
 }

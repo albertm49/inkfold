@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { newFreeId, type FreeBoxAttrs } from "../editor/freebox";
 import { resolveAsset } from "../editor/media";
 import { GAP, MM } from "../lib/page";
+import { SHAPES, SHAPE_COLORS, SHAPE_SIZE, isShape, shapeIcon, shapeInk, shapeLabel, shapePaint, shapeSvg, type ShapeKind } from "../lib/shapes";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
@@ -201,8 +202,9 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
   const [selId, setSelId] = useState<string | null>(null);
   const sel: Sel = { id: selId, set: setSelId };
   const layer = useRef<HTMLDivElement>(null);
-  const images = boxes.filter((b) => b.src).sort((x, y) => (x.z ?? 0) - (y.z ?? 0));
-  const notes = boxes.filter((b) => !b.src);
+  // Imatges i formes: es mouen, es giren i s'ordenen igual. Les notes de text van a part.
+  const images = boxes.filter((b) => b.src || b.shape).sort((x, y) => (x.z ?? 0) - (y.z ?? 0));
+  const notes = boxes.filter((b) => !b.src && !b.shape);
   const selected = images.find((b) => b.id === selId) ?? null;
 
   useEffect(() => {
@@ -217,7 +219,7 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
     // estigui darrere del text.
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement;
-      if (el.closest?.(".freeimg, .fi-tools")) return;
+      if (el.closest?.(".freeimg, .fi-tools, .fi-pop")) return;
       if (e.altKey) {
         const hit = [...document.querySelectorAll<HTMLElement>(".free-layer.back .freeimg[data-free-id]")]
           .reverse()
@@ -241,7 +243,7 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
         e.preventDefault();
         updateFree(editor, selId, null);
         setSelId(null);
-        useStore.getState().showToast(t("Imatge esborrada"), t("Desfés"), () => editor.commands.undo());
+        useStore.getState().showToast(t("Element esborrat"), t("Desfés"), () => editor.commands.undo());
       }
     };
     document.addEventListener("pointerdown", down, true);
@@ -274,19 +276,48 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
   );
 }
 
-type Drag = { dx: number; dy: number; dw: number; rot: number | null };
+type Drag = { dx: number; dy: number; dw: number; dh: number; rot: number | null };
+type Pop = null | "op" | "shape" | "fill" | "stroke" | "text";
 
-/** Imatge lliure, com a Word: es mou arrossegant-la; la cantonada en canvia la mida (sense deformar-la); la nansa
- *  de dalt la gira (amb ⇧, de 15 en 15 graus); i, seleccionada, té una barra per posar-la darrere o davant del text,
- *  canviar-ne l'ordre i la transparència, tornar-la al text o esborrar-la.
- *  `mode`: «full» (es veu i es toca), «show» (només es veu: darrere del text) o «frame» (el marc i les nanses d'una
- *  imatge de darrere del text, a la capa de davant). */
+/** Mostrari de colors d'una forma. `none`: permet «sense color». */
+function Swatches({ value, onPick, none, auto }: { value: string; onPick: (c: string) => void; none?: boolean; auto?: boolean }) {
+  return (
+    <div className="fi-sw">
+      {auto && (
+        <button type="button" className={`fi-swc auto ${!value ? "on" : ""}`} title={t("Automàtic")} aria-label={t("Automàtic")} onClick={() => onPick("")}>
+          A
+        </button>
+      )}
+      {none && (
+        <button type="button" className={`fi-swc none ${value === "none" ? "on" : ""}`} title={t("Sense color")} aria-label={t("Sense color")} onClick={() => onPick("none")} />
+      )}
+      {SHAPE_COLORS.map((c) => (
+        <button key={c} type="button" className={`fi-swc ${value === c ? "on" : ""}`} style={{ background: c }} title={c} aria-label={c} onClick={() => onPick(c)} />
+      ))}
+      <label className="fi-swc pick" title={t("Un altre color")}>
+        <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#3f6656"} onChange={(e) => onPick(e.target.value.toLowerCase())} aria-label={t("Un altre color")} />
+      </label>
+    </div>
+  );
+}
+
+/** Imatge o forma lliure, com a Word: es mou arrossegant-la; la cantonada en canvia la mida (una imatge, sense
+ *  deformar-la; una forma, lliurement, i amb ⇧ proporcionalment); la nansa de dalt la gira (amb ⇧, de 15 en 15 graus);
+ *  i, seleccionada, té una barra per posar-la darrere o davant del text, canviar-ne l'ordre i la transparència,
+ *  i, si és una forma, el tipus, els colors i el text de dins (doble clic per escriure-hi).
+ *  `mode`: «full» (es veu i es toca), «show» (només es veu: darrere del text) o «frame» (el marc i les nanses d'un
+ *  element de darrere del text, a la capa de davant). */
 function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAttrs; editor: TEditor; box: Box & { contentW?: number }; sheets: number; sel: Sel; images: FreeBoxAttrs[]; mode: "full" | "show" | "frame" }) {
+  const isShp = isShape(a.shape);
   const [data, setData] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [opOpen, setOpOpen] = useState(false);
+  const [pop, setPop] = useState<Pop>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(a.text);
+  const ta = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
+    if (isShp) return;
     let alive = true;
     setMissing(false);
     resolveAsset(a.src || "")
@@ -295,19 +326,36 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
     return () => {
       alive = false;
     };
-  }, [a.src]);
+  }, [a.src, isShp]);
   const selected = sel.id === a.id;
+  useEffect(() => {
+    if (!selected) {
+      setPop(null);
+      setEditing(false);
+    }
+  }, [selected]);
+  useEffect(() => {
+    if (!editing) setDraft(a.text);
+  }, [a.text, editing]);
+  useEffect(() => {
+    if (editing) {
+      ta.current?.focus();
+      ta.current?.select();
+    }
+  }, [editing]);
+
   const top = (a.page - 1) * (box.H + GAP) + a.y * MM;
   const left = a.x * MM;
   const width = Math.max(4 * MM, a.w * MM + (drag?.dw ?? 0));
+  const shapeH = isShp ? Math.max(1, (a.h || SHAPE_SIZE[a.shape as ShapeKind].h) * MM + (drag?.dh ?? 0)) : 0;
   const rot = drag?.rot ?? a.rot ?? 0;
 
   const start = (e: React.PointerEvent, kind: "move" | "size" | "rot") => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || editing) return;
     e.preventDefault();
     e.stopPropagation();
     sel.set(a.id);
-    setOpOpen(false);
+    setPop(null);
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const pages = el.closest(".pages") as HTMLElement;
@@ -319,19 +367,27 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
     const sx = e.clientX;
     const sy = e.clientY;
     const rad = ((a.rot ?? 0) * Math.PI) / 180;
-    let d: Drag = { dx: 0, dy: 0, dw: 0, rot: null };
+    const h0 = (a.h || 0) * MM;
+    let d: Drag = { dx: 0, dy: 0, dw: 0, dh: 0, rot: null };
     const move = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / z;
       const dy = (ev.clientY - sy) / z;
-      if (kind === "move") d = { dx, dy, dw: 0, rot: null };
-      else if (kind === "size") d = { dx: 0, dy: 0, dw: Math.max(4 * MM - a.w * MM, dx * Math.cos(rad) + dy * Math.sin(rad)), rot: null };
-      else {
+      if (kind === "move") d = { dx, dy, dw: 0, dh: 0, rot: null };
+      else if (kind === "size") {
+        // Al llarg dels eixos de l'element (si està girat).
+        const along = dx * Math.cos(rad) + dy * Math.sin(rad);
+        const across = -dx * Math.sin(rad) + dy * Math.cos(rad);
+        const dw = Math.max(4 * MM - a.w * MM, along);
+        let dh = isShp ? Math.max(1 * MM - h0, across) : 0;
+        if (isShp && ev.shiftKey && a.w) dh = ((a.w * MM + dw) / (a.w * MM)) * h0 - h0;
+        d = { dx: 0, dy: 0, dw, dh, rot: null };
+      } else {
         let deg = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
         if (deg > 180) deg -= 360;
         // Amb ⇧, de 15 en 15; si no, s'enganxa a 0, 90, 180… quan hi passa a prop.
         deg = ev.shiftKey ? Math.round(deg / 15) * 15 : Math.abs(deg - Math.round(deg / 90) * 90) < 4 ? Math.round(deg / 90) * 90 : Math.round(deg);
         if (deg <= -180) deg += 360;
-        d = { dx: 0, dy: 0, dw: 0, rot: deg };
+        d = { dx: 0, dy: 0, dw: 0, dh: 0, rot: deg };
       }
       setDrag(d);
     };
@@ -346,15 +402,16 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
         return;
       }
       if (kind === "size") {
-        if (d.dw) updateFree(editor, a.id, { w: Math.max(4, Math.round((a.w + d.dw / MM) * 10) / 10) });
+        const r1 = (n: number) => Math.round(n * 10) / 10;
+        if (d.dw || d.dh) updateFree(editor, a.id, { w: Math.max(4, r1(a.w + d.dw / MM)), ...(isShp ? { h: Math.max(1, r1((a.h || 0) + d.dh / MM)) } : null) });
         return;
       }
       if (!d.dx && !d.dy) return;
-      // Pot canviar de full: queda ancorada al full on la deixes anar. Una imatge pot sobresortir del full (com a Word).
+      // Pot canviar de full: queda ancorada al full on la deixes anar. Pot sobresortir del full (com a Word).
       const absTop = top + d.dy;
       const i = Math.min(sheets - 1, Math.max(0, Math.floor((absTop + 8) / (box.H + GAP))));
       const x = Math.min(Math.max(-a.w + 5, (left + d.dx) / MM), pageWmm - 5);
-      const y = Math.min(Math.max(-20, (absTop - i * (box.H + GAP)) / MM), box.H / MM - 6);
+      const y = Math.min(Math.max(-((a.h || 20) - 5), (absTop - i * (box.H + GAP)) / MM), box.H / MM - 5);
       updateFree(editor, a.id, { page: i + 1, x, y });
     };
     el.addEventListener("pointermove", move);
@@ -364,9 +421,34 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
 
   const zs = images.map((b) => b.z ?? 0);
   const set = (patch: Partial<FreeBoxAttrs>) => updateFree(editor, a.id, patch);
+  const toggle = (p: Exclude<Pop, null>) => setPop(pop === p ? null : p);
   const interactive = mode !== "show";
+  const paint = isShp ? shapePaint({ shape: a.shape as ShapeKind, fill: a.fill, stroke: a.stroke, sw: a.sw }) : null;
+  const fs = a.fs || 18;
+  const noun = isShp ? t("la forma") : t("la imatge");
   const tools = selected && interactive && !drag && (
-    <div className="fi-tools" role="toolbar" aria-label={t("Imatge lliure")} onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.preventDefault()}>
+    <div className="fi-tools" role="toolbar" aria-label={isShp ? t("Forma") : t("Imatge lliure")} onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => { if (!(e.target as HTMLElement).closest("input")) e.preventDefault(); }}>
+      {isShp && (
+        <>
+          <button type="button" className={pop === "shape" ? "on" : ""} title={t("Canvia la forma")} aria-label={t("Canvia la forma")} aria-expanded={pop === "shape"} onClick={() => toggle("shape")}>
+            <svg className="ic" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: shapeIcon(a.shape as ShapeKind) }} />
+          </button>
+          {a.shape !== "line" && (
+            <button type="button" className={pop === "fill" ? "on" : ""} title={t("Color de farciment")} aria-label={t("Color de farciment")} aria-expanded={pop === "fill"} onClick={() => toggle("fill")}>
+              <span className={`fi-chip ${paint!.fill === "none" ? "none" : ""}`} style={{ background: paint!.fill === "none" ? undefined : paint!.fill }} />
+            </button>
+          )}
+          <button type="button" className={pop === "stroke" ? "on" : ""} title={a.shape === "line" ? t("Color i gruix de la línia") : t("Contorn")} aria-label={a.shape === "line" ? t("Color i gruix de la línia") : t("Contorn")} aria-expanded={pop === "stroke"} onClick={() => toggle("stroke")}>
+            <span className={`fi-chip ring ${paint!.stroke === "none" ? "none" : ""}`} style={{ borderColor: paint!.stroke === "none" ? undefined : paint!.stroke }} />
+          </button>
+          {a.shape !== "line" && (
+            <button type="button" className={pop === "text" ? "on" : ""} title={t("Text de dins (doble clic per escriure)")} aria-label={t("Text de dins")} aria-expanded={pop === "text"} onClick={() => toggle("text")}>
+              <Icon name="type" />
+            </button>
+          )}
+          <span className="fi-sep" />
+        </>
+      )}
       <button type="button" className={a.back ? "on" : ""} title={a.back ? t("Posa-la davant del text") : t("Posa-la darrere del text")} aria-label={a.back ? t("Posa-la davant del text") : t("Posa-la darrere del text")} aria-pressed={!!a.back} onClick={() => set({ back: !a.back })}>
         <Icon name="behind" />
       </button>
@@ -376,53 +458,147 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
       <button type="button" title={t("Envia-la al fons")} aria-label={t("Envia-la al fons")} disabled={(a.z ?? 0) <= Math.min(...zs) && zs.filter((v) => v === (a.z ?? 0)).length === 1} onClick={() => set({ z: Math.min(...zs) - 1 })}>
         <Icon name="back" />
       </button>
-      <button type="button" className={opOpen ? "on" : ""} title={t("Transparència")} aria-label={t("Transparència")} aria-expanded={opOpen} onClick={() => setOpOpen(!opOpen)}>
+      <button type="button" className={pop === "op" ? "on" : ""} title={t("Transparència")} aria-label={t("Transparència")} aria-expanded={pop === "op"} onClick={() => toggle("op")}>
         <Icon name="opacity" />
       </button>
       <button type="button" title={t("Gira 90°")} aria-label={t("Gira 90°")} onClick={() => set({ rot: (((rot + 90 + 180) % 360) + 360) % 360 - 180 })}>
         <Icon name="rotate" />
       </button>
       <span className="fi-sep" />
-      <button type="button" title={t("Torna-la al text (on tens el cursor)")} aria-label={t("Torna la imatge al text")} onClick={() => updateFree(editor, a.id, { toText: (box.contentW ?? box.W) / MM })}>
-        <Icon name="wrap" />
-      </button>
+      {!isShp && (
+        <button type="button" title={t("Torna-la al text (on tens el cursor)")} aria-label={t("Torna la imatge al text")} onClick={() => updateFree(editor, a.id, { toText: (box.contentW ?? box.W) / MM })}>
+          <Icon name="wrap" />
+        </button>
+      )}
       <button
         type="button"
         className="fb-del"
-        title={t("Esborra la imatge")}
-        aria-label={t("Esborra la imatge")}
+        title={isShp ? t("Esborra la forma") : t("Esborra la imatge")}
+        aria-label={isShp ? t("Esborra la forma") : t("Esborra la imatge")}
         onClick={() => {
           updateFree(editor, a.id, null);
           sel.set(null);
-          useStore.getState().showToast(t("Imatge esborrada"), t("Desfés"), () => editor.commands.undo());
+          useStore.getState().showToast(isShp ? t("Forma esborrada") : t("Imatge esborrada"), t("Desfés"), () => editor.commands.undo());
         }}
       >
         <Icon name="x" />
       </button>
-      {opOpen && (
-        <label className="fi-op">
+      {pop === "op" && (
+        <label className="fi-op fi-pop">
           <span>{t("Opacitat")}</span>
-          <input type="range" min={10} max={100} step={5} value={Math.round((a.op ?? 1) * 100)} onChange={(e) => set({ op: +e.target.value / 100 })} />
+          <input type="range" min={10} max={100} step={5} value={Math.round((a.op ?? 1) * 100)} onChange={(e) => set({ op: +e.target.value / 100 })} aria-label={t("Opacitat de {what}", { what: noun })} />
           <b>{Math.round((a.op ?? 1) * 100)}%</b>
         </label>
       )}
+      {pop === "shape" && (
+        <div className="fi-op fi-pop fi-shapes" role="group" aria-label={t("Canvia la forma")}>
+          {SHAPES.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={a.shape === k ? "on" : ""}
+              title={shapeLabel(k)}
+              aria-label={shapeLabel(k)}
+              onClick={() => {
+                // Passar a línia o des de línia canvia molt l'alçada: es fa servir la de la forma nova.
+                const h = k === "line" || a.shape === "line" ? SHAPE_SIZE[k].h * (k === "line" ? 1 : a.w / SHAPE_SIZE[k].w) : a.h;
+                set({ shape: k, h: Math.round(h! * 10) / 10 });
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: shapeIcon(k) }} />
+            </button>
+          ))}
+        </div>
+      )}
+      {pop === "fill" && (
+        <div className="fi-op fi-pop col">
+          <span>{t("Farciment")}</span>
+          <Swatches value={a.fill || "#3f6656"} none onPick={(c) => set({ fill: c })} />
+        </div>
+      )}
+      {pop === "stroke" && (
+        <div className="fi-op fi-pop col">
+          <span>{a.shape === "line" ? t("Línia") : t("Contorn")}</span>
+          <Swatches value={a.stroke || (a.shape === "line" ? paint!.stroke : "none")} none={a.shape !== "line"} onPick={(c) => set({ stroke: c, ...(c !== "none" && !a.sw ? { sw: a.shape === "line" ? 0.8 : 0.6 } : null) })} />
+          <label className="fi-row">
+            <span>{t("Gruix")}</span>
+            <input type="range" min={0.2} max={6} step={0.1} value={paint!.sw || 0.6} onChange={(e) => set({ sw: +e.target.value, ...(a.shape !== "line" && (!a.stroke || a.stroke === "none") ? { stroke: "#2c2721" } : null) })} aria-label={t("Gruix")} />
+            <b>{(paint!.sw || 0).toFixed(1)} mm</b>
+          </label>
+        </div>
+      )}
+      {pop === "text" && (
+        <div className="fi-op fi-pop col">
+          <div className="fi-row">
+            <button type="button" className="fi-txt" onClick={() => { setPop(null); setEditing(true); }}>
+              {a.text ? t("Edita el text") : t("Escriu-hi text")}
+            </button>
+            <button type="button" className={`fi-txt b ${a.bold ? "on" : ""}`} aria-pressed={!!a.bold} title={t("Negreta")} aria-label={t("Negreta")} onClick={() => set({ bold: !a.bold })}>
+              B
+            </button>
+          </div>
+          <label className="fi-row">
+            <span>{t("Mida")}</span>
+            <input type="range" min={8} max={120} step={1} value={fs} onChange={(e) => set({ fs: +e.target.value })} aria-label={t("Mida del text")} />
+            <b>{fs} pt</b>
+          </label>
+          <span>{t("Color del text")}</span>
+          <Swatches value={a.ink || ""} auto onPick={(c) => set({ ink: c })} />
+        </div>
+      )}
     </div>
   );
+
+  const body = isShp ? (
+    <>
+      <div className="fi-shape" dangerouslySetInnerHTML={{ __html: shapeSvg({ shape: a.shape as ShapeKind, w: a.w, h: a.h || SHAPE_SIZE[a.shape as ShapeKind].h, fill: a.fill, stroke: a.stroke, sw: a.sw }) }} />
+      {a.shape !== "line" && (editing || a.text) && (
+        <div className="fi-text" style={{ color: shapeInk(a), fontSize: `${(fs * 25.4 * MM) / 72}px`, fontWeight: a.bold ? 700 : undefined }}>
+          {editing ? (
+            <textarea
+              ref={ta}
+              value={draft}
+              aria-label={t("Text de la forma")}
+              spellCheck
+              onPointerDown={(e) => e.stopPropagation()}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Escape" || (e.key === "Enter" && (e.metaKey || e.ctrlKey))) (e.target as HTMLTextAreaElement).blur();
+              }}
+              onBlur={() => {
+                setEditing(false);
+                if (draft !== a.text) set({ text: draft });
+              }}
+            />
+          ) : (
+            <span>{a.text}</span>
+          )}
+        </div>
+      )}
+    </>
+  ) : missing ? (
+    <div className="freeimg-missing">{t("No es troba la imatge: {src}", { src: a.src ?? "" })}</div>
+  ) : (
+    <img src={data ?? undefined} alt={a.alt || ""} draggable={false} />
+  );
+
   return (
     <div
-      className={`freebox freeimg fi-${mode} ${selected ? "selected" : ""} ${drag ? "dragging" : ""}`}
+      className={`freebox freeimg fi-${mode} ${isShp ? "is-shape" : ""} ${selected ? "selected" : ""} ${drag ? "dragging" : ""}`}
       style={{ top, left, width, zIndex: mode === "frame" ? 50 : undefined, transform: drag && (drag.dx || drag.dy) ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined }}
       data-free-id={mode === "frame" ? undefined : a.id}
       onPointerDown={interactive ? (e) => start(e, "move") : undefined}
       onClick={mode === "show" ? () => sel.set(a.id) : undefined}
+      onDoubleClick={interactive && isShp && a.shape !== "line" ? () => setEditing(true) : undefined}
     >
       {tools}
-      <div className="fi-body" style={{ transform: rot ? `rotate(${rot}deg)` : undefined, opacity: mode === "frame" ? undefined : (a.op ?? 1) }}>
-        {missing ? <div className="freeimg-missing">{t("No es troba la imatge: {src}", { src: a.src ?? "" })}</div> : <img src={data ?? undefined} alt={a.alt || ""} draggable={false} />}
-        {interactive && (
+      <div className="fi-body" style={{ height: isShp ? shapeH : undefined, transform: rot ? `rotate(${rot}deg)` : undefined, opacity: mode === "frame" ? undefined : (a.op ?? 1) }}>
+        {body}
+        {interactive && !editing && (
           <>
             <span className="fi-rot" title={t("Arrossega per girar-la (amb ⇧, de 15 en 15 graus)")} onPointerDown={(e) => start(e, "rot")} />
-            <span className="fi-size" title={t("Arrossega per canviar la mida")} onPointerDown={(e) => start(e, "size")} />
+            <span className="fi-size" title={isShp ? t("Arrossega per canviar la mida (amb ⇧, sense deformar-la)") : t("Arrossega per canviar la mida")} onPointerDown={(e) => start(e, "size")} />
           </>
         )}
       </div>

@@ -43,6 +43,7 @@ import { AlignBlock, AlignedHeading, AlignedParagraph, columnAlign, setColumnAli
 import { FreeBox, newFreeId } from "../editor/freebox";
 import { ALIGN_UI, currentAlign, Inspector } from "./Inspector";
 import { addFree, FreeLayer, freeBoxes, pointToPage } from "./FreeLayer";
+import { isShape, SHAPE_SIZE } from "../lib/shapes";
 import { locale, t } from "../i18n";
 
 /* ---------- Ressaltat temporal (per als salts des de la cerca) ---------- */
@@ -759,6 +760,36 @@ export function Editor() {
       },
     });
     return () => useStore.setState({ freeNoteHere: null });
+  }, [editor, setView]);
+
+  // Forma nova (portades, dissenys): al mig del full que es veu, seleccionada perquè se'n puguin triar els colors.
+  useEffect(() => {
+    useStore.setState({
+      insertShape: (shape: string) => {
+        if (!editor || !isShape(shape)) return;
+        const go = () => {
+          const sc = scrollRef.current;
+          const pagesEl = sc?.querySelector<HTMLElement>(".pages");
+          if (!sc || !pagesEl) return;
+          const r = sc.getBoundingClientRect();
+          const b2 = pageBox(cfgRef.current);
+          const hit = pointToPage(r.left + r.width / 2, r.top + r.height / 2, pagesEl, b2, Math.max(1, layoutRef.current?.pages ?? 1));
+          const page = hit?.page ?? 1;
+          const { w, h } = SHAPE_SIZE[shape];
+          const x = Math.round((b2.W / MM - w) / 2);
+          const y = Math.round(Math.min(Math.max(10, (hit?.y ?? 100) - h / 2), b2.H / MM - h - 10));
+          const z = Math.max(0, ...freeBoxes(editor).map((b) => b.z ?? 0)) + 1;
+          const id = newFreeId();
+          editor.view.dispatch(editor.state.tr.insert(editor.state.doc.content.size, editor.schema.nodes.freeBox.create({ id, page, x, y, w, h, z, text: "", shape, fill: shape === "line" ? "" : "#3f6656", stroke: shape === "line" ? "#2c2721" : "", sw: shape === "line" ? 0.8 : 0 })));
+          setTimeout(() => window.dispatchEvent(new CustomEvent("inkfold:free-select", { detail: id })), 60);
+        };
+        if (viewRef.current !== "page") {
+          setView("page");
+          setTimeout(go, 400);
+        } else requestAnimationFrame(go);
+      },
+    });
+    return () => useStore.setState({ insertShape: null });
   }, [editor, setView]);
 
   // Primer cop a la vista Pàgina: un avís, una sola vegada, de l'escriptura lliure.
@@ -2183,7 +2214,7 @@ export function Editor() {
             style={{ left: Math.max(8, Math.min(insertAt.x, window.innerWidth - 300)), top: Math.max(60, Math.min(insertAt.y, window.innerHeight - 470)) }}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <InsertPanel onInsert={doInsert} />
+            <InsertPanel onInsert={doInsert} onShape={(k) => { setInsertAt(null); useStore.getState().insertShape?.(k); }} />
           </div>
         </>
       )}

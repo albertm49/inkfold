@@ -52,6 +52,8 @@ type S = {
   shortcuts: boolean;
   /** L'editor hi registra com crear una nota lliure al full que es veu (per a la paleta). */
   freeNoteHere: (() => void) | null;
+  /** Afegeix una forma al full que es veu (la posa la vista de pàgina). */
+  insertShape: ((shape: string) => void) | null;
   /** Insereix una imatge o obre el diàleg de signatura (l'editor hi posa la funció). */
   insertMedia: ((kind: "image" | "signature" | "cite") => void) | null;
   /** Corrector mentre escrius (LanguageTool): activat i idioma. */
@@ -153,6 +155,7 @@ export const useStore = create<S>((set, get) => ({
   recentDocs: [],
   shortcuts: false,
   freeNoteHere: null,
+  insertShape: null,
   insertMedia: null,
   aiMode: null,
   toggleTheme: () => {

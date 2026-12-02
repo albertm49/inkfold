@@ -3,6 +3,8 @@
 // número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
 // notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
 // Word actualitza en obrir-lo) i la bibliografia.
+import { isShape, SHAPE_SIZE, shapePaint, shapePng, type ShapeKind } from "./shapes";
+import type { FreeBoxAttrs } from "../editor/freebox";
 import {
   AlignmentType,
   Bookmark,
@@ -253,9 +255,24 @@ export async function buildDocx(input: DocxInput): Promise<string> {
 
   /** Imatges lliures: flotants respecte del full, al mateix lloc. Van ancorades al primer bloc del seu full. */
   const freeImgs: { page: number; x: number; y: number; w: number; src: string; back: boolean; rot: number; z: number }[] = [];
+  const shapeJobs: Promise<void>[] = [];
   doc.forEach((n) => {
     if (n.type.name === "freeBox" && n.attrs.src) freeImgs.push({ page: Number(n.attrs.page) || 1, x: +n.attrs.x, y: +n.attrs.y, w: +n.attrs.w, src: String(n.attrs.src), back: !!n.attrs.back, rot: +n.attrs.rot || 0, z: +n.attrs.z || 0 });
+    else if (n.type.name === "freeBox" && isShape(n.attrs.shape)) {
+      // Word no llegeix les nostres formes: van com una imatge flotant (amb el text a dins) al mateix lloc.
+      const a = n.attrs as FreeBoxAttrs & { shape: ShapeKind };
+      const h = a.h || SHAPE_SIZE[a.shape].h;
+      const pad = shapePaint(a).sw;
+      const key = `shape:${a.id}`;
+      freeImgs.push({ page: Number(a.page) || 1, x: +a.x - pad, y: +a.y - pad, w: +a.w + pad * 2, src: key, back: !!a.back, rot: +(a.rot ?? 0) || 0, z: +(a.z ?? 0) || 0 });
+      shapeJobs.push(
+        shapePng({ ...a, h, font: FONT_NAME[cfg.hfont] ?? cfg.hfont }).then((im) => {
+          imgs.set(key, im);
+        }),
+      );
+    }
   });
+  await Promise.all(shapeJobs);
   const anchored = new Set<number>();
   const freeAnchor = (page: number) => {
     if (anchored.has(page)) return;

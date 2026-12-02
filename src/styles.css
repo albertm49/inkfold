@@ -1109,3 +1109,32 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .crash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .crash-box summary { cursor: pointer; font-size: 12px; }
 .crash-box pre { margin: 8px 0 0; padding: 10px; max-height: 180px; overflow: auto; border-radius: 6px; background: var(--paper); font: 11px/1.45 var(--f-mono, monospace); white-space: pre-wrap; word-break: break-word; }
+/* Formes lliures */
+.freeimg.is-shape .fi-shape { position: absolute; inset: 0; pointer-events: none; }
+.freeimg.is-shape .fi-shape svg { width: 100%; height: 100%; }
+.freeimg.fi-frame .fi-shape, .freeimg.fi-frame .fi-text { visibility: hidden; }
+.freeimg .fi-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6%; text-align: center; font-family: var(--phfont, var(--pfont)); line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
+.freeimg .fi-text textarea { pointer-events: auto; width: 100%; height: 100%; resize: none; border: 0; outline: 1px dashed currentColor; background: transparent; color: inherit; font: inherit; text-align: center; line-height: inherit; padding: 0; display: flex; }
+.freeimg.is-shape:hover .fi-body { outline-style: dashed; }
+.fi-tools .fi-chip { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(251,248,242,.6); }
+.fi-tools .fi-chip.ring { background: none; border-width: 3px; border-radius: 50%; }
+.fi-tools .fi-chip.none { background: linear-gradient(135deg, transparent 45%, #e06a5a 45% 55%, transparent 55%); }
+.fi-pop.col { flex-direction: column; align-items: stretch; gap: 8px; min-width: 220px; }
+.fi-pop .fi-row { display: flex; align-items: center; gap: 8px; }
+.fi-pop .fi-row input[type=range] { flex: 1; width: auto; }
+.fi-sw { display: flex; flex-wrap: wrap; gap: 5px; }
+.fi-tools .fi-swc { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(251,248,242,.35); padding: 0; position: relative; font: 600 11px var(--f-ui); color: #FBF8F2; display: grid; place-items: center; }
+.fi-tools .fi-swc.on { outline: 2px solid #9FC4B4; outline-offset: 1px; }
+.fi-tools .fi-swc.none { background: linear-gradient(135deg, #fff 45%, #e06a5a 45% 55%, #fff 55%); }
+.fi-tools .fi-swc.pick { background: conic-gradient(#e06a5a, #e8b84a, #6fb38a, #2f5d8a, #9b6fc4, #e06a5a); overflow: hidden; cursor: pointer; }
+.fi-swc.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fi-shapes { display: grid; grid-template-columns: repeat(5, 30px); gap: 3px; }
+.fi-tools .fi-shapes button { width: 30px; height: 30px; }
+.fi-shapes svg { width: 20px; height: 20px; }
+.fi-tools .fi-txt { width: auto; height: 26px; padding: 0 10px; border: 1px solid rgba(251,248,242,.3); font: 500 12px var(--f-ui); }
+.fi-tools .fi-txt.b { width: 28px; padding: 0; font-weight: 800; }
+/* Formes al menú d'inserir */
+.ip-shapes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 2px; }
+.ip-shapes button { height: 34px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-2); }
+.ip-shapes button:hover, .ip-shapes button:focus-visible { background: var(--paper); color: var(--accent); }
+.ip-shapes svg { width: 22px; height: 22px; }

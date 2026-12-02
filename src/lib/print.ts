@@ -1,6 +1,7 @@
 // Construeix els fulls reals (per imprimir a PDF o exportar a HTML) a partir del mateix
 // repartiment en pàgines que es veu a la vista de pàgina.
 import type { FreeBoxAttrs } from "../editor/freebox";
+import { isShape, SHAPE_SIZE, shapeInk, shapeSvg } from "./shapes";
 import { locale, t } from "../i18n";
 import { FONTS, MM, footerText, headerText, inkOn, pageBox, type Layout, type PageCfg } from "./page";
 
@@ -118,11 +119,24 @@ export function buildPages(src: PageSource): HTMLElement {
   // Per ordre de capa (`z`): els de més amunt, després. Els de darrere del text, per sota del cos.
   for (const b of [...(src.boxes ?? [])].sort((p, q) => (p.z ?? 0) - (q.z ?? 0))) {
     const pg = root.children[b.page - 1] as HTMLElement | undefined;
-    if (!pg || (!b.text.trim() && !b.src)) continue;
+    if (!pg || (!b.text.trim() && !b.src && !isShape(b.shape))) continue;
     const d = document.createElement("div");
     d.className = `free-print pflow${b.back ? " back" : ""}`;
     d.style.cssText = `left:${b.x * MM}px;top:${b.y * MM}px;width:${b.w * MM}px${b.rot ? `;transform:rotate(${b.rot}deg)` : ""}${b.op != null && b.op < 1 ? `;opacity:${b.op}` : ""}`;
-    if (b.src) {
+    if (isShape(b.shape)) {
+      // Forma: el dibuix en SVG i, a sobre, el text centrat.
+      const h = b.h || SHAPE_SIZE[b.shape].h;
+      d.style.height = `${h * MM}px`;
+      d.classList.add("shape");
+      d.innerHTML = shapeSvg({ shape: b.shape, w: b.w, h, fill: b.fill, stroke: b.stroke, sw: b.sw });
+      if (b.text.trim() && b.shape !== "line") {
+        const tx = document.createElement("div");
+        tx.className = "free-shape-text";
+        tx.style.cssText = `color:${shapeInk(b)};font-size:${((b.fs || 18) * 25.4 * MM) / 72}px${b.bold ? ";font-weight:700" : ""}`;
+        tx.textContent = b.text;
+        d.appendChild(tx);
+      }
+    } else if (b.src) {
       // Imatge lliure: amb les dades ja llegides (l'HTML exportat la porta a dins).
       const img = document.createElement("img");
       img.src = b.data || b.src;

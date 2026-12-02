@@ -30,6 +30,7 @@ const P: Record<string, string> = {
   more: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
   command: '<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5V15zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9z"/>',
   type: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  shapes: '<rect x="3.5" y="11" width="9" height="9" rx="1"/><circle cx="16.5" cy="8" r="4.5"/><path d="m8 3 4 6H4z"/>',
   freeText: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6" stroke-dasharray="2 2.2"/>',
   open: '<path d="M3.5 7a2 2 0 0 1 2-2h3.8l2 2h6.2a2 2 0 0 1 2 2v1"/><path d="M3.5 7v10.5a1.5 1.5 0 0 0 1.5 1.5h12.3a1.5 1.5 0 0 0 1.4-1l2.1-6.2a1 1 0 0 0-1-1.3H7.6a1.5 1.5 0 0 0-1.4 1L3.5 18"/>',
   word: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/><path d="M8.6 11.5l1.2 5 1.7-4 1.7 4 1.2-5"/>',

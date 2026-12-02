@@ -6,6 +6,7 @@ import { fold } from "../lib/doc";
 import { useStore } from "../store";
 import { insertFootnote } from "../editor/footnote";
 import { Icon } from "./Icon";
+import { SHAPES, shapeIcon, shapeLabel, type ShapeKind } from "../lib/shapes";
 import { t } from "../i18n";
 
 export type TableSize = { cols: number; rows: number };
@@ -66,6 +67,7 @@ export const INSERT_ITEMS: InsertItem[] = [
     keys: "bibliografia referencies fonts",
     run: (e) => e.chain().focus().insertContent([{ type: "bibliography" }, { type: "paragraph" }]).run(),
   },
+  { id: "forma", label: t("Forma"), ca: "Forma", hint: t("Rectangle, cercle, triangle, línia… per a portades i dissenys"), icon: "shapes", group: "Pàgina", keys: "forma rectangle cercle triangle linia estrella portada disseny shape", run: () => useStore.getState().insertShape?.("rect") },
   { id: "cols", label: t("Columnes"), ca: "Columnes", hint: t("Dues columnes de text, una al costat de l'altra"), icon: "columns", group: "Pàgina", keys: "columnes dues costat columns", run: (e) => e.chain().focus().insertColumns(2).run() },
   { id: "hr", label: t("Separador"), ca: "Separador", hint: t("Línia de pausa"), icon: "hr", group: "Pàgina", keys: "separador linia hr", run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: "salt", label: t("Salt de pàgina"), ca: "Salt de pàgina", hint: t("Comença un full nou · ⌘↵"), icon: "pagebreak", group: "Pàgina", keys: "salt pagina full", run: (e) => e.chain().focus().setPageBreak().run() },
@@ -157,7 +159,7 @@ export function TablePicker({ onPick, max = { cols: 8, rows: 8 } }: { onPick: (s
 }
 
 /** Menú visual del botó «+»: blocs de text, la graella de la taula i els elements de pàgina. */
-export function InsertPanel({ onInsert }: { onInsert: (item: InsertItem, size?: TableSize) => void }) {
+export function InsertPanel({ onInsert, onShape }: { onInsert: (item: InsertItem, size?: TableSize) => void; onShape?: (shape: ShapeKind) => void }) {
   const table = INSERT_ITEMS.find((i) => i.id === "taula")!;
   const tile = (it: InsertItem) => (
     <button key={it.id} type="button" className="itile" onClick={() => onInsert(it)} title={it.hint}>
@@ -172,7 +174,19 @@ export function InsertPanel({ onInsert }: { onInsert: (item: InsertItem, size?: 
       <div className="ip-sec">{t("Taula")}</div>
       <TablePicker onPick={(s) => onInsert(table, s)} />
       <div className="ip-sec">{t("Pàgina")}</div>
-      <div className="ip-grid">{INSERT_ITEMS.filter((i) => i.group === "Pàgina" && i.id !== "taula").map(tile)}</div>
+      <div className="ip-grid">{INSERT_ITEMS.filter((i) => i.group === "Pàgina" && i.id !== "taula" && i.id !== "forma").map(tile)}</div>
+      {onShape && (
+        <>
+          <div className="ip-sec">{t("Formes")}</div>
+          <div className="ip-shapes">
+            {SHAPES.map((k) => (
+              <button key={k} type="button" title={shapeLabel(k)} aria-label={shapeLabel(k)} onClick={() => onShape(k)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: shapeIcon(k) }} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <p className="ip-tip">
         {t("També pots escriure")} <kbd className="kbd">/</kbd> {t("a qualsevol línia buida.")}
       </p>

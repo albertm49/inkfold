@@ -8,11 +8,19 @@
 // i a la vista Flux es veu com una fitxa petita.
 import { Node, type MarkdownToken } from "@tiptap/core";
 import { t } from "../i18n";
+import { normHex } from "../lib/page";
+import { isShape } from "../lib/shapes";
 
 /** `src`: imatge lliure (en lloc de text). Al fitxer, el bloc conté la imatge en Markdown: `![alt](adjunts/foto.png)`.
  *  Com a Word: `back` la posa darrere del text; `z`, l'ordre entre els elements lliures (més gran, més amunt);
  *  `op`, l'opacitat (1 = opaca); `rot`, el gir en graus. Al fitxer només hi surten si no són els per defecte. */
-export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string; back?: boolean; z?: number; op?: number; rot?: number };
+export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string; back?: boolean; z?: number; op?: number; rot?: number } & ShapeAttrs;
+
+/** Forma (`shape=rect`…): `h` alçada en mm, `fill`/`stroke` colors (#rrggbb o «none»), `sw` gruix del contorn en mm,
+ *  i el text de dins: `ink` color, `fs` mida en punts, `bold`. */
+export type ShapeAttrs = { shape?: string; h?: number; fill?: string; stroke?: string; sw?: number; ink?: string; fs?: number; bold?: boolean };
+
+const color = (v: string | undefined) => (v === "none" ? "none" : normHex(v) ?? "");
 
 const IMG = /^!\[((?:\\.|[^\]\\])*)\]\(\s*(<[^>\n]+>|[^\s)]+)\s*\)\s*$/;
 
@@ -38,6 +46,14 @@ export function parseFreeAttrs(s: string): Omit<FreeBoxAttrs, "text"> {
     z: Math.round(num(kv.z, 0, -999, 999)),
     op: num(kv.op, 1, 0.05, 1),
     rot: num(kv.rot, 0, -180, 180),
+    shape: isShape(kv.shape) ? kv.shape : "",
+    h: num(kv.h, 0, 0, 1000),
+    fill: color(kv.fill),
+    stroke: color(kv.stroke),
+    sw: num(kv.sw, 0, 0, 50),
+    ink: color(kv.ink),
+    fs: num(kv.fs, 0, 0, 400),
+    bold: kv.bold === "1" || kv.bold === "true",
   };
 }
 
@@ -48,6 +64,16 @@ function extraAttrs(a: Partial<FreeBoxAttrs>) {
   if (a.z) out.push(`z=${Math.round(a.z)}`);
   if (a.op != null && a.op < 1) out.push(`op=${Math.round(a.op * 100) / 100}`);
   if (a.rot) out.push(`rot=${round(a.rot)}`);
+  if (a.shape) {
+    out.push(`shape=${a.shape}`);
+    if (a.h) out.push(`h=${round(a.h)}`);
+    if (a.fill) out.push(`fill=${a.fill}`);
+    if (a.stroke) out.push(`stroke=${a.stroke}`);
+    if (a.sw) out.push(`sw=${round(a.sw)}`);
+    if (a.ink) out.push(`ink=${a.ink}`);
+    if (a.fs) out.push(`fs=${round(a.fs)}`);
+    if (a.bold) out.push("bold=1");
+  }
   return out.length ? " " + out.join(" ") : "";
 }
 
@@ -94,6 +120,14 @@ export const FreeBox = Node.create({
       z: { default: 0 },
       op: { default: 1 },
       rot: { default: 0 },
+      shape: { default: "" },
+      h: { default: 0 },
+      fill: { default: "" },
+      stroke: { default: "" },
+      sw: { default: 0 },
+      ink: { default: "" },
+      fs: { default: 0 },
+      bold: { default: false },
     };
   },
 
@@ -112,8 +146,8 @@ export const FreeBox = Node.create({
     const a = node.attrs as FreeBoxAttrs;
     return [
       "aside",
-      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}${extraAttrs(a)}`, class: "freechip", contenteditable: "false", "data-label": a.src ? t("Imatge lliure · full {n}", { n: a.page }) : t("Nota lliure · full {n}", { n: a.page }) },
-      a.src ? a.alt || a.src.split("/").pop() || "" : a.text || "(buida)",
+      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}${extraAttrs(a)}`, class: "freechip", contenteditable: "false", "data-label": a.src ? t("Imatge lliure · full {n}", { n: a.page }) : a.shape ? t("Forma · full {n}", { n: a.page }) : t("Nota lliure · full {n}", { n: a.page }) },
+      a.src ? a.alt || a.src.split("/").pop() || "" : a.text || (a.shape ? "◆" : "(buida)"),
     ];
   },
   renderText: () => "",
@@ -130,6 +164,8 @@ export const FreeBox = Node.create({
   },
   parseMarkdown: (token: MarkdownToken) => {
     const t = token as MarkdownToken & { attrsSrc: string; text: string };
+    const at = parseFreeAttrs(t.attrsSrc);
+    if (at.shape) return { type: "freeBox", attrs: { ...at, text: unescapeFree(t.text) } };
     const img = freeImageOf(t.text);
     if (img) return { type: "freeBox", attrs: { ...parseFreeAttrs(t.attrsSrc), text: "", ...img } };
     return { type: "freeBox", attrs: { ...parseFreeAttrs(t.attrsSrc), text: unescapeFree(t.text) } };

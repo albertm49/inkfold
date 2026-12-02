@@ -48,6 +48,8 @@ export const PAGE_CSS = `
 .pg .free-print { position: absolute; z-index: 2; }
 .pg .free-print.back { z-index: 0; }
 .pg .free-print img { display: block; width: 100%; height: auto; }
+.pg .free-print.shape svg { position: absolute; inset: 0; }
+.pg .free-shape-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6%; text-align: center; font-family: var(--phfont, var(--pfont)); line-height: 1.15; }
 /* Imatges i signatures: també a la vista Flux (aquests estils són globals). La mida és un % de l'amplada del text. */
 figure.qimg, figure.qsig { margin: 0; display: flex !important; flex-direction: column; align-items: center; }
 figure.qimg.al-left, figure.qsig.al-left { align-items: flex-start; }

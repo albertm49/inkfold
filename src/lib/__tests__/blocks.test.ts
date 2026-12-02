@@ -73,6 +73,23 @@ describe("Alineació", () => {
 });
 
 describe("Capa lliure", () => {
+  it("una forma desa el tipus, els colors i el text de dins, i es llegeix igual", () => {
+    const md = "::: free page=1 x=0 y=0 w=210 h=80 id=cov z=2 shape=rtri fill=#b5132f stroke=none ink=#ffffff fs=36 bold=1\nTreball de\nFi de Grau\n:::";
+    const e = load(md);
+    const a = e.state.doc.child(0).attrs;
+    expect(a).toMatchObject({ shape: "rtri", w: 210, h: 80, fill: "#b5132f", stroke: "none", ink: "#ffffff", fs: 36, bold: true, text: "Treball de\nFi de Grau", src: "" });
+    const out = e.getMarkdown();
+    expect(out).toContain("shape=rtri h=80 fill=#b5132f stroke=none ink=#ffffff fs=36 bold=1\nTreball de\nFi de Grau\n:::");
+    expect(rt(out)).toBe(out);
+    e.destroy();
+  });
+  it("una forma amb valors estranys es queda amb els segurs", () => {
+    const a = parseFreeAttrs('shape=hexagon fill="red;x" stroke=#ABC sw=-3');
+    expect(a.shape).toBe("");
+    expect(a.fill).toBe("");
+    expect(a.stroke).toBe("#aabbcc");
+    expect(a.sw).toBe(0);
+  });
   it("llegeix posició, full i text, i el desa igual", () => {
     const md = "Text\n\n::: free page=2 x=140 y=30.5 w=50 id=abc123\nNota al marge\namb dues línies\n:::";
     const e = load(md);
@@ -102,7 +119,7 @@ describe("Capa lliure", () => {
     e.destroy();
   });
   it("llegeix atributs en qualsevol ordre", () => {
-    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30, back: false, z: 0, op: 1, rot: 0 });
+    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30, back: false, z: 0, op: 1, rot: 0, shape: "", h: 0, fill: "", stroke: "", sw: 0, ink: "", fs: 0, bold: false });
     expect(parseFreeAttrs("page=1 x=0 y=0 w=40 id=a back=1 z=3 op=0.4 rot=-15")).toMatchObject({ back: true, z: 3, op: 0.4, rot: -15 });
   });
 });
