@@ -1,3 +1,4 @@
+import { api } from "./api";
 // Fonts bibliogràfiques i format de les cites. Les fonts viuen al frontmatter del document
 // (`references:`), en el format CSL que entén Pandoc, i les cites al text són les de Pandoc:
 //   text [@ferrer2020, p. 23] i més text [@puig2019; @soler2021].
@@ -588,4 +589,22 @@ export function libraryRefs(docs: { path: string; title: string; references: unk
     }
   }
   return out.sort((a, b) => fold(authorsShort(a.ref)).localeCompare(fold(authorsShort(b.ref)), "ca"));
+}
+
+/* ---------- Zotero ---------- */
+
+/** Busca a Zotero (l'app de l'ordinador ha d'estar oberta i amb l'API local activada). Torna CSL JSON. */
+export async function zoteroSearch(q: string): Promise<Record<string, unknown>[]> {
+  let raw: string;
+  try {
+    raw = await api.zoteroSearch(q);
+  } catch (e) {
+    const m = String(e instanceof Error ? e.message : e);
+    if (m === "zotero:closed") throw new Error(t("No trobo Zotero. Obre l'app de Zotero a l'ordinador i torna-ho a provar."));
+    if (m === "zotero:off") throw new Error(t("Zotero és obert però no deixa que altres apps hi accedeixin. A Zotero, ves a Configuració → Avançat i activa «Permet que altres aplicacions d'aquest ordinador es comuniquin amb Zotero»."));
+    throw e instanceof Error ? e : new Error(m);
+  }
+  const j = JSON.parse(raw) as unknown;
+  const items = Array.isArray(j) ? j : j && typeof j === "object" && Array.isArray((j as { items?: unknown }).items) ? (j as { items: unknown[] }).items : [];
+  return items.filter((x): x is Record<string, unknown> => !!x && typeof x === "object");
 }

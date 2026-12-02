@@ -16,7 +16,9 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 
 - **Real pages.** Margins, headers and footers, page numbers, covers, newspaper-style columns, and tables that split cleanly across pages. The PDF matches what you see.
 - **Word in and out.** Open .docx files (colours, table styles, page setup and headers are kept) and export to .docx with the same layout.
-- **Academic writing.** Citations and bibliography (APA, Chicago, numeric), BibTeX and DOI import, footnotes, and a table of contents with page numbers.
+- **Academic writing.** Citations and bibliography (APA, Chicago, numeric, Vancouver), import from Zotero (desktop app with the local API on), BibTeX or DOI, footnotes, and a table of contents with page numbers.
+- **Covers and templates.** Shapes (rectangles, circles, triangles, waves, lines…) with text inside, and ready-made templates: thesis, report, CV, letter and creative cover.
+- **AI image editing** with a Gemini or OpenAI key: remove the background, change colours, restyle.
 - **Images like in Word.** Inline, with text wrapping, or free on the page: in front of or behind the text, with transparency and rotation.
 - **Presentations.** Slides with layouts, themes, speaker notes and a fullscreen present mode. Export to PowerPoint (.pptx) and PDF, and open .pptx files.
 - **AI with your own key.** Claude, ChatGPT or Gemini: language-aware proofreading, translation, writing help and design proposals.

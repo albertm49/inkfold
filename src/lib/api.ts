@@ -49,6 +49,8 @@ export const api = {
   readVersion: (doc: string, id: string) => invoke<string>("read_version", { doc, id }),
   deleteVersion: (doc: string, id: string) => invoke<void>("delete_version", { doc, id }),
   /** Clau de l'API del servei d'IA (Claude, ChatGPT o Gemini), desada fora de la biblioteca (buida per esborrar-la). */
+  /** Busca a la biblioteca de Zotero de l'ordinador (API local de Zotero 7). Torna CSL JSON en text. */
+  zoteroSearch: (q: string) => invoke<string>("zotero_search", { q }),
   aiKeyGet: (provider: "claude" | "openai" | "gemini" = "claude") => invoke<string | null>("ai_key_get", { provider }),
   aiKeySet: (key: string, provider: "claude" | "openai" | "gemini" = "claude") => invoke<void>("ai_key_set", { key, provider }),
   /** Tots els documents amb els seus enllaços [[…]] i el frontmatter (per als backlinks i el graf). */

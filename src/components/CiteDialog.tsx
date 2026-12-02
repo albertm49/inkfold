@@ -1,8 +1,8 @@
 // Diàleg de citació: tria una o més fonts del document (amb la pàgina, si cal) o n'afegeix una de nova.
 // Les fonts es desen al frontmatter del document (`references:`), en format CSL. Les fonts dels altres documents
 // de la biblioteca també surten (a part): triar-ne una la copia a aquest document.
-import { useMemo, useState } from "react";
-import { authorsShort, bibEntry, fetchDoi, newRefId, parseBibtex, readRefs, refKey, REF_TYPES, toCsl, type CiteItem, type LibraryRef, type Name, type Ref, type RefType } from "../lib/cite";
+import { useMemo, useRef, useState } from "react";
+import { authorsShort, bibEntry, fetchDoi, fromCslJson, zoteroSearch, newRefId, parseBibtex, readRefs, refKey, REF_TYPES, toCsl, type CiteItem, type LibraryRef, type Name, type Ref, type RefType } from "../lib/cite";
 import { fold } from "../lib/doc";
 import { t } from "../i18n";
 import { Dialog } from "./Dialog";
@@ -157,6 +157,21 @@ export function CiteDialog({
       setImp({ ...imp, busy: false, msg: e instanceof Error ? e.message : String(e), err: true });
     }
   };
+
+  /** Zotero: les darreres fonts o les que coincideixen amb la cerca. */
+  const [zot, setZot] = useState<{ q: string; items: { csl: Record<string, unknown>; ref: Ref }[] | null; busy: boolean; err: string } | null>(null);
+  const zotSearch = async (q: string) => {
+    setZot((z) => ({ q, items: z?.items ?? null, busy: true, err: "" }));
+    try {
+      const csl = await zoteroSearch(q);
+      const items = csl.map((c) => ({ csl: c, ref: readRefs([fromCslJson(c, [])])[0] })).filter((x) => !!x.ref);
+      setZot((z) => (z && z.q === q ? { ...z, items, busy: false } : z));
+    } catch (e) {
+      setZot((z) => z && { ...z, items: null, busy: false, err: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  const zotTimer = useRef<number | undefined>(undefined);
+  const mineKeys = useMemo(() => new Set(list.map(refKey)), [list]);
 
   const importBib = (text: string) => {
     const n = addImported(parseBibtex(text));
@@ -315,6 +330,55 @@ export function CiteDialog({
           </div>
           {imp && (
             <div className="cite-import">
+              <div className="cite-zot">
+                <span className="cite-zot-h">
+                  {t("Des de Zotero")}
+                  {!zot && (
+                    <button className="btn ghost" onClick={() => void zotSearch("")}>
+                      {t("Connecta amb Zotero")}
+                    </button>
+                  )}
+                </span>
+                {zot && (
+                  <>
+                    <input
+                      type="search"
+                      value={zot.q}
+                      placeholder={t("Cerca a Zotero per títol, autor o any")}
+                      aria-label={t("Cerca a Zotero")}
+                      onChange={(e) => {
+                        const q = e.target.value;
+                        setZot({ ...zot, q });
+                        clearTimeout(zotTimer.current);
+                        zotTimer.current = window.setTimeout(() => void zotSearch(q), 300);
+                      }}
+                    />
+                    {zot.err && (
+                      <p className="cite-import-msg err" role="alert">
+                        {zot.err}
+                      </p>
+                    )}
+                    {zot.items && (
+                      <div className="cite-zot-list" aria-busy={zot.busy}>
+                        {!zot.items.length && <p className="hint">{zot.q ? t("Cap font de Zotero coincideix amb la cerca.") : t("La biblioteca de Zotero és buida.")}</p>}
+                        {zot.items.map(({ csl, ref }, i) => {
+                          const have = mineKeys.has(refKey(ref));
+                          return (
+                            <div key={i} className="cite-zot-row">
+                              <span>
+                                <b>{authorsShort(ref) || t("Sense autor")}</b> {ref.year ? `(${ref.year})` : ""} · {ref.title}
+                              </span>
+                              <button className="btn ghost" disabled={have} onClick={() => addImported([fromCslJson(csl, list.map((r) => r.id))])}>
+                                {have ? t("Ja hi és") : t("Afegeix")}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
               <label>
                 {t("Per DOI")}
                 <span className="cite-import-row">

@@ -1,5 +1,6 @@
 mod assets;
 mod dialogs;
+mod zotero;
 mod drive;
 mod drivepick;
 mod eyedrop;
@@ -451,6 +452,7 @@ pub fn run() {
             drive::drive_set_api_key,
             drivepick::drive_pick,
             dialogs::pick_folder,
+            zotero::zotero_search,
             dialogs::pick_file,
             dialogs::pick_save,
             drive::drive_connect,
