@@ -1,5 +1,11 @@
 # Quire Notes · On som (actualitzat el 02/12/2026, nit)
 
+## 02/12/2026 (nit, 2): diari, etiquetes i tasques
+- **Diari** (`src/lib/diary.ts`, `DiaryPane.tsx`): mode nou de la barra lateral amb calendari del mes (dilluns primer), punt als dies amb nota i «Nota d'avui» (⌘⇧D o ⌘K). Una nota per dia a `Diari/AAAA/AAAA-MM-DD.md`, reconeguda per la propietat `diari: AAAA-MM-DD` (es pot moure). Plantilla: títol amb la data llarga, etiqueta `diari`, «Tasques» amb una casella i «Notes».
+- **Llistes de tasques:** `TaskList`/`TaskItem` de `@tiptap/extension-list` (Markdown `- [ ]`/`- [x]`), al menú d'inserir («Llista de tasques»), estils al PDF i a Word (☐/☑).
+- **Etiquetes en línia:** `#paraula` (no títols, colors `#fff`, adreces ni codi). Rust (`links.rs`, `extract_tags`) les indexa; l'editor les pinta (`src/editor/tag.ts`) i ⌘-clic obre el panell. `LinkDoc.tags` ara és la unió de `tags:` i les en línia (`fmTags` per separat).
+- **Panell d'etiquetes** (`TagsPane.tsx`, `src/lib/tags.ts`): totes amb el recompte, documents de cada una, canviar-ne el nom o treure-la de tota la biblioteca (frontmatter i text, sense tocar el codi). Les «Notes ràpides» no entren a l'índex (com abans).
+
 ## 02/12/2026 (nit): fotos amb IA, IA més ràpida, Zotero, PDFs i tipografies
 - **Editar fotos amb la IA** (`src/lib/aiImage.ts`, `AiImageDialog.tsx`): botó ✨ a la barra de la imatge (del text i lliure). Gemini (model `…-image` més nou del compte) o OpenAI (`gpt-image…`); Claude no fa imatges. Abans/després, idees ràpides, es pot tornar a editar el resultat; la versió nova es desa a part (`<nom>-ia.png`). Pot caldre facturació (ho diu). No provat amb una clau de debò.
 - **Revisió més ràpida:** `splitForReview` + `pool` a `ai.ts`: els textos llargs es revisen a trossos de ~2.400 caràcters, 4 alhora, i els canvis surten a mesura que arriben.
