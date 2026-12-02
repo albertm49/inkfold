@@ -101,7 +101,7 @@ struct VaultInfo {
 #[tauri::command]
 fn last_vault(app: AppHandle) -> Option<String> {
     let p = config_path(&app)?;
-    // Si encara no hi ha configuració d'Inkfold, es llegeix la de quan l'app es deia Quire.
+    // Si encara no hi ha configuració de Quire Notes, es llegeix la de quan l'app es deia Quire.
     let txt = fs::read_to_string(&p).ok().or_else(|| fs::read_to_string(p.parent()?.parent()?.join("cat.quire.app").join("config.json")).ok())?;
     let cfg: Config = serde_json::from_str(&txt).ok()?;
     let v = cfg.last_vault.filter(|v| PathBuf::from(v).is_dir())?;
@@ -157,7 +157,7 @@ fn open_vault(app: AppHandle, st: State<AppState>, path: String) -> CmdResult<Va
     Ok(VaultInfo { path, name })
 }
 
-/// Crea una carpeta nova (p. ex. «Biblioteca Inkfold») dins de la ubicació triada.
+/// Crea una carpeta nova (p. ex. «Biblioteca Quire Notes») dins de la ubicació triada.
 #[tauri::command]
 fn make_library_dir(app: AppHandle, parent: String, name: String) -> CmdResult<String> {
     dialogs::require(&app, &parent)?;
@@ -461,5 +461,5 @@ pub fn run() {
             read_external_text
         ])
         .run(tauri::generate_context!())
-        .expect("error en iniciar Inkfold");
+        .expect("error en iniciar Quire Notes");
 }

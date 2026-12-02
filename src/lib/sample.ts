@@ -1,4 +1,4 @@
-// Biblioteca d'exemple per provar Inkfold sense haver de preparar res.
+// Biblioteca d'exemple per provar Quire Notes sense haver de preparar res.
 import { newDocContent } from "./doc";
 
 type SampleDoc = { folder: string; title: string; tags: string[]; status: string; body: string };
@@ -85,7 +85,7 @@ Proper punt de control: 9 de gener
 **Dia 12.** Idea per a un assaig: la memòria dels objectes. Lligar-ho amb la Rodoreda.
 
 **Dia 20.** Tinc la sensació que el temps lent em fa més precís, no més lent.` },
-  { folder: "", title: "Benvinguda a Inkfold", tags: [], status: "idea", body:
+  { folder: "", title: "Benvinguda a Quire Notes", tags: [], status: "idea", body:
 `Això és un document de prova. Tot el que escrius es desa sol en un fitxer Markdown d'aquesta carpeta.
 
 ## Proves ràpides

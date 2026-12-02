@@ -1,4 +1,4 @@
-// Paleta d'ordres (⌘K): totes les accions de Inkfold, cercables pel nom.
+// Paleta d'ordres (⌘K): totes les accions de Quire Notes, cercables pel nom.
 // Si una funció no té botó a la vista, aquí sempre es pot trobar.
 import { useMemo, useRef, useState } from "react";
 import { fold } from "../lib/doc";

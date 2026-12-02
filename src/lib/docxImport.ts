@@ -1,4 +1,4 @@
-// Importar documents de Word (.docx). El .docx es converteix en un document d'Inkfold (Markdown):
+// Importar documents de Word (.docx). El .docx es converteix en un document de Quire Notes (Markdown):
 // mammoth en treu l'HTML (títols, paràgrafs, negreta i cursiva, llistes, taules, enllaços, imatges i
 // notes al peu) i turndown el passa a Markdown, amb unes regles pròpies per a les taules i les notes.
 // L'original no es toca: el .md es crea al costat.
@@ -178,7 +178,7 @@ export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markd
   }
   for (const el of [...body.querySelectorAll(":scope > p")]) if (!el.textContent?.trim() && !el.querySelector("img")) el.textContent = "INKFOLDEMPTY";
 
-  // El títol del document (estil «Títol» de Word) va al títol d'Inkfold, no dins del text.
+  // El títol del document (estil «Títol» de Word) va al títol de Quire Notes, no dins del text.
   let title: string | null = null;
   const t = body.querySelector("h1.doc-title");
   // Alguns documents (sobretot els de Google Docs) fan servir l'estil «Títol» per a «Índex»: això no és el títol,
@@ -211,7 +211,7 @@ export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markd
   }
 
   // Índex de Word: paràgrafs seguits que només tenen un enllaç intern («Introducció 1»). Es canvia pel
-  // bloc d'índex d'Inkfold, que es fa sol amb els títols (i el títol «Índex» de sobre ja no cal).
+  // bloc d'índex de Quire Notes, que es fa sol amb els títols (i el títol «Índex» de sobre ja no cal).
   const onlyAnchor = (el: Element | null) =>
     !!el && el.tagName === "P" && el.children.length === 1 && el.firstElementChild!.tagName === "A" && (el.firstElementChild!.getAttribute("href") || "").startsWith("#") && el.textContent!.trim() === el.firstElementChild!.textContent!.trim();
   for (const p of [...body.querySelectorAll("p")]) {
@@ -261,7 +261,7 @@ function makeTurndown() {
       return `\n\n${line(cells[0])}\n| ${Array.from({ length: n }, () => "---").join(" | ")} |\n${cells.slice(1).map(line).join("\n")}\n\n`;
     },
   });
-  // Paràgrafs i títols alineats (centrats a la portada, per exemple): bloc `::: align=…` d'Inkfold.
+  // Paràgrafs i títols alineats (centrats a la portada, per exemple): bloc `::: align=…` de Quire Notes.
   td.addRule("aligned", {
     filter: (node) => /^(P|H[1-6])$/.test(node.nodeName) && !!(node as HTMLElement).getAttribute("data-align") && !(node as HTMLElement).querySelector("img"),
     replacement: (content, node) => {
@@ -291,7 +291,7 @@ function makeTurndown() {
     filter: (node) => node.nodeName === "SPAN" && (node as HTMLElement).hasAttribute("data-fs"),
     replacement: (c, node) => (c.trim() ? `<span style="font-size:${(node as HTMLElement).getAttribute("data-fs")}em">${c}</span>` : c),
   });
-  // Colors i ressaltats de Word (vegeu `markColors`): com els desa Inkfold, HTML en línia.
+  // Colors i ressaltats de Word (vegeu `markColors`): com els desa Quire Notes, HTML en línia.
   td.addRule("inkcolor", {
     filter: (node) => node.nodeName === "SPAN" && /\bink-c-[0-9a-f]{6}\b/i.test((node as HTMLElement).className),
     // Dins d'un enllaç, el color és el de l'enllaç: no es desa.
@@ -308,7 +308,7 @@ function makeTurndown() {
     replacement: (_c, node) => {
       const el = node as HTMLImageElement;
       const alt = (el.getAttribute("alt") || "").replace(/[[\]\\\n]/g, " ").trim();
-      // Alineació del paràgraf de Word (a Inkfold, una imatge va centrada si no es diu res).
+      // Alineació del paràgraf de Word (a Quire Notes, una imatge va centrada si no es diu res).
       const al = el.getAttribute("data-align");
       const title = al === "right" ? ' "dreta"' : al === "left" ? ' "esquerra"' : "";
       return `\n\n![${alt}](${el.getAttribute("src") || ""}${title})\n\n`;
@@ -317,7 +317,7 @@ function makeTurndown() {
   return td;
 }
 
-/** Tipografies de Word → la més semblant de les d'Inkfold (amb serifa o sense). */
+/** Tipografies de Word → la més semblant de les de Quire Notes (amb serifa o sense). */
 export function closestFont(name: string | null | undefined): string | null {
   const n = (name ?? "").toLowerCase();
   if (!n) return null;
@@ -340,7 +340,7 @@ function inside(el: Element, tag: string) {
   return false;
 }
 
-/** Text d'una capçalera o d'un peu de Word, amb el número de pàgina i el total com a codis d'Inkfold. */
+/** Text d'una capçalera o d'un peu de Word, amb el número de pàgina i el total com a codis de Quire Notes. */
 function headerFooterText(xml: string): string {
   const d = new DOMParser().parseFromString(xml, "application/xml");
   const parts: string[] = [];
@@ -388,7 +388,7 @@ export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> 
     let h = parseInt(pgSz?.getAttribute("w:h") ?? "16838", 10);
     const orient: "v" | "h" = pgSz?.getAttribute("w:orient") === "landscape" || w > h ? "h" : "v";
     if (w > h) [w, h] = [h, w];
-    // La mida més propera de les que té Inkfold.
+    // La mida més propera de les que té Quire Notes.
     const sizes = { A4: [11906, 16838], Carta: [12240, 15840], A5: [8391, 11906] } as const;
     const size = (Object.keys(sizes) as (keyof typeof sizes)[]).sort((a, b) => Math.abs(sizes[a][0] - w) + Math.abs(sizes[a][1] - h) - (Math.abs(sizes[b][0] - w) + Math.abs(sizes[b][1] - h)))[0];
     const clampM = (v: number | null, dflt: number) => Math.min(60, Math.max(5, v ?? dflt));
@@ -472,7 +472,7 @@ export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> 
   }
 }
 
-/** Ressaltats de Word → colors de ressaltat d'Inkfold. */
+/** Ressaltats de Word → colors de ressaltat de Quire Notes. */
 const HIGHLIGHT: Record<string, string> = { yellow: "#f3de9c", green: "#dce7df", brightGreen: "#dce7df", cyan: "#dbe4ef", turquoise: "#dbe4ef", blue: "#dbe4ef", magenta: "#e9dff0", pink: "#f3d9d1", red: "#f3d9d1", darkYellow: "#f3de9c", lightGray: "#e9e4dc" };
 
 /** mammoth no llegeix el color del text: abans de convertir, cada tros amb un color propi rep un estil

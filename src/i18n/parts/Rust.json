@@ -158,5 +158,9 @@
  "L'identificador de client de Google no té el format habitual": {
   "es": "El ID de cliente de Google no tiene el formato habitual",
   "en": "The Google client ID does not have the usual format"
+ },
+ "Per seguretat, Quire Notes només obre o desa fitxers de fora de la biblioteca que hagis triat tu. Torna-ho a triar.": {
+  "es": "Por seguridad, Quire Notes solo abre o guarda archivos de fuera de la biblioteca que hayas elegido tú. Vuelve a elegirlo.",
+  "en": "For safety, Quire Notes only opens or saves files outside the library that you picked yourself. Please pick it again."
  }
 }

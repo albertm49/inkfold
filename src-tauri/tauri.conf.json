@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Inkfold",
+  "productName": "Quire Notes",
   "version": "0.1.0",
   "identifier": "cat.inkfold.app",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Inkfold",
+        "title": "Quire Notes",
         "width": 1360,
         "height": 860,
         "minWidth": 760,

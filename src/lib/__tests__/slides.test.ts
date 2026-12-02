@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSlides, slidesMarkdown, readCfg } from "../slides";
 
-const SRC = `# Inkfold
+const SRC = `# Quire Notes
 
 Un plec de fulls escrits
 
@@ -41,7 +41,7 @@ describe("presentacions", () => {
   it("llegeix diapositives, dissenys, columnes, caixes i notes", () => {
     const s = parseSlides(SRC);
     expect(s).toHaveLength(3);
-    expect(s[0]).toMatchObject({ layout: "title", title: "Inkfold", body: "Un plec de fulls escrits", notes: "Bon dia a tothom." });
+    expect(s[0]).toMatchObject({ layout: "title", title: "Quire Notes", body: "Un plec de fulls escrits", notes: "Bon dia a tothom." });
     expect(s[1]).toMatchObject({ layout: "two", bg: "#47705F", title: "Per què?", body: "- Tot en local\n- Markdown", body2: "![logo](adjunts/logo.png)" });
     expect(s[1].boxes[0]).toMatchObject({ x: 10, y: 70.25, w: 30, h: 12, md: "Una caixa **lliure**" });
     expect(s[2].layout).toBe("content");

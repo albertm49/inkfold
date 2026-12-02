@@ -1,7 +1,7 @@
-// Logo d'Inkfold: un plec de fulls obert i una gota de tinta. L'original és a src-tauri/icons/inkfold.svg.
+// Logo de Quire Notes: un plec de fulls obert i una gota de tinta. L'original és a src-tauri/icons/inkfold.svg.
 export function Logo({ className = "logo" }: { className?: string }) {
   return (
-    <div className={className} title="Inkfold">
+    <div className={className} title="Quire Notes">
       <svg viewBox="0 0 1024 1024" aria-hidden="true">
         <rect width="1024" height="1024" rx="232" fill="#47705F" />
         <path d="M512 452 220 372v330l292 96z" fill="#F6F0E4" />

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src-tauri/icons/inkfold.svg" width="96" alt="Inkfold logo">
+  <img src="src-tauri/icons/inkfold.svg" width="96" alt="Quire Notes logo">
 </p>
 
-<h1 align="center">Inkfold</h1>
+<h1 align="center">Quire Notes</h1>
 
 <p align="center">A desktop word processor that keeps your documents as Markdown files in your own folder.</p>
 
@@ -20,7 +20,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - Version history for every document.
 - AI with your own key for Claude, ChatGPT or Gemini: language-aware proofreading, writing help and design proposals.
 - Interface in Catalan, Spanish or English.
-- Google Drive sync for a library folder (limited permission: Inkfold only sees the files it creates).
+- Google Drive sync for a library folder (limited permission: Quire Notes only sees the files it creates).
 - Your files are plain `.md`: open them with any editor (they work in Obsidian too).
 
 ## Getting started

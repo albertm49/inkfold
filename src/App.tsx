@@ -243,7 +243,7 @@ export default function App() {
       >
         {t("Salta al text")}
       </a>
-      <h1 className="sr-only">Inkfold</h1>
+      <h1 className="sr-only">Quire Notes</h1>
       </header>
       <nav className="rail" aria-label={t("Seccions")}>
         <Logo />

@@ -177,7 +177,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       const num = cid != null ? commentNum.get(cid) ?? (() => {
         const k = comments.length;
         commentNum.set(cid, k);
-        comments.push({ id: k, author: "Inkfold", date: new Date(), children: [new Paragraph(String(cm!.attrs.text ?? ""))] });
+        comments.push({ id: k, author: "Quire Notes", date: new Date(), children: [new Paragraph(String(cm!.attrs.text ?? ""))] });
         return k;
       })() : null;
       if (num !== openCm) {

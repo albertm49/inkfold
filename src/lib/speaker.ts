@@ -21,7 +21,7 @@ export async function openSpeakerWindow() {
     await old.setFocus();
     return;
   }
-  const w = new WebviewWindow(SPEAKER_LABEL, { url: "index.html#speaker", title: `Inkfold · ${t("Vista de l'orador")}`, width: 1180, height: 760, minWidth: 640, minHeight: 420 });
+  const w = new WebviewWindow(SPEAKER_LABEL, { url: "index.html#speaker", title: `Quire Notes · ${t("Vista de l'orador")}`, width: 1180, height: 760, minWidth: 640, minHeight: 420 });
   await new Promise<void>((res, rej) => {
     void w.once("tauri://created", () => res());
     void w.once("tauri://error", (e) => rej(new Error(String(e.payload))));

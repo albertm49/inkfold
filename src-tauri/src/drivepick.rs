@@ -1,8 +1,8 @@
 //! «Obre des de Google Drive»: el selector de fitxers de Google (Google Picker), amb el permís limitat
-//! `drive.file`. Inkfold no pot veure el Drive de l'usuari; és l'usuari qui tria els fitxers al selector
+//! `drive.file`. Quire Notes no pot veure el Drive de l'usuari; és l'usuari qui tria els fitxers al selector
 //! (també els que li han compartit) i, només d'aquests, Google dona permís a l'app.
 //!
-//! El selector s'obre al navegador del sistema, en una pàgina que serveix Inkfold en un port local
+//! El selector s'obre al navegador del sistema, en una pàgina que serveix Quire Notes en un port local
 //! (com l'inici de sessió): dins de la finestra de l'app no funcionaria, perquè Google només l'accepta en
 //! pàgines web normals. La pàgina torna els fitxers triats al mateix port; Rust els baixa a una carpeta
 //! temporal i la interfície els obre com qualsevol document de fora (en fa una còpia a la biblioteca).
@@ -37,7 +37,7 @@ pub struct Picked {
 pub struct PickResult {
     /// Fitxers baixats (rutes absolutes a la carpeta temporal), en l'ordre en què s'han triat.
     paths: Vec<String>,
-    /// Noms dels que no s'han pogut obrir (tipus que Inkfold no llegeix o errors de baixada).
+    /// Noms dels que no s'han pogut obrir (tipus que Quire Notes no llegeix o errors de baixada).
     skipped: Vec<String>,
 }
 
@@ -49,7 +49,7 @@ pub fn project_number(client_id: &str) -> Option<String> {
 }
 
 /// Nom del fitxer local i, si és un document de Google, el format al qual s'exporta.
-/// `None`: Inkfold no el pot obrir.
+/// `None`: Quire Notes no el pot obrir.
 pub fn local_name(name: &str, mime: &str) -> Option<(String, Option<&'static str>)> {
     let clean: String = name.chars().map(|c| if matches!(c, '/' | '\\' | ':' | '\0') || c.is_control() { '-' } else { c }).collect();
     let clean = clean.trim().trim_start_matches('.').trim();
@@ -80,9 +80,9 @@ pub fn local_name(name: &str, mime: &str) -> Option<(String, Option<&'static str
 /// La pàgina del selector. Les dades van en JSON dins d'un `<script>` (amb `</` escapat).
 pub fn picker_page(token: &str, key: &str, app_id: &str, locale: &str) -> String {
     let (title, opening, done, cancelled, gone, offline, mine, shared, drives) = match locale {
-        "es" => ("Abrir con Inkfold", "Abriendo Google Drive…", "Hecho. Ya puedes volver a Inkfold.", "Cancelado. Ya puedes volver a Inkfold.", "Inkfold ya no espera. Vuelve a intentarlo desde la app.", "No se ha podido cargar Google Drive. ¿Tienes conexión?", "Mis archivos", "Compartido conmigo", "Unidades compartidas"),
-        "en" => ("Open with Inkfold", "Opening Google Drive…", "Done. You can go back to Inkfold.", "Cancelled. You can go back to Inkfold.", "Inkfold is no longer waiting. Try again from the app.", "Google Drive could not be loaded. Are you online?", "My files", "Shared with me", "Shared drives"),
-        _ => ("Obre amb Inkfold", "Obrint Google Drive…", "Fet. Ja pots tornar a Inkfold.", "Cancel·lat. Ja pots tornar a Inkfold.", "Inkfold ja no espera. Torna-ho a provar des de l'app.", "No s'ha pogut carregar Google Drive. Tens connexió?", "Els meus fitxers", "Compartit amb mi", "Unitats compartides"),
+        "es" => ("Abrir con Quire Notes", "Abriendo Google Drive…", "Hecho. Ya puedes volver a Quire Notes.", "Cancelado. Ya puedes volver a Quire Notes.", "Quire Notes ya no espera. Vuelve a intentarlo desde la app.", "No se ha podido cargar Google Drive. ¿Tienes conexión?", "Mis archivos", "Compartido conmigo", "Unidades compartidas"),
+        "en" => ("Open with Quire Notes", "Opening Google Drive…", "Done. You can go back to Quire Notes.", "Cancelled. You can go back to Quire Notes.", "Quire Notes is no longer waiting. Try again from the app.", "Google Drive could not be loaded. Are you online?", "My files", "Shared with me", "Shared drives"),
+        _ => ("Obre amb Quire Notes", "Obrint Google Drive…", "Fet. Ja pots tornar a Quire Notes.", "Cancel·lat. Ja pots tornar a Quire Notes.", "Quire Notes ja no espera. Torna-ho a provar des de l'app.", "No s'ha pogut carregar Google Drive. Tens connexió?", "Els meus fitxers", "Compartit amb mi", "Unitats compartides"),
     };
     let cfg = serde_json::json!({
         "token": token, "key": key, "app": app_id, "locale": locale, "mimes": MIMES,
@@ -92,8 +92,8 @@ pub fn picker_page(token: &str, key: &str, app_id: &str, locale: &str) -> String
     .to_string()
     .replace("</", "<\\/");
     format!(
-        r#"<!doctype html><meta charset=utf-8><meta name=referrer content=no-referrer><title>Inkfold · Google Drive</title>
-<body style="font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2"><h1 style="font-size:22px">Inkfold</h1><p id=m>{opening}</p>
+        r#"<!doctype html><meta charset=utf-8><meta name=referrer content=no-referrer><title>Quire Notes · Google Drive</title>
+<body style="font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2"><h1 style="font-size:22px">Quire Notes</h1><p id=m>{opening}</p>
 <script>
 const C = {cfg};
 const m = document.getElementById("m");

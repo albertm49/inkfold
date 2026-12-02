@@ -416,7 +416,7 @@ export function SlideEditor() {
         const p = pathRef.current;
         if (!p || !(paths.includes(p) || paths.includes(""))) return;
         if (dirty.current) {
-          s.showToast(t("Aquesta presentació ha canviat fora d'Inkfold"), t("Recarrega"), () => {
+          s.showToast(t("Aquesta presentació ha canviat fora de Quire Notes"), t("Recarrega"), () => {
             dirty.current = false;
             useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
           });

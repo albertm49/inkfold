@@ -1,4 +1,4 @@
-//! Connexió amb Google Drive (permís limitat `drive.file`: només els fitxers que crea o obre Inkfold).
+//! Connexió amb Google Drive (permís limitat `drive.file`: només els fitxers que crea o obre Quire Notes).
 //! Inici de sessió OAuth 2.0 per a apps d'escriptori: PKCE i redirecció a un port local (127.0.0.1),
 //! amb el navegador del sistema. La credencial (identificador i secret de client de Google Cloud, que en
 //! una app d'escriptori no són secrets de debò) i el testimoni de refresc es desen a la carpeta de
@@ -160,8 +160,8 @@ fn email_of(id_token: &str) -> String {
         .unwrap_or_default()
 }
 
-const PAGE_OK: &str = "<!doctype html><meta charset=utf-8><title>Inkfold</title><body style=\"font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2\"><h1 style=\"font-size:22px\">Fet!</h1><p>Inkfold ja està connectat amb Google Drive. Ja pots tancar aquesta pestanya i tornar a l'app.</p>";
-const PAGE_ERR: &str = "<!doctype html><meta charset=utf-8><title>Inkfold</title><body style=\"font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2\"><h1 style=\"font-size:22px\">No s'ha connectat</h1><p>Torna a Inkfold i prova-ho de nou.</p>";
+const PAGE_OK: &str = "<!doctype html><meta charset=utf-8><title>Quire Notes</title><body style=\"font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2\"><h1 style=\"font-size:22px\">Fet!</h1><p>Quire Notes ja està connectat amb Google Drive. Ja pots tancar aquesta pestanya i tornar a l'app.</p>";
+const PAGE_ERR: &str = "<!doctype html><meta charset=utf-8><title>Quire Notes</title><body style=\"font:16px system-ui;margin:4em auto;max-width:28em;color:#2c2721;background:#fbf8f2\"><h1 style=\"font-size:22px\">No s'ha connectat</h1><p>Torna a Quire Notes i prova-ho de nou.</p>";
 
 /// Obre el navegador per iniciar la sessió i espera la resposta al port local (com a molt 5 minuts).
 #[tauri::command(async)]

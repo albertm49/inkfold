@@ -91,13 +91,13 @@
   "es": "Nota convertida en documento en Entrada",
   "en": "Note turned into a document in Entrada"
  },
- "Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)": {
-  "es": "Documento de Word: haz clic para abrirlo en Inkfold (se crea una copia .md al lado; el original no se modifica)",
-  "en": "Word document: click to open it in Inkfold (a .md copy is made next to it; the original is not touched)"
+ "Document de Word: fes-hi clic per obrir-lo a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)": {
+  "es": "Documento de Word: haz clic para abrirlo en Quire Notes (se crea una copia .md al lado; el original no se modifica)",
+  "en": "Word document: click to open it in Quire Notes (a .md copy is made next to it; the original is not touched)"
  },
- "Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)": {
-  "es": "Presentación de PowerPoint: haz clic para abrirla en Inkfold (se crea una copia .md al lado; el original no se modifica)",
-  "en": "PowerPoint presentation: click to open it in Inkfold (a .md copy is made next to it; the original is not touched)"
+ "Presentació de PowerPoint: fes-hi clic per obrir-la a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)": {
+  "es": "Presentación de PowerPoint: haz clic para abrirla en Quire Notes (se crea una copia .md al lado; el original no se modifica)",
+  "en": "PowerPoint presentation: click to open it in Quire Notes (a .md copy is made next to it; the original is not touched)"
  },
  "Document nou aquí": {
   "es": "Documento nuevo aquí",
@@ -371,13 +371,13 @@
   "es": "¿Dónde quieres crear la biblioteca de ejemplo?",
   "en": "Where do you want to create the sample library?"
  },
- "Benvinguda a Inkfold": {
-  "es": "Te damos la bienvenida a Inkfold",
-  "en": "Welcome to Inkfold"
+ "Benvinguda a Quire Notes": {
+  "es": "Te damos la bienvenida a Quire Notes",
+  "en": "Welcome to Quire Notes"
  },
- "Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.": {
-  "es": "Inkfold trabaja con una carpeta normal de tu ordenador. Cada documento es un archivo Markdown que puedes abrir con cualquier otro programa, copiar o sincronizar como quieras.",
-  "en": "Inkfold works with an ordinary folder on your computer. Every document is a Markdown file you can open with any other app, copy or sync however you like."
+ "Quire Notes treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.": {
+  "es": "Quire Notes trabaja con una carpeta normal de tu ordenador. Cada documento es un archivo Markdown que puedes abrir con cualquier otro programa, copiar o sincronizar como quieras.",
+  "en": "Quire Notes works with an ordinary folder on your computer. Every document is a Markdown file you can open with any other app, copy or sync however you like."
  },
  "Obre una carpeta": {
   "es": "Abrir una carpeta",
@@ -391,9 +391,9 @@
   "es": "Crear una biblioteca de ejemplo",
   "en": "Create a sample library"
  },
- "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.": {
-  "es": "La biblioteca de ejemplo se crea dentro de una carpeta nueva llamada «Biblioteca Inkfold», con unos cuantos documentos y notas para probar el editor, las notas rápidas y la búsqueda.",
-  "en": "The sample library is created inside a new folder called “Biblioteca Inkfold”, with a few documents and notes to try out the editor, quick notes and search."
+ "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Quire Notes», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.": {
+  "es": "La biblioteca de ejemplo se crea dentro de una carpeta nueva llamada «Biblioteca Quire Notes», con unos cuantos documentos y notas para probar el editor, las notas rápidas y la búsqueda.",
+  "en": "The sample library is created inside a new folder called “Biblioteca Quire Notes”, with a few documents and notes to try out the editor, quick notes and search."
  },
  "Idioma": {
   "es": "Idioma",

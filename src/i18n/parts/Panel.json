@@ -1059,9 +1059,9 @@
   "es": "Guardar",
   "en": "Save"
  },
- "Inkfold en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.": {
-  "es": "Inkfold guarda versiones por su cuenta mientras escribes (al abrir el documento y cada diez minutos). Las que tienen nombre nunca se borran solas.",
-  "en": "Inkfold saves versions on its own while you write (when you open the document and every ten minutes). Named ones are never deleted automatically."
+ "Quire Notes en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.": {
+  "es": "Quire Notes guarda versiones por su cuenta mientras escribes (al abrir el documento y cada diez minutos). Las que tienen nombre nunca se borran solas.",
+  "en": "Quire Notes saves versions on its own while you write (when you open the document and every ten minutes). Named ones are never deleted automatically."
  },
  "Encara no hi ha cap versió d'aquest document. La primera es farà quan hi facis un canvi.": {
   "es": "Todavía no hay ninguna versión de este documento. La primera se hará cuando hagas un cambio.",

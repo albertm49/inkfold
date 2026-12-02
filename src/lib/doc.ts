@@ -1,6 +1,6 @@
 // Format dels documents: Markdown amb metadades YAML al principi (frontmatter).
 // Es conserven les claus que no coneixem, perquè un fitxer editat amb Obsidian
-// o a mà no perdi res en passar per Inkfold.
+// o a mà no perdi res en passar per Quire Notes.
 import YAML from "yaml";
 
 export const STATUSES = ["idea", "esborrany", "en curs", "revisat", "tancat"] as const;

@@ -7,7 +7,7 @@ import { resolveAsset } from "../editor/media";
 import { mdToJson } from "../editor/slideKit";
 import { inkFor, layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "./slides";
 
-/** Les tipografies d'Inkfold van dins de l'app, no a l'ordinador: al PowerPoint es posen les equivalents
+/** Les tipografies de Quire Notes van dins de l'app, no a l'ordinador: al PowerPoint es posen les equivalents
  *  que hi ha a tots els Mac i Windows (amb serifa → Georgia; sense → Arial), perquè es vegi igual a tot arreu. */
 export const SAFE_FONT: Record<string, string> = { Literata: "Georgia", "Source Serif 4": "Georgia", Inter: "Arial", "IBM Plex Sans": "Arial", "Instrument Sans": "Arial" };
 const safe = (f: string) => SAFE_FONT[f] ?? f;
@@ -139,7 +139,7 @@ export async function exportPptx(slides: Slide[], cfg: DeckCfg, title: string): 
   pptx.defineLayout({ name: "INKFOLD", width: W / IN, height: H / IN });
   pptx.layout = "INKFOLD";
   pptx.title = title;
-  pptx.author = "Inkfold";
+  pptx.author = "Quire Notes";
 
   const place = async (s: PptxGenJS.Slide, md: string, r: Region, isTitle: boolean, fg: string, muted: string, subtle: boolean) => {
     const doc = mdToJson(md);

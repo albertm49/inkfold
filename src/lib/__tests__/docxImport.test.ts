@@ -29,9 +29,9 @@ describe("Importar Word", () => {
     expect(r.markdown).toContain("140 \\| més");
     expect(r.markdown).toContain("col·laboració");
   });
-  it("un document exportat per Inkfold: notes al peu i imatges", async () => {
+  it("un document exportat per Quire Notes: notes al peu i imatges", async () => {
     const r = await docxToMarkdown(buf("inkfold.docx"));
-    // L'índex de Word es torna el bloc d'índex d'Inkfold, i les notes i els enllaços es conserven.
+    // L'índex de Word es torna el bloc d'índex de Quire Notes, i les notes i els enllaços es conserven.
     expect(r.markdown.startsWith("::: toc\n:::\n")).toBe(true);
     expect(r.markdown).toContain("[enllaç](https://softcatala.org) amb nota[^1]");
     expect(r.markdown).not.toContain("](#sec-");

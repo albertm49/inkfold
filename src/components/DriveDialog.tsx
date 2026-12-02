@@ -59,7 +59,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
         <button className="linkbtn" onClick={() => void openUrl("https://console.cloud.google.com/")}>
           console.cloud.google.com
         </button>{" "}
-        {t("i crea un projecte (per exemple, «Inkfold»).")}
+        {t("i crea un projecte (per exemple, «Quire Notes»).")}
       </li>
       <li>{t("A «API i serveis» → «Biblioteca», activa la «Google Drive API».")}</li>
       <li>{t("A «Pantalla de consentiment OAuth», tria «Extern», deixa-la en mode de proves i afegeix el teu correu com a usuari de prova.")}</li>
@@ -74,7 +74,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
         <Icon name="x" />
       </button>
       <h2 id="driveTitle">Google Drive</h2>
-      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».", { f: DRIVE_FOLDER })}</p>
+      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Quire Notes» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Quire Notes només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».", { f: DRIVE_FOLDER })}</p>
 
       {!st ? (
         <p className="hint">{t("Carregant…")}</p>
@@ -118,7 +118,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
       ) : !st.connected ? (
         <div className="drive-sec">
           <h3 className="psec">{t("2. Connecta el teu compte")}</h3>
-          <p className="hint">{t("S'obrirà el navegador perquè entris amb el teu compte de Google i donis permís a Inkfold. Després torna aquí.")}</p>
+          <p className="hint">{t("S'obrirà el navegador perquè entris amb el teu compte de Google i donis permís a Quire Notes. Després torna aquí.")}</p>
           <div className="mfoot">
             <button className="linkbtn" onClick={() => setEditing(true)}>
               {t("Canvia la credencial")}
@@ -165,7 +165,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
           <h3 className="psec drive-pick">{t("Obrir fitxers del teu Drive")}</h3>
           {st.has_api_key && !keyEdit ? (
             <>
-              <p className="hint">{t("Pots triar documents del teu Drive, també els que t'han compartit: Inkfold en fa una còpia a la biblioteca. Només veu els fitxers que triïs.")}</p>
+              <p className="hint">{t("Pots triar documents del teu Drive, també els que t'han compartit: Quire Notes en fa una còpia a la biblioteca. Només veu els fitxers que triïs.")}</p>
               <div className="mfoot">
                 <button className="linkbtn" onClick={() => setKeyEdit(true)}>
                   {t("Canvia la clau de l'API")}

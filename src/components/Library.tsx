@@ -48,7 +48,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   const isWord = node.kind === "docx";
   const isPpt = node.kind === "pptx";
   const office = isWord || isPpt;
-  // Les presentacions d'Inkfold (`kind: slides`) surten amb una icona pròpia.
+  // Les presentacions de Quire Notes (`kind: slides`) surten amb una icona pròpia.
   const isDeck = !isFolder && !office && s.links?.docs.find((d) => d.path === node.path)?.props.kind === "slides";
   const open = !s.collapsed.has(node.path);
   const renaming = s.renaming === node.path;
@@ -94,7 +94,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         onDragLeave={() => setDrop(false)}
         onDrop={onDrop}
         onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : isPpt ? void s.importPptx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
-        title={isWord ? t("Document de Word: fes-hi clic per obrir-lo a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)") : isPpt ? t("Presentació de PowerPoint: fes-hi clic per obrir-la a Inkfold (se'n fa una còpia .md al costat; l'original no es toca)") : undefined}
+        title={isWord ? t("Document de Word: fes-hi clic per obrir-lo a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)") : isPpt ? t("Presentació de PowerPoint: fes-hi clic per obrir-la a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)") : undefined}
         onDoubleClick={(e) => {
           e.stopPropagation();
           if (!office) useStore.setState({ renaming: node.path });

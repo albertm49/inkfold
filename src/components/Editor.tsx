@@ -1370,7 +1370,7 @@ export function Editor() {
         const p = pathRef.current;
         if (!p || !(paths.includes(p) || paths.includes(""))) return;
         if (dirty.current) {
-          s.showToast(t("Aquest document ha canviat fora de Inkfold"), t("Recarrega"), () => {
+          s.showToast(t("Aquest document ha canviat fora de Quire Notes"), t("Recarrega"), () => {
             dirty.current = false;
             useStore.setState({ reloadSeq: useStore.getState().reloadSeq + 1 });
           });

@@ -171,7 +171,7 @@ impl Vault {
                     // Documents de Word: surten a la llista i, en obrir-los, es converteixen en un .md al costat.
                     docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "docx", children: vec![] });
                 } else if ft.is_file() && name.to_lowercase().ends_with(".pptx") && !name.starts_with("~$") {
-                    // Presentacions de PowerPoint: igual, es converteixen en una presentació d'Inkfold al costat.
+                    // Presentacions de PowerPoint: igual, es converteixen en una presentació de Quire Notes al costat.
                     docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "pptx", children: vec![] });
                 }
             }

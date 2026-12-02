@@ -1,7 +1,7 @@
 // Sincronització amb Google Drive, amb el permís limitat (`drive.file`).
-// La carpeta «Google Drive» de la biblioteca es correspon amb una carpeta «Inkfold» al Drive de l'usuari
+// La carpeta «Google Drive» de la biblioteca es correspon amb una carpeta «Quire Notes» al Drive de l'usuari
 // (creada per l'app). Els documents continuen sent .md locals (la font de veritat): es pugen quan canvien
-// i es baixen quan han canviat a Drive. Compte: amb aquest permís, Inkfold només veu els fitxers que ella
+// i es baixen quan han canviat a Drive. Compte: amb aquest permís, Quire Notes només veu els fitxers que ella
 // mateixa ha creat a Drive; un fitxer que l'usuari hi posi des del web no apareix.
 // També les imatges dels documents (carpetes `adjunts/`) i els .docx i .pptx; les pujades i baixades les fa
 // Rust (`src-tauri/src/syncfiles.rs`). L'estat de l'última sincronització (l'MD5 de cada fitxer) es desa a
@@ -118,14 +118,14 @@ export type SyncOptions = {
 
 let running: Promise<SyncResult> | null = null;
 
-/** Sincronitza la carpeta «Google Drive» de la biblioteca amb la carpeta «Inkfold» de Drive. */
+/** Sincronitza la carpeta «Google Drive» de la biblioteca amb la carpeta «Quire Notes» de Drive. */
 export function syncDrive(opts: SyncOptions = {}): Promise<SyncResult> {
   running ??= doSync(opts).finally(() => (running = null));
   return running;
 }
 
 /* Com s'evita perdre res:
-   - Mai no s'esborra del tot: el que s'esborra en un costat va a la paperera de l'altre (la d'Inkfold o la de Drive).
+   - Mai no s'esborra del tot: el que s'esborra en un costat va a la paperera de l'altre (la de Quire Notes o la de Drive).
    - Si un fitxer ha canviat als dos llocs, la versió de Drive es desa al costat amb un nom lliure
      («Nom (versió de Drive).md», «foto (versió de Drive).png»…) i la local es puja.
    - Abans d'escriure una baixada, Rust comprova que el fitxer local és el mateix que quan es va decidir;
@@ -144,8 +144,8 @@ async function doSync(opts: SyncOptions): Promise<SyncResult> {
     if (!meta || meta.trashed) root = undefined;
   }
   if (!root) {
-    const found = await list(`mimeType='${FOLDER_MIME}' and name='Inkfold' and appProperties has { key='inkfold' and value='root' } and trashed=false`);
-    root = found[0]?.id ?? (await createFolder("Inkfold", "root", true));
+    const found = await list(`mimeType='${FOLDER_MIME}' and appProperties has { key='inkfold' and value='root' } and trashed=false`);
+    root = found[0]?.id ?? (await createFolder("Quire Notes", "root", true));
     // Carpeta arrel nova: l'estat anterior no hi té res a veure (si no, es prendria tot per esborrat a Drive).
     if (root !== st.root) st.files = {};
   }

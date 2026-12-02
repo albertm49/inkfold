@@ -62,9 +62,9 @@ type S = {
   refreshLinks: (now?: boolean) => void;
   /** Obre un enllaç [[…]]: el document si existeix o, si no, en crea un amb aquest nom. */
   followLink: (target: string) => Promise<void>;
-  /** Converteix un document de Word en un document d'Inkfold (al costat de l'original, que no es toca). */
+  /** Converteix un document de Word en un document de Quire Notes (al costat de l'original, que no es toca). */
   importDocx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
-  /** Converteix una presentació de PowerPoint en una presentació d'Inkfold (al costat de l'original, que no es toca). */
+  /** Converteix una presentació de PowerPoint en una presentació de Quire Notes (al costat de l'original, que no es toca). */
   importPptx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
   /** «Obre un document» (⌘O): tria un .md, .docx o .txt de qualsevol lloc i l'obre (o el porta a la biblioteca). */
   openFromDisk: () => Promise<void>;
@@ -293,7 +293,7 @@ export const useStore = create<S>((set, get) => ({
       const file = abs.split(/[\\/]/).pop() || "Document.md";
       const stem = file.replace(/\.(md|markdown|txt)$/i, "");
       const folder = get().selFolder;
-      // Un .txt o un .md sense metadades rep les d'Inkfold (títol, estat, dates); un .md que ja en té, es copia tal qual.
+      // Un .txt o un .md sense metadades rep les de Quire Notes (títol, estat, dates); un .md que ja en té, es copia tal qual.
       const parsed = parseDoc(content);
       const isTxt = /\.txt$/i.test(file);
       const path = await api.createDoc(folder, stem, isTxt || !Object.keys(parsed.front).length ? newDocContent(stem, isTxt ? content : parsed.body) : content);
@@ -432,7 +432,7 @@ export const useStore = create<S>((set, get) => ({
       set({ vault: info, current: null, collapsed: new Set(), selFolder: "", results: null, links: null });
       get().refreshLinks(true);
       await Promise.all([get().refreshTree(), get().refreshNotes()]);
-      const first = findFirstDoc(get().tree, "Benvinguda a Inkfold") || findFirstDoc(get().tree, "Benvinguda a Quire") || findFirstDoc(get().tree);
+      const first = findFirstDoc(get().tree, "Benvinguda a Quire Notes") || findFirstDoc(get().tree, "Benvinguda a Inkfold") || findFirstDoc(get().tree, "Benvinguda a Quire") || findFirstDoc(get().tree);
       if (first) await get().openDoc(first);
     } catch (e) {
       get().fail(e);

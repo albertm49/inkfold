@@ -47,9 +47,9 @@
   "es": "Abre",
   "en": "Open"
  },
- "i crea un projecte (per exemple, «Inkfold»).": {
-  "es": "y crea un proyecto (por ejemplo, «Inkfold»).",
-  "en": "and create a project (for example, “Inkfold”)."
+ "i crea un projecte (per exemple, «Quire Notes»).": {
+  "es": "y crea un proyecto (por ejemplo, «Quire Notes»).",
+  "en": "and create a project (for example, “Quire Notes”)."
  },
  "A «API i serveis» → «Biblioteca», activa la «Google Drive API».": {
   "es": "En «API y servicios» → «Biblioteca», activa la «Google Drive API».",
@@ -91,9 +91,9 @@
   "es": "2. Conecta tu cuenta",
   "en": "2. Connect your account"
  },
- "S'obrirà el navegador perquè entris amb el teu compte de Google i donis permís a Inkfold. Després torna aquí.": {
-  "es": "Se abrirá el navegador para que entres con tu cuenta de Google y des permiso a Inkfold. Después vuelve aquí.",
-  "en": "Your browser will open so you can sign in with your Google account and give Inkfold permission. Then come back here."
+ "S'obrirà el navegador perquè entris amb el teu compte de Google i donis permís a Quire Notes. Després torna aquí.": {
+  "es": "Se abrirá el navegador para que entres con tu cuenta de Google y des permiso a Quire Notes. Después vuelve aquí.",
+  "en": "Your browser will open so you can sign in with your Google account and give Quire Notes permission. Then come back here."
  },
  "Canvia la credencial": {
   "es": "Cambiar la credencial",
@@ -203,9 +203,9 @@
   "es": "{n} pendientes para la próxima vez",
   "en": "{n} left for next time"
  },
- "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».": {
-  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive: los documentos, sus imágenes y los archivos de Word y PowerPoint. Inkfold solo puede ver los archivos que crea ella misma y los que elijas tú con «Abrir desde Google Drive».",
-  "en": "The “{f}” folder of the library is also kept in the “Inkfold” folder of your Drive: documents, their images and Word and PowerPoint files. Inkfold can only see the files it creates there and the ones you pick with “Open from Google Drive”."
+ "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Quire Notes» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Quire Notes només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».": {
+  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Quire Notes» de tu Drive: los documentos, sus imágenes y los archivos de Word y PowerPoint. Quire Notes solo puede ver los archivos que crea ella misma y los que elijas tú con «Abrir desde Google Drive».",
+  "en": "The “{f}” folder of the library is also kept in the “Quire Notes” folder of your Drive: documents, their images and Word and PowerPoint files. Quire Notes can only see the files it creates there and the ones you pick with “Open from Google Drive”."
  },
  "Obre des de Google Drive…": {
   "es": "Abrir desde Google Drive…",
@@ -215,9 +215,9 @@
   "es": "Abrir archivos de tu Drive",
   "en": "Open files from your Drive"
  },
- "Pots triar documents del teu Drive, també els que t'han compartit: Inkfold en fa una còpia a la biblioteca. Només veu els fitxers que triïs.": {
-  "es": "Puedes elegir documentos de tu Drive, también los que te han compartido: Inkfold hace una copia en la biblioteca. Solo ve los archivos que elijas.",
-  "en": "You can pick documents from your Drive, including ones shared with you: Inkfold makes a copy in the library. It only sees the files you pick."
+ "Pots triar documents del teu Drive, també els que t'han compartit: Quire Notes en fa una còpia a la biblioteca. Només veu els fitxers que triïs.": {
+  "es": "Puedes elegir documentos de tu Drive, también los que te han compartido: Quire Notes hace una copia en la biblioteca. Solo ve los archivos que elijas.",
+  "en": "You can pick documents from your Drive, including ones shared with you: Quire Notes makes a copy in the library. It only sees the files you pick."
  },
  "Canvia la clau de l'API": {
   "es": "Cambiar la clave de API",

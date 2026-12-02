@@ -1,7 +1,7 @@
 // Pestanya «Propietats» del panell: les metadades del document (frontmatter), com a Obsidian o Notion.
 // Estat, etiquetes i àlies tenen el seu control; la resta de claus es mostren segons el tipus del valor
 // (text, número, data, casella, llista o enllaç [[…]]) i es poden afegir, reanomenar i treure.
-// Les claus que fa servir Inkfold per dins (estils de pàgina, fonts bibliogràfiques…) no surten aquí.
+// Les claus que fa servir Quire Notes per dins (estils de pàgina, fonts bibliogràfiques…) no surten aquí.
 import { useMemo, useState } from "react";
 import { STATUSES, type Front } from "../lib/doc";
 import { t } from "../i18n";
@@ -25,7 +25,7 @@ export function typeOf(v: unknown): PropType | "other" {
   return "other";
 }
 
-/** Les propietats pròpies del document (sense les que Inkfold fa servir per dins). */
+/** Les propietats pròpies del document (sense les que Quire Notes fa servir per dins). */
 export const customProps = (f: Front) => Object.keys(f).filter((k) => !RESERVED.has(k));
 
 const emptyOf = (t: PropType): unknown => (t === "bool" ? false : t === "number" ? 0 : t === "list" ? [] : t === "date" ? new Date().toISOString().slice(0, 10) : t === "link" ? "[[]]" : "");

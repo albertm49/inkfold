@@ -99,7 +99,7 @@ export function VersionsTab({ ctx }: { ctx: VersionsCtx }) {
           </button>
         </form>
       )}
-      <p className="hint">{t("Inkfold en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.")}</p>
+      <p className="hint">{t("Quire Notes en desa una sola mentre escrius (en obrir el document i cada deu minuts). Les que tenen nom no s'esborren mai soles.")}</p>
       {list == null ? (
         <p className="hint">{t("Carregant…")}</p>
       ) : !list.length ? (

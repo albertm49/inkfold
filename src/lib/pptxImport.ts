@@ -1,4 +1,4 @@
-// Llegeix una presentació de PowerPoint (.pptx) i la converteix en diapositives d'Inkfold.
+// Llegeix una presentació de PowerPoint (.pptx) i la converteix en diapositives de Quire Notes.
 // Del títol i dels quadres de text del disseny se'n treu el títol i el cos; la resta de quadres
 // de text i les imatges passen a caixes lliures a la mateixa posició. També les notes de l'orador
 // i el color de fons. Es perden les animacions, les transicions, els gràfics i les formes.
@@ -184,7 +184,7 @@ const dist = (a: string, b: string) => {
   const [x, y] = [rgb(a), rgb(b)];
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
-/** El tema d'Inkfold que s'assembla més al fons i al color d'accent de la presentació. */
+/** El tema de Quire Notes que s'assembla més al fons i al color d'accent de la presentació. */
 export function closestTheme(bg: string | undefined, accent: string | undefined): string {
   if (!bg) return THEMES[0].id;
   let best = THEMES[0].id;

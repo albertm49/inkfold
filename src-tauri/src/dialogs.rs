@@ -2,7 +2,7 @@
 //!
 //! Seguretat: les ordres que llegeixen o escriuen **fora de la biblioteca** (obrir un document o una imatge de
 //! fora, exportar, obrir una biblioteca) només accepten rutes que l'usuari ha triat ell mateix en un d'aquests
-//! diàlegs (o que Inkfold ha creat, com la biblioteca d'exemple o els fitxers baixats de Drive). Així, ni que
+//! diàlegs (o que Quire Notes ha creat, com la biblioteca d'exemple o els fitxers baixats de Drive). Així, ni que
 //! algun dia s'aconseguís fer córrer codi dins de la finestra, no podria llegir ni sobreescriure fitxers
 //! qualssevol de l'ordinador: el diàleg el veu i el respon la persona.
 use serde::Deserialize;
@@ -36,7 +36,7 @@ pub fn require(app: &AppHandle, p: impl AsRef<Path>) -> Result<(), String> {
     if is_approved(app, &p) {
         Ok(())
     } else {
-        Err("Per seguretat, Inkfold només obre o desa fitxers de fora de la biblioteca que hagis triat tu. Torna-ho a triar.".into())
+        Err("Per seguretat, Quire Notes només obre o desa fitxers de fora de la biblioteca que hagis triat tu. Torna-ho a triar.".into())
     }
 }
 

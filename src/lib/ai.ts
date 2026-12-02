@@ -1,4 +1,4 @@
-// IA d'Inkfold. Funciona amb Claude (Anthropic), ChatGPT (OpenAI) o Gemini (Google), amb la clau de l'usuari.
+// IA de Quire Notes. Funciona amb Claude (Anthropic), ChatGPT (OpenAI) o Gemini (Google), amb la clau de l'usuari.
 // Tres feines, iguals per als tres serveis:
 // - revisar un text (ortografia, gramàtica, puntuació i estil) i tornar canvis concrets per acceptar-los un a un;
 // - ajudar a redactar (millorar, reescriure, escurçar, allargar, resumir, continuar o el que demanis), en streaming;

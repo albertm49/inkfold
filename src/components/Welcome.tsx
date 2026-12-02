@@ -21,7 +21,7 @@ export function Welcome() {
     setBusy(true);
     try {
       // Es crea una subcarpeta nova perquè no es barregi amb els teus fitxers.
-      const root = await api.makeLibraryDir(parent, "Biblioteca Inkfold");
+      const root = await api.makeLibraryDir(parent, "Biblioteca Quire Notes");
       await api.openVault(root);
       await writeSample(api);
       await openVault(root);
@@ -36,10 +36,10 @@ export function Welcome() {
     <div className="welcome">
       <div className="wcard">
         <Logo />
-        <h1>{t("Benvinguda a Inkfold")}</h1>
+        <h1>{t("Benvinguda a Quire Notes")}</h1>
         <p>
           {t(
-            "Inkfold treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.",
+            "Quire Notes treballa amb una carpeta normal del teu ordinador. Cada document és un fitxer Markdown que pots obrir amb qualsevol altre programa, copiar o sincronitzar com vulguis.",
           )}
         </p>
         <div className="wacts">
@@ -52,7 +52,7 @@ export function Welcome() {
         </div>
         <div className="hint">
           {t(
-            "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Inkfold», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.",
+            "La biblioteca d'exemple es crea dins d'una carpeta nova anomenada «Biblioteca Quire Notes», amb uns quants documents i notes per provar l'editor, les notes ràpides i la cerca.",
           )}
         </div>
         <div className="seg sm wlang" role="group" aria-label={t("Idioma")}>
