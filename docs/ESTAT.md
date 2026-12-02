@@ -1,4 +1,12 @@
-# Quire Notes · On som (actualitzat el 02/12/2026, vespre)
+# Quire Notes · On som (actualitzat el 02/12/2026, nit)
+
+## 02/12/2026 (nit): fotos amb IA, IA més ràpida, Zotero, PDFs i tipografies
+- **Editar fotos amb la IA** (`src/lib/aiImage.ts`, `AiImageDialog.tsx`): botó ✨ a la barra de la imatge (del text i lliure). Gemini (model `…-image` més nou del compte) o OpenAI (`gpt-image…`); Claude no fa imatges. Abans/després, idees ràpides, es pot tornar a editar el resultat; la versió nova es desa a part (`<nom>-ia.png`). Pot caldre facturació (ho diu). No provat amb una clau de debò.
+- **Revisió més ràpida:** `splitForReview` + `pool` a `ai.ts`: els textos llargs es revisen a trossos de ~2.400 caràcters, 4 alhora, i els canvis surten a mesura que arriben.
+- **Zotero:** al diàleg de citació, «Importa → Des de Zotero». Rust (`zotero.rs`) llegeix l'API local de Zotero 7 (127.0.0.1:23119, només lectura). Cal activar-la a Zotero (Configuració → Avançat). No provat amb un Zotero de debò.
+- **PDFs:** surten a la biblioteca (tipus `pdf`); s'obren al lector (`PdfView.tsx`, pdf.js 6, worker local): text seleccionable, zoom, pàgina actual. Seleccionar → color → subratllat; «Copia la cita». Es desa a «Notes de X.md» al costat (frontmatter `pdf` + `highlights` amb rectangles normalitzats; cos amb les cites, editable).
+- **Tipografies** (`src/lib/fonts.ts`): 18 més d'incloses, carregades quan es fan servir; equivalents de Word (Times New Roman=Tinos, Arial=Arimo, Calibri=Carlito, Cambria=Caladea): la importació de Word hi fa coincidir les lletres i l'exportació les torna a anomenar com a Word. **Google Fonts:** «Més tipografies de Google Fonts…» al desplegable o ⌘K; Rust (`gfonts.rs`) baixa la família (llatí i llatí ampliat, normal/cursiva, 400/700) a `.inkfold/fonts/<Família>/` i l'app la registra amb @font-face (data:). `readPage` accepta noms de tipografia nets encara que no estiguin carregats.
+- **Pendent de provar a l'app real:** tot això (el banc fa servir respostes simulades), més formes, plantilles i actualitzador.
 
 ## 02/12/2026 (vespre): preparat per al repositori públic, formes i plantilles
 - **Logo:** la Q de llibre (D · Clàssica), `src-tauri/icons/quire-notes.svg`; icones regenerades amb `npx tauri icon`.
