@@ -738,6 +738,32 @@ div:has(> .seltool), div:has(> .colorpop) { z-index: 30 !important; }
 .freebox.freeimg { cursor: grab; touch-action: none; }
 .freebox.freeimg.dragging { cursor: grabbing; }
 .freebox.freeimg img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+/* Imatges lliures: davant o darrere del text, girades, transparents. */
+.free-layer.back { z-index: 0; }
+.free-layer.back .freeimg { pointer-events: auto; cursor: default; }
+.freebox.freeimg, .freebox.freeimg:hover, .freebox.freeimg:focus-within { box-shadow: none; }
+.freeimg .fi-body { position: relative; transform-origin: 50% 50%; }
+.freeimg:hover .fi-body { outline: 1px solid #D9CDB9; }
+.freeimg.selected .fi-body { outline: 1.5px solid #47705F; outline-offset: 1px; }
+.freeimg.fi-frame { pointer-events: auto; }
+.freeimg.fi-frame img { visibility: hidden; }
+.freeimg.fi-frame .fi-body { outline: 1.5px dashed #47705F; }
+.fi-size, .fi-rot { position: absolute; width: 12px; height: 12px; border-radius: 3px; background: #FFFEFB; border: 1.5px solid #47705F; opacity: 0; pointer-events: none; touch-action: none; transition: opacity .12s; }
+.fi-size { right: -7px; bottom: -7px; cursor: nwse-resize; }
+.fi-rot { left: 50%; top: -26px; margin-left: -6px; border-radius: 50%; cursor: grab; }
+.fi-rot::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 13px; margin-left: -.75px; background: #47705F; }
+.freeimg.selected .fi-size, .freeimg.selected .fi-rot, .freeimg:hover .fi-size { opacity: 1; pointer-events: auto; }
+.fi-deg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 6px; background: #2C2721; color: #FBF8F2; font: 600 12px var(--f-ui); pointer-events: none; }
+.fi-tools { position: absolute; left: -1px; bottom: calc(100% + 34px); z-index: 3; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: #2C2721; box-shadow: 0 6px 18px rgba(30,20,10,.22); white-space: nowrap; }
+.fi-tools button { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; color: #FBF8F2; }
+.fi-tools button:hover:not(:disabled), .fi-tools button.on { background: rgba(251,248,242,.18); }
+.fi-tools button:disabled { opacity: .35; }
+.fi-tools button:focus-visible { outline: 2px solid #9FC4B4; outline-offset: 1px; }
+.fi-tools .ic { width: 15px; height: 15px; }
+.fi-sep { width: 1px; height: 16px; margin: 0 3px; background: rgba(251,248,242,.25); }
+.fi-op { position: absolute; left: 0; top: calc(100% + 6px); display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: #2C2721; color: #FBF8F2; font: 12px var(--f-ui); box-shadow: 0 6px 18px rgba(30,20,10,.22); }
+.fi-op input { width: 120px; accent-color: #9FC4B4; }
+.fi-op b { min-width: 34px; text-align: right; font-weight: 600; }
 .freeimg-missing { padding: 14px; border: 1.5px dashed #CDBFA8; border-radius: 6px; color: #8A3B2B; font: 12px/1.4 var(--f-ui); }
 .pg .free-print img { display: block; width: 100%; height: auto; }
 /* Control de nivells de l'índex (només a la pantalla) */

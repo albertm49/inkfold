@@ -88,7 +88,7 @@ describe("Capa lliure", () => {
     const e = load("::: free page=x w=-4\n\n:::");
     const a = e.state.doc.child(0).attrs;
     expect(a.page).toBe(1);
-    expect(a.w).toBe(8);
+    expect(a.w).toBe(4);
     expect(a.text).toBe("");
     expect(a.id).toMatch(/^[a-z0-9]+$/);
     e.destroy();
@@ -102,7 +102,8 @@ describe("Capa lliure", () => {
     e.destroy();
   });
   it("llegeix atributs en qualsevol ordre", () => {
-    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30 });
+    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30, back: false, z: 0, op: 1, rot: 0 });
+    expect(parseFreeAttrs("page=1 x=0 y=0 w=40 id=a back=1 z=3 op=0.4 rot=-15")).toMatchObject({ back: true, z: 3, op: 0.4, rot: -15 });
   });
 });
 

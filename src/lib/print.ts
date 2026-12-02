@@ -115,12 +115,13 @@ export function buildPages(src: PageSource): HTMLElement {
     root.appendChild(pg);
   }
 
-  for (const b of src.boxes ?? []) {
+  // Per ordre de capa (`z`): els de més amunt, després. Els de darrere del text, per sota del cos.
+  for (const b of [...(src.boxes ?? [])].sort((p, q) => (p.z ?? 0) - (q.z ?? 0))) {
     const pg = root.children[b.page - 1] as HTMLElement | undefined;
     if (!pg || (!b.text.trim() && !b.src)) continue;
     const d = document.createElement("div");
-    d.className = "free-print pflow";
-    d.style.cssText = `left:${b.x * MM}px;top:${b.y * MM}px;width:${b.w * MM}px`;
+    d.className = `free-print pflow${b.back ? " back" : ""}`;
+    d.style.cssText = `left:${b.x * MM}px;top:${b.y * MM}px;width:${b.w * MM}px${b.rot ? `;transform:rotate(${b.rot}deg)` : ""}${b.op != null && b.op < 1 ? `;opacity:${b.op}` : ""}`;
     if (b.src) {
       // Imatge lliure: amb les dades ja llegides (l'HTML exportat la porta a dins).
       const img = document.createElement("img");

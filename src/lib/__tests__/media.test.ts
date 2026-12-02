@@ -16,4 +16,9 @@ describe("Imatges: text al voltant i lliures", () => {
     expect(freeImageOf("![Foto](adjunts/foto%201.png)")).toEqual({ src: "adjunts/foto 1.png", alt: "Foto" });
     expect(freeImageOf("Text normal")).toBeNull();
   });
+  it("imatge lliure: darrere del text, ordre, transparència i gir es desen només si cal", () => {
+    const base = { id: "a1", page: 2, x: 10, y: 20, w: 50, text: "", src: "adjunts/f.png", alt: "" };
+    expect(freeToMarkdown(base)).toBe("::: free page=2 x=10 y=20 w=50 id=a1\n![](adjunts/f.png)\n:::");
+    expect(freeToMarkdown({ ...base, back: true, z: 2, op: 0.5, rot: 30 })).toBe("::: free page=2 x=10 y=20 w=50 id=a1 back=1 z=2 op=0.5 rot=30\n![](adjunts/f.png)\n:::");
+  });
 });

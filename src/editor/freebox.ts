@@ -9,8 +9,10 @@
 import { Node, type MarkdownToken } from "@tiptap/core";
 import { t } from "../i18n";
 
-/** `src`: imatge lliure (en lloc de text). Al fitxer, el bloc conté la imatge en Markdown: `![alt](adjunts/foto.png)`. */
-export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string };
+/** `src`: imatge lliure (en lloc de text). Al fitxer, el bloc conté la imatge en Markdown: `![alt](adjunts/foto.png)`.
+ *  Com a Word: `back` la posa darrere del text; `z`, l'ordre entre els elements lliures (més gran, més amunt);
+ *  `op`, l'opacitat (1 = opaca); `rot`, el gir en graus. Al fitxer només hi surten si no són els per defecte. */
+export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: number; text: string; src?: string; alt?: string; back?: boolean; z?: number; op?: number; rot?: number };
 
 const IMG = /^!\[((?:\\.|[^\]\\])*)\]\(\s*(<[^>\n]+>|[^\s)]+)\s*\)\s*$/;
 
@@ -31,8 +33,22 @@ export function parseFreeAttrs(s: string): Omit<FreeBoxAttrs, "text"> {
     page: Math.round(num(kv.page, 1, 1, 9999)),
     x: num(kv.x, 20, -50, 1000),
     y: num(kv.y, 20, -50, 1000),
-    w: num(kv.w, 60, 8, 1000),
+    w: num(kv.w, 60, 4, 1000),
+    back: kv.back === "1" || kv.back === "true",
+    z: Math.round(num(kv.z, 0, -999, 999)),
+    op: num(kv.op, 1, 0.05, 1),
+    rot: num(kv.rot, 0, -180, 180),
   };
+}
+
+/** La part opcional dels atributs (només el que no és per defecte). */
+function extraAttrs(a: Partial<FreeBoxAttrs>) {
+  const out: string[] = [];
+  if (a.back) out.push("back=1");
+  if (a.z) out.push(`z=${Math.round(a.z)}`);
+  if (a.op != null && a.op < 1) out.push(`op=${Math.round(a.op * 100) / 100}`);
+  if (a.rot) out.push(`rot=${round(a.rot)}`);
+  return out.length ? " " + out.join(" ") : "";
 }
 
 /** Una línia que fos només `:::` tancaria el bloc abans d'hora: s'escapa amb una barra. */
@@ -41,7 +57,7 @@ export const unescapeFree = (t: string) => t.replace(/^\\(\\*:::[ \t]*)$/gm, "$1
 
 export function freeToMarkdown(a: FreeBoxAttrs) {
   const body = a.src ? `![${(a.alt || "").replace(/[[\]\\]/g, (c) => "\\" + c)}](${a.src.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29")})` : escapeFree(a.text || "");
-  return `::: free page=${a.page} x=${round(a.x)} y=${round(a.y)} w=${round(a.w)} id=${a.id}\n${body}\n:::`;
+  return `::: free page=${a.page} x=${round(a.x)} y=${round(a.y)} w=${round(a.w)} id=${a.id}${extraAttrs(a)}\n${body}\n:::`;
 }
 
 /** Si el text del bloc és només una imatge, és una imatge lliure. */
@@ -74,6 +90,10 @@ export const FreeBox = Node.create({
       text: { default: "" },
       src: { default: "" },
       alt: { default: "" },
+      back: { default: false },
+      z: { default: 0 },
+      op: { default: 1 },
+      rot: { default: 0 },
     };
   },
 
@@ -92,7 +112,7 @@ export const FreeBox = Node.create({
     const a = node.attrs as FreeBoxAttrs;
     return [
       "aside",
-      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}`, class: "freechip", contenteditable: "false", "data-label": a.src ? t("Imatge lliure · full {n}", { n: a.page }) : t("Nota lliure · full {n}", { n: a.page }) },
+      { "data-free": `page=${a.page} x=${a.x} y=${a.y} w=${a.w} id=${a.id}${extraAttrs(a)}`, class: "freechip", contenteditable: "false", "data-label": a.src ? t("Imatge lliure · full {n}", { n: a.page }) : t("Nota lliure · full {n}", { n: a.page }) },
       a.src ? a.alt || a.src.split("/").pop() || "" : a.text || "(buida)",
     ];
   },

@@ -252,15 +252,16 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   };
 
   /** Imatges lliures: flotants respecte del full, al mateix lloc. Van ancorades al primer bloc del seu full. */
-  const freeImgs: { page: number; x: number; y: number; w: number; src: string }[] = [];
+  const freeImgs: { page: number; x: number; y: number; w: number; src: string; back: boolean; rot: number; z: number }[] = [];
   doc.forEach((n) => {
-    if (n.type.name === "freeBox" && n.attrs.src) freeImgs.push({ page: Number(n.attrs.page) || 1, x: +n.attrs.x, y: +n.attrs.y, w: +n.attrs.w, src: String(n.attrs.src) });
+    if (n.type.name === "freeBox" && n.attrs.src) freeImgs.push({ page: Number(n.attrs.page) || 1, x: +n.attrs.x, y: +n.attrs.y, w: +n.attrs.w, src: String(n.attrs.src), back: !!n.attrs.back, rot: +n.attrs.rot || 0, z: +n.attrs.z || 0 });
   });
   const anchored = new Set<number>();
   const freeAnchor = (page: number) => {
     if (anchored.has(page)) return;
     anchored.add(page);
-    const mine = freeImgs.filter((f) => f.page === page && imgs.get(f.src));
+    // En ordre de capa: a Word, la que s'ancora després queda per sobre. (La transparència no passa a Word.)
+    const mine = freeImgs.filter((f) => f.page === page && imgs.get(f.src)).sort((p, q) => p.z - q.z);
     if (!mine.length) return;
     const mm = 96 / 25.4;
     children.push(
@@ -272,8 +273,9 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           return new ImageRun({
             type: im.type,
             data: im.data,
-            transformation: { width: pxToEmuPx(w), height: pxToEmuPx((w * im.h) / im.w) },
+            transformation: { width: pxToEmuPx(w), height: pxToEmuPx((w * im.h) / im.w), ...(f.rot ? { rotation: f.rot } : {}) },
             floating: {
+              behindDocument: f.back,
               horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: Math.round(f.x * mm * 9525) },
               verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: Math.round(f.y * mm * 9525) },
               wrap: { type: TextWrappingType.NONE },

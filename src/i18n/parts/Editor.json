@@ -606,5 +606,41 @@
  "tancat": {
   "es": "cerrado",
   "en": "closed"
+ },
+ "Imatge lliure": {
+  "es": "Imagen libre",
+  "en": "Free image"
+ },
+ "Posa-la davant del text": {
+  "es": "Ponla delante del texto",
+  "en": "Put it in front of the text"
+ },
+ "Posa-la darrere del text": {
+  "es": "Ponla detrás del texto",
+  "en": "Put it behind the text"
+ },
+ "Porta-la al davant": {
+  "es": "Tráela al frente",
+  "en": "Bring to front"
+ },
+ "Envia-la al fons": {
+  "es": "Envíala al fondo",
+  "en": "Send to back"
+ },
+ "Transparència": {
+  "es": "Transparencia",
+  "en": "Transparency"
+ },
+ "Gira 90°": {
+  "es": "Girar 90°",
+  "en": "Rotate 90°"
+ },
+ "Opacitat": {
+  "es": "Opacidad",
+  "en": "Opacity"
+ },
+ "Arrossega per girar-la (amb ⇧, de 15 en 15 graus)": {
+  "es": "Arrastra para girarla (con ⇧, de 15 en 15 grados)",
+  "en": "Drag to rotate (with ⇧, in 15° steps)"
  }
 }

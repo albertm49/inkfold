@@ -6,7 +6,7 @@ export const PAGE_CSS = `
 .pg { position: relative; flex: none; background: #FFFEFB; color: var(--pcolor); overflow: hidden; color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pg-head, .pg-foot { position: absolute; font-family: var(--f-ui); font-size: 11px; line-height: 1.3; color: #6F6457; display: flex; gap: 12px; white-space: nowrap; overflow: hidden; user-select: none; }
 .pg-foot { justify-content: center; }
-.pg-body { position: absolute; }
+.pg-body { position: absolute; z-index: 1; }
 .pflow { font-family: var(--pfont); font-size: var(--psize); line-height: var(--plh); color: var(--pcolor); }
 .pflow .pm > * { margin: 0 !important; padding-bottom: .7em; display: flow-root; }
 .pflow .pm > p:empty, .pflow .pm > p:has(> br.ProseMirror-trailingBreak:only-child) { min-height: calc(1em * var(--plh)); }
@@ -45,7 +45,9 @@ export const PAGE_CSS = `
 .pflow .pm > .cut li:last-child { margin-bottom: 0; }
 .pflow .pm > .pbreak, .pflow .pm > .freechip { height: 0; padding: 0; overflow: hidden; visibility: hidden; }
 .pg .free-print, .freebox textarea { font-family: var(--pfont); font-size: var(--psize); line-height: var(--plh); color: var(--pcolor); white-space: pre-wrap; overflow-wrap: anywhere; }
-.pg .free-print { position: absolute; z-index: 1; }
+.pg .free-print { position: absolute; z-index: 2; }
+.pg .free-print.back { z-index: 0; }
+.pg .free-print img { display: block; width: 100%; height: auto; }
 /* Imatges i signatures: també a la vista Flux (aquests estils són globals). La mida és un % de l'amplada del text. */
 figure.qimg, figure.qsig { margin: 0; display: flex !important; flex-direction: column; align-items: center; }
 figure.qimg.al-left, figure.qsig.al-left { align-items: flex-start; }
