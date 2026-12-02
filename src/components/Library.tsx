@@ -187,6 +187,7 @@ function NewMenu() {
     ["slides", t("Presentació nova"), null, () => void s.newSlides()],
     ["fplus", t("Carpeta nova"), null, () => void s.newFolder(s.selFolder || "")],
     ["open", t("Obre un document…"), "⌘O", () => void s.openFromDisk()],
+    ["cloud", t("Obre des de Google Drive…"), null, () => void s.openFromDrive()],
     ["cloud", t("Google Drive…"), null, () => useStore.setState({ driveOpen: true })],
   ];
   return (
@@ -217,7 +218,7 @@ function NewMenu() {
           >
             {items.map(([ic, label, kbd, run], k) => (
               <button
-                key={ic}
+                key={label}
                 role="menuitem"
                 tabIndex={-1}
                 className={k === 3 ? "sep-before" : ""}

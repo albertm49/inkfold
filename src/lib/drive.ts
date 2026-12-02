@@ -15,9 +15,13 @@ const STATE_PATH = ".inkfold/drive.json";
 const API = "https://www.googleapis.com/drive/v3";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
-export type DriveStatus = { configured: boolean; connected: boolean; email: string; client_id: string };
+export type DriveStatus = { configured: boolean; connected: boolean; email: string; client_id: string; has_api_key: boolean };
 export const driveStatus = () => invoke<DriveStatus>("drive_status");
 export const driveSetClient = (clientId: string, clientSecret: string) => invoke<void>("drive_set_client", { clientId, clientSecret });
+/** La clau de l'API de Google de l'usuari (per al selector de fitxers). Buida, la treu. */
+export const driveSetApiKey = (apiKey: string) => invoke<void>("drive_set_api_key", { apiKey });
+/** Obre el selector de Google al navegador; torna els fitxers triats, ja baixats a una carpeta temporal. */
+export const drivePick = (locale: string) => invoke<{ paths: string[]; skipped: string[] }>("drive_pick", { locale });
 export const driveConnect = () => invoke<string>("drive_connect");
 export const driveDisconnect = () => invoke<void>("drive_disconnect");
 const token = () => invoke<string>("drive_access_token");

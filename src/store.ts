@@ -5,7 +5,8 @@ import { folderOf, newDocContent, parseDoc, serializeDoc, titleFromPath } from "
 import { buildIndex, type LinkIndex } from "./lib/links";
 import { SAMPLE_SLIDES } from "./lib/slides";
 import { setSpellPrefs, spellPrefs, type LtLang } from "./lib/langtool";
-import { t } from "./i18n";
+import { locale, t } from "./i18n";
+import { drivePick, driveStatus } from "./lib/drive";
 
 export type Mode = "docs" | "notes" | "search" | "graph";
 export type View = "flow" | "page";
@@ -67,6 +68,10 @@ type S = {
   importPptx: (src: { path: string } | { external: string }, opts?: { force?: boolean }) => Promise<void>;
   /** «Obre un document» (⌘O): tria un .md, .docx o .txt de qualsevol lloc i l'obre (o el porta a la biblioteca). */
   openFromDisk: () => Promise<void>;
+  /** Obre (o copia a la biblioteca, o converteix) un fitxer de fora donat per la ruta absoluta. */
+  openExternal: (abs: string) => Promise<void>;
+  /** «Obre des de Google Drive»: el selector de Google, i el que s'hi triï es copia a la biblioteca. */
+  openFromDrive: () => Promise<void>;
   search: SearchState;
   results: SearchResults | null;
   searching: boolean;
@@ -245,7 +250,27 @@ export const useStore = create<S>((set, get) => ({
       get().fail(e);
       return;
     }
-    if (!abs) return;
+    if (abs) await get().openExternal(abs);
+  },
+  openFromDrive: async () => {
+    try {
+      const st = await driveStatus();
+      if (!st.connected || !st.has_api_key) {
+        set({ driveOpen: true });
+        get().showToast(st.connected ? t("Per obrir fitxers de Drive, posa la teva clau de l'API de Google a la finestra de Google Drive.") : t("Per obrir fitxers de Drive, primer connecta Google Drive."));
+        return;
+      }
+      get().showToast(t("Tria els fitxers al navegador…"));
+      const r = await drivePick(locale());
+      for (const p of r.paths) await get().openExternal(p);
+      if (r.skipped.length) get().showToast(t("No s'han pogut obrir: {list}", { list: r.skipped.join(", ") }), undefined, undefined, true);
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  openExternal: async (abs) => {
+    const vault = get().vault;
+    if (!vault) return;
     const root = vault.path.replace(/[\\/]+$/, "");
     const norm = abs.replace(/\\/g, "/");
     const inside = norm.startsWith(root.replace(/\\/g, "/") + "/") ? norm.slice(root.length + 1) : null;

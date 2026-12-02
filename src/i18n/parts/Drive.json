@@ -203,8 +203,64 @@
   "es": "{n} pendientes para la próxima vez",
   "en": "{n} left for next time"
  },
- "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa.": {
-  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive: los documentos, sus imágenes y los archivos de Word y PowerPoint. Inkfold solo puede ver los archivos que crea ella misma.",
-  "en": "The “{f}” folder in your library is also kept in the “Inkfold” folder of your Drive: the documents, their images and the Word and PowerPoint files. Inkfold can only see the files it creates itself."
+ "La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».": {
+  "es": "La carpeta «{f}» de la biblioteca también se guarda en la carpeta «Inkfold» de tu Drive: los documentos, sus imágenes y los archivos de Word y PowerPoint. Inkfold solo puede ver los archivos que crea ella misma y los que elijas tú con «Abrir desde Google Drive».",
+  "en": "The “{f}” folder of the library is also kept in the “Inkfold” folder of your Drive: documents, their images and Word and PowerPoint files. Inkfold can only see the files it creates there and the ones you pick with “Open from Google Drive”."
+ },
+ "Obre des de Google Drive…": {
+  "es": "Abrir desde Google Drive…",
+  "en": "Open from Google Drive…"
+ },
+ "Obrir fitxers del teu Drive": {
+  "es": "Abrir archivos de tu Drive",
+  "en": "Open files from your Drive"
+ },
+ "Pots triar documents del teu Drive, també els que t'han compartit: Inkfold en fa una còpia a la biblioteca. Només veu els fitxers que triïs.": {
+  "es": "Puedes elegir documentos de tu Drive, también los que te han compartido: Inkfold hace una copia en la biblioteca. Solo ve los archivos que elijas.",
+  "en": "You can pick documents from your Drive, including ones shared with you: Inkfold makes a copy in the library. It only sees the files you pick."
+ },
+ "Canvia la clau de l'API": {
+  "es": "Cambiar la clave de API",
+  "en": "Change the API key"
+ },
+ "Per triar fitxers del teu Drive (també els compartits amb tu), Google demana una clau de l'API del teu projecte. És gratuïta:": {
+  "es": "Para elegir archivos de tu Drive (también los compartidos contigo), Google pide una clave de API de tu proyecto. Es gratuita:",
+  "en": "To pick files from your Drive (including ones shared with you), Google asks for an API key from your project. It is free:"
+ },
+ "Al mateix projecte de console.cloud.google.com, a «API i serveis» → «Biblioteca», activa la «Google Picker API».": {
+  "es": "En el mismo proyecto de console.cloud.google.com, en «API y servicios» → «Biblioteca», activa la «Google Picker API».",
+  "en": "In the same project at console.cloud.google.com, under “APIs & Services” → “Library”, enable the “Google Picker API”."
+ },
+ "A «Credencials» → «Crea credencials» → «Clau d'API». Per seguretat, a «Restriccions de l'API» limita-la a la «Google Picker API».": {
+  "es": "En «Credenciales» → «Crear credenciales» → «Clave de API». Por seguridad, en «Restricciones de API» limítala a la «Google Picker API».",
+  "en": "Under “Credentials” → “Create credentials” → “API key”. For safety, under “API restrictions” limit it to the “Google Picker API”."
+ },
+ "Copia-la aquí.": {
+  "es": "Cópiala aquí.",
+  "en": "Paste it here."
+ },
+ "Clau de l'API": {
+  "es": "Clave de API",
+  "en": "API key"
+ },
+ "Treu la clau": {
+  "es": "Quitar la clave",
+  "en": "Remove the key"
+ },
+ "Per obrir fitxers de Drive, posa la teva clau de l'API de Google a la finestra de Google Drive.": {
+  "es": "Para abrir archivos de Drive, pon tu clave de API de Google en la ventana de Google Drive.",
+  "en": "To open files from Drive, enter your Google API key in the Google Drive window."
+ },
+ "Per obrir fitxers de Drive, primer connecta Google Drive.": {
+  "es": "Para abrir archivos de Drive, primero conecta Google Drive.",
+  "en": "To open files from Drive, connect Google Drive first."
+ },
+ "Tria els fitxers al navegador…": {
+  "es": "Elige los archivos en el navegador…",
+  "en": "Pick the files in your browser…"
+ },
+ "No s'han pogut obrir: {list}": {
+  "es": "No se han podido abrir: {list}",
+  "en": "Could not open: {list}"
  }
 }

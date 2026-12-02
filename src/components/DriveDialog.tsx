@@ -2,7 +2,7 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useState } from "react";
 import { errMsg } from "../lib/api";
-import { DRIVE_FOLDER, driveConnect, driveDisconnect, driveSetClient, driveStatus, ensureDriveFolder, syncDrive, type DriveStatus, type SyncResult } from "../lib/drive";
+import { DRIVE_FOLDER, driveConnect, driveDisconnect, driveSetApiKey, driveSetClient, driveStatus, ensureDriveFolder, syncDrive, type DriveStatus, type SyncResult } from "../lib/drive";
 import { t } from "../i18n";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
@@ -22,6 +22,8 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
   const [id, setId] = useState("");
   const [secret, setSecret] = useState("");
   const [editing, setEditing] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [keyEdit, setKeyEdit] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
         <Icon name="x" />
       </button>
       <h2 id="driveTitle">Google Drive</h2>
-      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa.", { f: DRIVE_FOLDER })}</p>
+      <p className="muted">{t("La carpeta «{f}» de la biblioteca es guarda també a la carpeta «Inkfold» del teu Drive: els documents, les seves imatges i els fitxers de Word i PowerPoint. Inkfold només pot veure els fitxers que hi crea ella mateixa i els que triïs tu amb «Obre des de Google Drive».", { f: DRIVE_FOLDER })}</p>
 
       {!st ? (
         <p className="hint">{t("Carregant…")}</p>
@@ -160,6 +162,79 @@ export function DriveDialog({ onClose }: { onClose: () => void }) {
               <Icon name="cloud" /> {busy ?? t("Sincronitza ara")}
             </button>
           </div>
+          <h3 className="psec drive-pick">{t("Obrir fitxers del teu Drive")}</h3>
+          {st.has_api_key && !keyEdit ? (
+            <>
+              <p className="hint">{t("Pots triar documents del teu Drive, també els que t'han compartit: Inkfold en fa una còpia a la biblioteca. Només veu els fitxers que triïs.")}</p>
+              <div className="mfoot">
+                <button className="linkbtn" onClick={() => setKeyEdit(true)}>
+                  {t("Canvia la clau de l'API")}
+                </button>
+                <button
+                  className="btn"
+                  disabled={!!busy}
+                  onClick={() => {
+                    onClose();
+                    void useStore.getState().openFromDrive();
+                  }}
+                >
+                  <Icon name="open" /> {t("Obre des de Google Drive…")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="hint">{t("Per triar fitxers del teu Drive (també els compartits amb tu), Google demana una clau de l'API del teu projecte. És gratuïta:")}</p>
+              <ol className="drive-steps">
+                <li>{t("Al mateix projecte de console.cloud.google.com, a «API i serveis» → «Biblioteca», activa la «Google Picker API».")}</li>
+                <li>{t("A «Credencials» → «Crea credencials» → «Clau d'API». Per seguretat, a «Restriccions de l'API» limita-la a la «Google Picker API».")}</li>
+                <li>{t("Copia-la aquí.")}</li>
+              </ol>
+              <label className="field">
+                {t("Clau de l'API")}
+                <input type="password" value={apiKey} placeholder="AIza…" spellCheck={false} autoComplete="off" onChange={(e) => setApiKey(e.target.value)} />
+              </label>
+              <div className="mfoot">
+                <span className="muted">{t("Es desa en aquest ordinador, fora de la biblioteca.")}</span>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {keyEdit && (
+                    <button className="btn ghost" onClick={() => setKeyEdit(false)}>
+                      {t("Cancel·la")}
+                    </button>
+                  )}
+                  {keyEdit && st.has_api_key && (
+                    <button
+                      className="btn ghost danger"
+                      disabled={!!busy}
+                      onClick={() =>
+                        void run(t("Desant…"), async () => {
+                          await driveSetApiKey("");
+                          setKeyEdit(false);
+                          await refresh();
+                        })
+                      }
+                    >
+                      {t("Treu la clau")}
+                    </button>
+                  )}
+                  <button
+                    className="btn"
+                    disabled={!apiKey.trim() || !!busy}
+                    onClick={() =>
+                      void run(t("Desant…"), async () => {
+                        await driveSetApiKey(apiKey);
+                        setApiKey("");
+                        setKeyEdit(false);
+                        await refresh();
+                      })
+                    }
+                  >
+                    {t("Desa")}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       )}
       {error && (

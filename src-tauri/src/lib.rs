@@ -1,5 +1,6 @@
 mod assets;
 mod drive;
+mod drivepick;
 mod eyedrop;
 mod links;
 mod search;
@@ -432,6 +433,8 @@ pub fn run() {
             read_external_docx,
             drive::drive_status,
             drive::drive_set_client,
+            drive::drive_set_api_key,
+            drivepick::drive_pick,
             drive::drive_connect,
             drive::drive_access_token,
             drive::drive_disconnect,

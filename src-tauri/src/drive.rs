@@ -25,6 +25,9 @@ pub struct Client {
     pub client_id: String,
     #[serde(default)]
     pub client_secret: String,
+    /// Clau de l'API de Google (opcional): només cal per obrir fitxers de Drive amb el selector de Google.
+    #[serde(default)]
+    pub api_key: String,
 }
 #[derive(Serialize, Deserialize, Clone, Default)]
 struct Saved {
@@ -38,6 +41,7 @@ pub struct Status {
     connected: bool,
     email: String,
     client_id: String,
+    has_api_key: bool,
 }
 
 /// Testimoni d'accés a la memòria (dura una hora).
@@ -58,7 +62,7 @@ fn write_private(p: &PathBuf, data: &str) -> Result<(), String> {
     }
     Ok(())
 }
-fn read_client(app: &AppHandle) -> Option<Client> {
+pub(crate) fn read_client(app: &AppHandle) -> Option<Client> {
     let s = fs::read_to_string(dir(app).ok()?.join("drive-client.json")).ok()?;
     serde_json::from_str::<Client>(&s).ok().filter(|c| !c.client_id.trim().is_empty())
 }
@@ -71,7 +75,13 @@ fn read_saved(app: &AppHandle) -> Option<Saved> {
 pub fn drive_status(app: AppHandle) -> Status {
     let c = read_client(&app);
     let s = read_saved(&app);
-    Status { configured: c.is_some(), connected: s.is_some(), email: s.map(|x| x.email).unwrap_or_default(), client_id: c.map(|x| x.client_id).unwrap_or_default() }
+    Status {
+        configured: c.is_some(),
+        connected: s.is_some(),
+        email: s.map(|x| x.email).unwrap_or_default(),
+        has_api_key: c.as_ref().is_some_and(|x| !x.api_key.is_empty()),
+        client_id: c.map(|x| x.client_id).unwrap_or_default(),
+    }
 }
 
 #[tauri::command]
@@ -80,14 +90,28 @@ pub fn drive_set_client(app: AppHandle, client_id: String, client_secret: String
     if !id.ends_with(".apps.googleusercontent.com") {
         return Err("L'identificador de client de Google acaba en «.apps.googleusercontent.com»".into());
     }
-    let c = Client { client_id: id.to_string(), client_secret: client_secret.trim().to_string() };
+    // La clau de l'API es conserva si ja n'hi havia una (es canvia a part, amb `drive_set_api_key`).
+    let api_key = read_client(&app).map(|c| c.api_key).unwrap_or_default();
+    let c = Client { client_id: id.to_string(), client_secret: client_secret.trim().to_string(), api_key };
+    write_private(&dir(&app)?.join("drive-client.json"), &serde_json::to_string(&c).map_err(|e| e.to_string())?)
+}
+
+/// Desa (o treu, si és buida) la clau de l'API de Google de l'usuari, la que fa servir el selector de fitxers.
+#[tauri::command]
+pub fn drive_set_api_key(app: AppHandle, api_key: String) -> Result<(), String> {
+    let mut c = read_client(&app).ok_or("Primer cal posar l'identificador de client de Google")?;
+    let k = api_key.trim();
+    if !k.is_empty() && (k.len() < 20 || k.contains(char::is_whitespace)) {
+        return Err("Aquesta no sembla una clau de l'API de Google (comença per «AIza»)".into());
+    }
+    c.api_key = k.to_string();
     write_private(&dir(&app)?.join("drive-client.json"), &serde_json::to_string(&c).map_err(|e| e.to_string())?)
 }
 
 fn b64url(b: &[u8]) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(b)
 }
-fn random(n: usize) -> String {
+pub(crate) fn random(n: usize) -> String {
     use rand::RngCore;
     let mut v = vec![0u8; n];
     rand::thread_rng().fill_bytes(&mut v);
@@ -224,13 +248,17 @@ pub fn http_err(e: ureq::Error) -> String {
 /// Un testimoni d'accés vàlid (es renova amb el de refresc quan cal).
 #[tauri::command(async)]
 pub fn drive_access_token(app: AppHandle, state: tauri::State<'_, DriveState>) -> Result<String, String> {
+    access_token(&app, &state)
+}
+
+pub(crate) fn access_token(app: &AppHandle, state: &DriveState) -> Result<String, String> {
     if let Some((t, exp)) = state.0.lock().unwrap().clone() {
         if Instant::now() < exp {
             return Ok(t);
         }
     }
-    let c = read_client(&app).ok_or("Google Drive no està configurat")?;
-    let s = read_saved(&app).ok_or("Google Drive no està connectat")?;
+    let c = read_client(app).ok_or("Google Drive no està configurat")?;
+    let s = read_saved(app).ok_or("Google Drive no està connectat")?;
     let mut form = vec![("refresh_token", s.refresh_token.as_str()), ("client_id", c.client_id.as_str()), ("grant_type", "refresh_token")];
     if !c.client_secret.is_empty() {
         form.push(("client_secret", c.client_secret.as_str()));

@@ -42,6 +42,7 @@ export function CommandPalette() {
           if (f) await s.importDocx({ external: f });
         } },
       { id: "drive", label: t("Google Drive: connecta i sincronitza…"), group: "Accions", icon: "cloud", run: () => useStore.setState({ driveOpen: true }) },
+      { id: "drivepick", label: t("Obre des de Google Drive…"), group: "Accions", icon: "cloud", run: () => void useStore.getState().openFromDrive() },
       { id: "lib", label: t("Mostra la biblioteca"), group: "Accions", icon: "files", run: () => s.setMode("docs") },
       { id: "graph", label: t("Graf de la biblioteca"), group: "Accions", hint: "⌘⇧G", icon: "graph", run: () => useStore.setState({ mode: "graph", focus: false }) },
       { id: "keys", label: t("Dreceres de teclat"), group: "Ajuda", icon: "keyboard", run: () => useStore.setState({ shortcuts: true }) },

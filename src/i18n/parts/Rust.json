@@ -142,5 +142,21 @@
  "El fitxer ha canviat mentre se sincronitzava": {
   "es": "El archivo ha cambiado mientras se sincronizaba",
   "en": "The file changed while it was syncing"
+ },
+ "Aquesta no sembla una clau de l'API de Google (comença per «AIza»)": {
+  "es": "Esto no parece una clave de API de Google (empieza por «AIza»)",
+  "en": "This does not look like a Google API key (it starts with “AIza”)"
+ },
+ "S'ha acabat el temps per triar fitxers a Google Drive. Torna-ho a provar.": {
+  "es": "Se ha acabado el tiempo para elegir archivos en Google Drive. Vuelve a intentarlo.",
+  "en": "Time ran out to pick files in Google Drive. Try again."
+ },
+ "Per obrir fitxers de Drive cal la clau de l'API de Google (a la finestra de Google Drive)": {
+  "es": "Para abrir archivos de Drive hace falta la clave de API de Google (en la ventana de Google Drive)",
+  "en": "Opening files from Drive needs your Google API key (in the Google Drive window)"
+ },
+ "L'identificador de client de Google no té el format habitual": {
+  "es": "El ID de cliente de Google no tiene el formato habitual",
+  "en": "The Google client ID does not have the usual format"
  }
 }
