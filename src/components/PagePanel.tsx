@@ -295,7 +295,7 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
             ).map(([k, n, al]) => (
               <label key={k}>
                 {n}
-                <NumField value={cfg.m[k]} min={5} max={60} step={1} label={al} onValid={(v) => margin(k, String(v))} />
+                <NumField value={cfg.m[k]} min={5} max={100} step={1} label={al} onValid={(v) => margin(k, String(v))} />
               </label>
             ))}
           </div>
@@ -350,6 +350,9 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
           <span className="hint">{lastField === "header" ? t("S'afegeix a la capçalera (el camp on eres per última vegada).") : t("S'afegeix al peu (el camp on eres per última vegada).")}</span>
           <label className="chk">
             <input type="checkbox" checked={cfg.firstNoHeader} onChange={(e) => set({ firstNoHeader: e.target.checked })} /> {t("Sense capçalera a la primera pàgina")}
+          </label>
+          <label className="chk">
+            <input type="checkbox" checked={cfg.showTitle} onChange={(e) => set({ showTitle: e.target.checked })} /> {t("Títol del document a dalt de la primera pàgina")}
           </label>
         </div>
 

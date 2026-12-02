@@ -535,7 +535,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         },
         headers: header ? { default: header, first: cfg.firstNoHeader ? new Header({ children: [] }) : header } : undefined,
         footers: footer ? { default: footer, first: footer } : undefined,
-        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title || t("Sense títol"))] }), ...children],
+        children: [...(cfg.showTitle ? [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title || t("Sense títol"))] })] : []), ...children],
       },
     ],
   });

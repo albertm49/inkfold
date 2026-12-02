@@ -109,7 +109,13 @@ export function shapeIcon(k: ShapeKind): string {
 }
 
 /** Dibuixa la forma (i el text) en un PNG, per a l'exportació a Word. */
-export async function shapePng(s: ShapeStyle & { text?: string; ink?: string; fs?: number; bold?: boolean; font?: string }, dpi = 200): Promise<{ data: Uint8Array; type: "png"; w: number; h: number } | null> {
+/** Alineació del text de dins: a l'esquerra, centrat (per defecte) o a la dreta. */
+/** Un quadre de text (sense farciment ni contorn) comença a dalt, com a Word; una forma té el text al mig. */
+export const isTextBox = (s: { fill?: string; stroke?: string }) => s.fill === "none" && (!s.stroke || s.stroke === "none");
+
+export const textAlignOf = (ta?: string) => (ta === "l" ? "left" : ta === "r" ? "right" : "center");
+
+export async function shapePng(s: ShapeStyle & { text?: string; ink?: string; fs?: number; bold?: boolean; ta?: string; font?: string }, dpi = 200): Promise<{ data: Uint8Array; type: "png"; w: number; h: number } | null> {
   const scale = dpi / 25.4;
   const pad = shapePaint(s).sw;
   const W = Math.max(1, Math.round((s.w + pad * 2) * scale));
@@ -132,9 +138,10 @@ export async function shapePng(s: ShapeStyle & { text?: string; ink?: string; fs
     const fsPx = ((s.fs || 18) * 25.4) / 72 * scale;
     ctx.fillStyle = shapeInk(s);
     ctx.font = `${s.bold ? "700 " : ""}${fsPx}px ${s.font || "Georgia, serif"}`;
-    ctx.textAlign = "center";
+    const al = textAlignOf(s.ta);
+    ctx.textAlign = al;
     ctx.textBaseline = "middle";
-    const maxW = s.w * scale * 0.88;
+    const maxW = s.w * scale * (isTextBox(s) ? 1 : 0.88);
     const lines: string[] = [];
     for (const para of s.text.split("\n")) {
       let cur = "";
@@ -148,8 +155,9 @@ export async function shapePng(s: ShapeStyle & { text?: string; ink?: string; fs
       lines.push(cur);
     }
     const lh = fsPx * 1.2;
-    const y0 = H / 2 - ((lines.length - 1) * lh) / 2;
-    lines.forEach((l, i) => ctx.fillText(l, W / 2, y0 + i * lh));
+    const y0 = isTextBox(s) ? pad * scale + fsPx * 0.1 + lh / 2 : H / 2 - ((lines.length - 1) * lh) / 2;
+    const x = al === "left" ? (W - maxW) / 2 : al === "right" ? (W + maxW) / 2 : W / 2;
+    lines.forEach((l, i) => ctx.fillText(l, x, y0 + i * lh));
   }
   const b64 = c.toDataURL("image/png").split(",")[1];
   const bin = atob(b64);

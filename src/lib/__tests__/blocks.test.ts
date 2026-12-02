@@ -119,7 +119,7 @@ describe("Capa lliure", () => {
     e.destroy();
   });
   it("llegeix atributs en qualsevol ordre", () => {
-    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30, back: false, z: 0, op: 1, rot: 0, shape: "", h: 0, fill: "", stroke: "", sw: 0, ink: "", fs: 0, bold: false });
+    expect(parseFreeAttrs(" w=30 y=5 x=10 page=3 id=z9")).toEqual({ id: "z9", page: 3, x: 10, y: 5, w: 30, back: false, z: 0, op: 1, rot: 0, shape: "", h: 0, fill: "", stroke: "", sw: 0, ink: "", fs: 0, bold: false, ta: "" });
     expect(parseFreeAttrs("page=1 x=0 y=0 w=40 id=a back=1 z=3 op=0.4 rot=-15")).toMatchObject({ back: true, z: 3, op: 0.4, rot: -15 });
   });
 });

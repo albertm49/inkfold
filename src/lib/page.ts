@@ -46,9 +46,11 @@ export type PageCfg = {
   cols: number;
   /** Espai entre columnes, en mm. */
   cgap: number;
+  /** El títol del document surt a dalt de la primera pàgina. Sense, la primera pàgina pot ser una portada dissenyada. */
+  showTitle: boolean;
 };
 
-const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", thbg: "#f4efe6", guides: false, cite: "apa" as const, cols: 1, cgap: 6 };
+const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", thbg: "#f4efe6", guides: false, cite: "apa" as const, cols: 1, cgap: 6, showTitle: true };
 
 export const TEMPLATES: Record<string, Omit<PageCfg, "tpl">> = {
   Informe: { ...BASE, font: "Literata", pt: 11, lh: 1.5, hfont: "Instrument Sans", hcolor: "#47705f", header: "{títol}", footer: "Pàgina {pàgina} de {total}", m: { t: 25, b: 22, l: 25, r: 25 }, hnum: true },
@@ -107,7 +109,7 @@ export function readPage(raw: unknown): PageCfg {
     tpl: base.tpl,
     size: (Object.keys(SIZES) as SizeName[]).includes(r.size as SizeName) ? (r.size as SizeName) : base.size,
     orient: r.orient === "h" || r.orient === "v" ? r.orient : base.orient,
-    m: { t: num(m.t, 5, 60, base.m.t), b: num(m.b, 5, 60, base.m.b), l: num(m.l, 5, 60, base.m.l), r: num(m.r, 5, 60, base.m.r) },
+    m: { t: num(m.t, 5, 100, base.m.t), b: num(m.b, 5, 100, base.m.b), l: num(m.l, 5, 100, base.m.l), r: num(m.r, 5, 100, base.m.r) },
     guides: bool(r.guides, base.guides),
     header: str(r.header, base.header),
     footer: str(r.footer, base.footer),
@@ -123,6 +125,7 @@ export function readPage(raw: unknown): PageCfg {
     cite: r.cite === "num" || r.cite === "apa" || r.cite === "chicago" || r.cite === "vancouver" ? r.cite : base.cite,
     cols: Math.round(num(r.cols, 1, 3, base.cols)),
     cgap: num(r.cgap, 2, 20, base.cgap),
+    showTitle: bool(r.showTitle, base.showTitle),
   };
 }
 
@@ -305,7 +308,8 @@ export function layoutBlocks(blocks: MeasuredBlock[], contentH: number, firstOff
   blocks.forEach((b, i) => {
     if (b.brk) {
       pageOf[i] = page;
-      if (used[page] > 0 || firstOnPage >= 0) pendingBreak = true;
+      // Un salt al començament del document també compta: deixa la primera pàgina per a una portada dissenyada.
+      if (used[page] > 0 || firstOnPage >= 0 || page === 0) pendingBreak = true;
       return;
     }
     if (pendingBreak) {

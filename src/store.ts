@@ -1,3 +1,4 @@
+import { docTemplates, templateBody } from "./lib/docTemplates";
 import type { Editor as TEditor } from "@tiptap/core";
 import { create } from "zustand";
 import { api, errMsg, type NoteFile, type SearchResults, type TreeNode, type VaultInfo } from "./lib/api";
@@ -92,6 +93,9 @@ type S = {
   openDoc: (path: string | null, jump?: Omit<Jump, "seq" | "path">) => Promise<void>;
   toggleFolder: (p: string) => void;
   newDoc: (folder?: string) => Promise<void>;
+  /** Finestra de plantilles oberta. */
+  templatesOpen: boolean;
+  newFromTemplate: (id: string, folder?: string) => Promise<void>;
   /** Presentació nova (diapositives) a la carpeta indicada o a la seleccionada. */
   newSlides: (folder?: string) => Promise<void>;
   newFolder: (parent?: string) => Promise<void>;
@@ -155,6 +159,7 @@ export const useStore = create<S>((set, get) => ({
   recentDocs: [],
   shortcuts: false,
   freeNoteHere: null,
+  templatesOpen: false,
   insertShape: null,
   insertMedia: null,
   aiMode: null,
@@ -492,6 +497,24 @@ export const useStore = create<S>((set, get) => ({
       await get().refreshTree();
       await get().openDoc(path);
       set({ focusTitleSeq: Date.now(), mode: "docs" });
+    } catch (e) {
+      get().fail(e);
+    }
+  },
+  newFromTemplate: async (id, folder) => {
+    const tp = docTemplates().find((x) => x.id === id);
+    if (!tp) return;
+    const f = folder ?? get().selFolder;
+    try {
+      const path = await api.createDoc(f, tp.title, newDocContent(tp.title, templateBody(tp), { page: tp.page }));
+      const c = new Set(get().collapsed);
+      c.delete(f);
+      set({ collapsed: c, templatesOpen: false });
+      await get().refreshTree();
+      await get().openDoc(path);
+      // Les plantilles es veuen com són a la vista de pàgina.
+      set({ mode: "docs" });
+      get().setView("page");
     } catch (e) {
       get().fail(e);
     }

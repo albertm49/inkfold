@@ -86,11 +86,12 @@ describe("Paginació", () => {
     const l = layoutBlocks([H(60), P(1200)], 1000);
     expect(l.pageOf).toEqual([0, 1]);
   });
-  it("un salt manual comença full nou; diversos seguits en fan un; al final no crea pàgina", () => {
+  it("un salt manual comença full nou; diversos seguits en fan un; al final no crea pàgina; al començament deixa la portada", () => {
     expect(layoutBlocks([P(100), BR, P(100)], 1000).pageOf).toEqual([0, 0, 1]);
     expect(layoutBlocks([P(100), BR, BR, P(100)], 1000).pages).toBe(2);
     expect(layoutBlocks([P(100), BR], 1000).pages).toBe(1);
-    expect(layoutBlocks([BR, P(100)], 1000).pages).toBe(1);
+    // Al començament sí que en fa: la primera pàgina queda per a una portada (formes lliures), com a Word.
+    expect(layoutBlocks([BR, P(100)], 1000).pages).toBe(2);
   });
   it("els espais deixen cada bloc a la zona d'escriptura del full següent", () => {
     const box = { H: 1100, contentH: 1000, m: { t: 60, b: 40 } };

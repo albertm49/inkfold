@@ -184,6 +184,7 @@ function NewMenu() {
   };
   const items: [string, string, string | null, () => void][] = [
     ["plus", t("Document nou"), "⌘N", () => void s.newDoc()],
+    ["template", t("Des d'una plantilla…"), null, () => useStore.setState({ templatesOpen: true })],
     ["slides", t("Presentació nova"), null, () => void s.newSlides()],
     ["fplus", t("Carpeta nova"), null, () => void s.newFolder(s.selFolder || "")],
     ["open", t("Obre un document…"), "⌘O", () => void s.openFromDisk()],
@@ -221,7 +222,7 @@ function NewMenu() {
                 key={label}
                 role="menuitem"
                 tabIndex={-1}
-                className={k === 3 ? "sep-before" : ""}
+                className={k === 4 ? "sep-before" : ""}
                 onClick={() => {
                   close(false);
                   run();

@@ -1665,7 +1665,7 @@ export function Editor() {
                   );
                 })}
               <div className={paged ? `pg-content pflow${box.cols > 1 ? " multicol" : ""}` : "flow-content"} style={paged ? { paddingTop: box.m.t, paddingLeft: box.m.l, paddingRight: box.W - box.m.l - box.colW, width: box.W } : undefined}>
-                <div ref={titleBoxRef} className={paged ? "ptitle-box" : "title-box"} style={paged && box.cols > 1 ? { width: box.contentW } : undefined}>
+                <div ref={titleBoxRef} className={paged ? "ptitle-box" : "title-box"} hidden={paged && !cfg.showTitle} style={paged && box.cols > 1 ? { width: box.contentW } : undefined}>
                   {titleField}
                 </div>
                 {!paged && (

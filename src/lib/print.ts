@@ -1,7 +1,7 @@
 // Construeix els fulls reals (per imprimir a PDF o exportar a HTML) a partir del mateix
 // repartiment en pàgines que es veu a la vista de pàgina.
 import type { FreeBoxAttrs } from "../editor/freebox";
-import { isShape, SHAPE_SIZE, shapeInk, shapeSvg } from "./shapes";
+import { isShape, SHAPE_SIZE, shapeInk, shapeSvg, textAlignOf, isTextBox } from "./shapes";
 import { locale, t } from "../i18n";
 import { FONTS, MM, footerText, headerText, inkOn, pageBox, type Layout, type PageCfg } from "./page";
 
@@ -132,7 +132,8 @@ export function buildPages(src: PageSource): HTMLElement {
       if (b.text.trim() && b.shape !== "line") {
         const tx = document.createElement("div");
         tx.className = "free-shape-text";
-        tx.style.cssText = `color:${shapeInk(b)};font-size:${((b.fs || 18) * 25.4 * MM) / 72}px${b.bold ? ";font-weight:700" : ""}`;
+        const al = textAlignOf(b.ta);
+        tx.style.cssText = `color:${shapeInk(b)};font-size:${((b.fs || 18) * 25.4 * MM) / 72}px${b.bold ? ";font-weight:700" : ""};text-align:${al};justify-content:${al === "left" ? "flex-start" : al === "right" ? "flex-end" : "center"}${isTextBox(b) ? ";align-items:flex-start;padding:0.1em 0" : ""}`;
         tx.textContent = b.text;
         d.appendChild(tx);
       }
@@ -160,7 +161,9 @@ export function buildPages(src: PageSource): HTMLElement {
   const tbox = document.createElement("div");
   tbox.className = "ptitle-box";
   tbox.innerHTML = `<h1 class="ptitle">${esc(src.title || t("Sense títol"))}</h1>`;
-  if (cols > 1) {
+  if (!src.cfg.showTitle) {
+    // Sense títol a la primera pàgina (una portada dissenyada): no s'hi posa.
+  } else if (cols > 1) {
     // El títol ocupa l'amplada de totes les columnes, a dalt del primer full.
     const tb = document.createElement("div");
     tb.className = "pg-body pflow";

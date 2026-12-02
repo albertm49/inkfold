@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { newFreeId, type FreeBoxAttrs } from "../editor/freebox";
 import { resolveAsset } from "../editor/media";
 import { GAP, MM } from "../lib/page";
-import { SHAPES, SHAPE_COLORS, SHAPE_SIZE, isShape, shapeIcon, shapeInk, shapeLabel, shapePaint, shapeSvg, type ShapeKind } from "../lib/shapes";
+import { SHAPES, SHAPE_COLORS, SHAPE_SIZE, isShape, shapeIcon, shapeInk, shapeLabel, shapePaint, shapeSvg, textAlignOf, isTextBox, type ShapeKind } from "../lib/shapes";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
@@ -536,6 +536,11 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
             <button type="button" className={`fi-txt b ${a.bold ? "on" : ""}`} aria-pressed={!!a.bold} title={t("Negreta")} aria-label={t("Negreta")} onClick={() => set({ bold: !a.bold })}>
               B
             </button>
+            {(["l", "", "r"] as const).map((v) => (
+              <button key={v || "c"} type="button" className={`fi-txt b ${(a.ta || "") === v ? "on" : ""}`} aria-pressed={(a.ta || "") === v} title={v === "l" ? t("Alinea a l'esquerra") : v === "r" ? t("Alinea a la dreta") : t("Centra")} aria-label={v === "l" ? t("Alinea a l'esquerra") : v === "r" ? t("Alinea a la dreta") : t("Centra")} onClick={() => set({ ta: v })}>
+                <Icon name={v === "l" ? "alignLeft" : v === "r" ? "alignRight" : "alignCenter"} />
+              </button>
+            ))}
           </div>
           <label className="fi-row">
             <span>{t("Mida")}</span>
@@ -553,7 +558,7 @@ function FreeImage({ a, editor, box, sheets, sel, images, mode }: { a: FreeBoxAt
     <>
       <div className="fi-shape" dangerouslySetInnerHTML={{ __html: shapeSvg({ shape: a.shape as ShapeKind, w: a.w, h: a.h || SHAPE_SIZE[a.shape as ShapeKind].h, fill: a.fill, stroke: a.stroke, sw: a.sw }) }} />
       {a.shape !== "line" && (editing || a.text) && (
-        <div className="fi-text" style={{ color: shapeInk(a), fontSize: `${(fs * 25.4 * MM) / 72}px`, fontWeight: a.bold ? 700 : undefined }}>
+        <div className="fi-text" style={{ color: shapeInk(a), fontSize: `${(fs * 25.4 * MM) / 72}px`, fontWeight: a.bold ? 700 : undefined, alignItems: isTextBox(a) ? "flex-start" : undefined, padding: isTextBox(a) ? "0.1em 0" : undefined, textAlign: textAlignOf(a.ta), justifyContent: a.ta === "l" ? "flex-start" : a.ta === "r" ? "flex-end" : "center" }}>
           {editing ? (
             <textarea
               ref={ta}

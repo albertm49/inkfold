@@ -806,5 +806,293 @@
  "Forma · full {n}": {
   "es": "Forma · hoja {n}",
   "en": "Shape · page {n}"
+ },
+ "Treball de Fi de Grau": {
+  "es": "Trabajo de Fin de Grado",
+  "en": "Final Degree Project"
+ },
+ "Portada, índex automàtic i els apartats habituals d'un TFG o TFM.": {
+  "es": "Portada, índice automático y los apartados habituales de un TFG o TFM.",
+  "en": "Cover, automatic table of contents and the usual sections of a thesis."
+ },
+ "Títol del treball": {
+  "es": "Título del trabajo",
+  "en": "Title of the thesis"
+ },
+ "TREBALL DE FI DE GRAU": {
+  "es": "TRABAJO DE FIN DE GRADO",
+  "en": "FINAL DEGREE PROJECT"
+ },
+ "Subtítol o pregunta de recerca": {
+  "es": "Subtítulo o pregunta de investigación",
+  "en": "Subtitle or research question"
+ },
+ "Autor/a: Nom Cognom Cognom\nTutor/a: Nom Cognom\nGrau en …\nCurs {c}": {
+  "es": "Autor/a: Nombre Apellido Apellido\nTutor/a: Nombre Apellido\nGrado en …\nCurso {c}",
+  "en": "Author: First Last\nSupervisor: First Last\nDegree in …\nYear {c}"
+ },
+ "Resum": {
+  "es": "Resumen",
+  "en": "Abstract"
+ },
+ "Explica en un paràgraf de què tracta el treball, com l'has fet i què n'has tret.": {
+  "es": "Explica en un párrafo de qué trata el trabajo, cómo lo has hecho y qué has sacado.",
+  "en": "Explain in one paragraph what the work is about, how you did it and what you found."
+ },
+ "Introducció": {
+  "es": "Introducción",
+  "en": "Introduction"
+ },
+ "Presenta el tema, per què és important i què vols aconseguir.": {
+  "es": "Presenta el tema, por qué es importante y qué quieres conseguir.",
+  "en": "Present the topic, why it matters and what you want to achieve."
+ },
+ "Objectius": {
+  "es": "Objetivos",
+  "en": "Objectives"
+ },
+ "Objectiu general": {
+  "es": "Objetivo general",
+  "en": "General objective"
+ },
+ "Objectius específics": {
+  "es": "Objetivos específicos",
+  "en": "Specific objectives"
+ },
+ "Metodologia": {
+  "es": "Metodología",
+  "en": "Methodology"
+ },
+ "Com has treballat: fases, eines i fonts.": {
+  "es": "Cómo has trabajado: fases, herramientas y fuentes.",
+  "en": "How you worked: phases, tools and sources."
+ },
+ "Desenvolupament": {
+  "es": "Desarrollo",
+  "en": "Development"
+ },
+ "El cos del treball. Afegeix-hi tants apartats com calgui.": {
+  "es": "El cuerpo del trabajo. Añade tantos apartados como haga falta.",
+  "en": "The body of the work. Add as many sections as you need."
+ },
+ "Conclusions": {
+  "es": "Conclusiones",
+  "en": "Conclusions"
+ },
+ "Què has après i què faries a continuació.": {
+  "es": "Qué has aprendido y qué harías a continuación.",
+  "en": "What you learned and what you would do next."
+ },
+ "Cita les fonts amb el botó + → Citació i la bibliografia es farà sola.": {
+  "es": "Cita las fuentes con el botón + → Cita y la bibliografía se hará sola.",
+  "en": "Cite sources with the + button → Citation and the bibliography builds itself."
+ },
+ "Capçalera amb color, resum i apartats per a un informe de feina o de classe.": {
+  "es": "Cabecera con color, resumen y apartados para un informe de trabajo o de clase.",
+  "en": "Coloured header, summary and sections for a work or class report."
+ },
+ "Títol de l'informe": {
+  "es": "Título del informe",
+  "en": "Report title"
+ },
+ "INFORME · {y}": {
+  "es": "INFORME · {y}",
+  "en": "REPORT · {y}"
+ },
+ "Les conclusions principals en tres o quatre línies, per a qui només llegeixi això.": {
+  "es": "Las conclusiones principales en tres o cuatro líneas, para quien solo lea esto.",
+  "en": "The main conclusions in three or four lines, for readers who only read this."
+ },
+ "Context": {
+  "es": "Contexto",
+  "en": "Background"
+ },
+ "Per què es fa aquest informe i què se'n vol saber.": {
+  "es": "Por qué se hace este informe y qué se quiere saber.",
+  "en": "Why this report exists and what it wants to find out."
+ },
+ "Resultats": {
+  "es": "Resultados",
+  "en": "Results"
+ },
+ "Indicador": {
+  "es": "Indicador",
+  "en": "Indicator"
+ },
+ "Valor": {
+  "es": "Valor",
+  "en": "Value"
+ },
+ "Conclusions i propers passos": {
+  "es": "Conclusiones y próximos pasos",
+  "en": "Conclusions and next steps"
+ },
+ "Primera conclusió": {
+  "es": "Primera conclusión",
+  "en": "First conclusion"
+ },
+ "Següent pas": {
+  "es": "Siguiente paso",
+  "en": "Next step"
+ },
+ "Currículum": {
+  "es": "Currículum",
+  "en": "CV"
+ },
+ "Una columna lateral amb les dades de contacte i l'experiència a la dreta.": {
+  "es": "Una columna lateral con los datos de contacto y la experiencia a la derecha.",
+  "en": "A side column with contact details and experience on the right."
+ },
+ "Nom Cognom": {
+  "es": "Nombre Apellido",
+  "en": "First Last"
+ },
+ "Foto": {
+  "es": "Foto",
+  "en": "Photo"
+ },
+ "CONTACTE\nnom@correu.cat\n+34 600 000 000\nBarcelona\n\nIDIOMES\nCatalà · natiu\nCastellà · natiu\nAnglès · B2\n\nEINES\nWord, Excel, Canva\nPython, SQL": {
+  "es": "CONTACTO\nnombre@correo.es\n+34 600 000 000\nBarcelona\n\nIDIOMAS\nCatalán · nativo\nCastellano · nativo\nInglés · B2\n\nHERRAMIENTAS\nWord, Excel, Canva\nPython, SQL",
+  "en": "CONTACT\nname@mail.com\n+34 600 000 000\nBarcelona\n\nLANGUAGES\nCatalan · native\nSpanish · native\nEnglish · B2\n\nTOOLS\nWord, Excel, Canva\nPython, SQL"
+ },
+ "Professió o títol · una frase que digui què saps fer i què busques.": {
+  "es": "Profesión o título · una frase que diga qué sabes hacer y qué buscas.",
+  "en": "Profession or title · one sentence on what you do and what you're looking for."
+ },
+ "Experiència": {
+  "es": "Experiencia",
+  "en": "Experience"
+ },
+ "Càrrec": {
+  "es": "Cargo",
+  "en": "Role"
+ },
+ "Empresa": {
+  "es": "Empresa",
+  "en": "Company"
+ },
+ "actualitat": {
+  "es": "actualidad",
+  "en": "present"
+ },
+ "Què hi feies i què vas aconseguir, amb xifres si pots.": {
+  "es": "Qué hacías y qué conseguiste, con cifras si puedes.",
+  "en": "What you did and achieved, with numbers if you can."
+ },
+ "Una o dues fites concretes.": {
+  "es": "Uno o dos logros concretos.",
+  "en": "One or two concrete achievements."
+ },
+ "Formació": {
+  "es": "Formación",
+  "en": "Education"
+ },
+ "Grau en …": {
+  "es": "Grado en …",
+  "en": "Degree in …"
+ },
+ "Universitat": {
+  "es": "Universidad",
+  "en": "University"
+ },
+ "Projectes": {
+  "es": "Proyectos",
+  "en": "Projects"
+ },
+ "Nom del projecte": {
+  "es": "Nombre del proyecto",
+  "en": "Project name"
+ },
+ "què és i quin paper hi vas tenir.": {
+  "es": "qué es y qué papel tuviste.",
+  "en": "what it is and your role in it."
+ },
+ "Carta formal amb les teves dades a dalt i espai per a la signatura.": {
+  "es": "Carta formal con tus datos arriba y espacio para la firma.",
+  "en": "Formal letter with your details on top and room for a signature."
+ },
+ "Nom Cognom\nAdreça · Ciutat\ncorreu@exemple.cat · 600 000 000": {
+  "es": "Nombre Apellido\nDirección · Ciudad\ncorreo@ejemplo.es · 600 000 000",
+  "en": "First Last\nAddress · City\nmail@example.com · 600 000 000"
+ },
+ "Barcelona, {d}": {
+  "es": "Barcelona, {d}",
+  "en": "Barcelona, {d}"
+ },
+ "Benvolgut senyor, benvolguda senyora,": {
+  "es": "Estimado señor, estimada señora:",
+  "en": "Dear Sir or Madam,"
+ },
+ "Us escric per…": {
+  "es": "Les escribo para…",
+  "en": "I am writing to…"
+ },
+ "Explica aquí el motiu de la carta.": {
+  "es": "Explica aquí el motivo de la carta.",
+  "en": "Explain the reason for the letter here."
+ },
+ "Atentament,": {
+  "es": "Atentamente,",
+  "en": "Yours faithfully,"
+ },
+ "Portada creativa": {
+  "es": "Portada creativa",
+  "en": "Creative cover"
+ },
+ "Una portada amb formes i colors per a qualsevol treball, i el document en blanc a continuació.": {
+  "es": "Una portada con formas y colores para cualquier trabajo, y el documento en blanco a continuación.",
+  "en": "A cover with shapes and colours for any project, followed by a blank document."
+ },
+ "Títol del projecte": {
+  "es": "Título del proyecto",
+  "en": "Project title"
+ },
+ "Subtítol · Autor/a · {y}": {
+  "es": "Subtítulo · Autor/a · {y}",
+  "en": "Subtitle · Author · {y}"
+ },
+ "Comença a escriure aquí.": {
+  "es": "Empieza a escribir aquí.",
+  "en": "Start writing here."
+ },
+ "Document des d'una plantilla": {
+  "es": "Documento desde una plantilla",
+  "en": "Document from a template"
+ },
+ "Tria un punt de partida. Després pots canviar-ho tot: textos, colors, formes i estil de pàgina.": {
+  "es": "Elige un punto de partida. Después puedes cambiarlo todo: textos, colores, formas y estilo de página.",
+  "en": "Pick a starting point. You can change everything afterwards: text, colours, shapes and page style."
+ },
+ "Un document buit.": {
+  "es": "Un documento vacío.",
+  "en": "An empty document."
+ },
+ "Des d'una plantilla…": {
+  "es": "Desde una plantilla…",
+  "en": "From a template…"
+ },
+ "Document des d'una plantilla…": {
+  "es": "Documento desde una plantilla…",
+  "en": "Document from a template…"
+ },
+ "Títol del document a dalt de la primera pàgina": {
+  "es": "Título del documento arriba de la primera página",
+  "en": "Document title at the top of the first page"
+ },
+ "En blanc": {
+  "es": "En blanco",
+  "en": "Blank"
+ },
+ "Bibliografia": {
+  "es": "Bibliografía",
+  "en": "Bibliography"
+ },
+ "Carta": {
+  "es": "Carta",
+  "en": "Letter"
+ },
+ "Informe": {
+  "es": "Informe",
+  "en": "Report"
  }
 }

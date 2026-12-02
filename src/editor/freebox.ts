@@ -18,7 +18,7 @@ export type FreeBoxAttrs = { id: string; page: number; x: number; y: number; w: 
 
 /** Forma (`shape=rect`…): `h` alçada en mm, `fill`/`stroke` colors (#rrggbb o «none»), `sw` gruix del contorn en mm,
  *  i el text de dins: `ink` color, `fs` mida en punts, `bold`. */
-export type ShapeAttrs = { shape?: string; h?: number; fill?: string; stroke?: string; sw?: number; ink?: string; fs?: number; bold?: boolean };
+export type ShapeAttrs = { shape?: string; h?: number; fill?: string; stroke?: string; sw?: number; ink?: string; fs?: number; bold?: boolean; ta?: string };
 
 const color = (v: string | undefined) => (v === "none" ? "none" : normHex(v) ?? "");
 
@@ -54,6 +54,7 @@ export function parseFreeAttrs(s: string): Omit<FreeBoxAttrs, "text"> {
     ink: color(kv.ink),
     fs: num(kv.fs, 0, 0, 400),
     bold: kv.bold === "1" || kv.bold === "true",
+    ta: kv.ta === "l" || kv.ta === "r" ? kv.ta : "",
   };
 }
 
@@ -73,6 +74,7 @@ function extraAttrs(a: Partial<FreeBoxAttrs>) {
     if (a.ink) out.push(`ink=${a.ink}`);
     if (a.fs) out.push(`fs=${round(a.fs)}`);
     if (a.bold) out.push("bold=1");
+    if (a.ta) out.push(`ta=${a.ta}`);
   }
   return out.length ? " " + out.join(" ") : "";
 }
@@ -128,6 +130,7 @@ export const FreeBox = Node.create({
       ink: { default: "" },
       fs: { default: 0 },
       bold: { default: false },
+      ta: { default: "" },
     };
   },
 

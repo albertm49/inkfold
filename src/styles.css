@@ -1138,3 +1138,19 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .ip-shapes button { height: 34px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-2); }
 .ip-shapes button:hover, .ip-shapes button:focus-visible { background: var(--paper); color: var(--accent); }
 .ip-shapes svg { width: 22px; height: 22px; }
+/* Finestra de plantilles */
+.modal.tp-dlg { width: min(860px, calc(100vw - 32px)); }
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 14px; margin-top: 18px; }
+.tp-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px 14px; border-radius: 12px; border: 1px solid transparent; text-align: center; color: var(--ink); }
+.tp-card:hover, .tp-card:focus-visible { background: var(--paper); border-color: var(--line); }
+.tp-card b { margin-top: 8px; font-size: 13.5px; font-weight: 600; }
+.tp-card > span { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+.tp-page { position: relative; overflow: hidden; background: #fffdf8; border-radius: 3px; box-shadow: 0 1px 2px rgba(30,20,10,.12), 0 4px 14px rgba(30,20,10,.10); flex: none; }
+.tp-card:hover .tp-page { box-shadow: 0 1px 2px rgba(30,20,10,.12), 0 8px 22px rgba(30,20,10,.16); }
+.tp-page.blank { display: grid; place-items: center; color: var(--ink-3); }
+.tp-page.blank .ic { width: 22px; height: 22px; }
+.tp-shape { position: absolute; transform-origin: 50% 50%; }
+.tp-svg { position: absolute; inset: 0; }
+.tp-text { position: absolute; inset: 0; display: flex; align-items: center; padding: 6%; line-height: 1.15; white-space: pre-wrap; overflow: hidden; }
+.tp-line { position: absolute; height: 2px; border-radius: 1px; background: #e4ddd0; }
+.tp-title { position: absolute; height: 5px; border-radius: 2px; opacity: .85; }
