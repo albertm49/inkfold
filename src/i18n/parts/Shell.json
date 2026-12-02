@@ -674,5 +674,65 @@
  "Error desconegut": {
   "es": "Error desconocido",
   "en": "Unknown error"
+ },
+ "Alguna cosa ha fallat": {
+  "es": "Algo ha fallado",
+  "en": "Something went wrong"
+ },
+ "Aquesta part de Quire Notes no s'ha pogut mostrar. Els teus documents són a disc i no s'han perdut.": {
+  "es": "Esta parte de Quire Notes no se ha podido mostrar. Tus documentos están en disco y no se han perdido.",
+  "en": "This part of Quire Notes couldn't be shown. Your documents are on disk and nothing was lost."
+ },
+ "Torna-ho a provar": {
+  "es": "Vuelve a intentarlo",
+  "en": "Try again"
+ },
+ "Recarrega l'app": {
+  "es": "Recarga la app",
+  "en": "Reload the app"
+ },
+ "Copia l'error": {
+  "es": "Copia el error",
+  "en": "Copy the error"
+ },
+ "Copiat": {
+  "es": "Copiado",
+  "en": "Copied"
+ },
+ "Detalls per informar de l'error": {
+  "es": "Detalles para informar del error",
+  "en": "Details for reporting the error"
+ },
+ "Tanca": {
+  "es": "Cierra",
+  "en": "Close"
+ },
+ "Ja tens la darrera versió de Quire Notes.": {
+  "es": "Ya tienes la última versión de Quire Notes.",
+  "en": "You have the latest version of Quire Notes."
+ },
+ "Hi ha una versió nova de Quire Notes ({v}).": {
+  "es": "Hay una versión nueva de Quire Notes ({v}).",
+  "en": "A new version of Quire Notes is available ({v})."
+ },
+ "Actualitza i reinicia": {
+  "es": "Actualiza y reinicia",
+  "en": "Update and restart"
+ },
+ "Baixant la versió nova…": {
+  "es": "Descargando la versión nueva…",
+  "en": "Downloading the new version…"
+ },
+ "No s'ha pogut actualitzar: {e}": {
+  "es": "No se ha podido actualizar: {e}",
+  "en": "Couldn't update: {e}"
+ },
+ "No s'ha pogut comprovar si hi ha versions noves: {e}": {
+  "es": "No se ha podido comprobar si hay versiones nuevas: {e}",
+  "en": "Couldn't check for new versions: {e}"
+ },
+ "Cerca actualitzacions": {
+  "es": "Busca actualizaciones",
+  "en": "Check for updates"
  }
 }

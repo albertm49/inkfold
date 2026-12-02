@@ -14,6 +14,7 @@ import "@fontsource/ibm-plex-sans/400-italic.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./styles.css";
 import App from "./App";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SpeakerWindow } from "./components/SpeakerWindow";
 import { injectPageCss } from "./lib/pageCss";
 import { currentLang } from "./i18n";
@@ -23,6 +24,6 @@ document.documentElement.lang = currentLang();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    {location.hash === "#speaker" ? <SpeakerWindow /> : <App />}
+    <ErrorBoundary className="crash-root">{location.hash === "#speaker" ? <SpeakerWindow /> : <App />}</ErrorBoundary>
   </React.StrictMode>,
 );

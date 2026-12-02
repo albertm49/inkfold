@@ -42,3 +42,7 @@ strip = true
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSColorSampler", "NSColor", "NSColorSpace", "block2", "objc2-core-foundation"] }
 block2 = "0.6"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"

@@ -4,33 +4,71 @@
 
 <h1 align="center">Quire Notes</h1>
 
-<p align="center">A desktop word processor that keeps your documents as Markdown files in your own folder.</p>
+<p align="center">A desktop word processor for serious documents (theses, reports, papers) that keeps everything as Markdown files in your own folder.</p>
 
 ---
 
-Write without distractions in **Flow** view, or see the document paginated, exactly as it will print, in **Page** view. Export to PDF, Word, HTML or Markdown.
+Write without distractions in **Flow** view, or see the document paginated, exactly as it will print, in **Page** view. Open Word files, and export to PDF, Word, HTML or Markdown with the same layout.
+
+> **Status: early preview.** Quire Notes works and is used daily, but it is young. Keep a copy of anything important, and please [report what breaks](../../issues).
 
 ## Features
 
-- Opens Word documents (.docx) by converting them to Markdown next to the original.
-- Presentations: slides with layouts, free text and image boxes, themes, speaker notes and a fullscreen present mode. Export to PowerPoint (.pptx) and PDF, and open .pptx files (converted to Markdown next to the original).
-- Editor with tables, images (with text wrapping or placed freely on the page), signatures, footnotes, citations and bibliography (APA, Chicago, numeric; BibTeX and DOI import), automatic table of contents, columns and comments.
-- Page templates, margins, header and footer, newspaper-style columns and exact pagination.
-- Knowledge network: `[[links]]` between documents, backlinks, a library graph and typed properties.
-- Version history for every document.
-- AI with your own key for Claude, ChatGPT or Gemini: language-aware proofreading, writing help and design proposals.
-- Interface in Catalan, Spanish or English.
-- Google Drive sync for a library folder (limited permission: Quire Notes only sees the files it creates).
-- Your files are plain `.md`: open them with any editor (they work in Obsidian too).
+- **Real pages.** Margins, headers and footers, page numbers, covers, newspaper-style columns, and tables that split cleanly across pages. The PDF matches what you see.
+- **Word in and out.** Open .docx files (colours, table styles, page setup and headers are kept) and export to .docx with the same layout.
+- **Academic writing.** Citations and bibliography (APA, Chicago, numeric), BibTeX and DOI import, footnotes, and a table of contents with page numbers.
+- **Images like in Word.** Inline, with text wrapping, or free on the page: in front of or behind the text, with transparency and rotation.
+- **Presentations.** Slides with layouts, themes, speaker notes and a fullscreen present mode. Export to PowerPoint (.pptx) and PDF, and open .pptx files.
+- **AI with your own key.** Claude, ChatGPT or Gemini: language-aware proofreading, translation, writing help and design proposals.
+- **Knowledge network.** `[[links]]` between documents, backlinks, a library graph and typed properties.
+- **Version history and comments** for every document.
+- **Google Drive.** Sync a library folder, and open your own or shared Drive files (with your own Google credentials).
+- **Interface in Catalan, Spanish or English.**
+- **Plain files.** Every document is a `.md` file in a folder you choose. Open them with any editor; they work in Obsidian too.
 
-## Getting started
+## Install
 
-You need Node 20+ and Rust.
+Download the latest version from the [Releases page](../../releases):
+
+- **macOS:** the `.dmg` for your Mac (`aarch64` for Apple Silicon, `x64` for Intel). The app is not notarized by Apple yet, so the first time, **right-click the app and choose Open**. If macOS still says it is damaged, run `xattr -dr com.apple.quarantine "/Applications/Quire Notes.app"` in Terminal.
+- **Windows:** the `.msi` or `-setup.exe`. Windows SmartScreen may warn because the installer is not signed yet: choose *More info → Run anyway*.
+
+The app checks for new versions when it starts and asks before installing one. You can also check from the command palette (⌘K / Ctrl+K → *Check for updates*).
+
+## Your keys and accounts
+
+Quire Notes has no server and no account. Optional services use **your own** credentials, which you enter in the app and which stay on your computer:
+
+- **AI:** a key from [Anthropic](https://console.anthropic.com/), [OpenAI](https://platform.openai.com/api-keys) or [Google AI Studio](https://aistudio.google.com/apikey). Open the AI tab and paste it. Gemini has a free daily quota; when a model's quota runs out the app switches to another one.
+- **Google Drive:** create a *Desktop app* OAuth client in [Google Cloud Console](https://console.cloud.google.com/apis/credentials) with the Google Drive API enabled, and paste its client ID and secret in the Google Drive window. The app only asks for the `drive.file` permission, so it only sees the files it creates or that you pick. To open existing or shared Drive files, also enable the Google Picker API and add an API key in the same window. The window walks you through each step.
+- **Spellcheck as you type** uses the public [LanguageTool](https://languagetool.org/) service and is off until you turn it on.
+
+## Build from source
+
+You need Node 20+ and Rust (stable).
 
 ```bash
 npm install
-npm run tauri dev     # development
-npm run tauri build   # installer for Mac or Windows
+npm run tauri dev     # run in development
+npm test              # interface tests
+cargo test --manifest-path src-tauri/Cargo.toml   # native tests
+npm run tauri build   # installer for your platform
 ```
 
-Built with Tauri 2, React and Tiptap.
+Built with Tauri 2, React and Tiptap. The project notes (in Catalan) are in [`docs/ESTAT.md`](docs/ESTAT.md).
+
+### Releasing
+
+1. Bump `version` in `src-tauri/tauri.conf.json` and commit.
+2. `git tag v0.2.0 && git push --tags`. GitHub Actions builds the macOS and Windows installers into a draft release.
+3. Publish the draft. Installed apps will offer the update.
+
+The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repository secrets (the update signing key, created with `npx tauri signer generate`). Never commit that key.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how the app protects your files and keys, and how to report a problem privately.
+
+## License
+
+[MIT](LICENSE)

@@ -59,6 +59,15 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERCOUY0ODQzNzQ5NkQ4RkUKUldUKzJKWjBRMGlmMjlDaWhmbUNhYms1K0VINHpFS0hLYWt4R3VKN3ZuSGxiTmlmcXp5bEVLc3IK",
+      "endpoints": [
+        "https://github.com/albertm49/inkfold/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

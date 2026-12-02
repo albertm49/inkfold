@@ -12,7 +12,7 @@ export type Mode = "docs" | "notes" | "search" | "graph";
 export type View = "flow" | "page";
 /** Pestanyes de l'inspector (panell dret). Les funcions noves hi entren com a pestanya. */
 export type InspectorTab = "format" | "page" | "versions" | "comments" | "ai" | "links" | "props";
-export type Toast = { msg: string; action?: string; fn?: () => void; error?: boolean; id: number } | null;
+export type Toast = { msg: string; action?: string; fn?: () => void; error?: boolean; sticky?: boolean; id: number } | null;
 export type Jump = { path: string; occurrence: number; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean; seq: number };
 export type SearchState = { folder: string; text: string; mode: "exact" | "any"; accents: boolean; cs: boolean };
 
@@ -81,7 +81,7 @@ type S = {
   editorDirty: () => boolean;
 
   setMode: (m: Mode) => void;
-  showToast: (msg: string, action?: string, fn?: () => void, error?: boolean) => void;
+  showToast: (msg: string, action?: string, fn?: () => void, error?: boolean, sticky?: boolean) => void;
   fail: (e: unknown) => void;
   openVault: (path: string) => Promise<void>;
   closeVault: () => Promise<void>;
@@ -423,7 +423,7 @@ export const useStore = create<S>((set, get) => ({
   editorDirty: () => false,
 
   setMode: (m) => set({ mode: m }),
-  showToast: (msg, action, fn, error) => set({ toast: { msg, action, fn, error, id: ++toastId } }),
+  showToast: (msg, action, fn, error, sticky) => set({ toast: { msg, action, fn, error, sticky, id: ++toastId } }),
   fail: (e) => get().showToast(errMsg(e), undefined, undefined, true),
 
   openVault: async (path) => {

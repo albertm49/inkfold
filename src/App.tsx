@@ -1,3 +1,5 @@
+import { checkForUpdate } from "./lib/update";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Logo } from "./components/Logo";
 import { useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
@@ -25,7 +27,7 @@ function Toast() {
   // L'avís viu a la botiga: en amagar-lo s'esborra d'allà, perquè no torni a sortir quan es torna a muntar (p. ex. en canviar de biblioteca).
   const hide = (id: number) => useStore.setState((s) => (s.toast?.id === id ? { toast: null } : {}));
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.sticky) return;
     const t = setTimeout(() => hide(toast.id), toast.error ? 7000 : 4800);
     return () => clearTimeout(t);
   }, [toast]);
@@ -41,6 +43,11 @@ function Toast() {
           }}
         >
           {toast.action}
+        </button>
+      )}
+      {toast.sticky && (
+        <button className="toast-x" aria-label={t("Tanca")} onClick={() => hide(toast.id)}>
+          ×
         </button>
       )}
     </div>
@@ -89,6 +96,12 @@ export default function App() {
     const h = () => setNarrow(mq.matches);
     mq.addEventListener("change", h);
     return () => mq.removeEventListener("change", h);
+  }, []);
+
+  // Uns segons després d'obrir, es mira si hi ha una versió nova (només a l'app instal·lada).
+  useEffect(() => {
+    const id = setTimeout(() => void checkForUpdate(), 6000);
+    return () => clearTimeout(id);
   }, []);
 
   // En entrar al mode enfocament, un avís curt de com sortir-ne.
@@ -272,10 +285,12 @@ export default function App() {
         </button>
       </nav>
       <aside className="side">
-        {s.mode === "docs" && <Library />}
-        {s.mode === "notes" && <NotesPane />}
-        {s.mode === "search" && <SearchPane />}
-        {s.mode === "graph" && <GraphPane />}
+        <ErrorBoundary resetKey={s.mode}>
+          {s.mode === "docs" && <Library />}
+          {s.mode === "notes" && <NotesPane />}
+          {s.mode === "search" && <SearchPane />}
+          {s.mode === "graph" && <GraphPane />}
+        </ErrorBoundary>
         <div className="side-foot">
           <span className="vname" title={s.vault.path}>
             {s.vault.name}
@@ -285,7 +300,9 @@ export default function App() {
           </button>
         </div>
       </aside>
-      {s.current && s.currentKind === "slides" ? <SlideEditor key="slides" /> : <Editor />}
+      <ErrorBoundary className="main" resetKey={s.current}>
+        {s.current && s.currentKind === "slides" ? <SlideEditor key="slides" /> : <Editor />}
+      </ErrorBoundary>
       {s.mode === "graph" && <GraphView />}
       {s.capture && <Capture />}
       {s.palette && <CommandPalette />}

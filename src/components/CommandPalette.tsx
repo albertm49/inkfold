@@ -1,5 +1,6 @@
 // Paleta d'ordres (⌘K): totes les accions de Quire Notes, cercables pel nom.
 // Si una funció no té botó a la vista, aquí sempre es pot trobar.
+import { checkForUpdate } from "../lib/update";
 import { useMemo, useRef, useState } from "react";
 import { fold } from "../lib/doc";
 import type { TreeNode } from "../lib/api";
@@ -45,6 +46,7 @@ export function CommandPalette() {
       { id: "drivepick", label: t("Obre des de Google Drive…"), group: "Accions", icon: "cloud", run: () => void useStore.getState().openFromDrive() },
       { id: "lib", label: t("Mostra la biblioteca"), group: "Accions", icon: "files", run: () => s.setMode("docs") },
       { id: "graph", label: t("Graf de la biblioteca"), group: "Accions", hint: "⌘⇧G", icon: "graph", run: () => useStore.setState({ mode: "graph", focus: false }) },
+      { id: "update", label: t("Cerca actualitzacions"), group: "Ajuda", icon: "download", run: () => void checkForUpdate(true) },
       { id: "keys", label: t("Dreceres de teclat"), group: "Ajuda", icon: "keyboard", run: () => useStore.setState({ shortcuts: true }) },
       ...LANGS.filter(([l]) => l !== currentLang()).map(([l, name]) => ({
         id: `lang-${l}`,
