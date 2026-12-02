@@ -206,6 +206,13 @@ export function FreeLayer({ editor, box, sheets, focusId, onFocused }: { editor:
   const selected = images.find((b) => b.id === selId) ?? null;
 
   useEffect(() => {
+    // Una imatge que acaba de passar a lliure des de la barra de la imatge del text.
+    const pick = (e: Event) => setSelId((e as CustomEvent<string>).detail);
+    window.addEventListener("inkfold:free-select", pick);
+    return () => window.removeEventListener("inkfold:free-select", pick);
+  }, []);
+
+  useEffect(() => {
     // Clic fora d'una imatge: es deixa de seleccionar. Amb ⌥ (Alt), un clic tria la imatge de sota encara que
     // estigui darrere del text.
     const down = (e: PointerEvent) => {

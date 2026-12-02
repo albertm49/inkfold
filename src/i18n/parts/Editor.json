@@ -642,5 +642,29 @@
  "Arrossega per girar-la (amb ⇧, de 15 en 15 graus)": {
   "es": "Arrastra para girarla (con ⇧, de 15 en 15 grados)",
   "en": "Drag to rotate (with ⇧, in 15° steps)"
+ },
+ "Davant del text: posa-la on vulguis del full, per sobre del text": {
+  "es": "Delante del texto: colócala donde quieras de la hoja, por encima del texto",
+  "en": "In front of text: place it anywhere on the page, above the text"
+ },
+ "Davant del text": {
+  "es": "Delante del texto",
+  "en": "In front of text"
+ },
+ "Darrere del text: com un fons, el text hi passa per sobre": {
+  "es": "Detrás del texto: como un fondo, el texto pasa por encima",
+  "en": "Behind text: like a background, the text runs over it"
+ },
+ "Darrere del text": {
+  "es": "Detrás del texto",
+  "en": "Behind text"
+ },
+ "La imatge ara és darrere del text: arrossega-la on vulguis del full": {
+  "es": "La imagen ahora está detrás del texto: arrástrala donde quieras de la hoja",
+  "en": "The image is now behind the text: drag it anywhere on the page"
+ },
+ "La imatge ara és davant del text: arrossega-la on vulguis del full": {
+  "es": "La imagen ahora está delante del texto: arrástrala donde quieras de la hoja",
+  "en": "The image is now in front of the text: drag it anywhere on the page"
  }
 }

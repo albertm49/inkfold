@@ -674,7 +674,7 @@ export function Editor() {
     return n && (n.type.name === "image" || n.type.name === "signature") ? { pos: sel.from, node: n } : null;
   };
   /** Treu una imatge del flux i la deixa lliure al full, al mateix lloc on es veia. */
-  const toFreeImage = (pos: number) => {
+  const toFreeImage = (pos: number, back = false) => {
     if (!editor) return;
     const node = editor.state.doc.nodeAt(pos);
     if (node?.type.name !== "image") return;
@@ -691,9 +691,12 @@ export function Editor() {
       const x = hit?.x ?? b2.m.l / MM;
       const y = hit?.y ?? b2.m.t / MM;
       const tr = editor.state.tr.delete(pos, pos + node.nodeSize);
-      tr.insert(tr.doc.content.size, editor.schema.nodes.freeBox.create({ id: newFreeId(), page, x, y, w, text: "", src: node.attrs.src, alt: node.attrs.alt }));
+      const id = newFreeId();
+      tr.insert(tr.doc.content.size, editor.schema.nodes.freeBox.create({ id, page, x, y, w, text: "", src: node.attrs.src, alt: node.attrs.alt, back }));
       editor.view.dispatch(tr);
-      showToast(t("La imatge ara és lliure: arrossega-la on vulguis del full"), t("Desfés"), () => editor.commands.undo());
+      // Queda seleccionada, amb la seva barra (transparència, girar, ordre…) a la vista.
+      setTimeout(() => window.dispatchEvent(new CustomEvent("inkfold:free-select", { detail: id })), 60);
+      showToast(back ? t("La imatge ara és darrere del text: arrossega-la on vulguis del full") : t("La imatge ara és davant del text: arrossega-la on vulguis del full"), t("Desfés"), () => editor.commands.undo());
     };
     if (viewRef.current !== "page") {
       setView("page");
@@ -1986,9 +1989,14 @@ export function Editor() {
                   </button>
                 )}
                 {isImg && (
-                  <button title={t("Imatge lliure: posa-la on vulguis del full, davant del text")} aria-label={t("Imatge lliure al full")} onClick={() => toFreeImage(m.pos)}>
-                    <Icon name="freeImg" />
-                  </button>
+                  <>
+                    <button title={t("Davant del text: posa-la on vulguis del full, per sobre del text")} aria-label={t("Davant del text")} onClick={() => toFreeImage(m.pos)}>
+                      <Icon name="front" />
+                    </button>
+                    <button title={t("Darrere del text: com un fons, el text hi passa per sobre")} aria-label={t("Darrere del text")} onClick={() => toFreeImage(m.pos, true)}>
+                      <Icon name="behind" />
+                    </button>
+                  </>
                 )}
                 <span className="vr" />
                 <div className="wseg" role="group" aria-label={t("Amplada")}>
