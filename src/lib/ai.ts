@@ -260,22 +260,55 @@ async function withRetry(p: Provider, model: string, go: (m: string) => Promise<
 
 /* ---------- Respostes ràpides ---------- */
 
-/** Models que no han acceptat l'opció de pensar poc (es recorda per no fer dues peticions cada vegada). */
-const noFast = new Set<string>();
-/** Els models que «pensen» abans de respondre (Gemini flash recents, GPT-5, o3…) poden trigar molt. Per a aquestes
- *  tasques (revisar, triar un disseny, escriure diapositives) no cal: es demana que pensin el mínim. */
-function fastOpts(p: Provider, m: string): Record<string, unknown> | null {
-  if (noFast.has(`${p}:${m}`)) return null;
-  if (p === "gemini" && /flash/.test(m)) return { thinkingConfig: { thinkingBudget: 0 } };
-  if (p === "openai" && /^(gpt-5|o\d)/.test(m)) return { reasoning_effort: "low" };
-  return null;
+/* Els models que «pensen» abans de respondre (Gemini recents, GPT-5, o3…) poden trigar molt: per a aquestes tasques
+ * (revisar, redactar, triar un disseny, escriure diapositives) no cal, i es demana que pensin el mínim. Cada família
+ * ho demana diferent: Gemini 3 amb `thinkingLevel`, Gemini 2.5 amb `thinkingBudget`, OpenAI amb `reasoning_effort`.
+ * Es proven en ordre; la primera que el model accepta es recorda (també entre sessions) per no repetir peticions. */
+const FAST_KEY = "inkfold.ai.fastOpt";
+function fastCandidates(p: Provider, m: string): Record<string, unknown>[] {
+  if (p === "gemini") {
+    const v = parseFloat(/gemini-(\d+(?:\.\d+)?)/.exec(m)?.[1] ?? "0");
+    const pro = /pro/.test(m) && !/flash/.test(m);
+    if (v >= 3) {
+      const levels: Record<string, unknown>[] = (pro ? ["low"] : ["minimal", "low"]).map((l) => ({ thinkingConfig: { thinkingLevel: l } }));
+      return pro ? levels : [...levels, { thinkingConfig: { thinkingBudget: 0 } }];
+    }
+    if (/flash/.test(m)) return [{ thinkingConfig: { thinkingBudget: 0 } }];
+    if (pro) return [{ thinkingConfig: { thinkingBudget: 128 } }];
+    return [];
+  }
+  if (p === "openai") {
+    if (/^gpt-5/.test(m)) return [{ reasoning_effort: "minimal" }, { reasoning_effort: "low" }];
+    if (/^o\d/.test(m)) return [{ reasoning_effort: "low" }];
+  }
+  return [];
 }
-/** Envia amb l'opció ràpida si el model la pot fer servir; si la rebutja (400), torna a enviar sense i ho recorda. */
+function fastMemo(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(FAST_KEY) || "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function setFastMemo(k: string, i: number) {
+  try {
+    localStorage.setItem(FAST_KEY, JSON.stringify({ ...fastMemo(), [k]: i }));
+  } catch {
+    /* només es perd el record */
+  }
+}
+/** Envia amb l'opció ràpida que el model accepti; si rebutja una (400), prova la següent i, al final, sense cap. */
 async function sendFast(p: Provider, m: string, send: (fast: Record<string, unknown> | null) => Promise<Response>): Promise<Response> {
-  const fast = fastOpts(p, m);
-  const r = await send(fast);
-  if (r.status !== 400 || !fast) return r;
-  noFast.add(`${p}:${m}`);
+  const k = `${p}:${m}`;
+  const c = fastCandidates(p, m);
+  for (let i = fastMemo()[k] ?? 0; i < c.length; i++) {
+    const r = await send(c[i]);
+    if (r.status !== 400) {
+      if (i !== (fastMemo()[k] ?? 0)) setFastMemo(k, i);
+      return r;
+    }
+    setFastMemo(k, i + 1);
+  }
   return send(null);
 }
 
