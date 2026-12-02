@@ -318,6 +318,20 @@ export async function buildDocx(input: DocxInput): Promise<string> {
     });
   }
 
+  /** Llista de tasques: una casella (☐ o ☑) davant de cada element, sagnat segons el nivell. */
+  function tasks(n: PMNode, level: number) {
+    n.forEach((li) => {
+      let first = true;
+      li.forEach((c) => {
+        if (c.type.name === "taskList") return tasks(c, level + 1);
+        if (c.type.name === "bulletList" || c.type.name === "orderedList") return list(c, c.type.name === "orderedList", level + 1, ++listInstance);
+        const box = first ? [new TextRun({ text: li.attrs.checked ? "☑ " : "☐ " })] : [];
+        children.push(new Paragraph({ indent: { left: 360 * (level + 1), hanging: first ? 280 : 0 }, children: [...box, ...inline(c)], spacing: { after: Math.round(after / 4) } }));
+        first = false;
+      });
+    });
+  }
+
   /** Converteix un bloc. `index` és la posició entre els blocs de primer nivell (-1 dins de columnes). */
   const block = (n: PMNode, index: number): void => {
     const ty = n.type.name;
@@ -339,6 +353,8 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           children: index >= 0 ? [new Bookmark({ id: `sec-${index}`, children: content })] : content,
         }),
       );
+    } else if (ty === "taskList") {
+      tasks(n, 0);
     } else if (ty === "bulletList" || ty === "orderedList") {
       list(n, ty === "orderedList", 0, ty === "orderedList" ? ++listInstance : 0);
     } else if (ty === "blockquote") {

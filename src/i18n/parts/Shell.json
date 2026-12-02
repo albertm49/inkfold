@@ -734,5 +734,133 @@
  "Cerca actualitzacions": {
   "es": "Busca actualizaciones",
   "en": "Check for updates"
+ },
+ "#{tag} tret de {n} documents": {
+  "es": "#{tag} quitado de {n} documentos",
+  "en": "#{tag} removed from {n} documents"
+ },
+ "#{old} ara és #{neu} a {n} documents": {
+  "es": "#{old} ahora es #{neu} en {n} documentos",
+  "en": "#{old} is now #{neu} in {n} documents"
+ },
+ "No s'ha pogut canviar l'etiqueta: {e}": {
+  "es": "No se ha podido cambiar la etiqueta: {e}",
+  "en": "Couldn't change the tag: {e}"
+ },
+ "Totes les etiquetes": {
+  "es": "Todas las etiquetas",
+  "en": "All tags"
+ },
+ "Nom nou de l'etiqueta": {
+  "es": "Nombre nuevo de la etiqueta",
+  "en": "New tag name"
+ },
+ "Canvia": {
+  "es": "Cambia",
+  "en": "Rename"
+ },
+ "Canvia el nom a tots els documents": {
+  "es": "Cambia el nombre en todos los documentos",
+  "en": "Rename in all documents"
+ },
+ "Canvia el nom de l'etiqueta": {
+  "es": "Cambia el nombre de la etiqueta",
+  "en": "Rename tag"
+ },
+ "Treu l'etiqueta de tots els documents": {
+  "es": "Quita la etiqueta de todos los documentos",
+  "en": "Remove the tag from all documents"
+ },
+ "Vols treure #{tag} de {n} documents? Al text, la paraula es queda sense el #.": {
+  "es": "¿Quieres quitar #{tag} de {n} documentos? En el texto, la palabra se queda sin el #.",
+  "en": "Remove #{tag} from {n} documents? In the text, the word stays without the #."
+ },
+ "1 document": {
+  "es": "1 documento",
+  "en": "1 document"
+ },
+ "{n} documents": {
+  "es": "{n} documentos",
+  "en": "{n} documents"
+ },
+ "Cerca una etiqueta": {
+  "es": "Busca una etiqueta",
+  "en": "Search a tag"
+ },
+ "Encara no hi ha etiquetes. Escriu #paraula en qualsevol document, o afegeix-ne a les propietats.": {
+  "es": "Aún no hay etiquetas. Escribe #palabra en cualquier documento, o añádelas en las propiedades.",
+  "en": "No tags yet. Type #word in any document, or add tags in the properties."
+ },
+ "No s'ha pogut obrir la nota del dia: {e}": {
+  "es": "No se ha podido abrir la nota del día: {e}",
+  "en": "Couldn't open the daily note: {e}"
+ },
+ "Diari": {
+  "es": "Diario",
+  "en": "Journal"
+ },
+ "Nota d'avui": {
+  "es": "Nota de hoy",
+  "en": "Today's note"
+ },
+ "Comença la nota d'avui": {
+  "es": "Empieza la nota de hoy",
+  "en": "Start today's note"
+ },
+ "Mes anterior": {
+  "es": "Mes anterior",
+  "en": "Previous month"
+ },
+ "Mes següent": {
+  "es": "Mes siguiente",
+  "en": "Next month"
+ },
+ "{d}: crea'n la nota": {
+  "es": "{d}: crea su nota",
+  "en": "{d}: create its note"
+ },
+ "té nota": {
+  "es": "tiene nota",
+  "en": "has a note"
+ },
+ "Últimes notes": {
+  "es": "Últimas notas",
+  "en": "Recent notes"
+ },
+ "Tasques": {
+  "es": "Tareas",
+  "en": "Tasks"
+ },
+ "Primera tasca": {
+  "es": "Primera tarea",
+  "en": "First task"
+ },
+ "diari": {
+  "es": "diario",
+  "en": "journal"
+ },
+ "⌘-clic: documents amb #{tag}": {
+  "es": "⌘-clic: documentos con #{tag}",
+  "en": "⌘-click: documents with #{tag}"
+ },
+ "Llista de tasques": {
+  "es": "Lista de tareas",
+  "en": "Task list"
+ },
+ "Caselles per marcar · escriu «[ ] »": {
+  "es": "Casillas para marcar · escribe «[ ] »",
+  "en": "Checkboxes · type “[ ] ”"
+ },
+ "Diari (⌘⇧D: nota d'avui)": {
+  "es": "Diario (⌘⇧D: nota de hoy)",
+  "en": "Journal (⌘⇧D: today's note)"
+ },
+ "Nota d'avui (diari)": {
+  "es": "Nota de hoy (diario)",
+  "en": "Today's note (journal)"
+ },
+ "Etiquetes de la biblioteca": {
+  "es": "Etiquetas de la biblioteca",
+  "en": "Library tags"
  }
 }

@@ -25,6 +25,8 @@ pub struct DocLinks {
     /// Frontmatter YAML tal com és al fitxer (la interfície el llegeix).
     pub front: String,
     pub links: Vec<LinkRef>,
+    /// Etiquetes escrites dins del text (`#idea`), sense el coixinet.
+    pub tags: Vec<String>,
     pub modified: u64,
     pub words: usize,
 }
@@ -83,6 +85,64 @@ pub fn extract_links(md: &str) -> Vec<LinkRef> {
     out
 }
 
+/// Les línies del text sense els blocs de codi i amb el codi en línia esborrat (amb espais, per no desquadrar).
+fn prose_lines(md: &str) -> Vec<String> {
+    let mut out = vec![];
+    let mut fence: Option<&str> = None;
+    for line in md.lines() {
+        let t = line.trim_start();
+        if let Some(f) = fence {
+            if t.starts_with(f) {
+                fence = None;
+            }
+            continue;
+        }
+        if t.starts_with("```") || t.starts_with("~~~") {
+            fence = Some(if t.starts_with("```") { "```" } else { "~~~" });
+            continue;
+        }
+        let mut clean = String::with_capacity(line.len());
+        let mut in_code = false;
+        for ch in line.chars() {
+            if ch == '`' {
+                in_code = !in_code;
+                clean.push(' ');
+            } else {
+                clean.push(if in_code { ' ' } else { ch });
+            }
+        }
+        out.push(clean);
+    }
+    out
+}
+
+/// Etiquetes en línia: `#paraula` després d'un espai o a l'inici (no els títols `# `, ni colors `#fff`,
+/// ni els `#` d'una adreça o d'un enllaç a un apartat). Sense repetir-ne (sense distingir majúscules).
+pub fn extract_tags(md: &str) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    for line in prose_lines(md) {
+        let chars: Vec<char> = line.chars().collect();
+        let mut i = 0;
+        while i < chars.len() {
+            if chars[i] == '#' && (i == 0 || chars[i - 1].is_whitespace() || chars[i - 1] == '(') && chars.get(i + 1).is_some_and(|c| c.is_alphabetic()) {
+                let mut j = i + 1;
+                while j < chars.len() && (chars[j].is_alphanumeric() || matches!(chars[j], '_' | '-' | '/')) {
+                    j += 1;
+                }
+                let tag: String = chars[i + 1..j].iter().collect::<String>().trim_end_matches(['-', '/']).to_string();
+                let hex = (tag.len() == 3 || tag.len() == 6) && tag.chars().all(|c| c.is_ascii_hexdigit());
+                if !tag.is_empty() && !hex && !out.iter().any(|t| t.to_lowercase() == tag.to_lowercase()) {
+                    out.push(tag);
+                }
+                i = j;
+            } else {
+                i += 1;
+            }
+        }
+    }
+    out
+}
+
 fn split_front(src: &str) -> (&str, &str) {
     let s = src.strip_prefix('\u{feff}').unwrap_or(src);
     if let Some(rest) = s.strip_prefix("---\n").or_else(|| s.strip_prefix("---\r\n")) {
@@ -136,7 +196,7 @@ impl Vault {
                 links.push(l);
             }
             let modified = fs::metadata(&p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
-            out.push(DocLinks { path: rel_of(&self.root, &p), front: front.to_string(), links, modified, words: body.split_whitespace().count() });
+            out.push(DocLinks { path: rel_of(&self.root, &p), front: front.to_string(), links, tags: extract_tags(body), modified, words: body.split_whitespace().count() });
         }
         Ok(out)
     }
@@ -212,6 +272,11 @@ impl Vault {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn etiquetes_en_linia() {
+        let md = "# Títol\nAvui #reunió amb #Projecte-X i (#idea).\nColor #fff i #a1b2c3, web http://x.cat/#part, [[Doc#Apartat]].\n`#codi` #reunió\n```\n#dins\n```\nfill=#3f6656 #2026 #àvia/néta";
+        assert_eq!(extract_tags(md), vec!["reunió", "Projecte-X", "idea", "àvia/néta"]);
+    }
 
     #[test]
     fn extreu_enllacos_fora_del_codi() {

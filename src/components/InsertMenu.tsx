@@ -33,6 +33,7 @@ export const INSERT_ITEMS: InsertItem[] = [
   { id: "h3", label: t("Subtítol"), ca: "Subtítol", hint: t("Subsecció"), icon: "h3", group: "Text", keys: "subtitol subseccio h3", run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
   { id: "ul", label: t("Llista"), ca: "Llista", hint: t("Punts"), icon: "list", group: "Text", keys: "llista punts ul", run: (e) => e.chain().focus().toggleBulletList().run() },
   { id: "ol", label: t("Llista numerada"), ca: "Llista numerada", hint: t("Passos ordenats"), icon: "olist", group: "Text", keys: "llista numerada passos ol", run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { id: "tasks", label: t("Llista de tasques"), ca: "Llista de tasques", hint: t("Caselles per marcar · escriu «[ ] »"), icon: "check", group: "Text", keys: "tasques tasca casella checklist todo fer", run: (e) => e.chain().focus().toggleTaskList().run() },
   { id: "quote", label: t("Cita"), ca: "Cita", hint: t("Text destacat"), icon: "quote", group: "Text", keys: "cita quote", run: (e) => e.chain().focus().toggleBlockquote().run() },
   { id: "fn", label: t("Nota al peu"), ca: "Nota al peu", hint: t("Al peu del full, numerada sola · ⌘⌥F"), icon: "footnote", group: "Text", keys: "nota peu footnote referencia", inline: true, run: (e) => void insertFootnote(e) },
   { id: "cite", label: t("Citació"), ca: "Citació", hint: t("Cita una font; surt a la bibliografia"), icon: "cite", group: "Text", keys: "citacio referencia font autor apa cita bibliografica", inline: true, run: () => useStore.getState().insertMedia?.("cite") },

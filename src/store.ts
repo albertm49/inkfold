@@ -10,7 +10,7 @@ import { setSpellPrefs, spellPrefs, type LtLang } from "./lib/langtool";
 import { locale, t } from "./i18n";
 import { drivePick, driveStatus } from "./lib/drive";
 
-export type Mode = "docs" | "notes" | "search" | "graph";
+export type Mode = "docs" | "notes" | "search" | "graph" | "tags" | "diary";
 export type View = "flow" | "page";
 /** Pestanyes de l'inspector (panell dret). Les funcions noves hi entren com a pestanya. */
 export type InspectorTab = "format" | "page" | "versions" | "comments" | "ai" | "links" | "props";
@@ -96,6 +96,8 @@ type S = {
   newDoc: (folder?: string) => Promise<void>;
   /** Finestra de plantilles oberta. */
   templatesOpen: boolean;
+  /** Etiqueta triada al panell d'etiquetes. */
+  tagSel: string | null;
   /** Finestra de tipografies (Google Fonts). */
   fontsOpen: boolean;
   /** PDF obert al lector (en lloc de l'editor). */
@@ -168,6 +170,7 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   templatesOpen: false,
+  tagSel: null,
   fontsOpen: false,
   pdf: null,
   openPdf: (path) => set({ pdf: path, mode: "docs", selFolder: folderOf(path) }),

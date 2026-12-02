@@ -1,5 +1,7 @@
 // Paleta d'ordres (⌘K): totes les accions de Quire Notes, cercables pel nom.
 // Si una funció no té botó a la vista, aquí sempre es pot trobar.
+import { openDiaryDay } from "./DiaryPane";
+import { isoDay } from "../lib/diary";
 import { checkForUpdate } from "../lib/update";
 import { useMemo, useRef, useState } from "react";
 import { fold } from "../lib/doc";
@@ -43,6 +45,8 @@ export function CommandPalette() {
           if (f) await s.importDocx({ external: f });
         } },
       { id: "drive", label: t("Google Drive: connecta i sincronitza…"), group: "Accions", icon: "cloud", run: () => useStore.setState({ driveOpen: true }) },
+      { id: "today", label: t("Nota d'avui (diari)"), group: "Accions", hint: "⌘⇧D", icon: "calendar", run: () => (useStore.setState({ mode: "diary" }), void openDiaryDay(isoDay(new Date()))) },
+      { id: "tags", label: t("Etiquetes de la biblioteca"), group: "Accions", icon: "tag", run: () => useStore.setState({ mode: "tags", tagSel: null }) },
       { id: "fonts", label: t("Tipografies de Google Fonts…"), group: "Accions", icon: "type", run: () => useStore.setState({ fontsOpen: true }) },
       { id: "template", label: t("Document des d'una plantilla…"), group: "Accions", icon: "template", run: () => useStore.setState({ templatesOpen: true }) },
       { id: "drivepick", label: t("Obre des de Google Drive…"), group: "Accions", icon: "cloud", run: () => void useStore.getState().openFromDrive() },

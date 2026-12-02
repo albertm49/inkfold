@@ -5,7 +5,7 @@ import YAML from "yaml";
 import { folderOf, titleFromPath } from "./doc";
 
 export type RawLink = { target: string; label: string | null; line: number; context: string };
-export type RawDoc = { path: string; front: string; links: RawLink[]; modified: number; words: number };
+export type RawDoc = { path: string; front: string; links: RawLink[]; tags?: string[]; modified: number; words: number };
 
 export type LinkDoc = {
   path: string;
@@ -13,7 +13,10 @@ export type LinkDoc = {
   name: string;
   title: string;
   folder: string;
+  /** Totes les etiquetes: les del frontmatter i les escrites al text (`#idea`). */
   tags: string[];
+  /** Només les del frontmatter (`tags:`). */
+  fmTags: string[];
   aliases: string[];
   props: Record<string, unknown>;
   links: RawLink[];
@@ -57,6 +60,13 @@ function readFront(src: string): Record<string, unknown> {
 const strList = (v: unknown): string[] =>
   Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : typeof v === "string" && v.trim() ? v.split(/[,]+/).map((x) => x.trim()).filter(Boolean) : [];
 
+/** Ajunta llistes d'etiquetes sense repetir-ne (sense distingir majúscules); es queda la primera grafia. */
+export function mergeTags(...lists: string[][]): string[] {
+  const seen = new Map<string, string>();
+  for (const l of lists) for (const tg of l) if (tg && !seen.has(tg.toLowerCase())) seen.set(tg.toLowerCase(), tg);
+  return [...seen.values()];
+}
+
 export function buildIndex(raw: RawDoc[]): LinkIndex {
   const docs: LinkDoc[] = raw.map((r) => {
     const props = readFront(r.front);
@@ -66,7 +76,8 @@ export function buildIndex(raw: RawDoc[]): LinkIndex {
       name,
       title: typeof props.title === "string" && props.title.trim() ? props.title.trim() : name,
       folder: folderOf(r.path),
-      tags: strList(props.tags).map((t) => t.replace(/^#/, "")),
+      fmTags: strList(props.tags).map((t) => t.replace(/^#/, "")),
+      tags: mergeTags(strList(props.tags).map((t) => t.replace(/^#/, "")), r.tags ?? []),
       aliases: strList(props.aliases ?? props.alias),
       props,
       links: r.links,

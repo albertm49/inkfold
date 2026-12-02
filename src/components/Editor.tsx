@@ -7,6 +7,8 @@ import { EditorContent, useEditor, useEditorState, type Editor as TEditor } from
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { Tag } from "../editor/tag";
 import { Placeholder } from "@tiptap/extensions";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -162,6 +164,9 @@ export function Editor() {
       AlignBlock,
       FreeBox,
       TableKit.configure({ table: { resizable: false } }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Tag,
       WikiLink,
       TextColor,
       FontSize,

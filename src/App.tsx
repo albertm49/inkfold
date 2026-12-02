@@ -1,5 +1,8 @@
 import { checkForUpdate } from "./lib/update";
 import { FontsDialog } from "./components/FontsDialog";
+import { TagsPane } from "./components/TagsPane";
+import { DiaryPane, openDiaryDay } from "./components/DiaryPane";
+import { isoDay } from "./lib/diary";
 import { PdfView } from "./components/PdfView";
 import { AiImageDialog } from "./components/AiImageDialog";
 import { TemplatesDialog } from "./components/TemplatesDialog";
@@ -153,6 +156,10 @@ export default function App() {
       } else if (mod && e.altKey && (k === "i" || e.code === "KeyI")) {
         e.preventDefault();
         st.setInspector(st.inspector ? null : "format");
+      } else if (mod && e.shiftKey && k === "d") {
+        e.preventDefault();
+        useStore.setState({ mode: "diary" });
+        void openDiaryDay(isoDay(new Date()));
       } else if (mod && k === "j") {
         e.preventDefault();
         useStore.setState({ capture: true });
@@ -241,6 +248,8 @@ export default function App() {
   const rail: [Mode, string, string][] = [
     ["docs", "files", t("Biblioteca")],
     ["notes", "note", t("Notes ràpides (⌘J)")],
+    ["diary", "calendar", t("Diari (⌘⇧D: nota d'avui)")],
+    ["tags", "tag", t("Etiquetes")],
     ["search", "search", t("Cerca a la carpeta (⌘⇧F)")],
     ["graph", "graph", t("Graf de la biblioteca (⌘⇧G)")],
   ];
@@ -294,6 +303,8 @@ export default function App() {
           {s.mode === "notes" && <NotesPane />}
           {s.mode === "search" && <SearchPane />}
           {s.mode === "graph" && <GraphPane />}
+          {s.mode === "tags" && <TagsPane />}
+          {s.mode === "diary" && <DiaryPane />}
         </ErrorBoundary>
         <div className="side-foot">
           <span className="vname" title={s.vault.path}>

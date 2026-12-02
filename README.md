@@ -24,6 +24,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - **AI with your own key.** Claude, ChatGPT or Gemini: language-aware proofreading, translation, writing help and design proposals.
 - **Knowledge network.** `[[links]]` between documents, backlinks, a library graph and typed properties.
 - **Version history and comments** for every document.
+- **Journal and tags.** A daily note per day with a month calendar (⌘⇧D opens today's), checkable task lists, and a tags panel that collects `tags:` and inline `#tags` across the library, with rename and remove everywhere at once.
 - **Google Drive.** Sync a library folder, and open your own or shared Drive files (with your own Google credentials).
 - **Fonts.** 23 built-in fonts that work offline (including metric equivalents of Times New Roman, Arial, Calibri and Cambria, so Word documents keep their page count), plus any Google Fonts family, downloaded once into the library.
 - **PDF reader.** Read PDFs from your library, highlight passages and copy them as quotes; highlights are saved to a Markdown note next to the PDF.

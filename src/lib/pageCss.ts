@@ -125,6 +125,11 @@ div.qcol > :last-child { padding-bottom: 0; }
 .pflow-root.hnum .pm > h3 { counter-increment: h3; }
 .pflow-root.hnum .pm > h3::before { content: counter(h2) "." counter(h3) "  "; opacity: .6; }
 .pflow-root.draft .pg::after { content: "ESBORRANY"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 84px var(--f-ui); letter-spacing: .1em; color: rgba(176,108,98,.13); transform: rotate(-32deg); pointer-events: none; }
+.pflow ul[data-type="taskList"] { list-style: none; padding-left: 0.2em; }
+.pflow ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5em; }
+.pflow ul[data-type="taskList"] li > label { flex: none; margin-top: 0.28em; }
+.pflow ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.pflow ul[data-type="taskList"] li[data-checked="true"] > div { opacity: .6; text-decoration: line-through; }
 `;
 
 /** Estils només per a la impressió des de l'app: s'amaga tota la interfície i queden els fulls. */
