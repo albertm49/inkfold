@@ -1246,5 +1246,85 @@
  "Afegeix": {
   "es": "Añade",
   "en": "Add"
+ },
+ "Notes de {name}": {
+  "es": "Notas de {name}",
+  "en": "Notes on {name}"
+ },
+ "Clic per treure el subratllat": {
+  "es": "Clic para quitar el subrayado",
+  "en": "Click to remove the highlight"
+ },
+ "Subratllats de «{name}». Pots escriure-hi el que vulguis: només es tornen a pintar els subratllats.": {
+  "es": "Subrayados de «{name}». Puedes escribir lo que quieras: solo se vuelven a pintar los subrayados.",
+  "en": "Highlights from “{name}”. Write anything you like here: only the highlights are redrawn."
+ },
+ "p. {n}": {
+  "es": "p. {n}",
+  "en": "p. {n}"
+ },
+ "No s'han pogut desar les notes: {e}": {
+  "es": "No se han podido guardar las notas: {e}",
+  "en": "Couldn't save the notes: {e}"
+ },
+ "Cita copiada: enganxa-la al document": {
+  "es": "Cita copiada: pégala en el documento",
+  "en": "Quote copied: paste it into your document"
+ },
+ "Subratllat tret": {
+  "es": "Subrayado quitado",
+  "en": "Highlight removed"
+ },
+ "Pàgina {n} de {total}": {
+  "es": "Página {n} de {total}",
+  "en": "Page {n} of {total}"
+ },
+ "Redueix": {
+  "es": "Reduce",
+  "en": "Zoom out"
+ },
+ "Amplia": {
+  "es": "Amplía",
+  "en": "Zoom in"
+ },
+ "Subratllats": {
+  "es": "Subrayados",
+  "en": "Highlights"
+ },
+ "No s'ha pogut obrir el PDF: {e}": {
+  "es": "No se ha podido abrir el PDF: {e}",
+  "en": "Couldn't open the PDF: {e}"
+ },
+ "Obrint el PDF…": {
+  "es": "Abriendo el PDF…",
+  "en": "Opening the PDF…"
+ },
+ "Subratlla": {
+  "es": "Subraya",
+  "en": "Highlight"
+ },
+ "Copia la cita": {
+  "es": "Copia la cita",
+  "en": "Copy quote"
+ },
+ "Encara no hi ha notes: subratlla algun tros del PDF.": {
+  "es": "Aún no hay notas: subraya algún fragmento del PDF.",
+  "en": "No notes yet: highlight part of the PDF."
+ },
+ "Obre les notes": {
+  "es": "Abre las notas",
+  "en": "Open notes"
+ },
+ "Selecciona text del PDF i tria un color per subratllar-lo. Els subratllats es desen a «{f}».": {
+  "es": "Selecciona texto del PDF y elige un color para subrayarlo. Los subrayados se guardan en «{f}».",
+  "en": "Select text in the PDF and pick a colour to highlight it. Highlights are saved in “{f}”."
+ },
+ "Ves a la pàgina {n}": {
+  "es": "Ve a la página {n}",
+  "en": "Go to page {n}"
+ },
+ "Treu el subratllat": {
+  "es": "Quita el subrayado",
+  "en": "Remove highlight"
  }
 }

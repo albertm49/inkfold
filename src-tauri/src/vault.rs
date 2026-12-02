@@ -173,6 +173,9 @@ impl Vault {
                 } else if ft.is_file() && name.to_lowercase().ends_with(".pptx") && !name.starts_with("~$") {
                     // Presentacions de PowerPoint: igual, es converteixen en una presentació de Quire Notes al costat.
                     docs.push(Node { name: name[..name.len() - 5].to_string(), path: rel_of(root, &p), kind: "pptx", children: vec![] });
+                } else if ft.is_file() && name.to_lowercase().ends_with(".pdf") {
+                    // PDFs: es llegeixen i se subratllen dins de l'app (les notes van a un .md al costat).
+                    docs.push(Node { name: name[..name.len() - 4].to_string(), path: rel_of(root, &p), kind: "pdf", children: vec![] });
                 }
             }
             let key = |n: &Node| n.name.to_lowercase();
@@ -188,8 +191,8 @@ impl Vault {
     pub fn read_docx(&self, rel: &str) -> Res<String> {
         use base64::Engine;
         let low = rel.to_lowercase();
-        if !low.ends_with(".docx") && !low.ends_with(".pptx") {
-            return err("Només es poden llegir documents .docx o .pptx");
+        if !low.ends_with(".docx") && !low.ends_with(".pptx") && !low.ends_with(".pdf") {
+            return err("Només es poden llegir documents .docx, .pptx o .pdf");
         }
         let p = resolve(&self.root, rel)?;
         Ok(base64::engine::general_purpose::STANDARD.encode(fs::read(p)?))

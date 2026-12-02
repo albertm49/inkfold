@@ -95,6 +95,9 @@ type S = {
   newDoc: (folder?: string) => Promise<void>;
   /** Finestra de plantilles oberta. */
   templatesOpen: boolean;
+  /** PDF obert al lector (en lloc de l'editor). */
+  pdf: string | null;
+  openPdf: (path: string) => void;
   /** Imatge que s'està editant amb la IA, i què fer amb la versió nova. */
   aiImage: { src: string; apply: (newSrc: string) => void } | null;
   newFromTemplate: (id: string, folder?: string) => Promise<void>;
@@ -162,6 +165,8 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   templatesOpen: false,
+  pdf: null,
+  openPdf: (path) => set({ pdf: path, mode: "docs", selFolder: folderOf(path) }),
   aiImage: null,
   insertShape: null,
   insertMedia: null,
@@ -473,13 +478,14 @@ export const useStore = create<S>((set, get) => ({
     await get().flush();
     const j = path && jump ? { ...jump, path, seq: Date.now() } : null;
     if (path === get().current) {
-      set({ jump: j });
+      set({ jump: j, pdf: null });
       return;
     }
     const currentKind = path ? await kindOf(path) : "doc";
     set({
       current: path,
       currentKind,
+      pdf: null,
       jump: j,
       selFolder: path ? folderOf(path) : get().selFolder,
       recentDocs: path ? [path, ...get().recentDocs.filter((p) => p !== path)].slice(0, 8) : get().recentDocs,

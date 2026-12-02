@@ -1,4 +1,5 @@
 import { checkForUpdate } from "./lib/update";
+import { PdfView } from "./components/PdfView";
 import { AiImageDialog } from "./components/AiImageDialog";
 import { TemplatesDialog } from "./components/TemplatesDialog";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -302,8 +303,8 @@ export default function App() {
           </button>
         </div>
       </aside>
-      <ErrorBoundary className="main" resetKey={s.current}>
-        {s.current && s.currentKind === "slides" ? <SlideEditor key="slides" /> : <Editor />}
+      <ErrorBoundary className="main" resetKey={s.pdf ?? s.current}>
+        {s.pdf ? <PdfView path={s.pdf} /> : s.current && s.currentKind === "slides" ? <SlideEditor key="slides" /> : <Editor />}
       </ErrorBoundary>
       {s.mode === "graph" && <GraphView />}
       {s.capture && <Capture />}

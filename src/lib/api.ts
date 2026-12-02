@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { t } from "../i18n";
 
-export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx" | "pptx"; children: TreeNode[] };
+export type TreeNode = { name: string; path: string; kind: "folder" | "doc" | "docx" | "pptx" | "pdf"; children: TreeNode[] };
 export type NoteFile = { path: string; content: string; modified: number };
 export type VaultInfo = { path: string; name: string };
 export type SearchQuery = { folder: string; text: string; mode: "exact" | "any"; ignoreAccents: boolean; caseSensitive: boolean };

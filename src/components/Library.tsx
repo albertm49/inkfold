@@ -47,7 +47,8 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   const isFolder = node.kind === "folder";
   const isWord = node.kind === "docx";
   const isPpt = node.kind === "pptx";
-  const office = isWord || isPpt;
+  const isPdf = node.kind === "pdf";
+  const office = isWord || isPpt || isPdf;
   // Les presentacions de Quire Notes (`kind: slides`) surten amb una icona pròpia.
   const isDeck = !isFolder && !office && s.links?.docs.find((d) => d.path === node.path)?.props.kind === "slides";
   const open = !s.collapsed.has(node.path);
@@ -74,7 +75,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
   return (
     <div>
       <div
-        className={`row ${isFolder ? "folder" : "doc"} ${!isFolder && s.current === node.path ? "active" : ""} ${isFolder && s.selFolder === node.path ? "sel" : ""} ${drop ? "drop" : ""}`}
+        className={`row ${isFolder ? "folder" : "doc"} ${!isFolder && (s.pdf ? s.pdf === node.path : s.current === node.path) ? "active" : ""} ${isFolder && s.selFolder === node.path ? "sel" : ""} ${drop ? "drop" : ""}`}
         style={{ ["--d" as string]: depth }}
         role="treeitem"
         aria-level={depth + 1}
@@ -93,7 +94,7 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         }}
         onDragLeave={() => setDrop(false)}
         onDrop={onDrop}
-        onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : isPpt ? void s.importPptx({ path: node.path }) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
+        onClick={() => (isFolder ? s.toggleFolder(node.path) : isWord ? void s.importDocx({ path: node.path }) : isPpt ? void s.importPptx({ path: node.path }) : isPdf ? s.openPdf(node.path) : void s.openDoc(node.path).then(() => s.setMode("docs")))}
         title={isWord ? t("Document de Word: fes-hi clic per obrir-lo a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)") : isPpt ? t("Presentació de PowerPoint: fes-hi clic per obrir-la a Quire Notes (se'n fa una còpia .md al costat; l'original no es toca)") : undefined}
         onDoubleClick={(e) => {
           e.stopPropagation();
@@ -118,12 +119,13 @@ function Row({ node, depth }: { node: TreeNode; depth: number }) {
         ) : (
           <>
             <span style={{ width: 14 }} />
-            <Icon name={isWord ? "word" : isPpt || isDeck ? "slides" : "file"} className={`fi ${isWord ? "fi-word" : ""} ${isPpt ? "fi-ppt" : ""}`} />
+            <Icon name={isWord ? "word" : isPpt || isDeck ? "slides" : isPdf ? "pdf" : "file"} className={`fi ${isWord ? "fi-word" : ""} ${isPpt ? "fi-ppt" : ""} ${isPdf ? "fi-pdf" : ""}`} />
           </>
         )}
         {renaming ? <Rename initial={node.name} onDone={finishRename} /> : <span className="name">{node.name}</span>}
         {isWord && !renaming && <span className="word-badge">Word</span>}
         {isPpt && !renaming && <span className="word-badge ppt-badge">PowerPoint</span>}
+        {isPdf && !renaming && <span className="word-badge pdf-badge">PDF</span>}
         {isFolder && !renaming && <span className="count">{countDocs(node)}</span>}
         {!renaming && (
           <span className="row-acts">
