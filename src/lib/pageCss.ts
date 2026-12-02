@@ -34,9 +34,10 @@ export const PAGE_CSS = `
 .pflow table { width: 100% !important; border-collapse: collapse; table-layout: fixed; font-size: .86em; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .pflow th, .pflow td { --cell-pt: 5px; padding: var(--cell-pt) 8px 5px; vertical-align: top; text-align: left; border-bottom: 1px solid #DCD2C1; border-right: 1px solid #ECE5D8; overflow-wrap: anywhere; }
 .pflow th:last-child, .pflow td:last-child { border-right: 0; }
-.pflow th { font-family: var(--f-ui); font-weight: 600; font-size: .92em; background: #F4EFE6; border-bottom: 1.5px solid #D2C6B3; color: #2C2721; }
+.pflow th { font-family: var(--f-ui); font-weight: 600; font-size: .92em; background: var(--pthbg, #F4EFE6); border-bottom: 1.5px solid #D2C6B3; color: var(--pthfg, #2C2721); }
 .pflow th p, .pflow td p { margin: 0; }
-.pflow .pg-rowcut { padding-top: calc(var(--cell-pt) + var(--cut, 0px)) !important; }
+.pflow .pg-rowcut { padding-top: calc(var(--cell-pt) + var(--cut, 0px)) !important; border-right-color: transparent; background: linear-gradient(#ECE5D8, #ECE5D8) right bottom / 1px calc(100% - var(--cut, 0px)) no-repeat; }
+.pflow .pg-rowcut:last-child { background: none; }
 .pflow .selectedCell { background: rgba(71,112,95,.14); }
 .ghost-head { position: absolute; z-index: 1; pointer-events: none; user-select: none; }
 .pflow .pm > .cut { padding-bottom: 0; }

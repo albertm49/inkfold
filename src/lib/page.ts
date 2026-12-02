@@ -38,6 +38,8 @@ export type PageCfg = {
   hfont: string;
   hcolor: string;
   hnum: boolean;
+  /** Fons de la fila de capçalera de les taules (el text hi agafa el color que es llegeix millor). */
+  thbg: string;
   /** Estil de les cites bibliogràfiques: autor i any (APA), numèric o Chicago (autor i any, sense coma). */
   cite: "apa" | "num" | "chicago" | "vancouver";
   /** Columnes de diari: el text passa sol d'una columna a la següent i al full següent. */
@@ -46,7 +48,7 @@ export type PageCfg = {
   cgap: number;
 };
 
-const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", guides: false, cite: "apa" as const, cols: 1, cgap: 6 };
+const BASE = { size: "A4" as SizeName, orient: "v" as const, firstNoHeader: true, color: "#2c2721", thbg: "#f4efe6", guides: false, cite: "apa" as const, cols: 1, cgap: 6 };
 
 export const TEMPLATES: Record<string, Omit<PageCfg, "tpl">> = {
   Informe: { ...BASE, font: "Literata", pt: 11, lh: 1.5, hfont: "Instrument Sans", hcolor: "#47705f", header: "{títol}", footer: "Pàgina {pàgina} de {total}", m: { t: 25, b: 22, l: 25, r: 25 }, hnum: true },
@@ -70,6 +72,14 @@ export const DEFAULT_PAGE: PageCfg = {
   hnum: false,
 };
 
+export const TABLE_SWATCHES = ["#f4efe6", "#e4ece7", "#e3e9f1", "#b5132f", "#47705f", "#2c2721"];
+/** Color del text sobre un fons: fosc o blanc, el que es llegeixi millor. */
+export function inkOn(bg: string): string {
+  const h = normHex(bg) ?? "#ffffff";
+  const ch = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  return (1.05 / (L + 0.05)) >= ((L + 0.05) / (0.0318 + 0.05)) ? "#ffffff" : "#2c2721";
+}
 export const TEXT_SWATCHES = ["#2c2721", "#1f2a37", "#33402f", "#4a2f2a"];
 export const HEAD_SWATCHES = ["#2c2721", "#47705f", "#b5873a", "#b06c62", "#5f7896", "#8a6e93"];
 
@@ -109,6 +119,7 @@ export function readPage(raw: unknown): PageCfg {
     hfont: FONTS[str(r.hfont, "")] ? (r.hfont as string) : base.hfont,
     hcolor: normHex(r.hcolor) ?? base.hcolor,
     hnum: bool(r.hnum, base.hnum),
+    thbg: normHex(r.thbg) ?? base.thbg,
     cite: r.cite === "num" || r.cite === "apa" || r.cite === "chicago" || r.cite === "vancouver" ? r.cite : base.cite,
     cols: Math.round(num(r.cols, 1, 3, base.cols)),
     cgap: num(r.cgap, 2, 20, base.cgap),

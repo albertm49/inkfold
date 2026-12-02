@@ -19,6 +19,10 @@ export type DocxPage = {
   header?: string;
   footer?: string;
   firstNoHeader?: boolean;
+  /** Color dels títols (el de l'estil «Títol 1» de Word). */
+  hcolor?: string;
+  /** Fons de la fila de capçalera de les taules (el més habitual al document). */
+  thbg?: string;
 };
 
 export type DocxImport = {
@@ -177,7 +181,11 @@ export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markd
   // El títol del document (estil «Títol» de Word) va al títol d'Inkfold, no dins del text.
   let title: string | null = null;
   const t = body.querySelector("h1.doc-title");
-  if (t) {
+  // Alguns documents (sobretot els de Google Docs) fan servir l'estil «Títol» per a «Índex»: això no és el títol,
+  // es queda al text com un títol normal (i el document es diu com el fitxer).
+  const tocWord = /^(índex|index|índice|sumari|sumario|contents|table of contents|taula de continguts|tabla de contenidos)$/i;
+  if (t && tocWord.test(t.textContent?.trim() ?? "")) t.classList.remove("doc-title");
+  else if (t) {
     title = t.textContent?.trim() || null;
     t.remove();
   }
@@ -413,6 +421,13 @@ export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> 
       const nP = one(normal, "w:pPr");
       const body = fontOf(one(nR, "w:rFonts")) ?? fontOf(one(defR, "w:rFonts")) ?? themeFont("minor");
       const h1 = style("Heading1") ?? style("Ttol1") ?? style("Títol1");
+      // Color dels títols: el de «Títol 1» (o el del «Títol» del document), si no és l'automàtic.
+      const colorOf = (st: Element | undefined) => {
+        const v = one(one(st, "w:rPr"), "w:color")?.getAttribute("w:val");
+        return v && /^[0-9a-f]{6}$/i.test(v) ? `#${v.toLowerCase()}` : null;
+      };
+      const hc = colorOf(h1) ?? colorOf(style("Title"));
+      if (hc) page.hcolor = hc;
       const head = fontOf(one(one(h1, "w:rPr"), "w:rFonts")) ?? themeFont("major") ?? body;
       page.font = closestFont(body) ?? undefined;
       page.hfont = closestFont(head) ?? page.font;
@@ -424,6 +439,18 @@ export async function readPageSetup(buf: ArrayBuffer): Promise<DocxPage | null> 
       // «Interlineat senzill» de Word és una mica més ample que 1 (depèn de la tipografia): 1,15 aprox.
       if (Number.isFinite(line) && rule === "auto") page.lh = Math.min(3, Math.max(1, Math.round((line / 240) * 1.15 * 20) / 20));
     }
+
+    // Fons de la capçalera de les taules: el color de fons més habitual a la primera fila de cada taula.
+    const fills = new Map<string, number>();
+    for (const tbl of [...d.getElementsByTagName("w:tbl")]) {
+      const tr = [...tbl.children].find((x) => x.tagName === "w:tr");
+      for (const shd of tr ? [...tr.getElementsByTagName("w:shd")] : []) {
+        const f = shd.getAttribute("w:fill");
+        if (f && /^[0-9a-f]{6}$/i.test(f) && !/^ffffff$/i.test(f)) fills.set(f.toLowerCase(), (fills.get(f.toLowerCase()) ?? 0) + 1);
+      }
+    }
+    const top = [...fills].sort((a, b) => b[1] - a[1])[0];
+    if (top) page.thbg = `#${top[0]}`;
 
     // Capçalera i peu (els de les pàgines normals).
     const relsXml = await zip.file("word/_rels/document.xml.rels")?.async("string");

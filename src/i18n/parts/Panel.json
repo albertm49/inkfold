@@ -1322,5 +1322,13 @@
  "La clau de Google AI Studio": {
   "es": "La clave de Google AI Studio",
   "en": "Your Google AI Studio key"
+ },
+ "Taules": {
+  "es": "Tablas",
+  "en": "Tables"
+ },
+ "Fons de la capçalera": {
+  "es": "Fondo de la cabecera",
+  "en": "Header background"
  }
 }

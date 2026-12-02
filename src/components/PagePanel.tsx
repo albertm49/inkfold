@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CUSTOM, FONTS, HEAD_SWATCHES, normHex, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
+import { CUSTOM, FONTS, HEAD_SWATCHES, normHex, TABLE_SWATCHES, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
 import { api, errMsg } from "../lib/api";
 import { CITE_STYLES, type CiteStyle } from "../lib/cite";
 import { t } from "../i18n";
@@ -384,6 +384,11 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
           <label className="chk">
             <input type="checkbox" checked={cfg.hnum} onChange={(e) => set({ hnum: e.target.checked })} /> {t("Numera els títols (1, 1.1…)")}
           </label>
+        </div>
+
+        <div className="pgroup">
+          <span className="plabel">{t("Taules")}</span>
+          <ColorField label={t("Fons de la capçalera")} value={cfg.thbg} swatches={TABLE_SWATCHES} recent={recent} onPick={(c) => set({ thbg: c })} onRecent={addRecent} />
         </div>
 
         <div className="pgroup">

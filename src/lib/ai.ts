@@ -181,35 +181,79 @@ const wait = (ms: number, signal?: AbortSignal) =>
     signal?.addEventListener("abort", () => (clearTimeout(tm), rej(new DOMException("Aborted", "AbortError"))), { once: true });
   });
 
-/** Fa la petició i, si el servei està saturat, la repeteix amb una pausa creixent (1 s, 3 s). Amb Gemini, si el
- *  model triat continua saturat, prova un altre model «flash» del compte i avisa de quin ha fet servir. */
+/* Quota diària gratuïta de Gemini: és per model. Quan un model l'esgota, es recorda fins que Google la torna a posar
+ * (a mitjanit de l'hora del Pacífic) i mentrestant es fa servir un altre model, sense gastar una petició per descobrir-ho. */
+const QUOTA_KEY = "inkfold.ai.quotaOut";
+const quotaDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+function quotaOut(): Record<string, string> {
+  try {
+    const o = JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}") as Record<string, string>;
+    const today = quotaDay();
+    return Object.fromEntries(Object.entries(o).filter(([, d]) => d === today));
+  } catch {
+    return {};
+  }
+}
+const isOut = (m: string) => !!quotaOut()[m];
+function markOut(m: string) {
+  try {
+    localStorage.setItem(QUOTA_KEY, JSON.stringify({ ...quotaOut(), [m]: quotaDay() }));
+  } catch {
+    /* sense memòria: només es perd el record */
+  }
+}
+const QUOTA_RE = /quota|billing|credit|free.?tier|exhausted/i;
+
+/** Fa la petició i, si el servei està saturat, la repeteix amb una pausa curta. Amb Gemini, si el model triat
+ *  continua saturat o se li ha acabat la quota d'avui, prova altres models «flash» del compte (cadascun té la seva
+ *  quota) i avisa de quin ha fet servir. */
 async function withRetry(p: Provider, model: string, go: (m: string) => Promise<Response>, signal?: AbortSignal): Promise<Response> {
   const models = [model];
+  let altsAdded = false;
+  const addAlts = async () => {
+    if (altsAdded || p !== "gemini") return;
+    altsAdded = true;
+    // Primer els d'una altra família (versió): quan un està saturat, els de la mateixa família sovint també ho estan.
+    const ver = (id: string) => /gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] ?? "";
+    const alts = (await listModels(p).catch(() => [] as string[])).filter((x) => x !== model && /flash/.test(x) && !isOut(x));
+    const other = alts.filter((x) => ver(x) !== ver(model));
+    const pick = [other[0], alts.find((x) => ver(x) === ver(model)), other.find((x) => ver(x) !== ver(other[0] ?? "")), ...alts];
+    models.push(...[...new Set(pick)].filter((x): x is string => !!x).slice(0, 3));
+  };
+  // El model triat ja no té quota avui: es comença directament per un altre (si n'hi ha).
+  if (p === "gemini" && isOut(model)) {
+    await addAlts();
+    if (models.length > 1) models.shift();
+  }
   let last: Response | null = null;
-  for (let mi = 0; mi < models.length && mi < 3; mi++) {
+  let why: "busy" | "quota" = "busy";
+  for (let mi = 0; mi < models.length && mi < 4; mi++) {
     const m = models[mi];
     // Dos intents per model (amb una pausa curta) i després un altre model: esperar més sol ser en va.
     for (let k = 0; k < 2; k++) {
       const res = await go(m);
       if (res.ok || !TRANSIENT.has(res.status)) {
         if (res.ok && m !== model) {
-          // Avís: s'ha fet amb un altre model perquè el triat estava saturat.
           const { useStore } = await import("../store");
-          useStore.getState().showToast(t("«{a}» estava saturat: s'ha fet servir «{b}».", { a: model, b: m }));
+          useStore
+            .getState()
+            .showToast(why === "quota" || isOut(model) ? t("La quota d'avui de «{a}» s'ha acabat: s'ha fet servir «{b}».", { a: model, b: m }) : t("«{a}» estava saturat: s'ha fet servir «{b}».", { a: model, b: m }));
         }
         return res;
       }
-      if (res.status === 429 && /quota|billing|credit|free.?tier|exhausted/i.test(await res.clone().text())) return res;
       last = res;
+      if (res.status === 429) {
+        const body = await res.clone().text();
+        if (QUOTA_RE.test(body)) {
+          // Quota esgotada: tornar-ho a provar amb el mateix model no serviria. La diària es recorda fins demà.
+          if (/PerDay|per day|daily/i.test(body)) markOut(m);
+          why = "quota";
+          break;
+        }
+      }
       if (k < 1) await wait(1500, signal);
     }
-    if (p !== "gemini" || mi > 0) break;
-    // Altres models «flash» del compte, primer els d'una altra família (versió): quan un està saturat, els
-    // de la mateixa família sovint també ho estan.
-    const ver = (id: string) => /gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] ?? "";
-    const alts = (await listModels(p).catch(() => [] as string[])).filter((x) => x !== model && /flash/.test(x));
-    const other = alts.filter((x) => ver(x) !== ver(model));
-    models.push(...[...new Set([other[0], alts.find((x) => ver(x) === ver(model)), other.find((x) => ver(x) !== ver(other[0] ?? ""))])].filter((x): x is string => !!x).slice(0, 2));
+    await addAlts();
   }
   return last!;
 }

@@ -2,7 +2,7 @@
 // repartiment en pàgines que es veu a la vista de pàgina.
 import type { FreeBoxAttrs } from "../editor/freebox";
 import { locale, t } from "../i18n";
-import { FONTS, MM, footerText, headerText, pageBox, type Layout, type PageCfg } from "./page";
+import { FONTS, MM, footerText, headerText, inkOn, pageBox, type Layout, type PageCfg } from "./page";
 
 export type PageSource = {
   cfg: PageCfg;
@@ -32,6 +32,8 @@ export function pageVars(cfg: PageCfg): Record<string, string> {
     "--plh": String(cfg.lh),
     "--pcolor": cfg.color,
     "--phcolor": cfg.hcolor,
+    "--pthbg": cfg.thbg,
+    "--pthfg": inkOn(cfg.thbg),
     // Una imatge mai pot ser més alta que l'espai útil del full (si no, no hi cabria enlloc).
     "--pcontenth": `${Math.floor(pageBox(cfg).contentH)}px`,
   };

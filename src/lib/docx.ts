@@ -363,7 +363,7 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           cells.push(
             new TableCell({
               children: paras.length ? paras : [new Paragraph("")],
-              shading: cell.type.name === "tableHeader" ? { type: ShadingType.CLEAR, color: "auto", fill: "F4EFE6" } : undefined,
+              shading: cell.type.name === "tableHeader" ? { type: ShadingType.CLEAR, color: "auto", fill: cfg.thbg.replace("#", "").toUpperCase() } : undefined,
               margins: { top: 60, bottom: 60, left: 110, right: 110 },
             }),
           );
