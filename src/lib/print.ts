@@ -3,6 +3,7 @@
 import type { FreeBoxAttrs } from "../editor/freebox";
 import { isShape, SHAPE_SIZE, shapeInk, shapeSvg, textAlignOf, isTextBox } from "./shapes";
 import { locale, t } from "../i18n";
+import { fontStack } from "./fonts";
 import { FONTS, MM, footerText, headerText, inkOn, pageBox, type Layout, type PageCfg } from "./page";
 
 export type PageSource = {
@@ -27,8 +28,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 export function pageVars(cfg: PageCfg): Record<string, string> {
   return {
-    "--pfont": FONTS[cfg.font],
-    "--phfont": FONTS[cfg.hfont],
+    "--pfont": fontStack(cfg.font),
+    "--phfont": fontStack(cfg.hfont),
     "--psize": `${(cfg.pt * 96) / 72}px`,
     "--plh": String(cfg.lh),
     "--pcolor": cfg.color,
@@ -251,7 +252,7 @@ export function mountForPrint(src: PageSource, prebuilt?: HTMLElement) {
 
 /** Recull les tipografies que fa servir el document i les incrusta perquè l'HTML es vegi igual a tot arreu. */
 async function embeddedFonts(families: string[]): Promise<string> {
-  const want = new Set(families.flatMap((f) => FONTS[f].split(",").map((x) => x.trim().replace(/['"]/g, ""))));
+  const want = new Set(families.flatMap((f) => fontStack(f).split(",").map((x) => x.trim().replace(/['"]/g, ""))));
   const rules: string[] = [];
   for (const sheet of [...document.styleSheets]) {
     let list: CSSRuleList;

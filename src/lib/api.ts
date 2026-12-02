@@ -50,6 +50,11 @@ export const api = {
   deleteVersion: (doc: string, id: string) => invoke<void>("delete_version", { doc, id }),
   /** Clau de l'API del servei d'IA (Claude, ChatGPT o Gemini), desada fora de la biblioteca (buida per esborrar-la). */
   /** Busca a la biblioteca de Zotero de l'ordinador (API local de Zotero 7). Torna CSL JSON en text. */
+  gfontsList: () => invoke<string>("gfonts_list"),
+  gfontInstall: (family: string) => invoke<void>("gfont_install", { family }),
+  fontsInstalled: () => invoke<string>("fonts_installed"),
+  fontData: (family: string, file: string) => invoke<string>("font_data", { family, file }),
+  fontRemove: (family: string) => invoke<void>("font_remove", { family }),
   zoteroSearch: (q: string) => invoke<string>("zotero_search", { q }),
   aiKeyGet: (provider: "claude" | "openai" | "gemini" = "claude") => invoke<string | null>("ai_key_get", { provider }),
   aiKeySet: (key: string, provider: "claude" | "openai" | "gemini" = "claude") => invoke<void>("ai_key_set", { key, provider }),

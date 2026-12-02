@@ -3,6 +3,7 @@
 // número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
 // notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
 // Word actualitza en obrir-lo) i la bibliografia.
+import { wordFontName } from "./fonts";
 import { isShape, SHAPE_SIZE, shapePaint, shapePng, type ShapeKind } from "./shapes";
 import type { FreeBoxAttrs } from "../editor/freebox";
 import {
@@ -61,13 +62,8 @@ export type DocxInput = {
 const TW_PER_MM = 1440 / 25.4;
 const hex = (c: string) => c.replace("#", "").toUpperCase();
 /** Primera família de la llista CSS (la que s'escriu al .docx). */
-const FONT_NAME: Record<string, string> = {
-  Literata: "Literata",
-  "Source Serif 4": "Source Serif 4",
-  Inter: "Inter",
-  "IBM Plex Sans": "IBM Plex Sans",
-  "Instrument Sans": "Instrument Sans",
-};
+/** Nom de la tipografia a Word: els equivalents mètrics (Tinos…) hi van amb el nom original (Times New Roman…). */
+const FONT_NAME = new Proxy({} as Record<string, string>, { get: (_t, k: string) => wordFontName(k) });
 const MONO = "Consolas";
 const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT, justify: AlignmentType.JUSTIFIED } as const;
 const alignOf = (a: unknown) => (a === "center" || a === "right" || a === "justify" || a === "left" ? ALIGN[a] : undefined);

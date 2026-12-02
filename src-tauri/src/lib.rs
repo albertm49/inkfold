@@ -1,6 +1,7 @@
 mod assets;
 mod dialogs;
 mod zotero;
+mod gfonts;
 mod drive;
 mod drivepick;
 mod eyedrop;
@@ -64,6 +65,32 @@ fn ai_key_path(app: &AppHandle, provider: &str) -> Option<PathBuf> {
         _ => return None,
     };
     app.path().app_config_dir().ok().map(|d| d.join(name))
+}
+
+/// Google Fonts: llista de famílies (es baixa una vegada per sessió).
+#[tauri::command(async)]
+fn gfonts_list() -> CmdResult<String> {
+    gfonts::list()
+}
+fn vault_root(st: &State<AppState>) -> CmdResult<std::path::PathBuf> {
+    with_vault(st, |v| Ok(v.root.clone()))
+}
+/// Baixa una família de Google Fonts a la biblioteca oberta.
+#[tauri::command(async)]
+fn gfont_install(st: State<'_, AppState>, family: String) -> CmdResult<()> {
+    gfonts::install(&vault_root(&st)?, &family)
+}
+#[tauri::command]
+fn fonts_installed(st: State<AppState>) -> CmdResult<String> {
+    gfonts::installed(&vault_root(&st)?)
+}
+#[tauri::command]
+fn font_data(st: State<AppState>, family: String, file: String) -> CmdResult<String> {
+    gfonts::data(&vault_root(&st)?, &family, &file)
+}
+#[tauri::command]
+fn font_remove(st: State<AppState>, family: String) -> CmdResult<()> {
+    gfonts::remove(&vault_root(&st)?, &family)
 }
 
 #[tauri::command]
@@ -453,6 +480,11 @@ pub fn run() {
             drivepick::drive_pick,
             dialogs::pick_folder,
             zotero::zotero_search,
+            gfonts_list,
+            gfont_install,
+            fonts_installed,
+            font_data,
+            font_remove,
             dialogs::pick_file,
             dialogs::pick_save,
             drive::drive_connect,

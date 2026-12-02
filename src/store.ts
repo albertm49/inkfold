@@ -1,3 +1,4 @@
+import { loadCustomFonts } from "./lib/fonts";
 import { docTemplates, templateBody } from "./lib/docTemplates";
 import type { Editor as TEditor } from "@tiptap/core";
 import { create } from "zustand";
@@ -95,6 +96,8 @@ type S = {
   newDoc: (folder?: string) => Promise<void>;
   /** Finestra de plantilles oberta. */
   templatesOpen: boolean;
+  /** Finestra de tipografies (Google Fonts). */
+  fontsOpen: boolean;
   /** PDF obert al lector (en lloc de l'editor). */
   pdf: string | null;
   openPdf: (path: string) => void;
@@ -165,6 +168,7 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   templatesOpen: false,
+  fontsOpen: false,
   pdf: null,
   openPdf: (path) => set({ pdf: path, mode: "docs", selFolder: folderOf(path) }),
   aiImage: null,
@@ -446,6 +450,8 @@ export const useStore = create<S>((set, get) => ({
     try {
       const info = await api.openVault(path);
       set({ vault: info, current: null, collapsed: new Set(), selFolder: "", results: null, links: null });
+      // Les tipografies importades viuen a la biblioteca.
+      void loadCustomFonts();
       get().refreshLinks(true);
       await Promise.all([get().refreshTree(), get().refreshNotes()]);
       const first = findFirstDoc(get().tree, "Benvinguda a Quire Notes") || findFirstDoc(get().tree, "Benvinguda a Inkfold") || findFirstDoc(get().tree, "Benvinguda a Quire") || findFirstDoc(get().tree);

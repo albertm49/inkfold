@@ -2,7 +2,8 @@
 import { useMemo } from "react";
 import { docTemplates, type DocTemplate } from "../lib/docTemplates";
 import { isShape, SHAPE_SIZE, shapeInk, shapeSvg, textAlignOf, isTextBox, type ShapeKind } from "../lib/shapes";
-import { FONTS, readPage } from "../lib/page";
+import { readPage } from "../lib/page";
+import { fontStack } from "../lib/fonts";
 import { useStore } from "../store";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
@@ -21,7 +22,7 @@ function Preview({ tp }: { tp: DocTemplate }) {
         <div key={i} className="tp-shape" style={{ left: b.x * K, top: b.y * K, width: b.w * K, height: h * K, transform: b.rot ? `rotate(${b.rot}deg)` : undefined, opacity: b.op ?? 1 }}>
           <div className="tp-svg" dangerouslySetInnerHTML={{ __html: shapeSvg({ shape: b.shape as ShapeKind, w: b.w, h, fill: b.fill, stroke: b.stroke, sw: b.sw }) }} />
           {b.text && b.shape !== "line" && (
-            <div className="tp-text" style={{ color: shapeInk(b), fontSize: Math.max(2, ((b.fs || 18) * 25.4 * K) / 72), fontWeight: b.bold ? 700 : undefined, alignItems: isTextBox(b) ? "flex-start" : "center", padding: isTextBox(b) ? "0.1em 0" : undefined, textAlign: textAlignOf(b.ta), justifyContent: b.ta === "l" ? "flex-start" : b.ta === "r" ? "flex-end" : "center", fontFamily: FONTS[cfg.hfont] }}>
+            <div className="tp-text" style={{ color: shapeInk(b), fontSize: Math.max(2, ((b.fs || 18) * 25.4 * K) / 72), fontWeight: b.bold ? 700 : undefined, alignItems: isTextBox(b) ? "flex-start" : "center", padding: isTextBox(b) ? "0.1em 0" : undefined, textAlign: textAlignOf(b.ta), justifyContent: b.ta === "l" ? "flex-start" : b.ta === "r" ? "flex-end" : "center", fontFamily: fontStack(cfg.hfont) }}>
               {b.text}
             </div>
           )}

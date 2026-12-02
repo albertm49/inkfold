@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { CUSTOM, FONTS, HEAD_SWATCHES, normHex, TABLE_SWATCHES, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
+import { FontPicker } from "./FontPicker";
+import { CUSTOM, HEAD_SWATCHES, normHex, TABLE_SWATCHES, TEMPLATES, TEXT_SWATCHES, TOKENS, type PageCfg, type SizeName } from "../lib/page";
 import { api, errMsg } from "../lib/api";
 import { CITE_STYLES, type CiteStyle } from "../lib/cite";
 import { t } from "../i18n";
@@ -220,11 +221,6 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
       ))}
     </div>
   );
-  const fontOpts = Object.keys(FONTS).map((f) => (
-    <option key={f} value={f}>
-      {f}
-    </option>
-  ));
   const margin = (k: keyof PageCfg["m"], v: string) => {
     const n = Math.round(parseFloat(v));
     if (n >= 5 && n <= 60) set({ m: { ...cfg.m, [k]: n } });
@@ -358,9 +354,7 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
 
         <div className="pgroup">
           <span className="plabel">{t("Text")}</span>
-          <select value={cfg.font} aria-label={t("Tipografia del text")} onChange={(e) => set({ font: e.target.value })}>
-            {fontOpts}
-          </select>
+          <FontPicker value={cfg.font} label={t("Tipografia del text")} onChange={(font) => set({ font })} />
           <div className="two">
             <label className="chk">
               {t("Mida")}
@@ -380,9 +374,7 @@ export function PageSettings({ cfg, onChange }: { cfg: PageCfg; onChange: (c: Pa
 
         <div className="pgroup">
           <span className="plabel">{t("Títols")}</span>
-          <select value={cfg.hfont} aria-label={t("Tipografia dels títols")} onChange={(e) => set({ hfont: e.target.value })}>
-            {fontOpts}
-          </select>
+          <FontPicker value={cfg.hfont} label={t("Tipografia dels títols")} onChange={(hfont) => set({ hfont })} />
           <ColorField label={t("Color dels títols")} value={cfg.hcolor} swatches={HEAD_SWATCHES} recent={recent} onPick={(c) => set({ hcolor: c })} onRecent={addRecent} />
           <label className="chk">
             <input type="checkbox" checked={cfg.hnum} onChange={(e) => set({ hnum: e.target.checked })} /> {t("Numera els títols (1, 1.1…)")}

@@ -1334,5 +1334,93 @@
  "{n} canvis fins ara · encara revisant la resta…": {
   "es": "{n} cambios hasta ahora · aún revisando el resto…",
   "en": "{n} changes so far · still checking the rest…"
+ },
+ "«{f}» importada: ja la pots triar al panell de pàgina": {
+  "es": "«{f}» importada: ya puedes elegirla en el panel de página",
+  "en": "“{f}” imported: pick it in the page panel"
+ },
+ "Tipografies de Google Fonts": {
+  "es": "Tipografías de Google Fonts",
+  "en": "Google Fonts"
+ },
+ "Les que importis es desen dins de la biblioteca: funcionen sense connexió, surten al PDF i viatgen amb els documents.": {
+  "es": "Las que importes se guardan dentro de la biblioteca: funcionan sin conexión, salen en el PDF y viajan con los documentos.",
+  "en": "Imported fonts are saved inside the library: they work offline, show in the PDF and travel with your documents."
+ },
+ "Aa Bb Cc · El veloç murcià sopava amb whisky": {
+  "es": "Aa Bb Cc · El veloz murciélago hindú comía feliz",
+  "en": "Aa Bb Cc · The quick brown fox jumps over the lazy dog"
+ },
+ "Treu": {
+  "es": "Quita",
+  "en": "Remove"
+ },
+ "Cerca una tipografia (p. ex. Lato, Raleway)": {
+  "es": "Busca una tipografía (p. ej. Lato, Raleway)",
+  "en": "Search a font (e.g. Lato, Raleway)"
+ },
+ "Cerca una tipografia": {
+  "es": "Busca una tipografía",
+  "en": "Search a font"
+ },
+ "Carregant la llista de Google Fonts…": {
+  "es": "Cargando la lista de Google Fonts…",
+  "en": "Loading the Google Fonts list…"
+ },
+ "Importada": {
+  "es": "Importada",
+  "en": "Imported"
+ },
+ "Baixant…": {
+  "es": "Descargando…",
+  "en": "Downloading…"
+ },
+ "Cap tipografia coincideix amb la cerca.": {
+  "es": "Ninguna tipografía coincide con la búsqueda.",
+  "en": "No font matches the search."
+ },
+ "{name} (no instal·lada en aquesta biblioteca)": {
+  "es": "{name} (no instalada en esta biblioteca)",
+  "en": "{name} (not installed in this library)"
+ },
+ "Equivalents de Word": {
+  "es": "Equivalentes de Word",
+  "en": "Word equivalents"
+ },
+ "Amb serifa": {
+  "es": "Con serifa",
+  "en": "Serif"
+ },
+ "Sense serifa": {
+  "es": "Sin serifa",
+  "en": "Sans serif"
+ },
+ "Per a títols": {
+  "es": "Para títulos",
+  "en": "Display"
+ },
+ "Importades": {
+  "es": "Importadas",
+  "en": "Imported"
+ },
+ "Més tipografies de Google Fonts…": {
+  "es": "Más tipografías de Google Fonts…",
+  "en": "More fonts from Google Fonts…"
+ },
+ "Tipografies de Google Fonts…": {
+  "es": "Tipografías de Google Fonts…",
+  "en": "Google Fonts…"
+ },
+ "Manuscrites": {
+  "es": "Manuscritas",
+  "en": "Handwriting"
+ },
+ "Monoespaiades": {
+  "es": "Monoespaciadas",
+  "en": "Monospace"
+ },
+ "Totes": {
+  "es": "Todas",
+  "en": "All"
  }
 }

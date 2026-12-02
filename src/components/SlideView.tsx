@@ -2,6 +2,7 @@
 // Es dibuixa a mida lògica (1.280 × 720 o 960 × 720) i s'escala amb `transform`.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FONTS } from "../lib/page";
+import { fontStack } from "../lib/fonts";
 import { inkFor, layoutOf, slideSize, themeOf, type DeckCfg, type Region, type Slide } from "../lib/slides";
 import { mdToHtml } from "../editor/slideKit";
 import { resolveAsset } from "../editor/media";
@@ -17,8 +18,8 @@ export function slideVars(cfg: DeckCfg, s: Slide): CSSProperties {
     "--s-fg": ink.fg,
     "--s-accent": t.accent,
     "--s-muted": ink.muted,
-    "--s-head": FONTS[t.head] || FONTS.Literata,
-    "--s-body": FONTS[t.body] || FONTS.Inter,
+    "--s-head": t.head ? fontStack(t.head) : FONTS.Literata,
+    "--s-body": t.body ? fontStack(t.body) : FONTS.Inter,
   } as CSSProperties;
 }
 

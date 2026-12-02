@@ -31,7 +31,7 @@ describe("Estils de pàgina al frontmatter", () => {
     expect(p.m).toEqual({ ...TEMPLATES.Informe.m, t: 40 });
   });
   it("tolera valors escrits malament a mà", () => {
-    const p = readPage({ size: "A3", orient: "x", m: { t: 2, l: "30" }, pt: "molt", color: "vermell", font: "Comic" });
+    const p = readPage({ size: "A3", orient: "x", m: { t: 2, l: "30" }, pt: "molt", color: "vermell", font: "Comic'; } body { x" });
     expect(p.size).toBe("A4");
     expect(p.orient).toBe("v");
     expect(p.m.t).toBe(DEFAULT_PAGE.m.t);
@@ -39,6 +39,8 @@ describe("Estils de pàgina al frontmatter", () => {
     expect(p.pt).toBe(DEFAULT_PAGE.pt);
     expect(p.color).toBe(DEFAULT_PAGE.color);
     expect(p.font).toBe(DEFAULT_PAGE.font);
+    // Un nom net es manté encara que no sigui de les incloses: pot ser una d'importada de Google Fonts.
+    expect(readPage({ font: "Lato", hfont: "Times New Roman" })).toMatchObject({ font: "Lato", hfont: "Times New Roman" });
   });
   it("es desa i es torna a llegir igual", () => {
     const cfg = { ...readPage({ tpl: "Carta" }), hcolor: "#8a6e93" };

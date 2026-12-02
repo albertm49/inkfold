@@ -25,6 +25,8 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - **Knowledge network.** `[[links]]` between documents, backlinks, a library graph and typed properties.
 - **Version history and comments** for every document.
 - **Google Drive.** Sync a library folder, and open your own or shared Drive files (with your own Google credentials).
+- **Fonts.** 23 built-in fonts that work offline (including metric equivalents of Times New Roman, Arial, Calibri and Cambria, so Word documents keep their page count), plus any Google Fonts family, downloaded once into the library.
+- **PDF reader.** Read PDFs from your library, highlight passages and copy them as quotes; highlights are saved to a Markdown note next to the PDF.
 - **Interface in Catalan, Spanish or English.**
 - **Plain files.** Every document is a `.md` file in a folder you choose. Open them with any editor; they work in Obsidian too.
 

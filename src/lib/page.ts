@@ -4,6 +4,7 @@
 // perquè el que veus a pantalla sigui exactament el que surt.
 
 import { t } from "../i18n";
+import { BUILTIN, isFontName } from "./fonts";
 
 export const MM = 96 / 25.4;
 export const PT = 96 / 72;
@@ -13,13 +14,8 @@ export const GAP = 28;
 export const SIZES = { A4: [210, 297], Carta: [216, 279], A5: [148, 210] } as const;
 export type SizeName = keyof typeof SIZES;
 
-export const FONTS: Record<string, string> = {
-  Literata: "'Literata Variable', Literata, Georgia, serif",
-  "Source Serif 4": "'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif",
-  Inter: "'Inter Variable', Inter, system-ui, sans-serif",
-  "IBM Plex Sans": "'IBM Plex Sans', system-ui, sans-serif",
-  "Instrument Sans": "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif",
-};
+/** Tipografies incloses → pila CSS (la llista completa i les importades són a `fonts.ts`). */
+export const FONTS: Record<string, string> = Object.fromEntries(BUILTIN.map((f) => [f.name, f.stack]));
 
 export type Margins = { t: number; b: number; l: number; r: number };
 export type PageCfg = {
@@ -114,11 +110,12 @@ export function readPage(raw: unknown): PageCfg {
     header: str(r.header, base.header),
     footer: str(r.footer, base.footer),
     firstNoHeader: bool(r.firstNoHeader, base.firstNoHeader),
-    font: FONTS[str(r.font, "")] ? (r.font as string) : base.font,
+    // Una tipografia importada (Google Fonts) pot no estar carregada encara: es manté si el nom és vàlid.
+    font: FONTS[str(r.font, "")] || isFontName(r.font) ? (r.font as string) : base.font,
     pt: num(r.pt, 6, 24, base.pt),
     lh: num(r.lh, 1, 3, base.lh),
     color: normHex(r.color) ?? base.color,
-    hfont: FONTS[str(r.hfont, "")] ? (r.hfont as string) : base.hfont,
+    hfont: FONTS[str(r.hfont, "")] || isFontName(r.hfont) ? (r.hfont as string) : base.hfont,
     hcolor: normHex(r.hcolor) ?? base.hcolor,
     hnum: bool(r.hnum, base.hnum),
     thbg: normHex(r.thbg) ?? base.thbg,

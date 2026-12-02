@@ -322,6 +322,14 @@ export function closestFont(name: string | null | undefined): string | null {
   const n = (name ?? "").toLowerCase();
   if (!n) return null;
   if (/literata/.test(n)) return "Literata";
+  // Les de Word tenen un equivalent amb les mateixes mides: el document ocupa les mateixes pàgines.
+  if (/times new roman|^times$|tinos|liberation serif/.test(n)) return "Times New Roman";
+  if (/^arial|helvetica|arimo|liberation sans/.test(n)) return "Arial";
+  if (/calibri|carlito/.test(n)) return "Calibri";
+  if (/cambria|caladea/.test(n)) return "Cambria";
+  if (/garamond/.test(n)) return "EB Garamond";
+  if (/baskerville/.test(n)) return "Libre Baskerville";
+  for (const f of ["Lora", "Merriweather", "Crimson Pro", "Playfair Display", "Montserrat", "Open Sans", "Roboto", "Poppins", "Nunito", "Work Sans", "DM Sans", "Fraunces"]) if (n.includes(f.toLowerCase())) return f;
   if (/source serif/.test(n)) return "Source Serif 4";
   if (/plex/.test(n)) return "IBM Plex Sans";
   if (/instrument/.test(n)) return "Instrument Sans";

@@ -1,4 +1,5 @@
 import { checkForUpdate } from "./lib/update";
+import { FontsDialog } from "./components/FontsDialog";
 import { PdfView } from "./components/PdfView";
 import { AiImageDialog } from "./components/AiImageDialog";
 import { TemplatesDialog } from "./components/TemplatesDialog";
@@ -312,6 +313,7 @@ export default function App() {
       {s.shortcuts && <Shortcuts />}
       {s.driveOpen && <DriveDialog onClose={() => useStore.setState({ driveOpen: false })} />}
       {s.aiImage && <AiImageDialog src={s.aiImage.src} onApply={s.aiImage.apply} onClose={() => useStore.setState({ aiImage: null })} />}
+      {s.fontsOpen && <FontsDialog onClose={() => useStore.setState({ fontsOpen: false })} />}
       {s.templatesOpen && <TemplatesDialog onClose={() => useStore.setState({ templatesOpen: false })} />}
       <Toast />
       <Tooltips />
