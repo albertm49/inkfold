@@ -1277,3 +1277,16 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .dy-day.on { background: var(--accent); color: var(--on-accent); }
 .dy-day.on::after { background: var(--on-accent); }
 .dy-sec { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
+/* Blocs de codi i diagrames */
+.ProseMirror .cb-wrap { position: relative; margin: 0.8em 0; }
+.ProseMirror .cb-wrap > .cb-bar { display: none; }
+.ProseMirror .cb-wrap.is-diagram > .cb-bar { display: flex; align-items: center; gap: 10px; font: 500 11.5px var(--f-ui); color: var(--ink-3); padding: 2px 0 4px; user-select: none; }
+.ProseMirror .cb-wrap.is-diagram:not(.editing) > .cb-bar { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+.cb-bar select { font: inherit; border: 1px solid var(--line-2); border-radius: 6px; background: var(--sheet); color: var(--ink-2); padding: 1px 4px; }
+.cb-bar a { color: var(--accent); margin-left: auto; }
+.cb-wrap.is-diagram:not(.editing) > pre { display: none; }
+.cb-wrap .cb-diagram { display: none; }
+.cb-wrap.is-diagram .cb-diagram { display: flex; justify-content: center; padding: 6px 0; cursor: pointer; }
+.cb-wrap.is-diagram .cb-diagram svg { max-width: 100%; height: auto; }
+.cb-wrap.is-diagram.editing .cb-diagram { border-top: 1px dashed var(--line-2); margin-top: 6px; }
+.cb-wrap .cb-diagram.err { color: var(--del-ink); font: 12px/1.4 var(--f-ui); justify-content: flex-start; cursor: text; }

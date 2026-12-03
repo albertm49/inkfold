@@ -23,8 +23,13 @@ export const PAGE_CSS = `
 .pflow li::marker { color: #6F6457; }
 .pflow .pm > blockquote { padding-left: 1em; font-style: italic; color: #5E554A; background: linear-gradient(#D2C6B3, #D2C6B3) left top / 3px calc(100% - .7em) no-repeat; }
 .pflow blockquote p { margin: 0; }
-.pflow .pm > pre { font-family: var(--f-mono); font-size: .82em; line-height: 1.55; white-space: pre-wrap; padding: 8px 10px; background: #F5F0E7; background-clip: padding-box; border-bottom: .85em solid transparent; border-radius: 6px; }
+.pflow .pm > pre, .pflow .pm > .cb-wrap > pre { font-family: var(--f-mono); font-size: .82em; line-height: 1.55; white-space: pre-wrap; padding: 8px 10px; background: #F5F0E7; background-clip: padding-box; border-bottom: .85em solid transparent; border-radius: 6px; }
 .pflow pre code { background: none; padding: 0; font-size: inherit; }
+.pflow .cb-bar { display: none; }
+.pflow .cb-wrap.is-diagram:not(.editing) > pre { display: none; }
+.pflow .cb-wrap .cb-diagram { display: none; }
+.pflow .cb-wrap.is-diagram .cb-diagram { display: flex; justify-content: center; padding-bottom: .85em; }
+.pflow .cb-wrap.is-diagram .cb-diagram svg { max-width: 100%; max-height: calc(var(--pcontenth, 900px) - 2em); height: auto; }
 .pflow code { font-family: var(--f-mono); font-size: .85em; background: #F5F0E7; border-radius: 3px; padding: 0 3px; }
 .pflow .pm > hr { border: 0; height: auto; padding: .7em 0; background: linear-gradient(#D2C6B3, #D2C6B3) center / 40% 1px no-repeat; }
 .pflow strong { font-weight: 600; }

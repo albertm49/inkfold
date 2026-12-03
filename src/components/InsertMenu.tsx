@@ -6,6 +6,7 @@ import { fold } from "../lib/doc";
 import { useStore } from "../store";
 import { insertFootnote } from "../editor/footnote";
 import { Icon } from "./Icon";
+import { DIAGRAM_SAMPLES } from "../lib/diagram";
 import { SHAPES, shapeIcon, shapeLabel, type ShapeKind } from "../lib/shapes";
 import { t } from "../i18n";
 
@@ -69,6 +70,7 @@ export const INSERT_ITEMS: InsertItem[] = [
     run: (e) => e.chain().focus().insertContent([{ type: "bibliography" }, { type: "paragraph" }]).run(),
   },
   { id: "forma", label: t("Forma"), ca: "Forma", hint: t("Rectangle, cercle, triangle, línia… per a portades i dissenys"), icon: "shapes", group: "Pàgina", keys: "forma rectangle cercle triangle linia estrella portada disseny shape", run: () => useStore.getState().insertShape?.("rect") },
+  { id: "diagram", label: t("Diagrama"), ca: "Diagrama", hint: t("Flux, UML, entitat-relació, Gantt… escrit amb text"), icon: "diagram", group: "Pàgina", keys: "diagrama mermaid flux uml classes sequencia gantt planificacio er entitat esquema", run: (e) => e.chain().focus().insertContent({ type: "codeBlock", attrs: { language: "mermaid" }, content: [{ type: "text", text: DIAGRAM_SAMPLES()[0].code }] }).run() },
   { id: "cols", label: t("Columnes"), ca: "Columnes", hint: t("Dues columnes de text, una al costat de l'altra"), icon: "columns", group: "Pàgina", keys: "columnes dues costat columns", run: (e) => e.chain().focus().insertColumns(2).run() },
   { id: "hr", label: t("Separador"), ca: "Separador", hint: t("Línia de pausa"), icon: "hr", group: "Pàgina", keys: "separador linia hr", run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: "salt", label: t("Salt de pàgina"), ca: "Salt de pàgina", hint: t("Comença un full nou · ⌘↵"), icon: "pagebreak", group: "Pàgina", keys: "salt pagina full", run: (e) => e.chain().focus().setPageBreak().run() },

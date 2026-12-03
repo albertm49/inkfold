@@ -3,6 +3,8 @@
 // número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
 // notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
 // Word actualitza en obrir-lo) i la bibliografia.
+import { diagramPng } from "./diagram";
+import { isDiagramLang } from "../editor/diagramBlock";
 import { wordFontName } from "./fonts";
 import { isShape, SHAPE_SIZE, shapePaint, shapePng, type ShapeKind } from "./shapes";
 import type { FreeBoxAttrs } from "../editor/freebox";
@@ -124,6 +126,14 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       }
     }),
   );
+
+  // Diagrames (Mermaid): es dibuixen abans com a imatges.
+  const diagrams = new Map<string, Img | null>();
+  const dcodes: string[] = [];
+  doc.descendants((n) => {
+    if (n.type.name === "codeBlock" && isDiagramLang(n.attrs.language)) dcodes.push(n.textContent);
+  });
+  await Promise.all([...new Set(dcodes)].map(async (c) => diagrams.set(c, await diagramPng(c, box.contentW).catch(() => null))));
 
   const footnotes: Record<number, { children: Paragraph[] }> = {};
   // Comentaris: es converteixen en comentaris de Word (un per identificador).
@@ -369,6 +379,9 @@ export async function buildDocx(input: DocxInput): Promise<string> {
             }),
           );
       });
+    } else if (ty === "codeBlock" && diagrams.get(n.textContent)) {
+      const im = diagrams.get(n.textContent)!;
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after }, children: [new ImageRun({ type: im.type, data: im.data, transformation: { width: Math.round(im.w), height: Math.round(im.h) } })] }));
     } else if (ty === "codeBlock") {
       const lines = n.textContent.split("\n");
       children.push(

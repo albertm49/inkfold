@@ -9,6 +9,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Tag } from "../editor/tag";
+import { DiagramCodeBlock } from "../editor/diagramBlock";
 import { Placeholder } from "@tiptap/extensions";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -157,7 +158,9 @@ export function Editor() {
         paragraph: false,
         heading: false,
         link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+        codeBlock: false,
       }),
+      DiagramCodeBlock,
       AlignedParagraph,
       AlignedHeading.configure({ levels: [1, 2, 3] }),
       TextAlign,

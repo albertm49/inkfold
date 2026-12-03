@@ -1326,5 +1326,157 @@
  "Treu el subratllat": {
   "es": "Quita el subrayado",
   "en": "Remove highlight"
+ },
+ "El diagrama és buit.": {
+  "es": "El diagrama está vacío.",
+  "en": "The diagram is empty."
+ },
+ "Diagrama de flux": {
+  "es": "Diagrama de flujo",
+  "en": "Flowchart"
+ },
+ "Inici": {
+  "es": "Inicio",
+  "en": "Start"
+ },
+ "Funciona?": {
+  "es": "¿Funciona?",
+  "en": "Works?"
+ },
+ "Sí": {
+  "es": "Sí",
+  "en": "Yes"
+ },
+ "No": {
+  "es": "No",
+  "en": "No"
+ },
+ "Publica": {
+  "es": "Publica",
+  "en": "Publish"
+ },
+ "Arregla": {
+  "es": "Arregla",
+  "en": "Fix"
+ },
+ "Diagrama de seqüència": {
+  "es": "Diagrama de secuencia",
+  "en": "Sequence diagram"
+ },
+ "Usuari": {
+  "es": "Usuario",
+  "en": "User"
+ },
+ "Servidor": {
+  "es": "Servidor",
+  "en": "Server"
+ },
+ "Inicia sessió": {
+  "es": "Inicia sesión",
+  "en": "Log in"
+ },
+ "Benvinguda": {
+  "es": "Bienvenida",
+  "en": "Welcome"
+ },
+ "Diagrama de classes (UML)": {
+  "es": "Diagrama de clases (UML)",
+  "en": "Class diagram (UML)"
+ },
+ "Diagrama entitat-relació": {
+  "es": "Diagrama entidad-relación",
+  "en": "Entity-relationship diagram"
+ },
+ "Diagrama de Gantt (planificació)": {
+  "es": "Diagrama de Gantt (planificación)",
+  "en": "Gantt chart (planning)"
+ },
+ "Planificació del TFG": {
+  "es": "Planificación del TFG",
+  "en": "Thesis plan"
+ },
+ "Anàlisi": {
+  "es": "Análisis",
+  "en": "Analysis"
+ },
+ "Requeriments": {
+  "es": "Requisitos",
+  "en": "Requirements"
+ },
+ "Disseny": {
+  "es": "Diseño",
+  "en": "Design"
+ },
+ "Implementació": {
+  "es": "Implementación",
+  "en": "Implementation"
+ },
+ "Proves": {
+  "es": "Pruebas",
+  "en": "Testing"
+ },
+ "Memòria": {
+  "es": "Memoria",
+  "en": "Report"
+ },
+ "Redacció": {
+  "es": "Redacción",
+  "en": "Writing"
+ },
+ "Diagrama d'estats": {
+  "es": "Diagrama de estados",
+  "en": "State diagram"
+ },
+ "Esborrany": {
+  "es": "Borrador",
+  "en": "Draft"
+ },
+ "Revisió": {
+  "es": "Revisión",
+  "en": "Review"
+ },
+ "canvis": {
+  "es": "cambios",
+  "en": "changes"
+ },
+ "Publicat": {
+  "es": "Publicado",
+  "en": "Published"
+ },
+ "Gràfic de sectors": {
+  "es": "Gráfico de sectores",
+  "en": "Pie chart"
+ },
+ "Hores per fase": {
+  "es": "Horas por fase",
+  "en": "Hours per phase"
+ },
+ "Diagrama": {
+  "es": "Diagrama",
+  "en": "Diagram"
+ },
+ "Exemple de diagrama": {
+  "es": "Ejemplo de diagrama",
+  "en": "Diagram example"
+ },
+ "Exemples…": {
+  "es": "Ejemplos…",
+  "en": "Examples…"
+ },
+ "Vols substituir el diagrama per l'exemple?": {
+  "es": "¿Quieres sustituir el diagrama por el ejemplo?",
+  "en": "Replace the diagram with the example?"
+ },
+ "Com s'escriu?": {
+  "es": "¿Cómo se escribe?",
+  "en": "How to write it?"
+ },
+ "El diagrama té un error: {e}": {
+  "es": "El diagrama tiene un error: {e}",
+  "en": "The diagram has an error: {e}"
+ },
+ "Flux, UML, entitat-relació, Gantt… escrit amb text": {
+  "es": "Flujo, UML, entidad-relación, Gantt… escrito con texto",
+  "en": "Flowchart, UML, ER, Gantt… written as text"
  }
 }
