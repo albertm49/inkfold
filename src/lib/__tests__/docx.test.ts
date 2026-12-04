@@ -10,6 +10,8 @@ import { Toc } from "../../editor/toc";
 import { readRefs } from "../cite";
 import { buildDocx } from "../docx";
 import { readPage } from "../page";
+import { Caption, CaptionList, CrossRef } from "../../editor/caption";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 
 describe("Exportació a Word", () => {
   it("genera un .docx amb títols, notes, cites, índex i bibliografia", async () => {
@@ -31,5 +33,18 @@ describe("Exportació a Word", () => {
     expect(notes).toContain("La nota.");
     expect(doc).toMatch(/<w:pgSz w:w="11906" w:h="16838"/);
     setCiteData(null, [], "apa");
+  });
+  it("porta els peus numerats, les referències, la llista de figures i les tasques", async () => {
+    const e = new Editor({ extensions: [StarterKit, Caption, CrossRef, CaptionList, TaskList, TaskItem, Markdown] });
+    e.commands.setContent("::: figures\n:::\n\nVegeu @fig:b i @tbl:t.\n\n::: caption fig=a\nPrimera\n:::\n\n::: caption tbl=t\nCostos\n:::\n\n::: caption fig=b\nSegona\n:::\n\n- [x] Fet\n- [ ] Pendent", { contentType: "markdown" });
+    const b64 = await buildDocx({ doc: e.state.doc, cfg: readPage({}), title: "P", headers: false, pageOf: [0, 1, 1, 1, 2, 2], resolve: async () => "" });
+    e.destroy();
+    const doc = strFromU8(unzipSync(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))["word/document.xml"]);
+    expect(doc).toContain("figura 2");
+    expect(doc).toContain("taula 1");
+    expect(doc).toContain("Figura 2. ");
+    expect(doc).toContain("Figura 1. Primera");
+    expect(doc).toContain("☑ ");
+    expect(doc).toContain("☐ ");
   });
 });
