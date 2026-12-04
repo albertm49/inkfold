@@ -1,4 +1,10 @@
-# Quire Notes · On som (actualitzat el 02/12/2026, nit)
+# Quire Notes · On som (actualitzat el 04/12/2026)
+
+## 04/12/2026: diagrames, peus de figura i revisió amb Word
+- **Diagrames (Mermaid):** un bloc de codi ` ```mermaid ` es dibuixa (`src/editor/diagramBlock.ts`, `src/lib/diagram.ts`); el text només es veu amb el cursor a dins. Exemples (flux, seqüència, classes UML, ER, Gantt, estats, sectors). PDF: SVG; Word: PNG. Sense etiquetes HTML (htmlLabels: false) perquè es puguin passar a imatge. Cap `eval` al codi construït (funciona amb la CSP).
+- **Peus i referències** (`src/editor/caption.ts`): `::: caption fig=etiqueta` / `tbl=…` numerats per tipus («Figura 2.»); `@fig:etiqueta` al text es veu «figura 2» (com pandoc-crossref); `::: figures` / `::: tables` amb la pàgina (fan servir `tocPageOf`). Botó a la barra de la imatge, menú + (peu de figura/taula, referència, índexs) i un diàleg per triar la referència (`XrefDialog`). Word: peus, referències i llistes.
+- **Revisió amb Word:** en importar un .docx, els comentaris de Word passen a CriticMarkup amb el nom de qui els ha fet, i el control de canvis a `{++afegit++}` i `{--esborrat--}` (`markRevisions` + `revisionsToMarkdown` a `docxImport.ts`). Marques `Insertion`/`Deletion` (`src/editor/revision.ts`), llista a la pestanya Comentaris amb Accepta/Rebutja i tots alhora. Word: canvis del control de canvis. PDF: el text ja acceptat. Provat d'anada i tornada (exportar → importar).
+- **Falta:** un «mode suggeriment» per fer canvis propis com a suggeriments (ara només es revisen els que venen de Word o escrits a mà).
 
 ## 02/12/2026 (nit, 2): diari, etiquetes i tasques
 - **Diari** (`src/lib/diary.ts`, `DiaryPane.tsx`): mode nou de la barra lateral amb calendari del mes (dilluns primer), punt als dies amb nota i «Nota d'avui» (⌘⇧D o ⌘K). Una nota per dia a `Diari/AAAA/AAAA-MM-DD.md`, reconeguda per la propietat `diari: AAAA-MM-DD` (es pot moure). Plantilla: títol amb la data llarga, etiqueta `diari`, «Tasques» amb una casella i «Notes».
