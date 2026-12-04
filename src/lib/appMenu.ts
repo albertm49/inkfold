@@ -89,7 +89,7 @@ export async function installAppMenu() {
     });
     const refs = await Submenu.new({
       text: t("Referències"),
-      items: await build(["cite", "bib", "footnote", "-", "capFig", "capTbl", "xref", "-", "toc", "figList", "tblList"]),
+      items: await build(["cite", "findPapers", "bib", "footnote", "-", "capFig", "capTbl", "xref", "-", "toc", "figList", "tblList"]),
     });
     const review = await Submenu.new({
       text: t("Revisió"),

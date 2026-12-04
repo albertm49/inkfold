@@ -219,6 +219,7 @@ export function Ribbon({ editor }: { editor: TEditor | null }) {
             <>
               <G label={t("Fonts")}>
                 <B id="cite" editor={e} />
+                <B id="findPapers" editor={e} />
                 <B id="bib" editor={e} />
                 <B id="footnote" editor={e} />
               </G>

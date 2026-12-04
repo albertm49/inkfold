@@ -17,6 +17,8 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - **Real pages.** Margins, headers and footers, page numbers, covers, newspaper-style columns, and tables that split cleanly across pages. The PDF matches what you see.
 - **Word in and out.** Open .docx files (colours, table styles, page setup and headers are kept) and export to .docx with the same layout.
 - **Academic writing.** Citations and bibliography (APA, Chicago, numeric, Vancouver), import from Zotero (desktop app with the local API on), BibTeX or DOI, footnotes, and a table of contents with page numbers.
+- **Find papers.** Search OpenAlex's open catalogue of scholarly works from the citation dialog, add a paper to your bibliography in one click, and download its open-access PDF into the library to read and highlight.
+- **Equations.** LaTeX equations (`$…$` and `$$…$$`), numbered with cross-references, a symbol palette for those who don't know LaTeX, and "describe it in words" with your AI key. They go to Word as real, editable Word equations.
 - **Covers and templates.** Shapes (rectangles, circles, triangles, waves, lines…) with text inside, and ready-made templates: thesis, report, CV, letter and creative cover.
 - **AI image editing** with a Gemini or OpenAI key: remove the background, change colours, restyle.
 - **Images like in Word.** Inline, with text wrapping, or free on the page: in front of or behind the text, with transparency and rotation.
@@ -29,6 +31,7 @@ Write without distractions in **Flow** view, or see the document paginated, exac
 - **Google Drive.** Sync a library folder, and open your own or shared Drive files (with your own Google credentials).
 - **Fonts.** 23 built-in fonts that work offline (including metric equivalents of Times New Roman, Arial, Calibri and Cambria, so Word documents keep their page count), plus any Google Fonts family, downloaded once into the library.
 - **PDF reader.** Read PDFs from your library, highlight passages and copy them as quotes; highlights are saved to a Markdown note next to the PDF.
+- **Everything in view.** A tabbed toolbar above the document (Home, Insert, References, Review, Design) and a full macOS menu bar, with the system's command search in Help.
 - **Interface in Catalan, Spanish or English.**
 - **Plain files.** Every document is a `.md` file in a folder you choose. Open them with any editor; they work in Obsidian too.
 

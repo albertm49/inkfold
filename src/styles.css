@@ -1372,3 +1372,31 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .math-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .math-foot .grow { flex: 1; }
 .math-foot .chk { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+
+/* ---------- Cercador d'articles ---------- */
+.papers { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); margin: 4px 0 8px; }
+.papers-q { display: flex; gap: 8px; }
+.papers-q input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raise); color: var(--ink); font-size: 13px; }
+.papers-q .btn { height: 32px; }
+.papers-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.papers-f label { display: flex; align-items: center; gap: 6px; }
+.papers-f select, .papers-year { height: 26px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--raise); color: var(--ink); font-size: 12.5px; padding: 0 6px; }
+.papers-year { width: 58px; }
+.papers-n { font-size: 12px; color: var(--ink-3); margin: 2px 0 0; }
+.papers-list { display: flex; flex-direction: column; max-height: 340px; overflow-y: auto; margin: 0 -4px; }
+.papers-list[aria-busy=true] { opacity: .65; }
+.paper { display: flex; gap: 10px; align-items: flex-start; padding: 9px 4px; border-top: 1px solid var(--line); }
+.paper:first-child { border-top: 0; }
+.paper-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.paper-t { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.paper-m { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.paper-b { display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--ink-3); }
+.paper-b .oa { color: var(--accent); font-weight: 600; }
+.paper-acts { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.paper-acts .btn { height: 26px; font-size: 12px; justify-content: flex-start; }
+.paper-acts .btn .ic { width: 14px; height: 14px; }
+.papers-more { align-self: center; }
+.papers-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--ink-3); padding-top: 4px; border-top: 1px solid var(--line); }
+.papers-key { display: flex; flex-direction: column; gap: 6px; }
+.papers-key input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--raise); color: var(--ink); }
+.cite-tools .btn.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }

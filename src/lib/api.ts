@@ -56,6 +56,10 @@ export const api = {
   fontData: (family: string, file: string) => invoke<string>("font_data", { family, file }),
   fontRemove: (family: string) => invoke<void>("font_remove", { family }),
   zoteroSearch: (q: string) => invoke<string>("zotero_search", { q }),
+  /** Cerca articles a OpenAlex. Torna la resposta (JSON) en text. */
+  papersSearch: (q: string, page: number, oa: boolean, from: number | null, sort: string, key: string | null) => invoke<string>("papers_search", { q, page, oa, from, sort, key }),
+  /** Baixa el PDF d'accés obert d'un article a la biblioteca. Torna la ruta relativa. */
+  paperPdf: (url: string, folder: string, name: string) => invoke<string>("paper_pdf", { url, folder, name }),
   aiKeyGet: (provider: "claude" | "openai" | "gemini" = "claude") => invoke<string | null>("ai_key_get", { provider }),
   aiKeySet: (key: string, provider: "claude" | "openai" | "gemini" = "claude") => invoke<void>("ai_key_set", { key, provider }),
   /** Tots els documents amb els seus enllaços [[…]] i el frontmatter (per als backlinks i el graf). */

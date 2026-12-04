@@ -1,0 +1,146 @@
+{
+ "PDF desat a {path}": {
+  "es": "PDF guardado en {path}",
+  "en": "PDF saved to {path}"
+ },
+ "Obre la pàgina": {
+  "es": "Abrir la página",
+  "en": "Open the page"
+ },
+ "Tema, títol, autor o DOI (en anglès en trobaràs més)": {
+  "es": "Tema, título, autor o DOI (en inglés encontrarás más)",
+  "en": "Topic, title, author or DOI"
+ },
+ "Cerca articles": {
+  "es": "Buscar artículos",
+  "en": "Find papers"
+ },
+ "Cerca": {
+  "es": "Buscar",
+  "en": "Search"
+ },
+ "Només amb PDF obert": {
+  "es": "Solo con PDF abierto",
+  "en": "Only with an open PDF"
+ },
+ "Des de l'any": {
+  "es": "Desde el año",
+  "en": "From year"
+ },
+ "Ordena per": {
+  "es": "Ordenar por",
+  "en": "Sort by"
+ },
+ "Rellevància": {
+  "es": "Relevancia",
+  "en": "Relevance"
+ },
+ "Més citats": {
+  "es": "Más citados",
+  "en": "Most cited"
+ },
+ "Més recents": {
+  "es": "Más recientes",
+  "en": "Most recent"
+ },
+ "Cap article coincideix amb la cerca. Prova amb altres paraules o en anglès.": {
+  "es": "Ningún artículo coincide con la búsqueda. Prueba con otras palabras o en inglés.",
+  "en": "No papers match. Try other words."
+ },
+ "{n} resultats": {
+  "es": "{n} resultados",
+  "en": "{n} results"
+ },
+ "Vegades que l'han citat": {
+  "es": "Veces que lo han citado",
+  "en": "Times cited"
+ },
+ "{n} cites": {
+  "es": "{n} citas",
+  "en": "{n} citations"
+ },
+ "Accés obert": {
+  "es": "Acceso abierto",
+  "en": "Open access"
+ },
+ "Baixa el PDF a la carpeta Articles de la biblioteca": {
+  "es": "Descargar el PDF en la carpeta Articles de la biblioteca",
+  "en": "Download the PDF to the Articles folder of the library"
+ },
+ "Obre el PDF": {
+  "es": "Abrir el PDF",
+  "en": "Open PDF"
+ },
+ "Baixa el PDF": {
+  "es": "Descargar el PDF",
+  "en": "Download PDF"
+ },
+ "Més resultats": {
+  "es": "Más resultados",
+  "en": "More results"
+ },
+ "Dades d'": {
+  "es": "Datos de ",
+  "en": "Data from "
+ },
+ ", un catàleg obert de publicacions científiques.": {
+  "es": ", un catálogo abierto de publicaciones científicas.",
+  "en": ", an open catalogue of scholarly works."
+ },
+ "Clau d'OpenAlex desada": {
+  "es": "Clave de OpenAlex guardada",
+  "en": "OpenAlex key saved"
+ },
+ "Clau d'OpenAlex (opcional)": {
+  "es": "Clave de OpenAlex (opcional)",
+  "en": "OpenAlex key (optional)"
+ },
+ "Sense clau, les cerques gratuïtes de cada dia es comparteixen amb tota la xarxa (n'hi ha prou per a un ús normal). Amb una clau gratuïta en tens per a tu sol.": {
+  "es": "Sin clave, las búsquedas gratuitas de cada día se comparten con toda la red (suficiente para un uso normal). Con una clave gratuita tienes tu propia cuota.",
+  "en": "Without a key, the free daily searches are shared with everyone on your network (enough for normal use). A free key gives you your own quota."
+ },
+ "Aconsegueix-ne una": {
+  "es": "Consigue una",
+  "en": "Get one"
+ },
+ "Enganxa la clau": {
+  "es": "Pega la clave",
+  "en": "Paste the key"
+ },
+ "Clau d'OpenAlex": {
+  "es": "Clave de OpenAlex",
+  "en": "OpenAlex key"
+ },
+ "Treu-la": {
+  "es": "Quitarla",
+  "en": "Remove it"
+ },
+ "S'ha acabat la quota gratuïta de cerques d'avui per a aquesta connexió. Pots crear una clau gratuïta d'OpenAlex (openalex.org/settings/api) i posar-la a sota.": {
+  "es": "Se ha agotado la cuota gratuita de búsquedas de hoy para esta conexión. Puedes crear una clave gratuita de OpenAlex (openalex.org/settings/api) y ponerla abajo.",
+  "en": "Today's free search quota for this connection is used up. You can create a free OpenAlex key (openalex.org/settings/api) and enter it below."
+ },
+ "Aquest article no té cap PDF d'accés obert.": {
+  "es": "Este artículo no tiene ningún PDF de acceso abierto.",
+  "en": "This paper has no open-access PDF."
+ },
+ "L'editorial no deixa baixar el PDF directament. Obre la pàgina de l'article per baixar-lo.": {
+  "es": "La editorial no deja descargar el PDF directamente. Abre la página del artículo para descargarlo.",
+  "en": "The publisher doesn't allow downloading the PDF directly. Open the paper's page to download it."
+ },
+ "Busca publicacions, afegeix-les a la bibliografia i baixa'n el PDF": {
+  "es": "Busca publicaciones, añádelas a la bibliografía y descarga el PDF",
+  "en": "Find publications, add them to the bibliography and download the PDF"
+ },
+ "El PDF és massa gran (més de 60 MB).": {
+  "es": "El PDF es demasiado grande (más de 60 MB).",
+  "en": "The PDF is too large (over 60 MB)."
+ },
+ "No s'ha pogut connectar. Comprova la connexió.": {
+  "es": "No se ha podido conectar. Comprueba la conexión.",
+  "en": "Couldn't connect. Check your connection."
+ },
+ "Adreça no vàlida": {
+  "es": "Dirección no válida",
+  "en": "Invalid address"
+ }
+}

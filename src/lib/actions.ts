@@ -127,6 +127,7 @@ export const ACTIONS = {
 
   // Referències
   cite: A({ id: "cite", label: t("Citació"), icon: "cite", doc: true, run: ins("cite") }),
+  findPapers: A({ id: "findPapers", label: t("Cerca articles"), icon: "paper", doc: true, run: needDoc(() => (useStore.setState({ citeStart: "papers" }), st().insertMedia?.("cite"))) }),
   bib: A({ id: "bib", label: t("Bibliografia"), icon: "bib", doc: true, run: ins("bib") }),
   footnote: A({ id: "footnote", label: t("Nota al peu"), icon: "footnote", keys: "⌘⌥F", doc: true, run: ins("fn") }),
   toc: A({ id: "toc", label: t("Índex"), icon: "toc", doc: true, run: ins("toc") }),

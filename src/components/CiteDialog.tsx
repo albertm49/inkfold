@@ -7,6 +7,8 @@ import { fold } from "../lib/doc";
 import { t } from "../i18n";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
+import { PaperSearch } from "./PaperSearch";
+import { useStore } from "../store";
 
 type Draft = { type: RefType; authors: string; year: string; title: string; container: string; publisher: string; place: string; volume: string; issue: string; page: string; doi: string; url: string };
 
@@ -123,7 +125,13 @@ export function CiteDialog({
   const [picked, setPicked] = useState<CiteItem[]>(initial ?? []);
   const [q, setQ] = useState("");
   // Sense fonts (ni al document ni a la resta de la biblioteca), el formulari s'obre directament.
-  const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length || others.length ? null : { id: null, d: emptyDraft });
+  // «Cerca articles» (de la cinta o el menú) obre el diàleg amb el cercador ja obert.
+  const [papers, setPapers] = useState(() => {
+    const v = useStore.getState().citeStart === "papers";
+    if (v) useStore.setState({ citeStart: null });
+    return v;
+  });
+  const [form, setForm] = useState<{ id: string | null; d: Draft } | null>(refs.length || others.length || papers ? null : { id: null, d: emptyDraft });
   const changed = raw !== rawRefs;
   /** Importar fonts: per DOI (doi.org) o des d'un fitxer BibTeX (Zotero, Mendeley…). */
   const [imp, setImp] = useState<{ doi: string; bib: string; busy: boolean; msg: string; err: boolean } | null>(null);
@@ -324,10 +332,14 @@ export function CiteDialog({
             <button className="btn ghost" onClick={() => setForm({ id: null, d: emptyDraft })}>
               <Icon name="plus" /> {t("Font nova")}
             </button>
-            <button className="btn ghost" aria-expanded={imp != null} onClick={() => setImp(imp ? null : { doi: "", bib: "", busy: false, msg: "", err: false })}>
+            <button className={`btn ghost ${papers ? "on" : ""}`} aria-expanded={papers} onClick={() => (setPapers(!papers), setImp(null))}>
+              <Icon name="paper" /> {t("Cerca articles")}
+            </button>
+            <button className="btn ghost" aria-expanded={imp != null} onClick={() => (setImp(imp ? null : { doi: "", bib: "", busy: false, msg: "", err: false }), setPapers(false))}>
               {t("Importa")}
             </button>
           </div>
+          {papers && <PaperSearch have={mineKeys} onAdd={(csl) => addImported([fromCslJson(csl, list.map((r) => r.id))])} />}
           {imp && (
             <div className="cite-import">
               <div className="cite-zot">

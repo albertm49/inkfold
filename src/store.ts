@@ -100,6 +100,8 @@ type S = {
   xrefPick: boolean;
   /** L'equació que s'edita (`pos` null: una de nova). */
   mathEdit: { pos: number | null; display: boolean } | null;
+  /** Com s'obre el proper diàleg de citació («papers»: amb el cercador d'articles). */
+  citeStart: "papers" | null;
   /** Etiqueta triada al panell d'etiquetes. */
   tagSel: string | null;
   /** Finestra de tipografies (Google Fonts). */
@@ -176,6 +178,7 @@ export const useStore = create<S>((set, get) => ({
   templatesOpen: false,
   xrefPick: false,
   mathEdit: null,
+  citeStart: null,
   tagSel: null,
   fontsOpen: false,
   pdf: null,

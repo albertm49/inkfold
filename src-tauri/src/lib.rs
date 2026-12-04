@@ -1,6 +1,7 @@
 mod assets;
 mod dialogs;
 mod zotero;
+mod papers;
 mod gfonts;
 mod drive;
 mod drivepick;
@@ -74,6 +75,11 @@ fn gfonts_list() -> CmdResult<String> {
 }
 fn vault_root(st: &State<AppState>) -> CmdResult<std::path::PathBuf> {
     with_vault(st, |v| Ok(v.root.clone()))
+}
+/// Baixa el PDF d'accés obert d'un article a la biblioteca oberta. Torna la ruta relativa.
+#[tauri::command(async)]
+fn paper_pdf(st: State<'_, AppState>, url: String, folder: String, name: String) -> CmdResult<String> {
+    papers::download_pdf(&vault_root(&st)?, &url, &folder, &name)
 }
 /// Baixa una família de Google Fonts a la biblioteca oberta.
 #[tauri::command(async)]
@@ -480,6 +486,8 @@ pub fn run() {
             drivepick::drive_pick,
             dialogs::pick_folder,
             zotero::zotero_search,
+            papers::papers_search,
+            paper_pdf,
             gfonts_list,
             gfont_install,
             fonts_installed,
