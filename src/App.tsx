@@ -1,4 +1,5 @@
 import { checkForUpdate } from "./lib/update";
+import { XrefDialog } from "./components/XrefDialog";
 import { FontsDialog } from "./components/FontsDialog";
 import { TagsPane } from "./components/TagsPane";
 import { DiaryPane, openDiaryDay } from "./components/DiaryPane";
@@ -324,6 +325,7 @@ export default function App() {
       {s.shortcuts && <Shortcuts />}
       {s.driveOpen && <DriveDialog onClose={() => useStore.setState({ driveOpen: false })} />}
       {s.aiImage && <AiImageDialog src={s.aiImage.src} onApply={s.aiImage.apply} onClose={() => useStore.setState({ aiImage: null })} />}
+      {s.xrefPick && <XrefDialog onClose={() => useStore.setState({ xrefPick: false })} />}
       {s.fontsOpen && <FontsDialog onClose={() => useStore.setState({ fontsOpen: false })} />}
       {s.templatesOpen && <TemplatesDialog onClose={() => useStore.setState({ templatesOpen: false })} />}
       <Toast />

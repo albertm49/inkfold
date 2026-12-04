@@ -7,6 +7,7 @@ import { useStore } from "../store";
 import { insertFootnote } from "../editor/footnote";
 import { Icon } from "./Icon";
 import { DIAGRAM_SAMPLES } from "../lib/diagram";
+import { insertCaptionAfter } from "../editor/caption";
 import { SHAPES, shapeIcon, shapeLabel, type ShapeKind } from "../lib/shapes";
 import { t } from "../i18n";
 
@@ -36,7 +37,8 @@ export const INSERT_ITEMS: InsertItem[] = [
   { id: "ol", label: t("Llista numerada"), ca: "Llista numerada", hint: t("Passos ordenats"), icon: "olist", group: "Text", keys: "llista numerada passos ol", run: (e) => e.chain().focus().toggleOrderedList().run() },
   { id: "tasks", label: t("Llista de tasques"), ca: "Llista de tasques", hint: t("Caselles per marcar · escriu «[ ] »"), icon: "check", group: "Text", keys: "tasques tasca casella checklist todo fer", run: (e) => e.chain().focus().toggleTaskList().run() },
   { id: "quote", label: t("Cita"), ca: "Cita", hint: t("Text destacat"), icon: "quote", group: "Text", keys: "cita quote", run: (e) => e.chain().focus().toggleBlockquote().run() },
-  { id: "fn", label: t("Nota al peu"), ca: "Nota al peu", hint: t("Al peu del full, numerada sola · ⌘⌥F"), icon: "footnote", group: "Text", keys: "nota peu footnote referencia", inline: true, run: (e) => void insertFootnote(e) },
+  { id: "xref", label: t("Referència a una figura o taula"), ca: "Referència a una figura o taula", hint: t("«vegeu la figura 3», i es renumera sola"), icon: "link", group: "Text", keys: "referencia creuada figura taula vegeu xref", inline: true, run: () => useStore.setState({ xrefPick: true }) },
+  { id: "fn", label: t("Nota al peu"), ca: "Nota al peu", hint: t("Al peu del full, numerada sola · ⌘⌥F"), icon: "footnote", group: "Text", keys: "nota peu footnote", inline: true, run: (e) => void insertFootnote(e) },
   { id: "cite", label: t("Citació"), ca: "Citació", hint: t("Cita una font; surt a la bibliografia"), icon: "cite", group: "Text", keys: "citacio referencia font autor apa cita bibliografica", inline: true, run: () => useStore.getState().insertMedia?.("cite") },
   { id: "link", label: t("Enllaç a un document"), ca: "Enllaç a un document", hint: t("Escriu [[ i tria'n un de la biblioteca"), icon: "link", group: "Text", keys: "enllac document wiki link backlink", inline: true, run: (e) => e.chain().focus().insertContent("[[").run() },
   { id: "code", label: t("Bloc de codi"), ca: "Bloc de codi", hint: t("Monoespaiat"), icon: "code", group: "Text", keys: "codi code", run: (e) => e.chain().focus().toggleCodeBlock().run() },
@@ -71,6 +73,10 @@ export const INSERT_ITEMS: InsertItem[] = [
   },
   { id: "forma", label: t("Forma"), ca: "Forma", hint: t("Rectangle, cercle, triangle, línia… per a portades i dissenys"), icon: "shapes", group: "Pàgina", keys: "forma rectangle cercle triangle linia estrella portada disseny shape", run: () => useStore.getState().insertShape?.("rect") },
   { id: "diagram", label: t("Diagrama"), ca: "Diagrama", hint: t("Flux, UML, entitat-relació, Gantt… escrit amb text"), icon: "diagram", group: "Pàgina", keys: "diagrama mermaid flux uml classes sequencia gantt planificacio er entitat esquema", run: (e) => e.chain().focus().insertContent({ type: "codeBlock", attrs: { language: "mermaid" }, content: [{ type: "text", text: DIAGRAM_SAMPLES()[0].code }] }).run() },
+  { id: "capfig", label: t("Peu de figura"), ca: "Peu de figura", hint: t("«Figura 1. …» sota una imatge o un diagrama"), icon: "caption", group: "Pàgina", keys: "peu figura caption llegenda imatge numerada", run: (e) => void insertCaptionAfter(e, e.state.selection.from, "fig") },
+  { id: "captbl", label: t("Peu de taula"), ca: "Peu de taula", hint: t("«Taula 1. …» sota una taula"), icon: "caption", group: "Pàgina", keys: "peu taula caption llegenda numerada", run: (e) => void insertCaptionAfter(e, e.state.selection.from, "tbl") },
+  { id: "figlist", label: t("Índex de figures"), ca: "Índex de figures", hint: t("Totes les figures amb la pàgina"), icon: "toc", group: "Pàgina", keys: "index llista figures", run: (e) => e.chain().focus().insertContent({ type: "captionList", attrs: { kind: "fig" } }).run() },
+  { id: "tbllist", label: t("Índex de taules"), ca: "Índex de taules", hint: t("Totes les taules amb la pàgina"), icon: "toc", group: "Pàgina", keys: "index llista taules", run: (e) => e.chain().focus().insertContent({ type: "captionList", attrs: { kind: "tbl" } }).run() },
   { id: "cols", label: t("Columnes"), ca: "Columnes", hint: t("Dues columnes de text, una al costat de l'altra"), icon: "columns", group: "Pàgina", keys: "columnes dues costat columns", run: (e) => e.chain().focus().insertColumns(2).run() },
   { id: "hr", label: t("Separador"), ca: "Separador", hint: t("Línia de pausa"), icon: "hr", group: "Pàgina", keys: "separador linia hr", run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: "salt", label: t("Salt de pàgina"), ca: "Salt de pàgina", hint: t("Comença un full nou · ⌘↵"), icon: "pagebreak", group: "Pàgina", keys: "salt pagina full", run: (e) => e.chain().focus().setPageBreak().run() },

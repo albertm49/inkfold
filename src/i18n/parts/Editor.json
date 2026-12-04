@@ -1478,5 +1478,101 @@
  "Flux, UML, entitat-relació, Gantt… escrit amb text": {
   "es": "Flujo, UML, entidad-relación, Gantt… escrito con texto",
   "en": "Flowchart, UML, ER, Gantt… written as text"
+ },
+ "Figura": {
+  "es": "Figura",
+  "en": "Figure"
+ },
+ "figura": {
+  "es": "figura",
+  "en": "figure"
+ },
+ "taula": {
+  "es": "tabla",
+  "en": "table"
+ },
+ "Taula": {
+  "es": "Tabla",
+  "en": "Table"
+ },
+ "No hi ha cap peu amb l'etiqueta «{l}»": {
+  "es": "No hay ningún pie con la etiqueta «{l}»",
+  "en": "No caption has the label “{l}”"
+ },
+ "Índex de figures": {
+  "es": "Índice de figuras",
+  "en": "List of figures"
+ },
+ "Índex de taules": {
+  "es": "Índice de tablas",
+  "en": "List of tables"
+ },
+ "Encara no hi ha cap peu de figura. Afegeix-ne un des de la barra d'una imatge o amb el menú +.": {
+  "es": "Aún no hay ningún pie de figura. Añade uno desde la barra de una imagen o con el menú +.",
+  "en": "No figure captions yet. Add one from an image's toolbar or the + menu."
+ },
+ "Encara no hi ha cap peu de taula. Afegeix-ne un amb el menú +.": {
+  "es": "Aún no hay ningún pie de tabla. Añade uno con el menú +.",
+  "en": "No table captions yet. Add one with the + menu."
+ },
+ "Referència a una figura o taula": {
+  "es": "Referencia a una figura o tabla",
+  "en": "Reference to a figure or table"
+ },
+ "Al text es veurà «la figura 3», i el número canvia sol si mous o afegeixes figures.": {
+  "es": "En el texto se verá «la figura 3», y el número cambia solo si mueves o añades figuras.",
+  "en": "The text will show “figure 3”, and the number updates itself if you move or add figures."
+ },
+ "Cerca per número o text": {
+  "es": "Busca por número o texto",
+  "en": "Search by number or text"
+ },
+ "Cerca una figura o taula": {
+  "es": "Busca una figura o tabla",
+  "en": "Search a figure or table"
+ },
+ "Encara no hi ha cap peu de figura ni de taula. Afegeix-ne un des de la barra d'una imatge o amb el menú +.": {
+  "es": "Aún no hay ningún pie de figura ni de tabla. Añade uno desde la barra de una imagen o con el menú +.",
+  "en": "No figure or table captions yet. Add one from an image's toolbar or the + menu."
+ },
+ "(sense text)": {
+  "es": "(sin texto)",
+  "en": "(no text)"
+ },
+ "Peu de figura": {
+  "es": "Pie de figura",
+  "en": "Figure caption"
+ },
+ "«Figura 1. …» sota una imatge o un diagrama": {
+  "es": "«Figura 1. …» bajo una imagen o un diagrama",
+  "en": "“Figure 1. …” under an image or diagram"
+ },
+ "Peu de taula": {
+  "es": "Pie de tabla",
+  "en": "Table caption"
+ },
+ "«Taula 1. …» sota una taula": {
+  "es": "«Tabla 1. …» bajo una tabla",
+  "en": "“Table 1. …” under a table"
+ },
+ "«vegeu la figura 3», i es renumera sola": {
+  "es": "«ver la figura 3», y se renumera sola",
+  "en": "“see figure 3”, renumbered automatically"
+ },
+ "Totes les figures amb la pàgina": {
+  "es": "Todas las figuras con la página",
+  "en": "All figures with their page"
+ },
+ "Totes les taules amb la pàgina": {
+  "es": "Todas las tablas con la página",
+  "en": "All tables with their page"
+ },
+ "Afegeix un peu de figura numerat (Figura 1, 2…)": {
+  "es": "Añade un pie de figura numerado (Figura 1, 2…)",
+  "en": "Add a numbered figure caption (Figure 1, 2…)"
+ },
+ "Afegeix un peu de figura": {
+  "es": "Añade un pie de figura",
+  "en": "Add a figure caption"
  }
 }

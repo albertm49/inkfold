@@ -3,6 +3,7 @@
 // número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
 // notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
 // Word actualitza en obrir-lo) i la bibliografia.
+import { capRef, capWord, captionEntries, captionNumbers } from "../editor/caption";
 import { diagramPng } from "./diagram";
 import { isDiagramLang } from "../editor/diagramBlock";
 import { wordFontName } from "./fonts";
@@ -39,6 +40,7 @@ import {
   TableOfContents,
   TableRow,
   TextRun,
+  TabStopType,
   WidthType,
   type IParagraphOptions,
   type ParagraphChild,
@@ -136,6 +138,9 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   await Promise.all([...new Set(dcodes)].map(async (c) => diagrams.set(c, await diagramPng(c, box.contentW).catch(() => null))));
 
   const footnotes: Record<number, { children: Paragraph[] }> = {};
+  const capNums = captionNumbers(doc);
+  const capAll = captionEntries(doc);
+  const capSeq = { fig: 0, tbl: 0 };
   // Comentaris: es converteixen en comentaris de Word (un per identificador).
   const comments: { id: number; author: string; date: Date; children: Paragraph[] }[] = [];
   const commentNum = new Map<string, number>();
@@ -205,7 +210,10 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         footnotes[id] = { children: [new Paragraph({ children: [new TextRun({ text: String(c.attrs.text ?? "") })] })] };
         piece = new FootnoteReferenceRun(id);
       } else if (c.type.name === "citation") piece = run(cites[citeK++] ?? "", s);
-      else if (c.type.name === "wikiLink") piece = run(String(c.attrs.label || c.attrs.target || c.textContent || ""), s);
+      else if (c.type.name === "xref") {
+        const e = capNums.get(`${c.attrs.kind}:${c.attrs.label}`);
+        piece = run(capRef(c.attrs.kind === "tbl" ? "tbl" : "fig", e?.num ?? null), s);
+      } else if (c.type.name === "wikiLink") piece = run(String(c.attrs.label || c.attrs.target || c.textContent || ""), s);
       else if (c.textContent) piece = run(c.textContent, s);
       if (!piece) return;
       if (link && c.isText && link.attrs.href) out.push(new ExternalHyperlink({ link: String(link.attrs.href), children: [run(c.text ?? "", { ...s, color: hex(cfg.hcolor) }, { underline: {} })] }));
@@ -435,6 +443,18 @@ export async function buildDocx(input: DocxInput): Promise<string> {
           }),
         ),
       );
+    } else if (ty === "caption") {
+      const kind = n.attrs.kind === "tbl" ? "tbl" : "fig";
+      const num = ++capSeq[kind];
+      children.push(new Paragraph({ style: "Caption", alignment: AlignmentType.CENTER, spacing: { after }, children: [new TextRun({ text: `${capWord(kind)} ${num}. `, bold: true, italics: true, size: Math.round(size * 0.9) }), ...inline(n, { italics: true, size: Math.round(size * 0.9) })] }));
+    } else if (ty === "captionList") {
+      const kind = n.attrs.kind === "tbl" ? "tbl" : "fig";
+      children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun(kind === "fig" ? t("Índex de figures") : t("Índex de taules"))] }));
+      const right = Math.round(box.contentW * 15);
+      for (const e of capAll.filter((x) => x.kind === kind)) {
+        const pg = input.pageOf ? String((input.pageOf[e.index] ?? 0) + 1) : "";
+        children.push(new Paragraph({ tabStops: [{ type: TabStopType.RIGHT, position: right, leader: "dot" }], spacing: { after: Math.round(after * 0.4) }, children: [new TextRun(`${capWord(kind)} ${e.num}. ${e.text}`), ...(pg ? [new TextRun({ text: `\t${pg}` })] : [])] }));
+      }
     } else if (ty === "toc") {
       const levels = Number(n.attrs.levels) || 3;
       children.push(new Paragraph({ style: "InkfoldBlockTitle", children: [new TextRun(t("Índex"))] }));

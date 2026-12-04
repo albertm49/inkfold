@@ -96,6 +96,8 @@ type S = {
   newDoc: (folder?: string) => Promise<void>;
   /** Finestra de plantilles oberta. */
   templatesOpen: boolean;
+  /** Selector de referències creuades obert. */
+  xrefPick: boolean;
   /** Etiqueta triada al panell d'etiquetes. */
   tagSel: string | null;
   /** Finestra de tipografies (Google Fonts). */
@@ -170,6 +172,7 @@ export const useStore = create<S>((set, get) => ({
   shortcuts: false,
   freeNoteHere: null,
   templatesOpen: false,
+  xrefPick: false,
   tagSel: null,
   fontsOpen: false,
   pdf: null,

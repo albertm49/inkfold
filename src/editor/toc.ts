@@ -69,6 +69,9 @@ export function withTocDoc<T>(doc: PMNode, fn: () => T): T {
 let pageOf: number[] | null = null;
 let pagesSig = "";
 
+/** El full de cada bloc de primer nivell (o null a la vista Flux): també el fan servir les llistes de figures. */
+export const tocPageOf = () => pageOf;
+
 /** La vista Pàgina hi passa el full de cada bloc després de paginar; la vista Flux, null. */
 export function setTocPages(pages: number[] | null) {
   const sig = pages ? pages.join(",") : "";

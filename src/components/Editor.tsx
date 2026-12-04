@@ -10,6 +10,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Tag } from "../editor/tag";
 import { DiagramCodeBlock } from "../editor/diagramBlock";
+import { Caption, CaptionList, CrossRef, insertCaptionAfter } from "../editor/caption";
 import { Placeholder } from "@tiptap/extensions";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -161,6 +162,9 @@ export function Editor() {
         codeBlock: false,
       }),
       DiagramCodeBlock,
+      Caption,
+      CrossRef,
+      CaptionList,
       AlignedParagraph,
       AlignedHeading.configure({ levels: [1, 2, 3] }),
       TextAlign,
@@ -2050,6 +2054,9 @@ export function Editor() {
                   <>
                     <button className={a.alt ? "on" : ""} title={t("Text alternatiu (per als lectors de pantalla)")} aria-label={t("Text alternatiu")} onClick={() => setAltEdit(a.alt || "")}>
                       <Icon name="alt" />
+                    </button>
+                    <button title={t("Afegeix un peu de figura numerat (Figura 1, 2…)")} aria-label={t("Afegeix un peu de figura")} onClick={() => insertCaptionAfter(editor, m.pos, "fig")}>
+                      <Icon name="caption" />
                     </button>
                     <button title={t("Substitueix la imatge")} aria-label={t("Substitueix la imatge")} onClick={() => void pickImage(m.pos)}>
                       <Icon name="replace" />

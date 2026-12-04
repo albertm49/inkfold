@@ -135,6 +135,9 @@ div.qcol > :last-child { padding-bottom: 0; }
 .pflow ul[data-type="taskList"] li > label { flex: none; margin-top: 0.28em; }
 .pflow ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
 .pflow ul[data-type="taskList"] li[data-checked="true"] > div { opacity: .6; text-decoration: line-through; }
+.pflow p.qcap { text-align: center; font-size: .9em; font-style: italic; }
+.pflow .qcap-n { font-weight: 600; }
+.pflow-root .qxref { color: inherit; border: 0; }
 `;
 
 /** Estils només per a la impressió des de l'app: s'amaga tota la interfície i queden els fulls. */

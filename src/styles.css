@@ -1290,3 +1290,11 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .cb-wrap.is-diagram .cb-diagram svg { max-width: 100%; height: auto; }
 .cb-wrap.is-diagram.editing .cb-diagram { border-top: 1px dashed var(--line-2); margin-top: 6px; }
 .cb-wrap .cb-diagram.err { color: var(--del-ink); font: 12px/1.4 var(--f-ui); justify-content: flex-start; cursor: text; }
+/* Peus de figura i referències creuades */
+.modal.xref-dlg { width: min(480px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; }
+.xref-list { display: flex; flex-direction: column; gap: 1px; max-height: 360px; overflow: auto; }
+.ProseMirror p.qcap { text-align: center; font-size: .9em; font-style: italic; color: var(--ink-2); margin-top: .3em; }
+.ProseMirror .qcap-n { font-weight: 600; font-style: italic; user-select: none; }
+.ProseMirror .qxref { color: var(--accent); border-bottom: 1px dotted currentColor; cursor: default; }
+.ProseMirror .qxref.missing { color: var(--del-ink); }
+.ProseMirror .qxref.ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
