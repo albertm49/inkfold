@@ -1,0 +1,270 @@
+{
+ "Obre un document primer.": {
+  "es": "Abre un documento primero.",
+  "en": "Open a document first."
+ },
+ "Selecciona el text que vols comentar.": {
+  "es": "Selecciona el texto que quieres comentar.",
+  "en": "Select the text you want to comment on."
+ },
+ "No hi ha canvis suggerits en aquest document.": {
+  "es": "No hay cambios sugeridos en este documento.",
+  "en": "There are no suggested changes in this document."
+ },
+ "S'han acceptat {n} canvis": {
+  "es": "Se han aceptado {n} cambios",
+  "en": "{n} changes accepted"
+ },
+ "S'han rebutjat {n} canvis": {
+  "es": "Se han rechazado {n} cambios",
+  "en": "{n} changes rejected"
+ },
+ "Obre…": {
+  "es": "Abrir…",
+  "en": "Open…"
+ },
+ "Importa un Word (.docx)…": {
+  "es": "Importar un Word (.docx)…",
+  "en": "Import a Word file (.docx)…"
+ },
+ "Exporta (PDF, Word, HTML…)": {
+  "es": "Exportar (PDF, Word, HTML…)",
+  "en": "Export (PDF, Word, HTML…)"
+ },
+ "Refés": {
+  "es": "Rehacer",
+  "en": "Redo"
+ },
+ "Totes les ordres…": {
+  "es": "Todas las órdenes…",
+  "en": "All commands…"
+ },
+ "Color i ressaltat…": {
+  "es": "Color y resaltado…",
+  "en": "Colour and highlight…"
+ },
+ "Treu el format": {
+  "es": "Quitar el formato",
+  "en": "Clear formatting"
+ },
+ "Text normal": {
+  "es": "Texto normal",
+  "en": "Normal text"
+ },
+ "Cita destacada": {
+  "es": "Cita destacada",
+  "en": "Block quote"
+ },
+ "Panell de format": {
+  "es": "Panel de formato",
+  "en": "Format panel"
+ },
+ "Tipografies…": {
+  "es": "Tipografías…",
+  "en": "Fonts…"
+ },
+ "Nota lliure al full": {
+  "es": "Nota libre en la hoja",
+  "en": "Free note on the page"
+ },
+ "Referència creuada": {
+  "es": "Referencia cruzada",
+  "en": "Cross-reference"
+ },
+ "Comentari nou": {
+  "es": "Comentario nuevo",
+  "en": "New comment"
+ },
+ "Comentaris i canvis": {
+  "es": "Comentarios y cambios",
+  "en": "Comments and changes"
+ },
+ "Accepta tots els canvis": {
+  "es": "Aceptar todos los cambios",
+  "en": "Accept all changes"
+ },
+ "Rebutja tots els canvis": {
+  "es": "Rechazar todos los cambios",
+  "en": "Reject all changes"
+ },
+ "Revisa amb la IA": {
+  "es": "Revisar con la IA",
+  "en": "Proofread with AI"
+ },
+ "Ajuda per redactar": {
+  "es": "Ayuda para redactar",
+  "en": "Writing help"
+ },
+ "Corrector mentre escric": {
+  "es": "Corrector mientras escribo",
+  "en": "Spellcheck as I type"
+ },
+ "Pàgina i estils": {
+  "es": "Página y estilos",
+  "en": "Page and styles"
+ },
+ "Disseny amb la IA": {
+  "es": "Diseño con la IA",
+  "en": "Design with AI"
+ },
+ "Tema clar o fosc": {
+  "es": "Tema claro u oscuro",
+  "en": "Light or dark theme"
+ },
+ "Mostra o amaga la barra d'eines": {
+  "es": "Mostrar u ocultar la barra de herramientas",
+  "en": "Show or hide the toolbar"
+ },
+ "Quant a Quire Notes": {
+  "es": "Acerca de Quire Notes",
+  "en": "About Quire Notes"
+ },
+ "Serveis": {
+  "es": "Servicios",
+  "en": "Services"
+ },
+ "Amaga Quire Notes": {
+  "es": "Ocultar Quire Notes",
+  "en": "Hide Quire Notes"
+ },
+ "Amaga els altres": {
+  "es": "Ocultar los demás",
+  "en": "Hide Others"
+ },
+ "Mostra-ho tot": {
+  "es": "Mostrar todo",
+  "en": "Show All"
+ },
+ "Surt de Quire Notes": {
+  "es": "Salir de Quire Notes",
+  "en": "Quit Quire Notes"
+ },
+ "Fitxer": {
+  "es": "Archivo",
+  "en": "File"
+ },
+ "Retalla": {
+  "es": "Cortar",
+  "en": "Cut"
+ },
+ "Copia": {
+  "es": "Copiar",
+  "en": "Copy"
+ },
+ "Enganxa": {
+  "es": "Pegar",
+  "en": "Paste"
+ },
+ "Selecciona-ho tot": {
+  "es": "Seleccionar todo",
+  "en": "Select All"
+ },
+ "Estil de paràgraf": {
+  "es": "Estilo de párrafo",
+  "en": "Paragraph style"
+ },
+ "Llistes": {
+  "es": "Listas",
+  "en": "Lists"
+ },
+ "Referències": {
+  "es": "Referencias",
+  "en": "References"
+ },
+ "Visualització": {
+  "es": "Visualización",
+  "en": "View"
+ },
+ "Pantalla completa": {
+  "es": "Pantalla completa",
+  "en": "Full Screen"
+ },
+ "Finestra": {
+  "es": "Ventana",
+  "en": "Window"
+ },
+ "Minimitza": {
+  "es": "Minimizar",
+  "en": "Minimize"
+ },
+ "Porta-ho tot al davant": {
+  "es": "Traer todo al frente",
+  "en": "Bring All to Front"
+ },
+ "Barra d'eines": {
+  "es": "Barra de herramientas",
+  "en": "Toolbar"
+ },
+ "Amaga la barra d'eines": {
+  "es": "Ocultar la barra de herramientas",
+  "en": "Hide the toolbar"
+ },
+ "Mostra la barra d'eines": {
+  "es": "Mostrar la barra de herramientas",
+  "en": "Show the toolbar"
+ },
+ "Lletra": {
+  "es": "Letra",
+  "en": "Font"
+ },
+ "Paràgraf": {
+  "es": "Párrafo",
+  "en": "Paragraph"
+ },
+ "Més": {
+  "es": "Más",
+  "en": "More"
+ },
+ "Il·lustracions": {
+  "es": "Ilustraciones",
+  "en": "Illustrations"
+ },
+ "Nota lliure": {
+  "es": "Nota libre",
+  "en": "Free note"
+ },
+ "Enllaç": {
+  "es": "Enlace",
+  "en": "Link"
+ },
+ "Fonts": {
+  "es": "Fuentes",
+  "en": "Sources"
+ },
+ "Figures i taules": {
+  "es": "Figuras y tablas",
+  "en": "Figures and tables"
+ },
+ "Índexs": {
+  "es": "Índices",
+  "en": "Indexes"
+ },
+ "De figures": {
+  "es": "De figuras",
+  "en": "Of figures"
+ },
+ "De taules": {
+  "es": "De tablas",
+  "en": "Of tables"
+ },
+ "Canvis suggerits": {
+  "es": "Cambios sugeridos",
+  "en": "Suggested changes"
+ },
+ "Correcció": {
+  "es": "Corrección",
+  "en": "Proofing"
+ },
+ "Historial": {
+  "es": "Historial",
+  "en": "History"
+ },
+ "Marges i estils": {
+  "es": "Márgenes y estilos",
+  "en": "Margins and styles"
+ },
+ "Plantilles": {
+  "es": "Plantillas",
+  "en": "Templates"
+ }
+}

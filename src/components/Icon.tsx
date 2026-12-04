@@ -84,6 +84,18 @@ const P: Record<string, string> = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   textbox: '<rect x="3.5" y="5" width="17" height="14" rx="1.5" stroke-dasharray="2.5 2"/><path d="M8.5 9h7M12 9v7"/>',
   cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/>',
+  undo: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h9a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="m15 14 4.5-4.5L15 5"/><path d="M19.5 9.5h-9a5.5 5.5 0 0 0 0 11H13"/>',
+  bold: '<path d="M7.5 5h5.5a3.5 3.5 0 0 1 0 7H7.5zM7.5 12h6.5a3.5 3.5 0 0 1 0 7H7.5z" stroke-width="2.2"/>',
+  italic: '<path d="M10.5 5h7M6.5 19h7M14 5l-4 14"/>',
+  strike: '<path d="M4.5 12h15"/><path d="M16.5 7.5c-.6-1.6-2.3-2.5-4.5-2.5-2.6 0-4.3 1.3-4.3 3.2 0 1.2.7 2.1 2 2.8M8 16.3c.7 1.7 2.4 2.7 4.8 2.7 2.7 0 4.5-1.3 4.5-3.4 0-.7-.2-1.3-.6-1.8"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.9-.9 1.6-2-.4-1.4.4-2.5 1.9-2.5h1.8a3.2 3.2 0 0 0 3.2-3.2C20.5 7.2 16.7 3.5 12 3.5z"/><circle cx="8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8" r="1"/>',
+  eraser: '<path d="m14.5 4.5 5 5-9 9H6l-2.5-2.5a1.4 1.4 0 0 1 0-2z"/><path d="M9.5 9.5l5 5M10.5 18.5H20"/>',
+  spell: '<path d="M4 15.5 7.5 6l3.5 9.5M5.2 12.5h4.6"/><path d="m13 15 2.5 2.5L20.5 12"/>',
+  header: '<rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M7.5 7h9" stroke-width="2.4"/><path d="M7.5 11h9M7.5 14h6" opacity=".45"/>',
+  footer: '<rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M7.5 17h9" stroke-width="2.4"/><path d="M7.5 7h9M7.5 10h6" opacity=".45"/>',
+  math: '<path d="M17.5 5h-11l6 7-6 7h11"/>',
+  paper: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/><circle cx="11" cy="13.5" r="2.5"/><path d="m13 15.5 2 2"/>',
   keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 14h10"/>',
 };
 

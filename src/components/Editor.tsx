@@ -19,6 +19,7 @@ import { api, errMsg } from "../lib/api";
 import { fold, folderOf, nowIso, parseDoc, serializeDoc, STATUSES, titleFromPath, type Front } from "../lib/doc";
 import { useStore, type Jump } from "../store";
 import { Icon } from "./Icon";
+import { Ribbon } from "./Ribbon";
 import { setLinkResolver, WikiLink } from "../editor/wikilink";
 import { refreshSpellcheck, setSpellcheck, Spellcheck, type SpellHit } from "../editor/spellcheck";
 import { ignoreWord } from "../lib/langtool";
@@ -1638,6 +1639,7 @@ export function Editor() {
           )}
         </div>
       </div>
+      <Ribbon editor={editor} />
       <div className="mbody">
         <div className={paged ? "pcol" : "scroll-col"}>
         <div className={paged ? "pview" : "scroll"} ref={scrollRef}>

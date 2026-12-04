@@ -1314,3 +1314,33 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .revkind { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
 .revacts { display: flex; gap: 6px; }
 .revacts .btn { height: 24px; font-size: 12px; }
+
+/* ---------- Cinta d'eines ---------- */
+.ribbon { border-bottom: 1px solid var(--line); padding: 0 14px 0 16px; flex: none; }
+.app.focus .ribbon { display: none; }
+.rb-tabs { display: flex; align-items: flex-end; gap: 2px; height: 30px; }
+.rb-tabs [role=tab] { height: 28px; padding: 0 12px; font-size: 13px; color: var(--ink-3); border-radius: 7px 7px 0 0; position: relative; }
+.rb-tabs [role=tab]:hover { color: var(--ink); background: var(--paper); }
+.rb-tabs [role=tab].on { color: var(--accent); font-weight: 600; }
+.rb-tabs [role=tab].on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); }
+.rb-tabs .grow { flex: 1; }
+.rb-fold { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-3); margin-bottom: 1px; }
+.rb-fold:hover { background: var(--paper); color: var(--ink); }
+.rb-fold .ic { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform .15s; }
+.ribbon.closed .rb-fold .ic { transform: rotate(90deg); }
+.rb-tools { display: flex; align-items: center; gap: 0; padding: 6px 0 7px; overflow-x: auto; scrollbar-width: none; }
+.rb-tools::-webkit-scrollbar { display: none; }
+.rb-group { display: flex; align-items: center; padding: 0 8px; border-left: 1px solid var(--line); flex: none; }
+.rb-group:first-child { border-left: 0; padding-left: 0; }
+.rb-items { display: flex; align-items: center; gap: 2px; }
+.rb-vr { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+.rb-btn { height: 30px; min-width: 30px; padding: 0 7px; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+.rb-btn .ic { width: 17px; height: 17px; flex: none; }
+.rb-btn:hover { background: var(--paper); color: var(--ink); }
+.rb-btn.on { background: var(--accent-soft); color: var(--accent); }
+.rb-btn.wide { padding: 0 9px 0 7px; }
+.rb-btn .ic + span + .ic { width: 11px; height: 11px; transform: rotate(90deg); opacity: .6; margin-left: -2px; }
+.rb-select { height: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--raise); color: var(--ink); font-size: 12.5px; padding: 0 6px; min-width: 132px; }
+.rb-pop { position: relative; }
+.rb-drop { position: fixed; z-index: 41; margin-top: 6px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop); padding: 10px; }
+@media (max-width: 1100px) { .rb-btn.wide span { display: none; } .rb-btn.wide { padding: 0 7px; } }

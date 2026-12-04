@@ -8,6 +8,7 @@ import { PdfView } from "./components/PdfView";
 import { AiImageDialog } from "./components/AiImageDialog";
 import { TemplatesDialog } from "./components/TemplatesDialog";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { installAppMenu } from "./lib/appMenu";
 import { Logo } from "./components/Logo";
 import { useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
@@ -144,6 +145,8 @@ export default function App() {
       /* sense emmagatzematge: tema del sistema */
     }
   }, []);
+
+  useEffect(() => void installAppMenu(), []);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
