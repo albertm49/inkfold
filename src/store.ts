@@ -98,6 +98,8 @@ type S = {
   templatesOpen: boolean;
   /** Selector de referències creuades obert. */
   xrefPick: boolean;
+  /** L'equació que s'edita (`pos` null: una de nova). */
+  mathEdit: { pos: number | null; display: boolean } | null;
   /** Etiqueta triada al panell d'etiquetes. */
   tagSel: string | null;
   /** Finestra de tipografies (Google Fonts). */
@@ -173,6 +175,7 @@ export const useStore = create<S>((set, get) => ({
   freeNoteHere: null,
   templatesOpen: false,
   xrefPick: false,
+  mathEdit: null,
   tagSel: null,
   fontsOpen: false,
   pdf: null,

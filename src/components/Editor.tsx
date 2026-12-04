@@ -12,6 +12,7 @@ import { Tag } from "../editor/tag";
 import { DiagramCodeBlock } from "../editor/diagramBlock";
 import { Deletion, Insertion } from "../editor/revision";
 import { Caption, CaptionList, CrossRef, insertCaptionAfter } from "../editor/caption";
+import { MathBlock, MathInline } from "../editor/math";
 import { Placeholder } from "@tiptap/extensions";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -169,6 +170,8 @@ export function Editor() {
       Deletion,
       CrossRef,
       CaptionList,
+      MathInline,
+      MathBlock,
       AlignedParagraph,
       AlignedHeading.configure({ levels: [1, 2, 3] }),
       TextAlign,

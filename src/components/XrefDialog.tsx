@@ -43,14 +43,14 @@ export function XrefDialog({ onClose }: { onClose: () => void }) {
       <button className="xbtn" title={t("Tanca")} aria-label={t("Tanca")} onClick={onClose}>
         <Icon name="x" />
       </button>
-      <h2 id="xrefTitle">{t("Referència a una figura o taula")}</h2>
+      <h2 id="xrefTitle">{t("Referència a una figura, taula o equació")}</h2>
       <p className="muted">{t("Al text es veurà «la figura 3», i el número canvia sol si mous o afegeixes figures.")}</p>
       {all.length > 4 && <input className="tg-q" type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && pick(0)} placeholder={t("Cerca per número o text")} aria-label={t("Cerca una figura o taula")} />}
       {!all.length && <p className="hint">{t("Encara no hi ha cap peu de figura ni de taula. Afegeix-ne un des de la barra d'una imatge o amb el menú +.")}</p>}
       <div className="xref-list">
         {shown.map((e, i) => (
           <button key={`${e.kind}${e.num}`} className="tg-doc" autoFocus={i === 0 && all.length <= 4} onClick={() => pick(i)}>
-            <Icon name="caption" />
+            <Icon name={e.kind === "eq" ? "math" : "caption"} />
             <span>
               <b>
                 {capWord(e.kind)} {e.num}

@@ -251,8 +251,8 @@ export function mountForPrint(src: PageSource, prebuilt?: HTMLElement) {
 /* ---------- HTML autònom ---------- */
 
 /** Recull les tipografies que fa servir el document i les incrusta perquè l'HTML es vegi igual a tot arreu. */
-async function embeddedFonts(families: string[]): Promise<string> {
-  const want = new Set(families.flatMap((f) => fontStack(f).split(",").map((x) => x.trim().replace(/['"]/g, ""))));
+async function embeddedFonts(families: string[], raw: string[] = []): Promise<string> {
+  const want = new Set([...raw, ...families.flatMap((f) => fontStack(f).split(",").map((x) => x.trim().replace(/['"]/g, "")))]);
   const rules: string[] = [];
   for (const sheet of [...document.styleSheets]) {
     let list: CSSRuleList;
@@ -267,7 +267,7 @@ async function embeddedFonts(families: string[]): Promise<string> {
       const range = r.style.getPropertyValue("unicode-range");
       if (!want.has(fam)) continue;
       // Llatí bàsic i ampliat (cal per a la ŀ de la ela geminada); la resta d'alfabets no.
-      if (range && !/U\+0+(-|,|$)|U\+0?100/i.test(range)) continue;
+      if (range && !raw.includes(fam) && !/U\+0+(-|,|$)|U\+0?100/i.test(range)) continue;
       const m = /url\(["']?([^"')]+)["']?\)/.exec(r.style.getPropertyValue("src"));
       if (!m) continue;
       try {
@@ -288,7 +288,11 @@ async function embeddedFonts(families: string[]): Promise<string> {
 
 export async function exportHtml(src: PageSource, pageCss: string, prebuilt?: HTMLElement): Promise<string> {
   const root = prebuilt ?? buildPages(src);
-  const fonts = await embeddedFonts([src.cfg.font, src.cfg.hfont, "Instrument Sans"]);
+  // Amb equacions, també les lletres i l'estil de KaTeX.
+  const hasMath = !!root.querySelector(".katex");
+  const katexFamilies = hasMath ? ["KaTeX_Main", "KaTeX_Math", "KaTeX_AMS", "KaTeX_Size1", "KaTeX_Size2", "KaTeX_Size3", "KaTeX_Size4", "KaTeX_Caligraphic", "KaTeX_Fraktur", "KaTeX_SansSerif", "KaTeX_Script", "KaTeX_Typewriter"] : [];
+  const fonts = await embeddedFonts([src.cfg.font, src.cfg.hfont, "Instrument Sans"], katexFamilies);
+  const katexCss = hasMath ? ((await import("katex/dist/katex.min.css?inline")) as { default: string }).default.replace(/@font-face\{[^}]*\}/g, "") : "";
   return `<!doctype html>
 <html lang="${locale()}">
 <head>
@@ -297,6 +301,7 @@ export async function exportHtml(src: PageSource, pageCss: string, prebuilt?: HT
 <title>${esc(src.title || t("Sense títol"))}</title>
 <style>
 ${fonts}
+${katexCss}
 :root { --f-ui: ${FONTS["Instrument Sans"]}; --f-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 html { background: #EDE6DA; }
 body { margin: 0; }

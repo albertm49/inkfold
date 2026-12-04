@@ -3,9 +3,11 @@
 // número de pàgina, títols (numerats si cal), llistes, cites, codi, taules, imatges, signatures,
 // notes al peu (de debò, de Word), l'índex (un camp de Word amb els nostres números de pàgina, que
 // Word actualitza en obrir-lo) i la bibliografia.
-import { capRef, capWord, captionEntries, captionNumbers } from "../editor/caption";
+import { asKind, capRef, capWord, captionEntries, captionNumbers } from "../editor/caption";
 import { diagramPng } from "./diagram";
 import { isDiagramLang } from "../editor/diagramBlock";
+import { equationNumbers, mathml } from "../editor/math";
+import { mathmlToOmml } from "./omml";
 import { wordFontName } from "./fonts";
 import { isShape, SHAPE_SIZE, shapePaint, shapePng, type ShapeKind } from "./shapes";
 import type { FreeBoxAttrs } from "../editor/freebox";
@@ -23,6 +25,7 @@ import {
   Header,
   HeadingLevel,
   ImageRun,
+  ImportedXmlComponent,
   HorizontalPositionAlign,
   HorizontalPositionRelativeFrom,
   TextWrappingSide,
@@ -139,6 +142,27 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   });
   await Promise.all([...new Set(dcodes)].map(async (c) => diagrams.set(c, await diagramPng(c, box.contentW).catch(() => null))));
 
+  // Equacions: de LaTeX a equacions de Word (OMML), editables a Word.
+  const omml = new Map<string, string | null>();
+  const eqJobs: Promise<void>[] = [];
+  doc.descendants((n) => {
+    if (n.type.name !== "mathInline" && n.type.name !== "mathBlock") return;
+    const key = `${n.type.name === "mathBlock" ? "D" : "I"}${n.attrs.latex}`;
+    if (omml.has(key)) return;
+    omml.set(key, null);
+    eqJobs.push(
+      mathml(String(n.attrs.latex), n.type.name === "mathBlock")
+        .then((ml) => void omml.set(key, mathmlToOmml(ml, false)))
+        .catch(() => undefined),
+    );
+  });
+  await Promise.all(eqJobs);
+  const eqNums = equationNumbers(doc);
+  const ommlRun = (n: PMNode): ParagraphChild | null => {
+    const x = omml.get(`${n.type.name === "mathBlock" ? "D" : "I"}${n.attrs.latex}`);
+    return x ? (ImportedXmlComponent.fromXmlString(x) as unknown as ParagraphChild) : null;
+  };
+
   const footnotes: Record<number, { children: Paragraph[] }> = {};
   const capNums = captionNumbers(doc);
   const capAll = captionEntries(doc);
@@ -219,9 +243,10 @@ export async function buildDocx(input: DocxInput): Promise<string> {
         footnotes[id] = { children: [new Paragraph({ children: [new TextRun({ text: String(c.attrs.text ?? "") })] })] };
         piece = new FootnoteReferenceRun(id);
       } else if (c.type.name === "citation") piece = run(cites[citeK++] ?? "", s);
+      else if (c.type.name === "mathInline") piece = ommlRun(c) ?? run(String(c.attrs.latex ?? ""), { ...s, italics: true });
       else if (c.type.name === "xref") {
         const e = capNums.get(`${c.attrs.kind}:${c.attrs.label}`);
-        piece = run(capRef(c.attrs.kind === "tbl" ? "tbl" : "fig", e?.num ?? null), s);
+        piece = run(capRef(asKind(c.attrs.kind), e?.num ?? null), s);
       } else if (c.type.name === "wikiLink") piece = run(String(c.attrs.label || c.attrs.target || c.textContent || ""), s);
       else if (c.textContent) piece = run(c.textContent, s);
       if (!piece) return;
@@ -396,6 +421,16 @@ export async function buildDocx(input: DocxInput): Promise<string> {
             }),
           );
       });
+    } else if (ty === "mathBlock") {
+      // Centrada, i amb el número a la dreta si en té: (1), (2)…
+      const eq = ommlRun(n) ?? new TextRun({ text: String(n.attrs.latex ?? ""), italics: true });
+      const num = n.attrs.label ? eqNums.get(String(n.attrs.label)) : undefined;
+      const W = Math.round(box.contentW * 15);
+      children.push(
+        num
+          ? new Paragraph({ tabStops: [{ type: TabStopType.CENTER, position: Math.round(W / 2) }, { type: TabStopType.RIGHT, position: W }], spacing: { before: Math.round(after / 2), after }, children: [new TextRun("\t"), eq, new TextRun(`\t(${num})`)] })
+          : new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: Math.round(after / 2), after }, children: [eq] }),
+      );
     } else if (ty === "codeBlock" && diagrams.get(n.textContent)) {
       const im = diagrams.get(n.textContent)!;
       children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after }, children: [new ImageRun({ type: im.type, data: im.data, transformation: { width: Math.round(im.w), height: Math.round(im.h) } })] }));

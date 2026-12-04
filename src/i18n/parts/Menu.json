@@ -266,5 +266,73 @@
  "Plantilles": {
   "es": "Plantillas",
   "en": "Templates"
+ },
+ "Edita l'equació": {
+  "es": "Editar la ecuación",
+  "en": "Edit equation"
+ },
+ "Equació nova": {
+  "es": "Ecuación nueva",
+  "en": "New equation"
+ },
+ "On va l'equació": {
+  "es": "Dónde va la ecuación",
+  "en": "Where the equation goes"
+ },
+ "Destacada": {
+  "es": "Destacada",
+  "en": "Display"
+ },
+ "Dins del text": {
+  "es": "Dentro del texto",
+  "en": "Inline"
+ },
+ "Escriu en LaTeX, per exemple: E = mc^2   o fes servir els botons": {
+  "es": "Escribe en LaTeX, por ejemplo: E = mc^2   o usa los botones",
+  "en": "Type LaTeX, for example: E = mc^2   or use the buttons"
+ },
+ "Equació en LaTeX": {
+  "es": "Ecuación en LaTeX",
+  "en": "Equation in LaTeX"
+ },
+ "O descriu-la amb paraules: «arrel quadrada de x al quadrat més 1»": {
+  "es": "O descríbela con palabras: «raíz cuadrada de x al cuadrado más 1»",
+  "en": "Or describe it in words: “square root of x squared plus 1”"
+ },
+ "Descriu l'equació amb paraules": {
+  "es": "Describe la ecuación con palabras",
+  "en": "Describe the equation in words"
+ },
+ "Escriu-la": {
+  "es": "Escríbela",
+  "en": "Write it"
+ },
+ "Numerada, per poder-hi fer referència": {
+  "es": "Numerada, para poder referenciarla",
+  "en": "Numbered, so you can refer to it"
+ },
+ "Equació buida: fes-hi clic per escriure-la": {
+  "es": "Ecuación vacía: haz clic para escribirla",
+  "en": "Empty equation: click to write it"
+ },
+ "Fes clic per editar l'equació": {
+  "es": "Haz clic para editar la ecuación",
+  "en": "Click to edit the equation"
+ },
+ "Equació": {
+  "es": "Ecuación",
+  "en": "Equation"
+ },
+ "Fórmula en LaTeX, numerada; també $x^2$ dins del text": {
+  "es": "Fórmula en LaTeX, numerada; también $x^2$ dentro del texto",
+  "en": "LaTeX formula, numbered; also $x^2$ inside the text"
+ },
+ "Referència a una figura, taula o equació": {
+  "es": "Referencia a una figura, tabla o ecuación",
+  "en": "Reference to a figure, table or equation"
+ },
+ "equació": {
+  "es": "ecuación",
+  "en": "equation"
  }
 }

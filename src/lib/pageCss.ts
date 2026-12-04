@@ -137,6 +137,10 @@ div.qcol > :last-child { padding-bottom: 0; }
 .pflow ul[data-type="taskList"] li[data-checked="true"] > div { opacity: .6; text-decoration: line-through; }
 .pflow p.qcap { text-align: center; font-size: .9em; font-style: italic; }
 .pflow .qcap-n { font-weight: 600; }
+.pflow .qmath-block { position: relative; display: flex; justify-content: center; align-items: center; padding: .2em 3.2em .85em; }
+.pflow .qmath-block .katex-display { margin: 0; }
+.pflow .qmath-num { position: absolute; right: 0; top: 50%; transform: translateY(calc(-50% - .3em)); }
+.pflow .qmath .katex { font-size: 1.05em; }
 .pflow-root .qxref { color: inherit; border: 0; }
 /* Al PDF i a l'HTML, el text ja amb els canvis acceptats (com els comentaris, les marques no hi surten). */
 .pflow-root del.rev-del { display: none; }

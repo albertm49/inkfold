@@ -200,6 +200,7 @@ export function Ribbon({ editor }: { editor: TEditor | null }) {
                   )}
                 </Pop>
                 <B id="diagram" editor={e} />
+                <B id="math" editor={e} />
               </G>
               <G label={t("Pàgina")}>
                 <B id="columns" editor={e} />

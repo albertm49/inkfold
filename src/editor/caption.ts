@@ -14,12 +14,14 @@ import { t } from "../i18n";
 import { applyCuts, registerList, renderLists, type ListView } from "./listblock";
 import { tocPageOf } from "./toc";
 
-export type CapKind = "fig" | "tbl";
+export type CapKind = "fig" | "tbl" | "eq";
+/** Llegeix el tipus d'una referència (fig, tbl o eq; qualsevol altra cosa és figura). */
+export const asKind = (k: unknown): CapKind => (k === "tbl" ? "tbl" : k === "eq" ? "eq" : "fig");
 export type CapEntry = { kind: CapKind; label: string; text: string; num: number; pos: number; index: number };
 
-export const capWord = (k: CapKind) => (k === "fig" ? t("Figura") : t("Taula"));
+export const capWord = (k: CapKind) => (k === "fig" ? t("Figura") : k === "eq" ? t("Equació") : t("Taula"));
 /** Com es diu dins d'una frase («la figura 3»). */
-export const capRef = (k: CapKind, n: number | null) => `${(k === "fig" ? t("figura") : t("taula"))} ${n ?? "??"}`;
+export const capRef = (k: CapKind, n: number | null) => (k === "eq" ? `${t("equació")} (${n ?? "??"})` : `${k === "fig" ? t("figura") : t("taula")} ${n ?? "??"}`);
 
 const cleanLabel = (s: unknown) =>
   String(s ?? "")
@@ -41,12 +43,15 @@ export function labelFrom(text: string, taken: Set<string>) {
 /** Tots els peus, numerats per tipus en l'ordre del document. `index`: el bloc de primer nivell on és. */
 export function captionEntries(doc: PMNode): CapEntry[] {
   const out: CapEntry[] = [];
-  const n = { fig: 0, tbl: 0 };
+  const n = { fig: 0, tbl: 0, eq: 0 };
   doc.forEach((top, topPos, index) => {
     const visit = (node: PMNode, pos: number) => {
       if (node.type.name === "caption") {
         const kind: CapKind = node.attrs.kind === "tbl" ? "tbl" : "fig";
         out.push({ kind, label: String(node.attrs.label || ""), text: node.textContent.trim(), num: ++n[kind], pos, index });
+      } else if (node.type.name === "mathBlock" && node.attrs.label) {
+        // Les equacions destacades amb etiqueta es numeren igual: (1), (2)…
+        out.push({ kind: "eq", label: String(node.attrs.label), text: String(node.attrs.latex || ""), num: ++n.eq, pos, index });
       }
     };
     visit(top, topPos);
@@ -68,6 +73,7 @@ const numKey = new PluginKey<DecorationSet>("captionNumbers");
 function numberDecos(doc: PMNode) {
   const decos: Decoration[] = [];
   for (const e of captionEntries(doc)) {
+    if (e.kind === "eq") continue;
     decos.push(
       Decoration.widget(
         e.pos + 1,
@@ -91,7 +97,7 @@ function fillRefs(view: EditorView) {
   view.dom.querySelectorAll<HTMLElement>("span[data-xref]").forEach((el) => {
     const [k, l] = (el.dataset.xref || "").split(":");
     const e = nums.get(`${k}:${l}`);
-    const txt = capRef(k === "tbl" ? "tbl" : "fig", e?.num ?? null);
+    const txt = capRef(asKind(k), e?.num ?? null);
     if (el.textContent !== txt) el.textContent = txt;
     el.classList.toggle("missing", !e);
     el.title = e ? `${capWord(e.kind)} ${e.num}. ${e.text}` : t("No hi ha cap peu amb l'etiqueta «{l}»", { l: l ?? "" });
@@ -175,7 +181,7 @@ export const CrossRef = Node.create({
   parseHTML() {
     return [{ tag: "span[data-xref]", getAttrs: (el) => {
       const [k, l] = ((el as HTMLElement).dataset.xref || "").split(":");
-      return { kind: k === "tbl" ? "tbl" : "fig", label: cleanLabel(l) };
+      return { kind: asKind(k), label: cleanLabel(l) };
     } }];
   },
   renderHTML({ node }) {
@@ -186,18 +192,18 @@ export const CrossRef = Node.create({
   markdownTokenizer: {
     name: "xref",
     level: "inline",
-    start: (src: string) => src.search(/@(fig|tbl):[\w-]/),
+    start: (src: string) => src.search(/@(fig|tbl|eq):[\w-]/),
     tokenize: (src: string) => {
-      const m = /^@(fig|tbl):([A-Za-z0-9_-]*[A-Za-z0-9_])/.exec(src);
+      const m = /^@(fig|tbl|eq):([A-Za-z0-9_-]*[A-Za-z0-9_])/.exec(src);
       if (!m) return undefined;
       return { type: "xref", raw: m[0], kind: m[1], label: m[2].toLowerCase() } as never;
     },
   },
   parseMarkdown: (token: MarkdownToken) => {
     const tk = token as MarkdownToken & { kind: string; label: string };
-    return { type: "xref", attrs: { kind: tk.kind === "tbl" ? "tbl" : "fig", label: tk.label } };
+    return { type: "xref", attrs: { kind: asKind(tk.kind), label: tk.label } };
   },
-  renderMarkdown: (node) => `@${node.attrs?.kind === "tbl" ? "tbl" : "fig"}:${node.attrs?.label ?? ""}`,
+  renderMarkdown: (node) => `@${asKind(node.attrs?.kind)}:${node.attrs?.label ?? ""}`,
 });
 
 /* ---------- Llistes de figures i de taules ---------- */
