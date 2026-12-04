@@ -1298,3 +1298,19 @@ body > .print-root.slides-print .pg .slide-scale { position: absolute; inset: 0;
 .ProseMirror .qxref { color: var(--accent); border-bottom: 1px dotted currentColor; cursor: default; }
 .ProseMirror .qxref.missing { color: var(--del-ink); }
 .ProseMirror .qxref.ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+/* Canvis suggerits */
+.ProseMirror ins.rev-ins { text-decoration: underline; text-decoration-color: #2f7d52; text-decoration-thickness: 1.5px; color: #2f7d52; background: rgba(47,125,82,.08); }
+.ProseMirror del.rev-del { text-decoration: line-through; text-decoration-color: #b5132f; color: #b5132f; background: rgba(181,19,47,.06); }
+[data-theme="dark"] .ProseMirror ins.rev-ins { color: #7fd1a3; text-decoration-color: #7fd1a3; }
+[data-theme="dark"] .ProseMirror del.rev-del { color: #f08a9a; text-decoration-color: #f08a9a; }
+.revbox { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.revhead { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.revhead b { flex: 1; }
+.revitem { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--sheet); border-left: 3px solid #2f7d52; }
+.revitem.deletion { border-left-color: #b5132f; }
+.revitem .cmgo { text-align: left; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.revitem ins { color: #2f7d52; text-decoration: underline; }
+.revitem del { color: #b5132f; }
+.revkind { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.revacts { display: flex; gap: 6px; }
+.revacts .btn { height: 24px; font-size: 12px; }

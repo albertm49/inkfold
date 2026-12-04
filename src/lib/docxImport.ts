@@ -150,7 +150,7 @@ export function htmlToMarkdown(html: string, layout: ParaLayout[] = []): { markd
     let cur = 0;
     const blocks = [...body.children].filter((el) => /^(P|H[1-6])$/.test(el.tagName));
     for (const el of blocks) {
-      const t = norm(el.textContent ?? "");
+      const t = norm(plainOf(el.textContent ?? ""));
       const img = !!el.querySelector("img");
       let k = -1;
       for (let i = cur; i < Math.min(layout.length, cur + 60); i++) {
@@ -507,10 +507,79 @@ export async function markColors(buf: ArrayBuffer): Promise<{ buf: ArrayBuffer; 
   }
 }
 
+/* ---------- Comentaris i control de canvis de Word ---------- */
+
+// Marques de pas (caràcters d'ús privat): sobreviuen a mammoth i a turndown i després es tornen CriticMarkup.
+const C_OPEN = "\uE010", C_MID = "\uE011", C_CLOSE = "\uE012", C_END = "\uE013";
+const INS_A = "\uE020", INS_B = "\uE021", DEL_A = "\uE022", DEL_B = "\uE023";
+const mark = (t: string) => `<w:r><w:t xml:space="preserve">${t}</w:t></w:r>`;
+
+/** Abans de mammoth: els comentaris i els canvis de Word es marquen dins del text (mammoth no els llegeix). */
+export async function markRevisions(buf: ArrayBuffer): Promise<{ buf: ArrayBuffer; comments: Map<string, string> }> {
+  const comments = new Map<string, string>();
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const f = zip.file("word/document.xml");
+    if (!f) return { buf, comments };
+    const cx = await zip.file("word/comments.xml")?.async("string");
+    if (cx) {
+      const d = new DOMParser().parseFromString(cx, "application/xml");
+      for (const c of [...d.getElementsByTagName("w:comment")]) {
+        const id = c.getAttribute("w:id") ?? "";
+        const author = c.getAttribute("w:author") ?? "";
+        const text = [...c.getElementsByTagName("w:p")].map((p) => [...p.getElementsByTagName("w:t")].map((x) => x.textContent).join("")).join(" ").trim();
+        if (id && text) comments.set(id, author && author !== "Quire Notes" ? `${author}: ${text}` : text);
+      }
+    }
+    let xml = await f.async("string");
+    const before = xml;
+    xml = xml
+      .replace(/<w:commentRangeStart w:id="(\d+)"\/>/g, (_m, id) => (comments.has(id) ? mark(`${C_OPEN}${id}${C_MID}`) : ""))
+      .replace(/<w:commentRangeEnd w:id="(\d+)"\/>/g, (_m, id) => (comments.has(id) ? mark(`${C_CLOSE}${id}${C_END}`) : ""))
+      // Text esborrat: mammoth se'l salta; es converteix en text normal entre marques.
+      .replace(/<w:del\b[^>]*[^/]>([\s\S]*?)<\/w:del>/g, (_m, inner: string) => `${mark(DEL_A)}${inner.replace(/<w:delText\b/g, "<w:t").replace(/<\/w:delText>/g, "</w:t>")}${mark(DEL_B)}`)
+      .replace(/<w:ins\b[^>]*[^/]>([\s\S]*?)<\/w:ins>/g, (_m, inner: string) => `${mark(INS_A)}${inner}${mark(INS_B)}`);
+    if (xml === before) return { buf, comments };
+    zip.file("word/document.xml", xml);
+    return { buf: await zip.generateAsync({ type: "arraybuffer" }), comments };
+  } catch {
+    return { buf, comments };
+  }
+}
+
+const escCm = (t: string) => t.replace(/\s*\n\s*/g, " ").replace(/<<\}/g, "<< }").trim();
+
+/** Després de turndown: les marques passen a CriticMarkup (comentaris, afegits i esborrats). */
+export function revisionsToMarkdown(md: string, comments: Map<string, string>): string {
+  const re = (a: string, b: string) => new RegExp(`${a}([\\s\\S]*?)${b}`, "g");
+  // Afegits i esborrats dins d'un mateix paràgraf; si n'ocupen més d'un, es queda el text final (acceptat).
+  md = md.replace(re(INS_A, INS_B), (_m, x: string) => (!x.trim() ? x : x.includes("\n\n") ? x : `{++${x}++}`));
+  md = md.replace(re(DEL_A, DEL_B), (_m, x: string) => (!x.trim() || x.includes("\n\n") ? "" : `{--${x}--}`));
+  // Comentaris: el tros comentat entre les dues marques. Si en un sol paràgraf no hi cap, només el primer tros.
+  md = md.replace(new RegExp(`${C_OPEN}(\\d+)${C_MID}([\\s\\S]*?)${C_CLOSE}\\1${C_END}`, "g"), (_m, id: string, x: string) => {
+    const text = escCm(comments.get(id) ?? "");
+    if (!text) return x;
+    const cut = x.indexOf("\n\n");
+    const head = cut >= 0 ? x.slice(0, cut) : x;
+    const rest = cut >= 0 ? x.slice(cut) : "";
+    if (!head.trim()) return `${x}`;
+    // Els espais de les vores queden fora del comentari (com fa l'editor).
+    const lead = /^\s*/.exec(head)![0];
+    const trail = /\s*$/.exec(head)![0];
+    return `${lead}{==${head.trim()}==}{>>${text}<<}${trail}${rest}`;
+  });
+  // Comentaris sobre un punt (sense text) o marques que han quedat soles: fora.
+  return md.replace(new RegExp(`[${C_OPEN}${C_CLOSE}]\\d+[${C_MID}${C_END}]|[${INS_A}${INS_B}${DEL_A}${DEL_B}]`, "g"), "");
+}
+
+/** Text d'un paràgraf sense les marques de pas ni el text esborrat (per aparellar-lo amb el document.xml). */
+const plainOf = (t: string) => t.replace(new RegExp(`${DEL_A}[^${DEL_B}]*${DEL_B}`, "g"), "").replace(new RegExp(`[${C_OPEN}${C_CLOSE}]\\d+[${C_MID}${C_END}]|[${INS_A}${INS_B}]`, "g"), "");
+
 /** Converteix un .docx (bytes) en Markdown, amb les imatges a part. */
 export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
   const images: DocxImage[] = [];
-  const marked = await markColors(buf);
+  const revs = await markRevisions(buf);
+  const marked = await markColors(revs.buf);
   const result = await mammoth.convertToHtml(
     // Al navegador (l'app) mammoth llegeix `arrayBuffer`; a Node (les proves), `buffer`.
     { arrayBuffer: marked.buf, buffer: marked.buf } as unknown as { arrayBuffer: ArrayBuffer },
@@ -528,7 +597,9 @@ export async function docxToMarkdown(buf: ArrayBuffer): Promise<DocxImport> {
       }),
     },
   );
-  const { markdown, title } = htmlToMarkdown(result.value, await readLayout(buf));
+  const conv = htmlToMarkdown(result.value, await readLayout(buf));
+  const markdown = revisionsToMarkdown(conv.markdown, revs.comments);
+  const title = conv.title ? revisionsToMarkdown(conv.title, new Map()) : conv.title;
   const warnings = result.messages.filter((m) => m.type === "warning").map((m) => m.message);
   return { markdown, title, images, warnings, page: await readPageSetup(buf) };
 }

@@ -41,6 +41,8 @@ import {
   TableRow,
   TextRun,
   TabStopType,
+  InsertedTextRun,
+  DeletedTextRun,
   WidthType,
   type IParagraphOptions,
   type ParagraphChild,
@@ -141,6 +143,8 @@ export async function buildDocx(input: DocxInput): Promise<string> {
   const capNums = captionNumbers(doc);
   const capAll = captionEntries(doc);
   const capSeq = { fig: 0, tbl: 0 };
+  let revId = 1000;
+  const revDate = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   // Comentaris: es converteixen en comentaris de Word (un per identificador).
   const comments: { id: number; author: string; date: Date; children: Paragraph[] }[] = [];
   const commentNum = new Map<string, number>();
@@ -203,7 +207,12 @@ export async function buildDocx(input: DocxInput): Promise<string> {
       const s = styleOf(c.marks, base);
       const link = c.marks.find((m) => m.type.name === "link");
       let piece: ParagraphChild | null = null;
-      if (c.isText) piece = run(c.text ?? "", s);
+      const rev = c.isText ? c.marks.find((m) => m.type.name === "insertion" || m.type.name === "deletion") : undefined;
+      if (rev) {
+        // Canvis suggerits: a Word, canvis del control de canvis.
+        const o = { id: ++revId, author: String(rev.attrs.author || "Quire Notes"), date: revDate, text: c.text ?? "", bold: s.bold, italics: s.italics, color: s.color, size: s.size, font: s.mono ? MONO : s.font };
+        piece = rev.type.name === "insertion" ? new InsertedTextRun(o) : new DeletedTextRun(o);
+      } else if (c.isText) piece = run(c.text ?? "", s);
       else if (c.type.name === "hardBreak") piece = new TextRun({ text: "", break: 1 });
       else if (c.type.name === "footnote") {
         const id = ++fnId;

@@ -138,6 +138,9 @@ div.qcol > :last-child { padding-bottom: 0; }
 .pflow p.qcap { text-align: center; font-size: .9em; font-style: italic; }
 .pflow .qcap-n { font-weight: 600; }
 .pflow-root .qxref { color: inherit; border: 0; }
+/* Al PDF i a l'HTML, el text ja amb els canvis acceptats (com els comentaris, les marques no hi surten). */
+.pflow-root del.rev-del { display: none; }
+.pflow-root ins.rev-ins { text-decoration: none; color: inherit; background: none; }
 `;
 
 /** Estils només per a la impressió des de l'app: s'amaga tota la interfície i queden els fulls. */

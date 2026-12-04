@@ -10,6 +10,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Tag } from "../editor/tag";
 import { DiagramCodeBlock } from "../editor/diagramBlock";
+import { Deletion, Insertion } from "../editor/revision";
 import { Caption, CaptionList, CrossRef, insertCaptionAfter } from "../editor/caption";
 import { Placeholder } from "@tiptap/extensions";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -163,6 +164,8 @@ export function Editor() {
       }),
       DiagramCodeBlock,
       Caption,
+      Insertion,
+      Deletion,
       CrossRef,
       CaptionList,
       AlignedParagraph,

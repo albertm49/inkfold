@@ -1422,5 +1422,41 @@
  "Totes": {
   "es": "Todas",
   "en": "All"
+ },
+ "1 canvi suggerit": {
+  "es": "1 cambio sugerido",
+  "en": "1 suggested change"
+ },
+ "{n} canvis suggerits": {
+  "es": "{n} cambios sugeridos",
+  "en": "{n} suggested changes"
+ },
+ "Canvis acceptats": {
+  "es": "Cambios aceptados",
+  "en": "Changes accepted"
+ },
+ "Canvis rebutjats": {
+  "es": "Cambios rechazados",
+  "en": "Changes rejected"
+ },
+ "Accepta'ls tots": {
+  "es": "Acéptalos todos",
+  "en": "Accept all"
+ },
+ "Rebutja'ls tots": {
+  "es": "Recházalos todos",
+  "en": "Reject all"
+ },
+ "Afegit": {
+  "es": "Añadido",
+  "en": "Added"
+ },
+ "Esborrat": {
+  "es": "Borrado",
+  "en": "Deleted"
+ },
+ "Rebutja": {
+  "es": "Rechaza",
+  "en": "Reject"
  }
 }
