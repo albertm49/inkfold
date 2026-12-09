@@ -141,6 +141,8 @@ div.qcol > :last-child { padding-bottom: 0; }
 .pflow .qmath-block .katex-display { margin: 0; }
 .pflow .qmath-num { position: absolute; right: 0; top: 50%; transform: translateY(calc(-50% - .3em)); }
 .pflow .qmath .katex { font-size: 1.05em; }
+/* El full és sempre blanc: el ressalt no pot dependre del tema (en fosc, --accent-soft és gairebé negre). */
+.pflow .qmath:hover, .pflow .qmath.ProseMirror-selectednode, .pflow .qmath-block:hover, .pflow .qmath-block.ProseMirror-selectednode { background: rgba(71,112,95,.12); }
 .pflow-root .qxref { color: inherit; border: 0; }
 /* Al PDF i a l'HTML, el text ja amb els canvis acceptats (com els comentaris, les marques no hi surten). */
 .pflow-root del.rev-del { display: none; }
