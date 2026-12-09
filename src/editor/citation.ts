@@ -116,7 +116,7 @@ export const Citation = Node.create({
     level: "inline",
     start: (src: string) => src.indexOf("[@"),
     tokenize: (src: string) => {
-      const m = /^\[(-?@[^\]\n]+)\](?![(:[])/.exec(src);
+      const m = /^\[(-?@[^\]\n]+)\](?![([]|:[ \t]+\S+[ \t]*(?:\n|$))/.exec(src);
       if (!m) return undefined;
       const items = parseCite(m[1]);
       if (!items) return undefined;

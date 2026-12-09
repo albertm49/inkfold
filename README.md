@@ -4,13 +4,38 @@
 
 <h1 align="center">Quire Notes</h1>
 
-<p align="center">A desktop word processor for serious documents (theses, reports, papers) that keeps everything as Markdown files in your own folder.</p>
+<p align="center"><b>A writing app for researchers.</b> Notes, papers, citations and the final document in one place,<br>saved as plain Markdown files in your own folder.</p>
+
+<p align="center">
+  <a href="../../releases">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/editor.png" alt="Quire Notes showing a thesis chapter in Page view, with citations, a numbered equation and a diagram">
+</p>
 
 ---
 
-Write without distractions in **Flow** view, or see the document paginated, exactly as it will print, in **Page** view. Open Word files, and export to PDF, Word, HTML or Markdown with the same layout.
+Writing a thesis or a paper usually means juggling a word processor, a reference manager, a PDF reader and a folder of notes. Quire Notes puts them in one app. You search for papers, read and highlight the PDFs, take notes that link to each other, and write the document with citations, equations, figures and cross-references. Then you send it to your supervisor as a Word file, comments and tracked changes included.
+
+Write without distractions in **Flow** view, or see the document paginated, exactly as it will print, in **Page** view.
+
+There is no account and no server: your work is a folder of `.md` files that stays on your computer.
 
 > **Status: early preview.** Quire Notes works and is used daily, but it is young. Keep a copy of anything important, and please [report what breaks](../../issues).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/papers.png" alt="Searching OpenAlex for papers from the citation dialog"><br><sub><b>Find papers</b> in OpenAlex and add them to your bibliography in one click.</sub></td>
+    <td width="50%"><img src="docs/screenshots/equation.png" alt="The equation editor with live preview and a symbol palette"><br><sub><b>Equations</b> with live preview, a symbol palette, and Word export as editable equations.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/figures.png" alt="Numbered figure and table captions, footnotes and an automatic bibliography"><br><sub><b>Captions and cross-references</b> that renumber themselves, footnotes and an automatic bibliography.</sub></td>
+    <td width="50%"><img src="docs/screenshots/editor-dark.png" alt="Quire Notes in dark mode"><br><sub><b>Dark mode</b>, and an interface in English, Catalan or Spanish.</sub></td>
+  </tr>
+</table>
 
 ## Features
 

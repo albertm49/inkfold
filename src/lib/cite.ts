@@ -194,7 +194,7 @@ export function authorsShort(r: Ref) {
   const a = r.author;
   if (!a.length) return r.title ? (r.title.length > 40 ? r.title.slice(0, 38).trimEnd() + "…" : r.title) : r.id;
   if (a.length === 1) return famOf(a[0]);
-  if (a.length === 2) return `${famOf(a[0])} i ${famOf(a[1])}`;
+  if (a.length === 2) return `${famOf(a[0])} ${t("i|entre autors")} ${famOf(a[1])}`;
   return `${famOf(a[0])} et al.`;
 }
 
@@ -273,7 +273,7 @@ function authorList(a: Name[]) {
   const list = a.map(one);
   if (list.length === 1) return list[0];
   if (list.length > 20) return `${list.slice(0, 19).join(", ")}, … ${list[list.length - 1]}`;
-  return `${list.slice(0, -1).join(", ")} i ${list[list.length - 1]}`;
+  return `${list.slice(0, -1).join(", ")} ${t("i|entre autors")} ${list[list.length - 1]}`;
 }
 
 const endDot = (t: string) => (/[.?!…]$/.test(t) ? t : t + ".");
@@ -285,7 +285,7 @@ function chicagoAuthors(a: Name[]) {
   const list = a.map((n, i) => (i === 0 ? first(n) : rest(n)));
   if (list.length === 1) return list[0];
   if (list.length > 10) return `${list.slice(0, 7).join(", ")} et al`;
-  return `${list.slice(0, -1).join(", ")} i ${list[list.length - 1]}`;
+  return `${list.slice(0, -1).join(", ")} ${t("i|entre autors")} ${list[list.length - 1]}`;
 }
 
 /** Entrada en estil Chicago autor-data (17a ed., adaptat al català). */

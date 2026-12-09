@@ -80,6 +80,12 @@ describe("Cites i bibliografia al document", () => {
     expect(out).toContain("\n2. Ferrer, L. M.");
     setCiteData(null, [], "apa");
   });
+  it("una cita seguida de dos punts també és una cita", () => {
+    setCiteData(null, readRefs(RAW), "apa");
+    const out = roundtrip("El marc de referència [@puig2019]:\n\n::: bibliography\n:::");
+    expect(out).toContain("::: bibliography\n- Puig, M.");
+    expect(roundtrip("[@puig2019]: https://x.cat")).not.toContain("Puig, M.");
+  });
   it("no confon enllaços ni notes amb cites", () => {
     const out = roundtrip("Un [@enllaç](https://x.cat) i una nota[^1].\n\n[^1]: text");
     expect(out).toContain("[@enllaç](https://x.cat)");

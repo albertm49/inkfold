@@ -107,8 +107,9 @@ export function readPage(raw: unknown): PageCfg {
     orient: r.orient === "h" || r.orient === "v" ? r.orient : base.orient,
     m: { t: num(m.t, 5, 100, base.m.t), b: num(m.b, 5, 100, base.m.b), l: num(m.l, 5, 100, base.m.l), r: num(m.r, 5, 100, base.m.r) },
     guides: bool(r.guides, base.guides),
-    header: str(r.header, base.header),
-    footer: str(r.footer, base.footer),
+    // Els textos de les plantilles («Pàgina {pàgina} de {total}») surten en l'idioma de l'app si el document no n'ha triat cap.
+    header: str(r.header, base.header && t(base.header)),
+    footer: str(r.footer, base.footer && t(base.footer)),
     firstNoHeader: bool(r.firstNoHeader, base.firstNoHeader),
     // Una tipografia importada (Google Fonts) pot no estar carregada encara: es manté si el nom és vàlid.
     font: FONTS[str(r.font, "")] || isFontName(r.font) ? (r.font as string) : base.font,

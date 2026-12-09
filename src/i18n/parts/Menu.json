@@ -334,5 +334,17 @@
  "equació": {
   "es": "ecuación",
   "en": "equation"
+ },
+ "Pàgina {pàgina} de {total}": {
+  "es": "Página {pàgina} de {total}",
+  "en": "Page {pàgina} of {total}"
+ },
+ "Acta · {títol}": {
+  "es": "Acta · {títol}",
+  "en": "Minutes · {títol}"
+ },
+ "i|entre autors": {
+  "es": "y",
+  "en": "and"
  }
 }
