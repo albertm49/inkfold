@@ -1,4 +1,4 @@
-# Builds the installers for macOS (Apple Silicon and Intel) and Windows when a version tag is pushed,
+# Builds the installers for macOS (one universal app for Apple Silicon and Intel) and Windows when a version tag is pushed,
 # and attaches them to a draft GitHub release together with the signed update files (latest.json).
 # Publish the draft release to make the version available to the in-app updater.
 #
@@ -22,10 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # One universal build instead of two: macOS runners are scarce, and it serves both kinds of Mac.
           - platform: macos-latest
-            args: --target aarch64-apple-darwin
-          - platform: macos-latest
-            args: --target x86_64-apple-darwin
+            args: --target universal-apple-darwin
           - platform: windows-latest
             args: ""
     runs-on: ${{ matrix.platform }}
